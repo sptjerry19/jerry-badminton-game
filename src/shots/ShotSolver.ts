@@ -49,21 +49,22 @@ export function solveByApex(from: THREE.Vector3, to: THREE.Vector3, apexY: numbe
       const denom = e1 - e0;
       if (Math.abs(denom) < 1e-9) break;
       const k2 = k1 - (e1 * (k1 - k0)) / denom;
-      k0 = k1; e0 = e1; k1 = Math.min(6, Math.max(0.3, k2)); e1 = err(k1);
+      k0 = k1; e0 = e1; k1 = Math.min(40, Math.max(0.3, k2)); e1 = err(k1);
     }
     return Number.isNaN(e1) ? kStart : k1;
   };
 
-  for (let outer = 0; outer < 5; outer++) {
+  let solved = false;   // true when k was solved for the current vy and its apex is within tolerance
+  for (let outer = 0; outer < 8; outer++) {
     k = solveK(vy, k);
     v.set(vx0 * k, vy, vz0 * k); simulateRange(from, v, landY, p, ux, uz);
     const rise = _apex - from.y;
-    if (!(rise > 0.01)) break;
+    if (!(rise > 0.01)) { solved = true; break; }
     const f = Math.sqrt((wantApex - from.y) / rise);
-    if (Math.abs(f - 1) < 0.008) break;
+    if (Math.abs(f - 1) < 0.008) { solved = true; break; }
     vy *= f;
   }
-  k = solveK(vy, k);
+  if (!solved) k = solveK(vy, k);
   return out.set(vx0 * k, vy, vz0 * k);
 }
 
@@ -75,7 +76,7 @@ export function solveBySpeed(
   from: THREE.Vector3, to: THREE.Vector3, speed: number, minDeg: number, maxDeg: number, p: ShuttleCfg, out: THREE.Vector3,
 ): { vel: THREE.Vector3; clamped: boolean } {
   const dx = to.x - from.x, dz = to.z - from.z, dist = Math.hypot(dx, dz);
-  const ux = dist > 1e-6 ? dx / dist : 0, uz = dist > 1e-6 ? dz / dist : -1;
+  const ux = dist > 1e-6 ? dx / dist : 0, uz = dist > 1e-6 ? dz / dist : (from.z > 0 ? -1 : 1);
   const landY = Math.max(to.y, p.corkRadius), v = new THREE.Vector3();
   const velAt = (deg: number) => {
     const th = (deg * Math.PI) / 180, ch = Math.cos(th) * speed;

@@ -28,7 +28,6 @@ describe('solveByApex', () => {
     const v = solveByApex(from, to, 6.0, p, new THREE.Vector3());
     const r = fly(from, v);
     const err = Math.hypot(r.land.pos.x - to.x, r.land.pos.z - to.z);
-    console.log('apex test: err', err.toFixed(3), 'apex', r.apex.toFixed(3));
     expect(err).toBeLessThan(0.3);
     expect(Math.abs(r.apex - 6.0)).toBeLessThan(0.15);
   });
@@ -40,13 +39,25 @@ describe('solveByApex', () => {
   });
 });
 
+describe('solveByApex long shots', () => {
+  const check = (from: THREE.Vector3, to: THREE.Vector3, apex: number, apexTol = 0.15) => {
+    const v = solveByApex(from, to, apex, p, new THREE.Vector3());
+    const r = fly(from, v);
+    expect(Math.hypot(r.land.pos.x - to.x, r.land.pos.z - to.z)).toBeLessThan(0.3);
+    expect(Math.abs(r.apex - apex)).toBeLessThan(apexTol);
+  };
+  it('baseline-to-baseline clear', () => check(V(0, 2.5, 6), V(0, 0, -6.4), 6.0));
+  it('baseline-to-baseline clear from the far side', () => check(V(0, 2.5, -6), V(0, 0, 6.4), 6.0));
+  it('long attack clear', () => check(V(0, 1.0, 6), V(0, 0, -6.5), 4.0));
+  it('long diagonal lift keeps its apex', () => check(V(0, 0.3, 1.2), V(2.4, 0, -6.4), 5.5));
+});
+
 describe('solveBySpeed', () => {
   it('jump smash lands near target, descends, clears the net', () => {
     const from = V(0, 2.7, 3), to = V(0, 0, -3.5);
     const { vel } = solveBySpeed(from, to, 52, -45, -3, p, new THREE.Vector3());
     const r = fly(from, vel);
     const err = Math.hypot(r.land.pos.x - to.x, r.land.pos.z - to.z);
-    console.log('smash: err', err.toFixed(3), 'vy', vel.y.toFixed(2), 'netY', r.netY.toFixed(3));
     expect(vel.y).toBeLessThan(0);
     expect(err).toBeLessThan(0.3);
     expect(r.netY).toBeGreaterThan(1.524);
@@ -54,7 +65,6 @@ describe('solveBySpeed', () => {
   it('out-of-range smash is clamped and never goes up', () => {
     const from = V(0, 2.7, 6), to = V(0, 0, -6.6);
     const res = solveBySpeed(from, to, 52, -45, -3, p, new THREE.Vector3());
-    console.log('far smash: clamped', res.clamped, 'vy', res.vel.y.toFixed(2));
     expect(res.vel.y).toBeLessThanOrEqual(0);
   });
   it('half smash 30 m/s lands within 0.5 m of a reachable target', () => {
@@ -63,7 +73,6 @@ describe('solveBySpeed', () => {
     const { vel, clamped } = solveBySpeed(from, to, 30, -15, 8, p, new THREE.Vector3());
     const r = fly(from, vel);
     const err = Math.hypot(r.land.pos.x - to.x, r.land.pos.z - to.z);
-    console.log('half smash: err', err.toFixed(3), 'clamped', clamped);
     expect(clamped).toBe(false);
     expect(err).toBeLessThan(0.5);
   });
@@ -71,10 +80,19 @@ describe('solveBySpeed', () => {
     const from = V(0, 1.62, 4), to = V(0, 0, -6);
     const { vel, clamped } = solveBySpeed(from, to, 30, -15, 8, p, new THREE.Vector3());
     const r = fly(from, vel);
-    console.log('half smash far: clamped', clamped, 'err', Math.hypot(r.land.pos.x, r.land.pos.z - to.z).toFixed(3));
     expect(clamped).toBe(true);
     expect(Math.atan2(vel.y, Math.hypot(vel.x, vel.z)) * 180 / Math.PI).toBeCloseTo(8, 3);
-    expect(r.land.pos.z).toBeLessThan(0); // still crosses to the far side
+    expect(r.land.pos.z).toBeGreaterThan(-6); // lands short of the target
+    expect(r.land.pos.z).toBeLessThan(0);
+  });
+});
+
+describe('solveBySpeed degenerate', () => {
+  it('zero horizontal distance aims toward the net from either side', () => {
+    const a = solveBySpeed(V(1, 2, 3), V(1, 0, 3), 30, -15, 8, p, new THREE.Vector3()).vel;
+    const b = solveBySpeed(V(1, 2, -3), V(1, 0, -3), 30, -15, 8, p, new THREE.Vector3()).vel;
+    expect(a.z).toBeLessThan(0);
+    expect(b.z).toBeGreaterThan(0);
   });
 });
 
