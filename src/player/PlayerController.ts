@@ -8,6 +8,7 @@ import { JumpController } from './JumpController';
 import { Stamina } from './Stamina';
 import { LungeDive } from './LungeDive';
 
+const SPRINT_RESUME = 10;
 const _wish = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 
@@ -23,6 +24,11 @@ export class PlayerController {
   /** Written by SwingSystem: scales target speed while swinging. */
   swingSpeedMul = 1;
   sprinting = false;
+  /** Sprint stays off after running dry until Shift is released or stamina recovers. */
+  sprintExhausted = false;
+  landedThisStep = false;
+  landingImpact = 0;
+  timeSinceLanding = Infinity;
   /** Walkable box; override with restrictTo() while serving/receiving. */
   private readonly _bounds: Box = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
   private restricted: Box | null = null;
@@ -57,7 +63,6 @@ export class PlayerController {
 
   step(dt: number, intent: PlayerIntent): void {
     const m = config.movement;
-    if (intent.cancel) this.lungeDive.cancel();
     this.facingYaw = stepFacing(this.facingYaw, intent.facingYaw, dt, m.turnSpeedDeg);
     this.stamina.update(dt);
 
@@ -69,9 +74,9 @@ export class PlayerController {
     if (intent.lungePressed && this.grounded && !dash.locked) {
       if (moving) _dir.copy(_wish); else _dir.set(-Math.sin(intent.facingYaw), 0, -Math.cos(intent.facingYaw));
       const fast = intent.sprint && moving;
-      let started = false;
-      if (fast && this.stamina.value >= config.stamina.dive) { this.stamina.spend(config.stamina.dive); this.lungeDive.start('dive', _dir); started = true; }
-      else if (this.stamina.spend(config.stamina.lunge)) { this.lungeDive.start('lunge', _dir); started = true; }
+      // Sprinting Q tries only the dive; not enough stamina → nothing happens (the bar flashes).
+      const started = this.stamina.spend(fast ? config.stamina.dive : config.stamina.lunge);
+      if (started) this.lungeDive.start(fast ? 'dive' : 'lunge', _dir);
       if (started) dash = this.lungeDive.update(dt);
     }
     const locked = dash.locked;
@@ -81,14 +86,22 @@ export class PlayerController {
     if (jo.takeoffVy !== null) { this.vel.y = jo.takeoffVy; this.grounded = false; }
 
     // Horizontal
-    this.sprinting = false;
+    this.landedThisStep = false;
+    if (!intent.sprint || this.stamina.value >= SPRINT_RESUME) this.sprintExhausted = false;
+    if (this.grounded) this.sprinting = false; // airborne keeps the takeoff speed
     if (dash.vel) {
       this.vel.x = dash.vel.x; this.vel.z = dash.vel.z;
     } else if (locked) {
       stepHorizontalVelocity(this.vel, _wish.set(0, 0, 0), 0, this.grounded, dt, m);
     } else {
       let speed = m.walkSpeed;
-      if (intent.sprint && moving && this.grounded && this.stamina.drain(config.stamina.sprintPerSec, dt)) { speed = m.sprintSpeed; this.sprinting = true; }
+      if (this.grounded) {
+        if (intent.sprint && moving && !this.sprintExhausted) {
+          if (this.stamina.drain(config.stamina.sprintPerSec, dt)) this.sprinting = true;
+          else this.sprintExhausted = true;
+        }
+      }
+      if (this.sprinting) speed = m.sprintSpeed;
       stepHorizontalVelocity(this.vel, _wish, speed * this.swingSpeedMul, this.grounded, dt, m);
     }
 
@@ -100,9 +113,10 @@ export class PlayerController {
       const g = config.jump.gravity;
       this.pos.y += this.vel.y * dt - 0.5 * g * dt * dt;
       this.vel.y -= g * dt;
-      if (this.pos.y <= 0) { this.pos.y = 0; this.vel.y = 0; this.grounded = true; }
+      if (this.pos.y <= 0) { this.landingImpact = Math.abs(this.vel.y); this.pos.y = 0; this.vel.y = 0; this.grounded = true; this.landedThisStep = true; this.timeSinceLanding = 0; this.sprinting = false; }
     }
 
+    if (!this.landedThisStep) this.timeSinceLanding += dt;
     const b = this.bounds;
     const cx = clamp(this.pos.x, b.minX, b.maxX), cz = clamp(this.pos.z, b.minZ, b.maxZ);
     if (cx !== this.pos.x) { this.pos.x = cx; this.vel.x = 0; }

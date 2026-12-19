@@ -40,6 +40,18 @@ export class CameraController {
 
   addImpulse(dir: THREE.Vector3, magnitude: number): void { this.impulseVel.addScaledVector(dir, magnitude * 40); }
 
+  /** Camera pose from the CURRENT yaw/pitch/pivot/distance (no impulse), hall-clamped. For aiming in the sim. */
+  poseNow(outPos: THREE.Vector3, outFwd: THREE.Vector3): void {
+    cameraPose(this.yaw, this.pitch, this.pivot, this.distance, outPos, outFwd);
+    this.clampToHall(outPos);
+  }
+
+  private clampToHall(p: THREE.Vector3): void {
+    p.x = clamp(p.x, HALL.minX + WALL_MARGIN, HALL.maxX - WALL_MARGIN);
+    p.z = clamp(p.z, HALL.minZ + WALL_MARGIN, HALL.maxZ - WALL_MARGIN);
+    p.y = clamp(p.y, config.camera.minHeight, HALL.ceilingY - WALL_MARGIN);
+  }
+
   /** Unit view direction (after the last update). */
   forward(out: THREE.Vector3): THREE.Vector3 { return out.copy(this.fwd); }
 
@@ -51,7 +63,7 @@ export class CameraController {
       this.pivot.z = damp(this.pivot.z, pivotTarget.z, 25, frameDt);
       this.pivot.y = damp(this.pivot.y, pivotTarget.y, 10, frameDt);
     }
-    cameraPose(this.yaw, this.pitch, this.pivot, this.distance, _pos, _fwd);
+    this.poseNow(_pos, _fwd);
 
     // Damped spring for hit/landing impulses (visual only).
     const k = 220, d = 22;
@@ -59,10 +71,7 @@ export class CameraController {
     this.impulse.addScaledVector(this.impulseVel, frameDt);
     _pos.add(this.impulse);
 
-    // Keep the camera inside the hall (no raycast needed: the hall is a box).
-    _pos.x = clamp(_pos.x, HALL.minX + WALL_MARGIN, HALL.maxX - WALL_MARGIN);
-    _pos.z = clamp(_pos.z, HALL.minZ + WALL_MARGIN, HALL.maxZ - WALL_MARGIN);
-    _pos.y = clamp(_pos.y, Math.max(0.25, c.minHeight * 0.7), HALL.ceilingY - WALL_MARGIN);
+    this.clampToHall(_pos);
 
     this.fov = damp(this.fov, c.fov + (o.sprinting ? c.sprintFovBoost : 0), 8, frameDt);
     if (Math.abs(this.camera.fov - this.fov) > 0.01) { this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); }

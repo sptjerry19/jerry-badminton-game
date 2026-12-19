@@ -14,7 +14,7 @@ export const config = {
   },
   jump: { gravity: 22, height: 1.1, startup: 0.06, inputBuffer: 0.12, coyoteTime: 0.07, landingTime: 0.1 },
   lunge: { distance: 1.6, duration: 0.22, recovery: 0.35, reachBonus: 0.35, bonusTime: 0.3 },
-  dive: { distance: 2.6, duration: 0.35, getUpTime: 0.8, reachBonus: 0.5 },
+  dive: { distance: 2.6, duration: 0.35, getUpTime: 0.8, downShare: 0.7, reachBonus: 0.5 },
   stamina: { max: 100, sprintPerSec: 18, lunge: 15, dive: 35, jumpSmash: 25, regenPerSec: 22, regenDelay: 0.6 },
   shuttle: {
     terminalVelocity: 6.8, gravity: 9.81, radius: 0.034, corkRadius: 0.0125, netMeshDamping: 0.1, tapeRestitution: 0.25,

@@ -42,6 +42,8 @@ export class Game {
   private kaiPrevYaw = 0;
   private readonly pose = createPose();
   private readonly intent: PlayerIntent = emptyIntent();
+  private readonly maiIntent: PlayerIntent = emptyIntent();
+  private readonly camPos = new THREE.Vector3();
   private readonly camFwd = new THREE.Vector3();
   private readonly pivot = new THREE.Vector3();
 
@@ -55,6 +57,8 @@ export class Game {
     this.kai.pos.set(0, 0, 3);
     this.mai.pos.set(0, 0, -3);
     this.mai.facingYaw = Math.PI;
+    this.maiIntent.facingYaw = Math.PI;
+    this.maiIntent.aim.set(0, 0, 3);
     this.kaiPrev.copy(this.kai.pos);
     this.cam.yaw = 0;
 
@@ -69,7 +73,7 @@ export class Game {
 
     installDevHooks({
       shuttle: this.shuttle, events: this.events, runtime: this.runtime, camera: this.camera,
-      kai: this.kai, cam: this.cam, aim: () => ({ point: this.aimPoint, valid: this.aimValid }), renderer,
+      kai: this.kai, cam: this.cam, teleportKai: (x, z) => this.teleportKai(x, z), aim: () => ({ point: this.aimPoint, valid: this.aimValid }), renderer,
     });
 
     this.loop = new GameLoop({
@@ -78,6 +82,11 @@ export class Game {
       step: (dt) => this.step(dt),
       render: (alpha, frameDt) => this.render(alpha, frameDt),
     });
+  }
+
+  teleportKai(x: number, z: number): void {
+    this.kai.pos.set(x, 0, z); this.kai.vel.set(0, 0, 0);
+    this.kaiPrev.copy(this.kai.pos); this.kaiPrevYaw = this.kai.facingYaw;
   }
 
   start(): void { this.loop.start(); }
@@ -109,20 +118,22 @@ export class Game {
     i.softHeld = f.softHeld; i.softPressed = f.softPressed; i.softReleased = f.softReleased;
     i.backHeld = f.backHeld; i.cancel = f.cancelActions;
     i.facingYaw = this.cam.yaw;
-    this.cam.forward(this.camFwd);
-    computeAimPoint(this.cam.position, this.camFwd, this.kai.side, i.aim);
+    this.cam.poseNow(this.camPos, this.camFwd);
+    computeAimPoint(this.camPos, this.camFwd, this.kai.side, i.aim);
     return i;
   }
 
   private step(dt: number): void {
-    if (!this.running) { this.input.state.clear(); return; }
-    const m = this.input.consumeMouseDelta();
-    if (!this.runtime.freeCam) this.cam.applyMouse(m.dx, m.dy, m.wheel);
+    if (!this.running) {
+      this.input.state.clear();
+      this.kaiPrev.copy(this.kai.pos); this.kaiPrevYaw = this.kai.facingYaw; // no interpolation shimmer while paused
+      return;
+    }
     const intent = this.buildIntent();
     this.kaiPrev.copy(this.kai.pos);
     this.kaiPrevYaw = this.kai.facingYaw;
     this.kai.step(dt, intent);
-    this.mai.step(dt, emptyIntent());
+    this.mai.step(dt, this.maiIntent);
     this.aimPoint.copy(intent.aim);
     this.aimValid = aimIsValid(this.aimPoint, this.kai.side);
     this.shuttle.step(dt, []);
@@ -144,6 +155,10 @@ export class Game {
   }
 
   private render(alpha: number, frameDt: number): void {
+    if (this.running && !this.runtime.freeCam) { // mouse turns the camera every rendered frame, whatever the sim rate
+      const m = this.input.consumeMouseDelta();
+      this.cam.applyMouse(m.dx, m.dy, m.wheel);
+    }
     this.placeFigures(alpha);
     this.shuttleView.sync(alpha);
     if (!this.runtime.freeCam) {

@@ -110,4 +110,46 @@ describe('PlayerController', () => {
     const o = new THREE.Vector3(); p.localVelocity(o);
     expect(o.z).toBeLessThan(-3.9); expect(Math.abs(o.x)).toBeLessThan(1e-6);
   });
+
+  it('a dive survives an intent with cancel = true (pause/resume)', () => {
+    const p = new PlayerController('kai', 'near'); p.pos.set(0, 0, 4);
+    p.step(DT, Object.assign(emptyIntent(), { moveY: 1, sprint: true, lungePressed: true }));
+    expect(p.lungeDive.state).toBe('dive');
+    p.step(DT, Object.assign(emptyIntent(), { cancel: true }));
+    expect(p.lungeDive.state).toBe('dive');
+  });
+  it('Shift+Q with 20 stamina does nothing and flashes (no downgrade to lunge)', () => {
+    const p = new PlayerController('kai', 'near'); p.pos.set(0, 0, 4); p.stamina.value = 20;
+    p.step(DT, Object.assign(emptyIntent(), { moveY: 1, sprint: true, lungePressed: true }));
+    expect(p.lungeDive.state).toBe('none');
+    expect(p.stamina.flashT).toBeGreaterThan(0);
+    expect(p.stamina.value).toBeGreaterThanOrEqual(20);
+  });
+  it('holding Shift at 0 stamina stays at walk speed until stamina recovers to 10', () => {
+    const p = new PlayerController('kai', 'near'); p.pos.set(-4, 0, 3); p.stamina.value = 0;
+    let sprintedEarly = false, sprintedLater = false;
+    for (let i = 0; i < 360; i++) {
+      p.step(DT, Object.assign(emptyIntent(), { moveY: 1, sprint: true, facingYaw: -Math.PI / 2 }));
+      if (p.sprinting && i >= 5 && i < 40) sprintedEarly = true; // regen from 0 takes ~0.45 s to reach 10
+      if (p.sprinting && i >= 40) sprintedLater = true;
+    }
+    expect(sprintedEarly).toBe(false);
+    expect(sprintedLater).toBe(true); // resumes once ≥ 10 stamina is back
+  });
+  it('keeps sprint speed while airborne after a sprint jump, and reports landing', () => {
+    const p = new PlayerController('kai', 'near'); p.pos.set(-4, 0, 3);
+    const mk = (j: boolean) => Object.assign(emptyIntent(), { moveY: 1, sprint: true, facingYaw: -Math.PI / 2, jumpPressed: j });
+    for (let i = 0; i < 120; i++) p.step(DT, mk(false));
+    p.step(DT, mk(true));
+    let airSpeed = 0, landed = 0, impact = 0;
+    for (let i = 0; i < 200; i++) {
+      p.step(DT, mk(false));
+      if (!p.grounded) airSpeed = Math.max(airSpeed, p.vel.length());
+      if (p.landedThisStep) { landed++; impact = p.landingImpact; }
+    }
+    expect(airSpeed).toBeGreaterThan(5.7);
+    expect(landed).toBe(1);
+    expect(impact).toBeGreaterThan(5);
+    expect(p.timeSinceLanding).toBeGreaterThan(0);
+  });
 });

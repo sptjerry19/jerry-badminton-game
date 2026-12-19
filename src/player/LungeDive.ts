@@ -3,8 +3,7 @@ import { config } from '../game/GameConfig';
 
 export type LungeDiveState = 'none' | 'lunge' | 'lungeRecover' | 'dive' | 'down' | 'getUp';
 
-/** Share of the dive's post-slide lockout spent lying down (rest is getting up). */
-const DOWN_SHARE = 0.7;
+
 
 /**
  * Lunge (short step) and dive (full-length dash). The dash velocity falls linearly to 0, so the
@@ -45,9 +44,9 @@ export class LungeDive {
     } else if (this.state === 'lungeRecover') {
       if (t1 >= config.lunge.recovery - 1e-9) { this.state = 'none'; this.t = 0; }
     } else if (this.state === 'down') {
-      if (t1 >= config.dive.getUpTime * DOWN_SHARE - 1e-9) { this.state = 'getUp'; this.t = t1 - config.dive.getUpTime * DOWN_SHARE; }
+      if (t1 >= config.dive.getUpTime * config.dive.downShare - 1e-9) { this.state = 'getUp'; this.t = t1 - config.dive.getUpTime * config.dive.downShare; }
     } else if (this.state === 'getUp') {
-      if (t1 >= config.dive.getUpTime * (1 - DOWN_SHARE) - 1e-9) { this.state = 'none'; this.t = 0; }
+      if (t1 >= config.dive.getUpTime * (1 - config.dive.downShare) - 1e-9) { this.state = 'none'; this.t = 0; }
     }
     return { vel, locked: this.state !== 'none' || vel !== null };
   }

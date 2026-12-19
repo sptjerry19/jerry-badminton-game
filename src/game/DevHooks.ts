@@ -38,6 +38,7 @@ export interface DevContext {
   runtime: DevRuntime;
   camera: THREE.Camera;
   kai: PlayerController;
+  teleportKai: (x: number, z: number) => void;
   cam: CameraController;
   aim: () => { point: THREE.Vector3; valid: boolean };
   renderer: THREE.WebGLRenderer;
@@ -58,7 +59,7 @@ export function installDevHooks(ctx: DevContext): void {
       aim: { point: r(ctx.aim().point), valid: ctx.aim().valid },
     }),
     look: (yaw, pitch) => { ctx.cam.yaw = yaw; ctx.cam.pitch = pitch; },
-    teleportKai: (x, z) => { ctx.kai.pos.set(x, 0, z); ctx.kai.vel.set(0, 0, 0); },
+    teleportKai: (x, z) => ctx.teleportKai(x, z),
     renderInfo: () => ({ calls: ctx.renderer.info.render.calls, triangles: ctx.renderer.info.render.triangles }),
     holdShuttle: (x, y, z) => ctx.shuttle.hold(new THREE.Vector3(x, y, z)),
     lookFrom: (px, py, pz, tx, ty, tz) => { ctx.runtime.freeCam = true; ctx.camera.position.set(px, py, pz); ctx.camera.lookAt(tx, ty, tz); },
