@@ -3,7 +3,10 @@ import * as THREE from 'three';
 export type RigJoint = 'root' | 'hips' | 'torso' | 'head' | 'armL' | 'armR' | 'legL' | 'legR';
 export const RIG_JOINTS: readonly RigJoint[] = ['root', 'hips', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
 
-/** Pure pose data. `squash` = 1 is normal: y × squash, xz × 1/√squash (volume kept). */
+/**
+ * Pure pose data in the game body frame: forward −z, right +x, up +y (so a lunge `rootOffset.z < 0` goes forward).
+ * Positive rotation about +x swings a hanging limb forward (−z); positive about y turns toward −x.
+ *  `squash` = 1 is normal: y × squash, xz × 1/√squash (volume kept). */
 export interface Pose {
   rot: Record<RigJoint, THREE.Euler>;
   rootOffset: THREE.Vector3;

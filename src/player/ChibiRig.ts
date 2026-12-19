@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Pose, RigJoint } from './Pose';
+import { RIG_JOINTS, type Pose, type RigJoint } from './Pose';
 
 type BodyJoint = Exclude<RigJoint, 'root'>;
 
@@ -12,6 +12,12 @@ export interface JointDef {
 }
 
 export interface RigDef {
+  /**
+   * The model's front is +Z (Blender export). The game's body frame is forward −z, right +x, up +y, and
+   * `Pose` is expressed in it. The loader turns the model by π about Y (`faceForward`); `apply` then
+   * conjugates every pose rotation/offset by that turn so callers never convert.
+   */
+  modelFacesPlusZ?: boolean;
   /** Optional name of the model's root node (pivots are added under it). */
   rootName?: string;
   joints: Record<BodyJoint, JointDef>;
@@ -23,6 +29,7 @@ export interface RigDef {
 
 // Kai and Mai share part names and joint positions (model faces +Z, Y up, metres).
 export const KAI_RIG_DEF: RigDef = {
+  modelFacesPlusZ: true,
   rootName: undefined,
   racket: 'Racket',
   racketFace: /^(Strings|RacketFrame)$/,
@@ -41,6 +48,15 @@ export const KAI_RIG_DEF: RigDef = {
   },
 };
 
+/** Wrap `model` in a group turned π about Y so a +Z-facing model faces −z (the game's front). */
+export function faceForward(model: THREE.Object3D): THREE.Group {
+  const holder = new THREE.Group();
+  holder.name = 'faceForward';
+  holder.rotation.y = Math.PI;
+  holder.add(model);
+  return holder;
+}
+
 const BODY_ORDER: BodyJoint[] = ['hips', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
 
 /**
@@ -54,9 +70,11 @@ export class ChibiRig {
   readonly racket: THREE.Object3D | null;
   private readonly baseRootPos: THREE.Vector3;
   private readonly baseRootScale: THREE.Vector3;
+  private readonly flip: number; // −1 when the model is turned π about Y below the body frame
 
   constructor(model: THREE.Object3D, def: RigDef) {
     const root = (def.rootName && model.getObjectByName(def.rootName)) || model;
+    this.flip = def.modelFacesPlusZ ? -1 : 1;
     this.pivots.root = root;
     this.baseRootPos = root.position.clone();
     this.baseRootScale = root.scale.clone();
@@ -107,19 +125,31 @@ export class ChibiRig {
     this.racketFaceLocal.copy(this.pivots.armR.worldToLocal(c));
   }
 
+  /**
+   * Pose rotations are in the game body frame: forward −z, right +x, up +y; positive rotation about +x
+   * swings a hanging limb forward (toward −z).
+   */
   apply(pose: Pose): void {
-    for (const j of Object.keys(this.pivots) as RigJoint[]) {
+    const f = this.flip;
+    for (const j of RIG_JOINTS) {
       const e = pose.rot[j];
-      this.pivots[j].rotation.set(e.x, e.y, e.z, e.order);
+      // Conjugating by a π turn about Y negates the x and z angles (any Euler order).
+      this.pivots[j].rotation.set(e.x * f, e.y, e.z * f, e.order);
     }
     const root = this.pivots.root;
-    root.position.copy(this.baseRootPos).add(pose.rootOffset);
+    const o = pose.rootOffset;
+    root.position.set(this.baseRootPos.x + o.x * f, this.baseRootPos.y + o.y, this.baseRootPos.z + o.z * f);
     const xz = 1 / Math.sqrt(pose.squash);
     root.scale.set(this.baseRootScale.x * xz, this.baseRootScale.y * pose.squash, this.baseRootScale.z * xz);
   }
 
-  /** Needs `updateMatrixWorld` on the pivot chain first. */
+  /**
+   * World position of the racket face. Refreshes the `armR` chain itself, so it is valid right after
+   * `apply` inside the sim step. The outer character root (and the `faceForward` holder) must already
+   * hold the SIM position/yaw (not the interpolated render one) when this is called.
+   */
   racketFaceWorld(out: THREE.Vector3): THREE.Vector3 {
+    this.pivots.armR.updateWorldMatrix(true, false);
     return out.copy(this.racketFaceLocal).applyMatrix4(this.pivots.armR.matrixWorld);
   }
 }

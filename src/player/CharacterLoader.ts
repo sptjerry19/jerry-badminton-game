@@ -3,11 +3,15 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { addOutline, toonMaterial } from '../court/ToonMaterials';
 import { config } from '../game/GameConfig';
-import { ChibiRig, type RigDef } from './ChibiRig';
+import { ChibiRig, faceForward, type RigDef } from './ChibiRig';
+import { decimate } from './Decimate';
 
 const OUTLINE = 0.012; // world metres
 /** Thin details: an inflated hull would swallow them. */
-const NO_OUTLINE = /^(Strings|Lash|Mouth|Shine|Pupil|Brow)/;
+const NO_OUTLINE = /^(Strings|Lash|Mouth|Shine|Pupil|Brow|EyeWhite|Iris|Blush|Nose|Emblem|Ear)/;
+/** Triangle ratio kept per part. The Blender parts are subdivided (~4k tris each); the game wants ≤ 60k per character with outlines. */
+const KEEP_RATIO = 0.1;
+const NO_DECIMATE = /^(Strings|Lash|Mouth)/;
 
 export interface LoadedCharacter {
   /** Add to the scene; set `root.rotation.y = facingYaw` (yaw 0 faces −z). */
@@ -52,7 +56,7 @@ function splitByMaterial(m: THREE.Mesh): { geo: THREE.BufferGeometry; mat: THREE
  * Meshes of one rigid group (pivot, or the racket) with the same material collapse into one mesh:
  * ~120 loose parts would otherwise cost ~250 draw calls per character with outlines.
  */
-function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): void {
+async function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): Promise<void> {
   const containers = new Set<THREE.Object3D>(Object.values(rig.pivots));
   if (rig.racket) containers.add(rig.racket);
   containers.delete(rig.pivots.root);
@@ -62,6 +66,7 @@ function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): void {
     const inv = new THREE.Matrix4().copy(c.matrixWorld).invert();
     const groups = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[]; outline: boolean }>();
     const meshes: THREE.Mesh[] = [];
+    const jobs: Promise<void>[] = [];
     const walk = (o: THREE.Object3D): void => {
       for (const ch of o.children) {
         if (containers.has(ch)) continue;           // belongs to its own container
@@ -69,12 +74,15 @@ function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): void {
         if (m.isMesh) {
           const outline = !NO_OUTLINE.test(m.name);
           const rel = inv.clone().multiply(m.matrixWorld);
+          const ratio = NO_DECIMATE.test(m.name) ? 1 : KEEP_RATIO;
           for (const part of splitByMaterial(m)) {
-            part.geo.applyMatrix4(rel);
-            const key = `${part.mat.uuid}|${outline}`;
-            let e = groups.get(key);
-            if (!e) groups.set(key, (e = { mat: part.mat, geos: [], outline }));
-            e.geos.push(part.geo);
+            jobs.push(decimate(part.geo, ratio).then((geo) => {
+              geo.applyMatrix4(rel);
+              const key = `${part.mat.uuid}|${outline}`;
+              let e = groups.get(key);
+              if (!e) groups.set(key, (e = { mat: part.mat, geos: [], outline }));
+              e.geos.push(geo);
+            }));
           }
           meshes.push(m);
         }
@@ -82,6 +90,7 @@ function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): void {
       }
     };
     walk(c);
+    await Promise.all(jobs);
     for (const m of meshes) m.parent?.remove(m);
     let i = 0;
     for (const e of groups.values()) {
@@ -89,7 +98,7 @@ function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): void {
       merged.name = `${c.name}_merged${i++}`;
       merged.castShadow = true;
       c.add(merged);
-      if (e.outline) addOutline(merged, OUTLINE / config.character.scale);
+      if (e.outline) addOutline(merged, OUTLINE / config.character.scale / (c === rig.racket ? config.character.racketScale : 1));
     }
   }
 }
@@ -103,12 +112,10 @@ export async function loadCharacter(url: string, def: RigDef, palette?: Record<s
   racket?.scale.multiplyScalar(config.character.racketScale); // Racket origin sits at the grip
 
   const rig = new ChibiRig(model, def);
-  mergeRigidGroups(rig, model);
+  await mergeRigidGroups(rig, model);
 
-  // The Blender models face +Z; the game's front is −z.
-  const holder = new THREE.Group();
-  holder.rotation.y = Math.PI;
-  holder.add(model);
+  // The Blender models face +Z; the game's front is −z. Pose stays in the game body frame (see RigDef).
+  const holder = faceForward(model);
   const root = new THREE.Group();
   root.add(holder);
   root.scale.setScalar(config.character.scale);

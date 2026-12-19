@@ -35,14 +35,19 @@ installDevHooks({ shuttle, events, runtime, camera });
 
 // Temporary placement (Task 6 moves characters into Game): Kai near, Mai far.
 for (const [url, z, yaw] of [['/models/kai.glb', 4, 0], ['/models/mai.glb', -4, Math.PI]] as const) {
-  void loadCharacter(url, KAI_RIG_DEF).then(({ root }) => {
+  const t0 = performance.now();
+  loadCharacter(url, KAI_RIG_DEF).then(({ root }) => {
     root.position.set(0, 0, z);
     root.rotation.y = yaw;
     scene.add(root);
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
-    console.log(`[character] ${url} height=${size.y.toFixed(3)} m`);
-  });
+    let tris = 0, meshes = 0;
+    root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { meshes++; tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; } });
+    console.log(`[character] ${url} meshes=${meshes} tris=${tris} height=${size.y.toFixed(3)} m, load ${(performance.now() - t0).toFixed(0)} ms`);
+  }).catch((err) => console.error(`[character] failed to load ${url}`, err));
 }
+
+if (import.meta.env.DEV) (window as unknown as { __renderer: THREE.WebGLRenderer }).__renderer = renderer;
 
 const input = new InputManager(canvas);
 const overlay = document.getElementById('start-overlay') as HTMLElement;
