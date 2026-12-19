@@ -8,6 +8,8 @@ import { GameEvents } from './game/GameEvents';
 import { ShuttleController } from './shuttle/ShuttleController';
 import { ShuttleView } from './shuttle/ShuttleView';
 import { installDevHooks } from './game/DevHooks';
+import { loadCharacter } from './player/CharacterLoader';
+import { KAI_RIG_DEF } from './player/ChibiRig';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -30,6 +32,17 @@ const shuttleView = new ShuttleView(shuttle);
 scene.add(shuttleView.root);
 const runtime = { forceRun: false };
 installDevHooks({ shuttle, events, runtime, camera });
+
+// Temporary placement (Task 6 moves characters into Game): Kai near, Mai far.
+for (const [url, z, yaw] of [['/models/kai.glb', 4, 0], ['/models/mai.glb', -4, Math.PI]] as const) {
+  void loadCharacter(url, KAI_RIG_DEF).then(({ root }) => {
+    root.position.set(0, 0, z);
+    root.rotation.y = yaw;
+    scene.add(root);
+    const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+    console.log(`[character] ${url} height=${size.y.toFixed(3)} m`);
+  });
+}
 
 const input = new InputManager(canvas);
 const overlay = document.getElementById('start-overlay') as HTMLElement;
