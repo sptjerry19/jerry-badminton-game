@@ -112,10 +112,14 @@ export function sweptShuttleNet(p0: THREE.Vector3, p1: THREE.Vector3, r: number)
   if (p0.z !== p1.z) {
     const side = p0.z >= 0 ? 1 : -1, level = side * r, dz = p1.z - p0.z;
     const approaching = side > 0 ? dz < 0 : dz > 0;
-    if (approaching && side * p1.z < r && side * p0.z >= r - 1e-9) {
-      const t = (level - p0.z) / dz;
+    // also covers a start already inside the r band: that is a hit at t = 0 (no tunnelling)
+    if (approaching && side * p1.z < r && side * p0.z >= 0) {
+      const t = side * p0.z >= r ? (level - p0.z) / dz : 0;
       const x = p0.x + (p1.x - p0.x) * t, y = p0.y + (p1.y - p0.y) * t;
-      if (Math.abs(x) <= hw && y >= NET_MESH_BOTTOM && y <= netTopY(x) - tapeH) consider(t, new THREE.Vector3(0, 0, side), 'mesh');
+      if (Math.abs(x) <= hw && y >= NET_MESH_BOTTOM && y <= netTopY(x) - tapeH) {
+        consider(t, new THREE.Vector3(0, 0, side), 'mesh');
+        if (t === 0 && best) (best as { point: THREE.Vector3 }).point.z = level;
+      }
     }
   }
   // tape: horizontal cylinder along x, solved in the (y, z) plane

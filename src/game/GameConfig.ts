@@ -19,6 +19,7 @@ export const config = {
   shuttle: {
     terminalVelocity: 6.8, gravity: 9.81, radius: 0.034, corkRadius: 0.0125, netMeshDamping: 0.1, tapeRestitution: 0.25,
     tapeRestTime: 1.0, ceilingY: 12, flipTime: 0.06,
+    tapeRestSpeed: 0.8, tapePushSpeed: 1.0, selfBodyGrace: 0.1, deadSpeedMul: 0.1,
   },
   swing: {
     powerDuration: 0.24, softDuration: 0.18, idealPhase: 0.5, activeStart: 0.15, activeEnd: 0.9, chargeTime: 0.35,

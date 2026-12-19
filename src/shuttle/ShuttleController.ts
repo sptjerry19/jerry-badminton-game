@@ -10,8 +10,6 @@ export interface BodyCapsule { owner: Side; a0: THREE.Vector3; a1: THREE.Vector3
 
 type Hit = SweepHit & { kind: 'floor' | 'net' | 'body'; part?: 'mesh' | 'tape' | 'post'; body?: BodyCapsule };
 
-const SELF_BODY_GRACE = 0.1;      // s after launch during which the hitter's own body is ignored
-const REST_SPEED = 0.8;           // m/s: slower than this on the tape counts as resting
 const UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
 
@@ -27,13 +25,14 @@ export class ShuttleController {
   private flipT = Infinity;
   private sinceLaunch = Infinity;
   private restTimer = 0;
+  private tapeContact = false;  // already reported touching the tape
   private falling = false;     // dead shuttle (hit a body): keeps dropping to the floor, no more events
 
   constructor(private events: GameEvents) {}
 
   launch(pos: THREE.Vector3, vel: THREE.Vector3, hitter: Side): void {
     this.state.pos.copy(pos); this.prevPos.copy(pos); this.state.vel.copy(vel);
-    this.lastHitter = hitter; this.inPlay = true; this.held = false; this.falling = false;
+    this.lastHitter = hitter; this.inPlay = true; this.held = false; this.falling = false; this.tapeContact = false;
     this.restTimer = 0; this.sinceLaunch = 0;
     this.flipFrom.copy(this.orientation); this.flipT = 0;
     this.aimTarget();
@@ -41,7 +40,7 @@ export class ShuttleController {
 
   hold(pos: THREE.Vector3): void {
     this.state.pos.copy(pos); this.prevPos.copy(pos); this.state.vel.set(0, 0, 0);
-    this.held = true; this.inPlay = false; this.falling = false; this.restTimer = 0;
+    this.held = true; this.inPlay = false; this.falling = false; this.restTimer = 0; this.lastHitter = null; this.tapeContact = false;
   }
 
   release(vel: THREE.Vector3): void {
@@ -72,7 +71,7 @@ export class ShuttleController {
     if (!this.inPlay && !this.falling) return;
     const p = config.shuttle, s = this.state;
     this.updateOrientation(dt);
-    if (this.inPlay && this.tapeRest(dt)) return;
+    if (this.inPlay) this.tapeRest(dt);
     const n = Math.min(16, Math.max(1, Math.ceil((s.vel.length() * dt) / p.radius)));
     const h = dt / n;
     for (let k = 0; k < n && (this.inPlay || this.falling); k++) {
@@ -102,7 +101,7 @@ export class ShuttleController {
     const net = sweptShuttleNet(p0, p1, p.radius);
     if (net) take(net, 'net', { part: net.part });
     for (const b of bodies) {
-      if (b.owner === this.lastHitter && this.sinceLaunch < SELF_BODY_GRACE) continue;
+      if (b.owner === this.lastHitter && this.sinceLaunch < p.selfBodyGrace) continue;
       _a.lerpVectors(b.a0, b.a1, f0); _b.lerpVectors(b.a0, b.a1, f1);
       _c.lerpVectors(b.b0, b.b1, f0); _d.lerpVectors(b.b0, b.b1, f1);
       take(sweptSphereCapsule(p0, p1, p.radius, _a, _b, _c, _d, b.r), 'body', { body: b });
@@ -121,44 +120,51 @@ export class ShuttleController {
     }
     if (hit.kind === 'body') {
       this.events.emit('shuttleBody', { pos: s.pos.clone(), owner: hit.body!.owner });
-      s.vel.multiplyScalar(0.1);
+      s.vel.multiplyScalar(p.deadSpeedMul);
       this.inPlay = false; this.falling = true;
       return;
     }
     const speed = s.vel.length();
     const n = hit.normal;
     if (hit.part === 'mesh') {
+      // absorbed: the normal component is killed, the rest is damped; the shuttle drops at the foot of the net
+      const vn = s.vel.dot(n);
+      if (vn < 0) s.vel.addScaledVector(n, -vn);
       s.vel.multiplyScalar(p.netMeshDamping);
-      if (s.vel.dot(n) < 0) s.vel.addScaledVector(n, -2 * s.vel.dot(n));   // stays on the side it came from
     } else {
       const vn = s.vel.dot(n);
-      if (vn < 0) s.vel.addScaledVector(n, -2 * vn);
-      s.vel.multiplyScalar(p.tapeRestitution);
-      if (hit.part === 'tape') s.vel.y = Math.abs(s.vel.y);
+      if (hit.part === 'tape' && -vn < p.tapeRestSpeed) {
+        if (vn < 0) s.vel.addScaledVector(n, -vn);                          // gentle contact: slide along the tape
+      } else {
+        if (vn < 0) s.vel.addScaledVector(n, -2 * vn);
+        s.vel.multiplyScalar(p.tapeRestitution);
+        if (hit.part === 'tape') s.vel.y = Math.abs(s.vel.y);
+      }
     }
     s.pos.addScaledVector(n, 1e-4);
+    if (hit.part === 'tape') { if (this.tapeContact) return; this.tapeContact = true; }
     this.events.emit('shuttleNet', { pos: s.pos.clone(), part: hit.part!, speed });
   }
 
-  /** Slow shuttle sitting on the tape: freeze it, and after tapeRestTime push it off toward the last hitter's court. */
-  private tapeRest(dt: number): boolean {
+  /**
+   * Physics keeps running. Only a shuttle that STAYS in contact with the tape, slowly, for tapeRestTime is
+   * pushed off toward the last hitter's court.
+   */
+  private tapeRest(dt: number): void {
     const p = config.shuttle, s = this.state, tapeR = COURT.tapeHeight / 2;
     const R = tapeR + p.radius;
-    const yc = netTopY(s.pos.x) - tapeR;
-    const dy = s.pos.y - yc;
-    const onTape = Math.abs(s.pos.x) <= COURT.postX && dy >= 0 && Math.hypot(dy, s.pos.z) <= R + 0.006 && s.vel.length() < REST_SPEED;
-    if (!onTape) { this.restTimer = 0; return false; }
+    const dy = s.pos.y - (netTopY(s.pos.x) - tapeR);
+    const near = Math.abs(s.pos.x) <= COURT.postX && dy >= 0 && Math.hypot(dy, s.pos.z) <= R + 0.006;
+    if (!near) { this.restTimer = 0; this.tapeContact = false; return; }
+    if (s.vel.length() >= p.tapeRestSpeed) { this.restTimer = 0; return; }
     this.restTimer += dt;
-    s.vel.set(0, 0, 0);
-    if (this.restTimer >= p.tapeRestTime) {
-      const side = this.lastHitter ?? (s.pos.z >= 0 ? 'near' : 'far');
-      const sign = side === 'near' ? 1 : -1;
-      s.pos.z = sign * Math.max(Math.abs(s.pos.z), Math.sqrt(Math.max(0, R * R - dy * dy)) + 0.004);
-      s.vel.set(0, 0, sign * 1.0);
-      this.restTimer = 0;
-      this.events.emit('shuttleNet', { pos: s.pos.clone(), part: 'tape', speed: 0 });
-    }
-    return this.restTimer > 0;
+    if (this.restTimer < p.tapeRestTime) return;
+    const side = this.lastHitter ?? (s.pos.z >= 0 ? 'near' : 'far');
+    const sign = side === 'near' ? 1 : -1;
+    s.pos.z = sign * Math.max(Math.abs(s.pos.z), Math.sqrt(Math.max(0, R * R - dy * dy)) + 0.004);
+    s.vel.set(0, 0, sign * p.tapePushSpeed);
+    this.restTimer = 0;
+    this.events.emit('shuttleNet', { pos: s.pos.clone(), part: 'tape', speed: 0 });
   }
 
   private checkBounds(): boolean {

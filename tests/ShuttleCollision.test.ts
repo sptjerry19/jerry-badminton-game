@@ -29,6 +29,10 @@ describe('sweptShuttleNet', () => {
     const h = sweptShuttleNet(V(0, 1.2, -0.3), V(0, 1.2, 0.13), r)!;
     expect(h.part).toBe('mesh'); expect(h.normal.z).toBeLessThan(-0.9);
   });
+  it('starting inside the r band and moving toward the plane still hits (no tunnelling)', () => {
+    const h = sweptShuttleNet(V(0, 1.2, 0.02), V(0, 1.2, -0.4), r)!;
+    expect(h.part).toBe('mesh'); expect(h.t).toBe(0); expect(h.normal.z).toBeGreaterThan(0.9);
+  });
   it('a fast diagonal smash cannot tunnel: 0.43 m per step still hits', () => {
     expect(sweptShuttleNet(V(0.5, 1.3, 0.2), V(0.6, 1.1, -0.22), r)).not.toBeNull();
   });

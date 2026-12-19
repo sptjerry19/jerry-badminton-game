@@ -35,7 +35,7 @@ export class ShuttleView {
     const k = SKIRT_DIAMETER / Math.max(size.x, size.z);
     scene.scale.setScalar(k);
     const c = box.getCenter(new THREE.Vector3());
-    scene.position.set(-c.x * k, -(box.min.y + 0.0125 / k) * k, -c.z * k); // cork tip centre ≈ origin (position = cork centre)
+    scene.position.set(-c.x * k, -(box.min.y + config.shuttle.corkRadius / k) * k, -c.z * k); // cork tip centre ≈ origin (position = cork centre)
     scene.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
         const m = o as THREE.Mesh;

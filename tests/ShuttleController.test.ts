@@ -46,10 +46,41 @@ describe('ShuttleController', () => {
       expect(Math.sign(l.d.pos.z)).toBe(side === 'near' ? 1 : -1);
     }
   });
+  it('smash and drive into the mesh drop at the foot of the net on the hitter side', () => {
+    for (const speed of [52, 30]) {
+      const { c, log, run } = setup();
+      c.launch(V(0, 1.2, 1.0), V(0, 0, -speed), 'near');
+      run(3);
+      expect(log.some((e) => e.t === 'shuttleNet' && e.d.part === 'mesh')).toBe(true);
+      const l = log.find((e) => e.t === 'shuttleLanded')!;
+      expect(l.d.pos.z).toBeGreaterThan(0); expect(Math.abs(l.d.pos.z)).toBeLessThanOrEqual(0.3);
+    }
+  });
+  it('a slow forward trickle over the tape is not frozen and can carry over to the far side', () => {
+    for (const vz of [-1.5, -2, -3]) {
+      const { c, log, run } = setup();
+      c.launch(V(0, 1.57, 0.12), V(0, 0, vz), 'near');
+      run(0.9);
+      const l = log.find((e) => e.t === 'shuttleLanded');
+      expect(l, `vz=${vz}`).toBeDefined();
+      if (vz <= -2) expect(l!.d.pos.z, `vz=${vz}`).toBeLessThan(0);   // faster cords carry over; slower may fall either way
+    }
+  });
+  it('rest on the tape emits shuttleNet when pushed off', () => {
+    const { c, log, run } = setup();
+    c.launch(V(0, 1.5615, 0), V(0, 0, 0), 'far');
+    run(3);
+    expect(log.some((e) => e.t === 'shuttleNet' && e.d.part === 'tape')).toBe(true);
+  });
+  it('hold() clears the previous hitter', () => {
+    const { c } = setup();
+    c.launch(V(0, 2, 3), V(0, 0, -5), 'near'); c.hold(V(0, 1, 5));
+    expect(c.lastHitter).toBeNull();
+  });
   it('body capsule contact emits shuttleBody with the owner and ends play', () => {
     const { c, log, run } = setup();
-    const body: BodyCapsule = { owner: 'far', a0: V(0, 0.3, -3), a1: V(0, 0.3, -3), b0: V(0, 1.2, -3), b1: V(0, 1.2, -3), r: 0.25 };
-    c.launch(V(0, 1.0, 0), V(0, 0, -20), 'near');
+    const body: BodyCapsule = { owner: 'far', a0: V(0, 0.3, -3), a1: V(0, 0.3, -3), b0: V(0, 2.4, -3), b1: V(0, 2.4, -3), r: 0.25 };
+    c.launch(V(0, 2.0, 0.5), V(0, 0, -20), 'near');
     run(1, [body]);
     expect(log.find((e) => e.t === 'shuttleBody')!.d.owner).toBe('far');
     expect(c.inPlay).toBe(false);
