@@ -1,0 +1,60 @@
+import * as THREE from 'three';
+import { config } from '../game/GameConfig';
+import type { Side } from '../game/types';
+import { inSingles } from '../court/CourtGeometry';
+import { other } from '../game/types';
+
+/**
+ * Floor aim point of a camera ray. The ray's floor hit is used when it lies within aimMaxDist (planar);
+ * otherwise the point aimMaxDist ahead along the ray's yaw. A point on the player's own half, or closer
+ * than aimNetMargin to the net, is moved to z = ∓aimNetMargin (x kept). Always finite.
+ */
+export function computeAimPoint(camPos: THREE.Vector3, camDir: THREE.Vector3, side: Side, out: THREE.Vector3): THREE.Vector3 {
+  const c = config.camera;
+  const hLen = Math.hypot(camDir.x, camDir.z);
+  let hx = 0, hz = -1; // fallback yaw 0 when looking straight up/down
+  if (hLen > 1e-6) { hx = camDir.x / hLen; hz = camDir.z / hLen; }
+  let x: number, z: number;
+  let hit = false;
+  if (camDir.y < -1e-6) {
+    const t = -camPos.y / camDir.y; // ray parameter at y = 0
+    const planar = t * hLen;
+    if (t >= 0 && planar <= c.aimMaxDist) { x = camPos.x + camDir.x * t; z = camPos.z + camDir.z * t; hit = true; }
+  }
+  if (!hit) { x = camPos.x + hx * c.aimMaxDist; z = camPos.z + hz * c.aimMaxDist; }
+  x = x!; z = z!;
+  if (!Number.isFinite(x)) x = 0;
+  const m = c.aimNetMargin;
+  if (side === 'near') { if (!Number.isFinite(z) || z > -m) z = -m; }
+  else if (!Number.isFinite(z) || z < m) z = m;
+  return out.set(x, 0, z);
+}
+
+/** Is the aim point inside the opponent's singles court (ring green) or not (red)? */
+export function aimIsValid(point: THREE.Vector3, side: Side): boolean {
+  return inSingles(point.x, point.z, other(side));
+}
+
+const GREEN = 0x3ddc84, RED = 0xff4d4d;
+
+/** Flat ring on the floor marking where the shot will land. */
+export class AimRing {
+  readonly root = new THREE.Group();
+  private ring: THREE.Mesh;
+  private dot: THREE.Mesh;
+  private mat = new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+
+  constructor(scene: THREE.Scene) {
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.44, 40), this.mat);
+    this.dot = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), this.mat);
+    for (const m of [this.ring, this.dot]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.03; m.renderOrder = 5; this.root.add(m); }
+    scene.add(this.root);
+  }
+
+  update(point: THREE.Vector3, valid: boolean): void {
+    this.root.position.set(point.x, 0, point.z);
+    this.mat.color.setHex(valid ? GREEN : RED);
+  }
+
+  setVisible(v: boolean): void { this.root.visible = v; }
+}
