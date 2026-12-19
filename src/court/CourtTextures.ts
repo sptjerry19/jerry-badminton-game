@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COURT } from './CourtGeometry';
+import { COURT, shortServiceLineSpan } from './CourtGeometry';
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -50,8 +50,8 @@ export function courtMatTexture(w: number, l: number, ppm = 100): THREE.CanvasTe
     R(-D, -D + lw, -L, L); R(D - lw, D, -L, L);                  // doubles sidelines
     R(-S, -S + lw, -L, L); R(S - lw, S, -L, L);                  // singles sidelines
     for (const s of [-1, 1]) {
-      const z = s * COURT.shortService;
-      R(-D, D, s > 0 ? z - lw : z, s > 0 ? z : z + lw);          // short service lines
+      const [z0, z1] = shortServiceLineSpan(s as 1 | -1);
+      R(-D, D, z0, z1);                                          // short service lines (inside the box)
       const zl = s * COURT.doublesLongService;
       R(-D, D, s > 0 ? zl - lw : zl, s > 0 ? zl : zl + lw);      // doubles long service lines
       R(-lw / 2, lw / 2, s > 0 ? COURT.shortService : -L, s > 0 ? L : -COURT.shortService); // centre line

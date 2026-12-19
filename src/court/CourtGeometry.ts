@@ -46,3 +46,9 @@ export function inBox(x: number, z: number, box: Box, margin = 0): boolean {
   return x >= box.minX - margin && x <= box.maxX + margin
     && z >= box.minZ - margin && z <= box.maxZ + margin;
 }
+
+/** z-extent [min,max] of the painted short service line on side `sign` (+1 near, -1 far). The line lies inside the service box. */
+export function shortServiceLineSpan(sign: 1 | -1): [number, number] {
+  const a = COURT.shortService, b = COURT.shortService + COURT.lineWidth;
+  return sign > 0 ? [a, b] : [-b, -a];
+}

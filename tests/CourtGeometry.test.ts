@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COURT, HALL, inBox, inSingles, netTopY, serviceBox } from '../src/court/CourtGeometry';
+import { COURT, HALL, inBox, inSingles, netTopY, serviceBox, shortServiceLineSpan } from '../src/court/CourtGeometry';
 
 describe('CourtGeometry', () => {
   it('constants follow BWF', () => {
@@ -30,5 +30,16 @@ describe('CourtGeometry', () => {
     expect(inBox(1, 3, b)).toBe(true);
     expect(inBox(1, 1.9, b)).toBe(false);
     expect(inBox(1, 1.9, b, 0.1)).toBe(true);
+  });
+  it('short service line is painted inside the service box (line belongs to the box)', () => {
+    const near = serviceBox('near', 'left'), far = serviceBox('far', 'left');
+    const [n0, n1] = shortServiceLineSpan(1), [f0, f1] = shortServiceLineSpan(-1);
+    expect(n0).toBeCloseTo(near.minZ, 9);
+    expect(n1 - n0).toBeCloseTo(COURT.lineWidth, 9);
+    expect(f1).toBeCloseTo(far.maxZ, 9);
+    expect(f1 - f0).toBeCloseTo(COURT.lineWidth, 9);
+    // a shuttle on the visible line counts as in
+    expect(inBox(1, (n0 + n1) / 2, serviceBox('near', 'right'))).toBe(true);
+    expect(inBox(1, (f0 + f1) / 2, serviceBox('far', 'left'))).toBe(true);
   });
 });
