@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { config } from './game/GameConfig';
 import { GameLoop } from './game/GameLoop';
 import { InputManager } from './core/InputManager';
+import { buildEnvironment } from './court/Environment';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -14,21 +15,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ec8e6);
 const camera = new THREE.PerspectiveCamera(config.camera.fov, 1, 0.1, 200);
-camera.position.set(0, 2.6, 8);
-camera.lookAt(0, 0.8, 0);
+camera.position.set(0, 1.6, 9.5);
+camera.lookAt(0, 1.2, 0);
 
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(20, 20),
-  new THREE.MeshStandardMaterial({ color: 0x3f8f5a }),
-);
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.1));
-const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.position.set(4, 10, 6);
-sun.castShadow = true;
-scene.add(sun);
+buildEnvironment(scene);
 
 const input = new InputManager(canvas);
 const overlay = document.getElementById('start-overlay') as HTMLElement;
