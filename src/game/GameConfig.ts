@@ -31,7 +31,7 @@ export const config = {
     netShotOverNet: 0.2, netShotMaxDist: 2.6, blockApex: 1.9, blockMaxDist: 4.0, driveSpeed: 24, halfSmashSpeed: 30,
     jumpSmashSpeed: 52, halfSmashMinDeg: -15, halfSmashMaxDeg: 8, jumpSmashMinDeg: -45, jumpSmashMaxDeg: -3,
     scatterPerfect: 0.15, scatterGood: 0.6, scatterPoor: 1.6, biasSide: 0.5, biasDepth: 0.4, biasApex: 0.25,
-    serveLongApex: 6.0, serveShortOverNet: 0.25,
+    serveLongApex: 6.0, maxLaunchSpeed: 70, serveShortOverNet: 0.25,
   },
   serve: { tossHandY: 0.85, tossApexY: 1.3, idealContactY: 0.9, botDelayMin: 1.2, botDelayMax: 2.0 },
   match: {

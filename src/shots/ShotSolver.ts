@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { config } from '../game/GameConfig';
 import { integrateShuttle, type ShuttleCfg, type ShuttleState } from '../shuttle/ShuttlePhysics';
 
 const _sim: ShuttleState = { pos: new THREE.Vector3(), vel: new THREE.Vector3() };
@@ -29,7 +30,9 @@ function simulateRange(from: THREE.Vector3, v: THREE.Vector3, y: number, p: Shut
  * Starts from the drag-free parabola, then a secant search on a horizontal-speed multiplier
  * hits the target while the vertical speed is rescaled so the arc really peaks at apexY.
  */
-export function solveByApex(from: THREE.Vector3, to: THREE.Vector3, apexY: number, p: ShuttleCfg, out: THREE.Vector3): THREE.Vector3 {
+export function solveByApex(from: THREE.Vector3, to: THREE.Vector3, apexY: number, p: ShuttleCfg, out: THREE.Vector3,
+  info?: { clamped: boolean }): THREE.Vector3 {
+  if (info) info.clamped = false;
   const g = p.gravity, landY = Math.max(to.y, p.corkRadius);
   const wantApex = Math.max(apexY, from.y + 0.05, landY + 0.05);
   const vy0 = Math.sqrt(2 * g * (wantApex - from.y));
@@ -37,6 +40,8 @@ export function solveByApex(from: THREE.Vector3, to: THREE.Vector3, apexY: numbe
   const dx = to.x - from.x, dz = to.z - from.z, dist = Math.hypot(dx, dz);
   if (dist < 1e-4) return out.set(0, vy0, 0);
   const ux = dx / dist, uz = dz / dist, vx0 = dx / t0, vz0 = dz / t0;
+  // Absolute cap on horizontal launch speed keeps the search where the drag model is physical and monotonic.
+  const kMax = Math.max(1, config.shots.maxLaunchSpeed / Math.hypot(vx0, vz0));
   const v = new THREE.Vector3();
   let vy = vy0, k = 1;
 
@@ -44,12 +49,12 @@ export function solveByApex(from: THREE.Vector3, to: THREE.Vector3, apexY: numbe
     const err = (kk: number) => { v.set(vx0 * kk, vyNow, vz0 * kk); return simulateRange(from, v, landY, p, ux, uz) - dist; };
     let k0 = kStart, e0 = err(k0);
     if (Number.isNaN(e0)) return kStart;
-    let k1 = kStart * (1 + Math.min(0.5, Math.max(-0.5, -e0 / dist))), e1 = err(k1);
+    let k1 = Math.min(kMax, kStart * (1 + Math.min(0.5, Math.max(-0.5, -e0 / dist)))), e1 = err(k1);
     for (let i = 0; i < 10 && !Number.isNaN(e1) && Math.abs(e1) > 0.02; i++) {
       const denom = e1 - e0;
       if (Math.abs(denom) < 1e-9) break;
       const k2 = k1 - (e1 * (k1 - k0)) / denom;
-      k0 = k1; e0 = e1; k1 = Math.min(40, Math.max(0.3, k2)); e1 = err(k1);
+      k0 = k1; e0 = e1; k1 = Math.min(kMax, Math.max(0.3, k2)); e1 = err(k1);
     }
     return Number.isNaN(e1) ? kStart : k1;
   };
@@ -65,7 +70,12 @@ export function solveByApex(from: THREE.Vector3, to: THREE.Vector3, apexY: numbe
     vy *= f;
   }
   if (!solved) k = solveK(vy, k);
-  return out.set(vx0 * k, vy, vz0 * k);
+  out.set(vx0 * k, vy, vz0 * k);
+  if (info) {
+    const r = simulateRange(from, out, landY, p, ux, uz);
+    info.clamped = Number.isNaN(r) || Math.abs(r - dist) > 0.3;
+  }
+  return out;
 }
 
 /**

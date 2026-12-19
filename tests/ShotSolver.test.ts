@@ -52,6 +52,34 @@ describe('solveByApex long shots', () => {
   it('long diagonal lift keeps its apex', () => check(V(0, 0.3, 1.2), V(2.4, 0, -6.4), 5.5));
 });
 
+describe('solveByApex unreachable aims', () => {
+  const from = V(0, 2.5, 6.5);
+  for (const z of [-10, -16, -23.5]) {
+    it('aim z=' + z + ' stays physical, lands past the net in the aimed direction', () => {
+      const to = V(0, 0, z);
+      const info = { clamped: false };
+      const v = solveByApex(from, to, 6.0, p, new THREE.Vector3(), info);
+      const r = fly(from, v);
+      expect(Math.hypot(v.x, v.z)).toBeLessThanOrEqual(config.shots.maxLaunchSpeed + 1e-6);
+      expect(v.length()).toBeLessThanOrEqual(config.shots.maxLaunchSpeed + 12);
+      expect(r.land.pos.z).toBeLessThan(0);
+      expect(r.land.pos.z).toBeGreaterThan(z - 0.5);
+      expect(Math.abs(r.land.pos.x)).toBeLessThan(0.05);
+      if (z < -12) expect(info.clamped).toBe(true);
+    });
+  }
+  it('info.clamped is false for a reachable clear', () => {
+    const info = { clamped: true };
+    solveByApex(from, V(0, 0, -6.4), 6.0, p, new THREE.Vector3(), info);
+    expect(info.clamped).toBe(false);
+  });
+  it('info.clamped is true for z=-23.5', () => {
+    const info = { clamped: false };
+    solveByApex(from, V(0, 0, -23.5), 6.0, p, new THREE.Vector3(), info);
+    expect(info.clamped).toBe(true);
+  });
+});
+
 describe('solveBySpeed', () => {
   it('jump smash lands near target, descends, clears the net', () => {
     const from = V(0, 2.7, 3), to = V(0, 0, -3.5);
