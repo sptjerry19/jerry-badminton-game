@@ -47,3 +47,5 @@ export const config = {
   fx: { hitStopPerfectSmash: 0.05, hitStopPerfect: 0.025, showLanding: true },
   character: { scale: 1.4, racketScale: 1.25 },
 };
+
+export type GameConfig = typeof config;

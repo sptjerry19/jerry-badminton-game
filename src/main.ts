@@ -4,6 +4,10 @@ import { config } from './game/GameConfig';
 import { GameLoop } from './game/GameLoop';
 import { InputManager } from './core/InputManager';
 import { buildEnvironment } from './court/Environment';
+import { GameEvents } from './game/GameEvents';
+import { ShuttleController } from './shuttle/ShuttleController';
+import { ShuttleView } from './shuttle/ShuttleView';
+import { installDevHooks } from './game/DevHooks';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -19,6 +23,13 @@ camera.position.set(0, 1.6, 9.5);
 camera.lookAt(0, 1.2, 0);
 
 buildEnvironment(scene);
+
+const events = new GameEvents();
+const shuttle = new ShuttleController(events);
+const shuttleView = new ShuttleView(shuttle);
+scene.add(shuttleView.root);
+const runtime = { forceRun: false };
+installDevHooks({ shuttle, events, runtime, camera });
 
 const input = new InputManager(canvas);
 const overlay = document.getElementById('start-overlay') as HTMLElement;
@@ -36,7 +47,7 @@ resize();
 const loop = new GameLoop({
   fixedDt: () => config.physics.fixedDt,
   maxFrameDt: () => config.physics.maxFrameDt,
-  step: () => { input.state.sampleFrame(0, 0); },
-  render: () => { renderer.render(scene, camera); },
+  step: (dt) => { input.state.sampleFrame(0, 0); shuttle.step(dt, []); events.flush(); },
+  render: (alpha) => { shuttleView.sync(alpha); renderer.render(scene, camera); },
 });
 loop.start();

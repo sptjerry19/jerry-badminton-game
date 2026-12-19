@@ -1,6 +1,19 @@
+import type * as THREE from 'three';
+import type { Grade, ShotType, Side } from './types';
+
+export type NetHitPart = 'mesh' | 'tape' | 'post';
+
 /** Bản đồ sự kiện; được mở rộng ở các task sau. */
 export interface GameEventMap {
-  tick: { n: number };
+  /** Chạm sàn lần đầu; sau đó inPlay = false. */
+  shuttleLanded: { pos: THREE.Vector3; lastHitter: Side | null };
+  shuttleNet: { pos: THREE.Vector3; part: NetHitPart; speed: number };
+  shuttleBody: { pos: THREE.Vector3; owner: Side };
+  shuttleOutOfHall: { pos: THREE.Vector3 };
+  /** Phát ở Task 9. */
+  shuttleHit: { owner: Side; pos: THREE.Vector3; speed: number; shot: ShotType; grade: Grade; errorMs: number };
+  /** Phát ở Task 9. */
+  swingMissed: { owner: Side };
 }
 
 type Listener<K extends keyof GameEventMap> = (e: GameEventMap[K]) => void;
