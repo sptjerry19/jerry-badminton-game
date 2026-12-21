@@ -1,0 +1,25 @@
+{
+  "revision": 1,
+  "source": "procedural roster heads on approved athlete rig; legacy Mai consulted only for silhouette",
+  "bodySourceSha256": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482",
+  "variants": {
+    "mai": {
+      "file": "mai.glb",
+      "bytes": 843976,
+      "sha256": "88534bbf3e61f64b05bc91c048d65da6eb24f785f687775c4ecbc09cef726d66",
+      "hair": "pony"
+    },
+    "jerry": {
+      "file": "jerry.glb",
+      "bytes": 820956,
+      "sha256": "bd14fd10c3bd2f6944e678b1129b147efdd9a585a287992e33b024909032d823",
+      "hair": "wave"
+    },
+    "bona": {
+      "file": "bona.glb",
+      "bytes": 846420,
+      "sha256": "5c88b6a6f6209239eb48d1a1c7350b7755cbd60075aba02c21e69c7b9608bfd0",
+      "hair": "bob"
+    }
+  }
+}
