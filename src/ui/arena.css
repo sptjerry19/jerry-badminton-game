@@ -135,13 +135,14 @@
 
 /* The live preview is one scene behind all lobby controls. Fallback artwork remains unchanged. */
 .jb-home .jb-preview-controls{display:none}
-.jb-home.jb-preview-live .jb-hero:has(canvas:not([hidden])){inset:0;width:100%;height:100%;transform:none;z-index:0}
+/* It fills the whole screen, notch area included; only the controls keep to the capped, safe card. */
+.jb-home.jb-preview-live .jb-hero:has(canvas:not([hidden])){position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:0}
 .jb-home.jb-preview-live .jb-hero:before{display:none}
 .jb-home.jb-preview-live :is(.jb-dock,.jb-switch,.jb-social,.jb-match,.jb-header){z-index:2}
 .jb-home.jb-preview-live .jb-preview-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.28em;position:absolute;z-index:3;left:44.6%;bottom:10%;transform:translateX(-50%);font-size:.56em;max-width:47%;color:white}
 .jb-preview-controls span{flex-basis:100%;text-align:center;text-shadow:0 2px 4px #021a39}
 .jb-home .jb-preview-controls button{padding:.35em .6em;white-space:nowrap}
-@media(orientation:portrait){.jb-home.jb-preview-live .jb-preview-controls{left:69%;bottom:54%;max-width:50%;font-size:.52em}.jb-home.jb-preview-live .jb-hero:has(canvas:not([hidden])){height:53%}}
+@media(orientation:portrait){.jb-home.jb-preview-live .jb-preview-controls{left:50%;bottom:14%;max-width:88%;font-size:.6em}.jb-home.jb-preview-live .jb-switch{left:50%;bottom:9%}}
 /* Compact lobby shortcuts: shared artwork, icon-only beside settings. */
 .jb-home .jb-header .jb-header-icon{width:2.4em;min-width:2.4em;padding:.12em;aspect-ratio:1;gap:0}
 .jb-home .jb-header-icon .jb-sprite{height:90%;width:auto;aspect-ratio:1}

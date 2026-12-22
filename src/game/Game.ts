@@ -768,7 +768,6 @@ export class Game {
   this.prediction.update(live?this.landing:null,receiveRadius);
   if(live)this.indicator.update(this.shuttleRender,this.camera);else this.indicator.hide();
   const swing=a?.swing.state, charging=a?.swing.chargeButton, buffered=a?.swing.bufferedButton;
-  this.hud.aim(this.camera,a?.swing.hitbox.curr??controlled.pos,this.aimPoint,live&&!!charging&&this.aimValid);
   const canGuide=live&&Boolean(a?.swing.canAssistReceive(this.shuttle));
   const airSmash=Boolean(a?.swing.bufferedAirSmash||charging==='power'&&controlled.jump.jumped);
   const inReceiveZone=Boolean(receiveRadius&&this.landing&&Math.hypot(this.landing.x-controlled.pos.x,this.landing.z-controlled.pos.z)<=receiveRadius);

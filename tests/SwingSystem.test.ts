@@ -232,3 +232,15 @@ it('clears a queued keyboard smash when Kai leaves the receive circle',()=>{
  swing.update(dt,intent,shuttle,{inputBuffer:true,receiveAssist:true});
  expect(swing.bufferedKeyboardSmash).toBeNull();
 });
+it('a standing smash costs stamina and a tired one is softer, never refused',()=>{
+ const smash=(stamina:number)=>{
+  const {owner,shuttle,swing,intent}=fixture();owner.stamina.value=stamina;
+  shuttle.launch(new Vector3(0,2,2.3),new Vector3(),'far');
+  intent.powerPressed=true;intent.powerHeld=true;swing.update(.35,intent,shuttle,{});
+  intent.powerPressed=false;intent.powerHeld=false;intent.powerReleased=true;swing.update(.01,intent,shuttle,{});
+  expect(swing.shot).toBe('halfSmash');
+  return {left:owner.stamina.value,charge:swing.charge};
+ };
+ expect(smash(100)).toEqual({left:100-config.stamina.smash,charge:1});
+ expect(smash(5)).toEqual({left:5,charge:config.swing.airSmashTiredCharge});
+});

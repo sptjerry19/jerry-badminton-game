@@ -152,15 +152,15 @@ describe('PlayerController', () => {
     p.step(DT, Object.assign(emptyIntent(), { moveY: 1, sprint: true, lungePressed: true }));
     expect(p.lungeDive.state).toBe('none');
     expect(p.stamina.flashT).toBeGreaterThan(0);
-    expect(p.stamina.value).toBeGreaterThanOrEqual(20);
+    expect(p.stamina.value).toBeGreaterThan(19.5); // only one step of sprinting, no dive cost
   });
   it('holding Shift at 0 stamina stays at walk speed until stamina recovers to 10', () => {
     const p = new PlayerController('kai', 'near'); p.pos.set(-4, 0, 3); p.stamina.value = 0;
     let sprintedEarly = false, sprintedLater = false;
     for (let i = 0; i < 360; i++) {
       p.step(DT, Object.assign(emptyIntent(), { moveY: 1, sprint: true, facingYaw: -Math.PI / 2 }));
-      if (p.sprinting && i >= 5 && i < 40) sprintedEarly = true; // regen from 0 takes ~0.45 s to reach 10
-      if (p.sprinting && i >= 40) sprintedLater = true;
+      if (p.sprinting && i >= 5 && i < 140) sprintedEarly = true; // regen from 0 takes ~1.25 s to reach 10
+      if (p.sprinting && i >= 140) sprintedLater = true;
     }
     expect(sprintedEarly).toBe(false);
     expect(sprintedLater).toBe(true); // resumes once ≥ 10 stamina is back

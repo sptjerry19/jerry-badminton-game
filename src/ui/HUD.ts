@@ -1,6 +1,5 @@
 import type {Grade,Side} from '../game/types';
 import type {TrainingStats} from '../training/TrainingStats';
-import {Vector3,type Camera} from 'three';
 type Call='in'|'out'|'net'|'body'|'serveFault'|'outOfHall'|'wrongReceiver'|'doubleTouch';
 /** Format player timing for the HUD. */
 export function formatGrade(grade:Grade,ms:number):string{
@@ -32,9 +31,6 @@ export class HUD{
  private timer=0;
  private scoreKey='';
  private readonly prompts=document.createElement('aside');
- private readonly guide=document.createElement('div');
- private readonly start=new Vector3();
- private readonly end=new Vector3();
  readonly pause=document.createElement('button');
  private get touch(){return document.body.matches('.jb-touch,.touch-match');}
  constructor(parent:HTMLElement){
@@ -48,22 +44,8 @@ export class HUD{
   this.pause.className='jb-pause';this.pause.setAttribute('aria-label','Tạm dừng');this.pause.title='Tạm dừng (Esc)';clickAnyFinger(this.pause);
   this.prompts.className='jb-shortcuts';
   this.prompts.innerHTML='<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Q</kbd> Cứu cầu</span><span><kbd>Space</kbd> Nhảy</span><span><kbd>E</kbd> Đập</span><strong><svg><use href="/ui/controls.svg#mouse"/></svg> Đánh</strong>';
-  this.guide.className='jb-guide';this.guide.hidden=true;
-  this.guide.innerHTML='<svg width="100%" height="100%"><path stroke="white" fill="none" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round"/></svg><i></i>';
-  this.el.append(this.pause,this.prompts,this.guide);
+  this.el.append(this.pause,this.prompts);
   this.el.append(this.top,energy,this.center,this.toast,this.cue);parent.append(this.el);
- }
- /** A screen-space aim guide, independent of the actual shuttle simulation. */
- aim(camera:Camera,from:Vector3,target:Vector3,visible:boolean):void{
-  if(!visible){this.guide.hidden=true;return;}
-  const a=this.start.copy(from).project(camera),b=this.end.copy(target).project(camera);
-  this.guide.hidden=a.z>1||b.z>1||Math.abs(b.x)>1||Math.abs(b.y)>1;
-  if(this.guide.hidden)return;
-  const w=innerWidth/2,h=innerHeight/2;
-  const x=(1+a.x)*w,y=(1-a.y)*h,u=(1+b.x)*w,v=(1-b.y)*h;
-  const marker=this.guide.querySelector('i')!;
-  marker.style.left=u+'px';marker.style.top=v+'px';
-  this.guide.querySelector('path')!.setAttribute('d','M'+x+' '+y+'Q'+(x+u)/2+' '+(Math.min(y,v)-h*.35)+' '+u+' '+v);
  }
  /** Update the current display and advance the notification timer. */
  update(s:HUDState,dt=0):void{

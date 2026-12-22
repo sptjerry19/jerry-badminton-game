@@ -266,6 +266,8 @@ export class SwingSystem {
    if(this.airSmash)this.charge=Math.min(this.charge,cfg.airSmashTiredCharge);
    else this.shot='halfSmash';
   }
+  // A standing smash also costs stamina; a tired player still hits it, only softer.
+  if(this.shot==='halfSmash'&&!this.owner.stamina.spend(config.stamina.smash))this.charge=Math.min(this.charge,cfg.airSmashTiredCharge);
   this.reachBonus=this.owner.lungeDive.reachBonus();
   this.assist=null;this.fitPending=true;
   const right=this.hand==='fore'?1:-1;

@@ -5,6 +5,7 @@ import {COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
 import { CHARACTERS, ROSTER, rosterCharacterId, type RosterPicks } from '../player/CharacterCatalog';
 import type { CharacterId } from '../game/types';
 import {FittingViewer} from './FittingViewer';
+import {createFullscreenButton} from './Fullscreen';
 import {motionStyles} from '../player/MotionStyle';
 import {type Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
@@ -49,8 +50,9 @@ export class MainMenu extends MenuPanel{
  private readonly model=document.createElement('canvas');
  private viewer?:FittingViewer;
  private generation=0;
+ private readonly events=new AbortController();
  private modelled?:CharacterId;
- dispose(){this.generation++;this.viewer?.dispose();}
+ dispose(){this.events.abort();this.generation++;this.viewer?.dispose();}
  private async preview(near:CharacterId){
   const generation=++this.generation;
   const {equipped}=this.a.account();
@@ -146,6 +148,10 @@ export class MainMenu extends MenuPanel{
    </section>`;
   const find=(selector:string)=>this.content.querySelector<HTMLElement>(selector)!;
   find('.jb-settings-link').onclick=a.settings;
+  if(matchMedia('(pointer: coarse)').matches){
+   const full=createFullscreenButton(text=>{const p=document.createElement('p');p.textContent=text;this.open('Toàn màn hình',p);},this.events.signal);
+   full.classList.add('jb-header-icon');find('.jb-tools').append(full);
+  }
   find('.jb-profile').onclick=a.profiles;
   find('.jb-money').onclick=()=>a.wardrobe(true);
   find('.jb-friends').onclick=()=>this.openCommunity('friends');

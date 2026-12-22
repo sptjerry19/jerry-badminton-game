@@ -18,13 +18,12 @@ export interface TouchFrame {
 export interface TouchTuning {
   radius: number;
   deadZone: number;
-  sprintAt: number;
   lateralPerPixel: number;
   depthPerPixel: number;
   netMargin: number;
 }
 export const touchDefaults: Readonly<TouchTuning> = {
-  radius: 48, deadZone: 6, sprintAt: 34, lateralPerPixel: .017, depthPerPixel: .024, netMargin: .5,
+  radius: 48, deadZone: 6, lateralPerPixel: .017, depthPerPixel: .024, netMargin: .5,
 };
 interface Contact {
   role: TouchRole;
@@ -33,11 +32,16 @@ interface Contact {
   originX: number;
   originY: number;
   aiming?: boolean;
+  /** Target when the finger landed; a stroke drag shifts it from there. */
+  aimX: number;
+  aimZ: number;
   map?: TouchBounds;
 }
 /** The profile's aim sensitivity as a multiplier; mouse and touch share the slider. */
 const sensitivity = () => config.camera.sensitivity / .0022;
 const heldStroke = (role: TouchRole) => role === 'attack' || role === 'defend' || role === 'hit';
+/** Dragging these buttons moves the aim dot. */
+const aimsByDrag = (role: TouchRole) => role === 'hit' || role === 'smash';
 const exclusiveStroke = (role: TouchRole) => heldStroke(role) || role === 'drop' || role === 'smash' || role === 'serve';
 
 /** Pointer-independent touch state. An adapter owns DOM capture and chooses when to sample the fixed tick. */
@@ -90,13 +94,14 @@ export class TouchInput {
     if (!Number.isFinite(x) || !Number.isFinite(y) || this.phase === 'inactive' || this.contacts.has(id)) return false;
     if (role === 'serve' ? this.phase !== 'serve' : role !== 'move' && role !== 'aim' && this.phase !== 'rally') return false;
     for (const c of this.contacts.values()) {
-      if ((role === 'hit' && c.role === 'aim') || (role === 'aim' && c.role === 'hit')) return false;
+      // A look finger may stay down while another one strikes; the stroke then owns the aim.
+      if (role === 'aim' && aimsByDrag(c.role)) return false;
       if (c.role === role || (exclusiveStroke(role) && exclusiveStroke(c.role))) return false;
     }
     if (role === 'aim' && this.aimMode === 'map' &&
         (!bounds || !Number.isFinite(bounds.left + bounds.top + bounds.width + bounds.height) ||
         bounds.width <= 0 || bounds.height <= 0)) return false;
-    const c = { role, x, y, originX: x, originY: y, map: bounds };
+    const c = { role, x, y, originX: x, originY: y, aimX: this.aimX, aimZ: this.aimZ, map: bounds };
     this.contacts.set(id, c);
     if (role === 'aim' && this.aimMode === 'map') this.updateAim(c, x, y);
     if (heldStroke(role) || role === 'jump' || role === 'save') this.pressed.add(role);
@@ -107,17 +112,17 @@ export class TouchInput {
   pointerMove(id: number, x: number, y: number): void {
     const c = this.contacts.get(id);
     if (!c || !Number.isFinite(x) || !Number.isFinite(y)) return;
-    if (c.role === 'aim') this.updateAim(c, x, y);
-    if (c.role === 'hit') {
-      // A tap keeps the last target. A thumb drag covers the full opposing half
-      // without requiring the finger to travel across the screen.
+    if (c.role === 'aim' && ![...this.contacts.values()].some(o => aimsByDrag(o.role))) this.updateAim(c, x, y);
+    if (aimsByDrag(c.role)) {
+      // A tap keeps the last target. A short thumb drag shifts it, starting from where it is
+      // so neither the ring nor the camera jumps.
       const dx = x - c.originX, dy = y - c.originY;
       if (Math.hypot(dx, dy) > this.tuning.deadZone || c.aiming) {
         c.aiming = true;
         const sign = this.side === 'near' ? 1 : -1;
         const radius = (c.map ? clamp(c.map.height * .16, 44, 95) : 64) / sensitivity();
-        this.aimX = sign * clamp(dx / radius, -1, 1) * COURT.singlesHalfWidth;
-        const depth = Math.round((3.4 - 3.3 * dy / radius) * 10) / 10;
+        this.aimX = clamp(c.aimX + sign * dx / radius * COURT.singlesHalfWidth, -COURT.singlesHalfWidth, COURT.singlesHalfWidth);
+        const depth = Math.round((Math.abs(c.aimZ) - 3.3 * dy / radius) * 10) / 10;
         this.aimZ = -sign * clamp(depth, this.tuning.netMargin, COURT.halfLength);
         this.aimDirty = true;
       }
@@ -157,7 +162,7 @@ export class TouchInput {
 
   /** Return/consume exactly the same intent fields as desktop. Sample only once per physics tick. */
   sampleIntent(out: PlayerIntent = emptyIntent()): PlayerIntent {
-    let stickX = 0, stickY = 0, sprint = false, powerHeld = false, softHeld = false;
+    let stickX = 0, stickY = 0, powerHeld = false, softHeld = false;
     for (const c of this.contacts.values()) {
       if (c.role === 'attack' || c.role === 'hit') powerHeld = true;
       if (c.role === 'defend') softHeld = true;
@@ -167,7 +172,6 @@ export class TouchInput {
         const magnitude = clamp((distance - this.tuning.deadZone) / (this.tuning.radius - this.tuning.deadZone), 0, 1);
         stickX = dx / distance * magnitude;
         stickY = dy / distance * magnitude;
-        sprint = distance >= this.tuning.sprintAt;
       }
     }
     // Movement is relative to the court, not the swivelling camera. Convert the
@@ -178,7 +182,7 @@ export class TouchInput {
     const canceled = this.cancelActions;
     out.moveX = c * wx - s * wz;
     out.moveY = -s * wx - c * wz;
-    out.sprint = sprint;
+    out.sprint = false; // sprinting stays a keyboard action
     out.jumpPressed = this.pressed.has('jump');
     out.lungePressed = this.pressed.has('save');
     out.smashPressed = !canceled && this.pressed.has('smash');

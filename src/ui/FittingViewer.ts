@@ -204,7 +204,8 @@ export class FittingViewer{
   if(this.court){
    const {x,y,z}=this.parent.position;
    this.camera.position.set(x*.6,2.4+y*.25,z-4.2);
-   this.camera.lookAt(x*.6-.37,1.12+y*.35,z+.15);
+   // Upright phones centre the player below the menu; landscape leaves room beside it.
+   const upright=h>w;this.camera.lookAt(x*.6-(upright?0:.37),(upright?1.2:1.12)+y*.35,z+.15);
   }
   this.renderer.render(this.scene,this.camera);
  }

@@ -36,6 +36,45 @@ it('C02-01 · hủy ngón tích lực rồi nhấc muộn không đánh, joystic
   expect(strokes).toEqual([true, false, false]);
 });
 
+it('C01-01 · kéo hết cần vẫn đi bộ, không bật chạy nhanh', () => {
+  const touch = rally();
+  touch.pointerDown(1, 'move', 0, 0); touch.pointerMove(1, 90, 0);
+  const full = touch.sampleIntent();
+  expect(full.sprint).toBe(false);
+  expect(Math.hypot(full.moveX, full.moveY)).toBeCloseTo(1, 5);
+});
+
+it('C01-01 · kéo nút Đập dời chấm ngắm, thả ra mới đập', () => {
+  const touch = rally();
+  touch.pointerDown(1, 'smash', 300, 200); touch.pointerMove(1, 330, 180);
+  const held = touch.sampleIntent();
+  expect(held.smashPressed).toBe(false);
+  expect(held.aim.x).toBeGreaterThan(.5);
+  expect(held.aim.z).toBeLessThan(-3.2);
+  touch.pointerUp(1);
+  const hit = touch.sampleIntent();
+  expect(hit.smashPressed).toBe(true);
+  expect(hit.aim.x).toBeCloseTo(held.aim.x, 5);
+});
+
+it('C01-01 · vuốt màn hình xoay tâm ngắm, ngón khác vẫn đánh được và chấm ngắm không nhảy', () => {
+  const touch = rally();
+  touch.pointerDown(1, 'aim', 600, 200); touch.pointerMove(1, 700, 180);
+  const looked = { ...touch.target() };
+  expect(looked.x).toBeGreaterThan(1);
+  expect(looked.z).toBeLessThan(-3);
+  expect(touch.pointerDown(2, 'hit', 780, 330)).toBe(true);
+  touch.pointerMove(2, 787, 330);
+  expect(Math.abs(touch.target().x - looked.x)).toBeLessThan(.5);
+  const dragged = { ...touch.target() };
+  touch.pointerMove(1, 500, 300);
+  expect(touch.target()).toEqual(dragged);
+  touch.pointerUp(2);
+  expect(touch.sampleIntent().powerReleased).toBe(true);
+  touch.pointerMove(1, 490, 300);
+  expect(touch.target().x).toBeCloseTo(dragged.x - .17, 5);
+});
+
 it('C02-02 · ngắt giữa lúc giữ chạy và tích lực không để lại lệnh nào', () => {
   const touch = rally();
   touch.pointerDown(1, 'move', 0, 0); touch.pointerMove(1, 48, 0); touch.pointerDown(2, 'hit', 300, 200);

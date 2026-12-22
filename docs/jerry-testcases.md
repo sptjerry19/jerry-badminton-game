@@ -727,14 +727,14 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 ## C01 · Thử điều khiển cảm ứng sớm
 
 <a id="tc-C01-01"></a>
-### C01-01 · Ngưỡng chạy và ngắm đa điểm
+### C01-01 · Joystick chỉ đi bộ và ngắm đa điểm
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
-**Chuẩn bị** — Thiết bị cảm ứng, có bộ ghi PlayerIntent. Đọc ngưỡng chạy r của joystick, chọn độ lệch δ nhỏ để cả hai mẫu r ± δ nằm trong vùng kéo.
+**Chuẩn bị** — Thiết bị cảm ứng, có bộ ghi PlayerIntent. Trên cảm ứng không có chạy nhanh (chủ dự án quyết định 2026-12-23 sau khi thử điện thoại thật).
 
-1. Chạm ngón 1 ở joystick rồi kéo tới r − δ và r + δ. Dùng ngón 2 đổi hướng ngắm.
-   - **Cần đạt** — Mức đầu đi bộ, mức sau chạy, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.
+1. Chạm ngón 1 ở joystick rồi kéo nửa hành trình và kéo hết cỡ. Dùng ngón 2 đổi hướng ngắm.
+   - **Cần đạt** — Cả hai mức đều không phát lệnh chạy nhanh, kéo xa hơn đi nhanh hơn tới tốc độ đi bộ, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.
 2. Nhấc ngón 2, giữ ngón 1 thêm một giây rồi thả.
    - **Cần đạt** — Tiếp tục di chuyển khi chỉ thả ngắm. Sau khi thả joystick, vector về 0 và không còn lệnh chạy.
 
