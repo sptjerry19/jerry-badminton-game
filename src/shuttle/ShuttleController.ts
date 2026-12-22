@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { config } from '../game/GameConfig';
 import type { GameEvents } from '../game/GameEvents';
-import type { Side } from '../game/types';
+import type { SeatId, Side } from '../game/types';
 import { COURT, HALL, netTopY } from '../court/CourtGeometry';
 import { integrateShuttle, type ShuttleState } from './ShuttlePhysics';
 import { sweptShuttleNet, sweptSphereCapsule, sweptSpherePlaneY, type SweepHit } from './ShuttleCollision';
 
-export interface BodyCapsule { owner: Side; a0: THREE.Vector3; a1: THREE.Vector3; b0: THREE.Vector3; b1: THREE.Vector3; r: number }
+export interface BodyCapsule { owner: Side; seatId?: SeatId; a0: THREE.Vector3; a1: THREE.Vector3; b0: THREE.Vector3; b1: THREE.Vector3; r: number }
 
 type Hit = SweepHit & { kind: 'floor' | 'net' | 'body'; part?: 'mesh' | 'tape' | 'post'; body?: BodyCapsule };
 
@@ -17,6 +17,8 @@ export class ShuttleController {
   readonly state: ShuttleState = { pos: new THREE.Vector3(0, 1, 5), vel: new THREE.Vector3() };
   readonly prevPos = new THREE.Vector3(0, 1, 5);
   lastHitter: Side | null = null;
+  /** Which of the hitting pair played it; undefined in singles. */
+  lastHitterSeat?: SeatId;
   inPlay = false;
   held = false;
   readonly orientation = new THREE.Quaternion();
@@ -30,9 +32,9 @@ export class ShuttleController {
 
   constructor(private events: GameEvents) {}
 
-  launch(pos: THREE.Vector3, vel: THREE.Vector3, hitter: Side): void {
+  launch(pos: THREE.Vector3, vel: THREE.Vector3, hitter: Side, seatId?: SeatId): void {
     this.state.pos.copy(pos); this.prevPos.copy(pos); this.state.vel.copy(vel);
-    this.lastHitter = hitter; this.inPlay = true; this.held = false; this.falling = false; this.tapeContact = false;
+    this.lastHitter = hitter; this.lastHitterSeat = seatId; this.inPlay = true; this.held = false; this.falling = false; this.tapeContact = false;
     this.restTimer = 0; this.sinceLaunch = 0;
     this.flipFrom.copy(this.orientation); this.flipT = 0;
     this.aimTarget();
@@ -40,7 +42,7 @@ export class ShuttleController {
 
   hold(pos: THREE.Vector3): void {
     this.state.pos.copy(pos); this.prevPos.copy(pos); this.state.vel.set(0, 0, 0);
-    this.held = true; this.inPlay = false; this.falling = false; this.restTimer = 0; this.lastHitter = null; this.tapeContact = false;
+    this.held = true; this.inPlay = false; this.falling = false; this.restTimer = 0; this.lastHitter = null; this.lastHitterSeat = undefined; this.tapeContact = false;
   }
 
   release(vel: THREE.Vector3): void {
@@ -92,6 +94,20 @@ export class ShuttleController {
     }
   }
 
+  /** Fraction of the coming tick at which the shuttle first meets a body, the net or the floor; Infinity if clear. */
+  firstObstacle(dt: number, bodies: readonly BodyCapsule[]): number {
+    if (this.held || !this.inPlay) return Infinity;
+    const p = config.shuttle, s: ShuttleState = { pos: this.state.pos.clone(), vel: this.state.vel.clone() };
+    const n = Math.min(16, Math.max(1, Math.ceil((s.vel.length() * dt) / p.radius))), from = new THREE.Vector3();
+    for (let k = 0; k < n; k++) {
+      from.copy(s.pos);
+      integrateShuttle(s, p, dt / n);
+      const hit = this.earliest(from, s.pos, bodies, k / n, (k + 1) / n);
+      if (hit) return (k + hit.t) / n;
+    }
+    return Infinity;
+  }
+
   private earliest(p0: THREE.Vector3, p1: THREE.Vector3, bodies: readonly BodyCapsule[], f0: number, f1: number): Hit | null {
     const p = config.shuttle;
     let best: Hit | null = null;
@@ -101,7 +117,7 @@ export class ShuttleController {
     const net = sweptShuttleNet(p0, p1, p.radius);
     if (net) take(net, 'net', { part: net.part });
     for (const b of bodies) {
-      if (b.owner === this.lastHitter && this.sinceLaunch < p.selfBodyGrace) continue;
+      if (b.owner === this.lastHitter && b.seatId === this.lastHitterSeat && this.sinceLaunch < p.selfBodyGrace) continue;
       _a.lerpVectors(b.a0, b.a1, f0); _b.lerpVectors(b.a0, b.a1, f1);
       _c.lerpVectors(b.b0, b.b1, f0); _d.lerpVectors(b.b0, b.b1, f1);
       take(sweptSphereCapsule(p0, p1, p.radius, _a, _b, _c, _d, b.r), 'body', { body: b });
@@ -119,7 +135,7 @@ export class ShuttleController {
       return;
     }
     if (hit.kind === 'body') {
-      this.events.emit('shuttleBody', { pos: s.pos.clone(), owner: hit.body!.owner });
+      this.events.emit('shuttleBody', { pos: s.pos.clone(), owner: hit.body!.owner, ...(hit.body!.seatId && { seatId: hit.body!.seatId }) });
       s.vel.multiplyScalar(p.deadSpeedMul);
       this.inPlay = false; this.falling = true;
       return;

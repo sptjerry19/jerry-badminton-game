@@ -1,0 +1,125 @@
+{
+ "start": {
+  "state": {
+   "near": 0,
+   "far": 0
+  },
+  "seats": [
+   {
+    "id": "s1",
+    "side": "near",
+    "teamId": "A",
+    "characterId": "kai",
+    "displayName": "Kai",
+    "inputSource": "keyboard",
+    "pos": [
+     1.525,
+     0,
+     3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s2",
+    "side": "near",
+    "teamId": "A",
+    "characterId": "jerry",
+    "displayName": "Jerry",
+    "inputSource": "bot",
+    "pos": [
+     -1.525,
+     0,
+     3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s3",
+    "side": "far",
+    "teamId": "B",
+    "characterId": "mai",
+    "displayName": "Mai",
+    "inputSource": "bot",
+    "pos": [
+     -1.525,
+     0,
+     -3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s4",
+    "side": "far",
+    "teamId": "B",
+    "characterId": "bona",
+    "displayName": "Bona",
+    "inputSource": "bot",
+    "pos": [
+     1.525,
+     0,
+     -3.96
+    ],
+    "fastestSmashKmh": 0
+   }
+  ],
+  "server": "s1"
+ },
+ "result": {
+  "score": {
+   "near": 18,
+   "far": 21
+  },
+  "view": "result",
+  "seconds": 591,
+  "servers": [
+   "0-0:s1",
+   "1-0:s1",
+   "1-1:s4",
+   "2-1:s2",
+   "2-2:s3",
+   "3-2:s1",
+   "4-2:s1",
+   "4-3:s4",
+   "4-4:s4",
+   "5-4:s2",
+   "6-4:s2",
+   "6-5:s3",
+   "6-6:s3",
+   "6-7:s3",
+   "6-8:s3",
+   "6-9:s3",
+   "6-10:s3",
+   "7-10:s1",
+   "8-10:s1",
+   "9-10:s1",
+   "9-11:s4",
+   "9-12:s4",
+   "10-12:s2",
+   "10-13:s3",
+   "10-14:s3",
+   "10-15:s3",
+   "11-15:s1",
+   "11-16:s4",
+   "12-16:s2",
+   "12-17:s3",
+   "12-18:s3",
+   "12-19:s3",
+   "13-19:s1",
+   "14-19:s1",
+   "15-19:s1",
+   "16-19:s1",
+   "16-20:s4",
+   "17-20:s2",
+   "18-20:s2"
+  ]
+ },
+ "rematch": {
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "view": "play",
+  "seats": 4
+ },
+ "errors": []
+}

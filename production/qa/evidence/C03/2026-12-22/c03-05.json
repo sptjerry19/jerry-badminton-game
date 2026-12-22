@@ -1,0 +1,268 @@
+{
+ "chrome": "158.0.8127.107",
+ "checks": [
+  {
+   "label": "chuẩn bị: B khác A ở manifest và GLB",
+   "pass": true,
+   "observed": {
+    "A": "95640f01d6f5",
+    "B": "da0be2387423"
+   }
+  },
+  {
+   "label": "tải B bị đứt ở GLB: B không được cài",
+   "pass": true,
+   "observed": {
+    "waiting": false,
+    "log": [
+     "B ok /sw.js",
+     "B ok /assets/index-26bS1bbk.css",
+     "B ok /assets/index-BwPifVbs.js",
+     "B ok /courts/jerry-outdoor.webp",
+     "B ok /courts/professional-arena.webp",
+     "B ok /courts/training-center.webp",
+     "B ok /icons/icon-192.png",
+     "B ok /icons/icon-512.png",
+     "B ok /",
+     "B ok /manifest.webmanifest",
+     "B drop /models/athlete.glb",
+     "B ok /sw.js",
+     "B ok /models/athlete.glb",
+     "B ok /models/roster/bona.glb",
+     "B ok /models/roster/bona.webp",
+     "B ok /models/roster/jerry.glb",
+     "B ok /models/roster/jerry.webp",
+     "B ok /models/roster/kai.webp",
+     "B ok /models/roster/mai.glb",
+     "B ok /models/roster/mai.webp",
+     "B ok /models/roster/source-manifest.json",
+     "B ok /models/shuttle.glb",
+     "B ok /ui/controls.svg",
+     "B ok /ui/court.png",
+     "B ok /ui/items.png",
+     "B ok /ui/kai.png",
+     "B ok /sw.js",
+     "A ok /sw.js",
+     "A ok /assets/index-26bS1bbk.css",
+     "A ok /assets/index-BqnPgRI1.js",
+     "A ok /courts/jerry-outdoor.webp",
+     "A ok /courts/professional-arena.webp",
+     "A ok /courts/training-center.webp",
+     "A ok /icons/icon-192.png",
+     "A ok /icons/icon-512.png",
+     "A ok /",
+     "A ok /manifest.webmanifest",
+     "A ok /models/athlete.glb",
+     "A ok /models/roster/bona.glb",
+     "A ok /models/roster/bona.webp",
+     "A ok /models/roster/jerry.glb",
+     "A ok /models/roster/jerry.webp",
+     "A ok /models/roster/kai.webp",
+     "A ok /models/roster/mai.glb",
+     "A ok /models/roster/mai.webp",
+     "A ok /models/roster/source-manifest.json",
+     "A ok /models/shuttle.glb",
+     "A ok /ui/controls.svg",
+     "A ok /ui/court.png",
+     "A ok /ui/items.png",
+     "A ok /ui/kai.png"
+    ],
+    "caches": {
+     "jerry-badminton-95640f01d6f5": 23,
+     "jerry-badminton-da0be2387423": 9
+    }
+   }
+  },
+  {
+   "label": "B đứt giữa chừng: tài nguyên trang nhận vẫn là A",
+   "pass": true,
+   "observed": {
+    "/models/athlete.glb": "9HKzM3In+rDLSnasCKolErZ9HCiSgbZuvDEfWiPQxII=",
+    "/models/roster/bona.glb": "XIi2pvYgkjnrSNGhxzULd1XL1gB1q6AsIeace5YIv9A=",
+    "/manifest.webmanifest": "Dv73GsMqb/8bnyypguRaL+7vU6WJPRUH+rM09gM1QWY="
+   }
+  },
+  {
+   "label": "B đứt giữa chừng: vẫn trận đó, điểm không bị đặt lại, phím D vẫn chạy được",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "kai"
+    },
+    "score": {
+     "near": 1,
+     "far": 12
+    },
+    "flow": "serving",
+    "moved": 2.21
+   }
+  },
+  {
+   "label": "nạp nhân vật mới giữa chừng vẫn được, từ kho A",
+   "pass": true
+  },
+  {
+   "label": "B tải xong: đứng chờ, chưa thay A",
+   "pass": true,
+   "observed": {
+    "waiting": true,
+    "caches": {
+     "jerry-badminton-95640f01d6f5": 23,
+     "jerry-badminton-da0be2387423": 23
+    }
+   }
+  },
+  {
+   "label": "B đã chờ sẵn: tài nguyên trang nhận vẫn là A",
+   "pass": true,
+   "observed": {
+    "/models/athlete.glb": "9HKzM3In+rDLSnasCKolErZ9HCiSgbZuvDEfWiPQxII=",
+    "/models/roster/bona.glb": "XIi2pvYgkjnrSNGhxzULd1XL1gB1q6AsIeace5YIv9A=",
+    "/manifest.webmanifest": "Dv73GsMqb/8bnyypguRaL+7vU6WJPRUH+rM09gM1QWY="
+   }
+  },
+  {
+   "label": "B đã chờ sẵn: vẫn trận đó, điểm không bị đặt lại, phím D vẫn chạy được",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "kai"
+    },
+    "score": {
+     "near": 1,
+     "far": 13
+    },
+    "flow": "serving",
+    "moved": 1.29
+   }
+  },
+  {
+   "label": "mở thêm thẻ thứ hai: vẫn A vì thẻ đầu còn trận",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "main",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "sau khi đóng thẻ thứ hai: tài nguyên trang nhận vẫn là A",
+   "pass": true,
+   "observed": {
+    "/models/athlete.glb": "9HKzM3In+rDLSnasCKolErZ9HCiSgbZuvDEfWiPQxII=",
+    "/models/roster/bona.glb": "XIi2pvYgkjnrSNGhxzULd1XL1gB1q6AsIeace5YIv9A=",
+    "/manifest.webmanifest": "Dv73GsMqb/8bnyypguRaL+7vU6WJPRUH+rM09gM1QWY="
+   }
+  },
+  {
+   "label": "sau khi đóng thẻ thứ hai: vẫn trận đó, điểm không bị đặt lại, phím D vẫn chạy được",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "pause",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "kai"
+    },
+    "score": {
+     "near": 1,
+     "far": 13
+    },
+    "flow": "rally",
+    "moved": 1.79
+   }
+  },
+  {
+   "label": "trận cũ chơi tiếp tới hết",
+   "pass": true,
+   "observed": {
+    "more": {
+     "near": 1,
+     "far": 21
+    },
+    "view": "result"
+   }
+  },
+  {
+   "label": "mở lại sau trận, máy chủ đã tắt: cả 23 tệp đúng bản",
+   "pass": true,
+   "observed": {
+    "trang": "da0be2387423",
+    "caches": {
+     "jerry-badminton-da0be2387423": 23
+    }
+   }
+  },
+  {
+   "label": "chỉ còn kho của B",
+   "pass": true
+  },
+  {
+   "label": "hồ sơ và bộ đồ còn nguyên",
+   "pass": true,
+   "observed": [
+    "badminton.profile.99374f14-290c-4b96-b06f-bad31669733e",
+    "badminton.wardrobe.99374f14-290c-4b96-b06f-bad31669733e"
+   ]
+  },
+  {
+   "label": "bản B đọc được hồ sơ, kết quả trận và bộ đồ cũ",
+   "pass": true,
+   "observed": {
+    "name": "Khách thử",
+    "recent": 1,
+    "equipped": {
+     "racket": "racket-b",
+     "shoes": "shoes-b",
+     "pants": "pants-b",
+     "shirt": "shirt-c"
+    },
+    "repaired": []
+   }
+  },
+  {
+   "label": "bản kế tiếp tải xong và đứng chờ",
+   "pass": true,
+   "observed": {
+    "waiting": true
+   }
+  },
+  {
+   "label": "đóng Chrome rồi mở lại, mất mạng: cả 23 tệp đúng bản",
+   "pass": true,
+   "observed": {
+    "trang": "95640f01d6f5",
+    "caches": {
+     "jerry-badminton-95640f01d6f5": 23
+    }
+   }
+  },
+  {
+   "label": "dữ liệu vẫn nguyên sau lần cập nhật thứ hai",
+   "pass": true
+  }
+ ],
+ "pageErrors": []
+}

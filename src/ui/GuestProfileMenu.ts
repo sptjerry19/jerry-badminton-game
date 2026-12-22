@@ -1,5 +1,7 @@
 import {GuestProfileSession} from '../profile/GuestProfileSession';
 import {MenuPanel,menuButton} from './MainMenu';
+import {lessonLabel} from './AcademyPanel';
+import {LESSONS} from '../training/Lessons';
 import type {GuestProfile} from '../profile/GuestProfileStore';
 type Appearance=GuestProfile['appearance'];
 export type ProfileInventory=Readonly<Record<keyof Appearance,readonly {id:string;label:string}[]>>;
@@ -67,9 +69,7 @@ export class GuestProfileMenu extends MenuPanel{
   }
   this.status.textContent=current.warning==='corrupt'?'Hồ sơ này bị hỏng. Đang dùng giá trị mặc định.':
    current.warning||list.unavailable?'Không thể lưu lâu dài. Thay đổi chỉ dùng trong phiên này.':'';
-  const stars=profile.academy['1'];
-  this.academy.textContent='Bài 01: '+(stars===undefined?'Chưa hoàn thành':stars+' sao')+
-   ' · Bài 02: '+((stars??0)>=1?'Đã mở · chưa có bài chơi':'Đang khóa');
+  this.academy.textContent=LESSONS.map(l=>lessonLabel(l.id,profile.academy)).join(' | ');
   const lines=profile.recent.map(r=>r.for+'–'+r.against);
   this.history.replaceChildren(...(lines.length?lines:['Chưa có trận đã hoàn thành.']).map(line=>{
    const item=document.createElement('li');item.textContent=line;return item;

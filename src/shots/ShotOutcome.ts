@@ -158,7 +158,7 @@ export function computeOutcome(i: OutcomeInput): Outcome {
       // A standing chibi reaches only just above the tape. Keep a clean
       // half smash playable with the lowest clearing arc when necessary.
       // Jump smashes still rely on the actual height and angle of contact.
-      if(clearNet && (i.shot==='drive'||(half&&i.upstroke===false)))clearTape(i.from,target,net,vel);
+      if(clearNet && (i.shot==='drive'||half))clearTape(i.from,target,net,vel);
       return {vel,target,grade,q,errorMs,speed:vel.length()};
     }
   }

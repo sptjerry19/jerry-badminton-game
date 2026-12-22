@@ -1,0 +1,137 @@
+{
+ "browser": "158.0.8127.107",
+ "doubles": [
+  {
+   "input": "touch",
+   "gap": 0,
+   "path": "same-pair",
+   "afterConfirm": {
+    "view": "play",
+    "sessions": 1
+   },
+   "end": {
+    "view": "play",
+    "sessions": 1,
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "flow": "serving",
+    "serve": "holding",
+    "action": "none",
+    "stamina": 100,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "menus": []
+   },
+   "events": [
+    "serveReady"
+   ],
+   "shot": "double-touch-0-same-pair.png",
+   "errors": []
+  },
+  {
+   "input": "touch",
+   "gap": 0,
+   "path": "new-pair",
+   "afterConfirm": {
+    "view": "modelLoad",
+    "sessions": 0
+   },
+   "end": {
+    "view": "play",
+    "sessions": 1,
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "characters": [
+     "kai",
+     "jerry"
+    ],
+    "flow": "serving",
+    "serve": "holding",
+    "action": "none",
+    "stamina": 100,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "menus": []
+   },
+   "events": [
+    "serveReady"
+   ],
+   "shot": "double-touch-0-new-pair.png",
+   "errors": []
+  },
+  {
+   "input": "touch",
+   "gap": 120,
+   "path": "same-pair",
+   "afterConfirm": {
+    "view": "play",
+    "sessions": 1
+   },
+   "end": {
+    "view": "play",
+    "sessions": 1,
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "flow": "serving",
+    "serve": "holding",
+    "action": "none",
+    "stamina": 100,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "menus": []
+   },
+   "events": [
+    "serveReady"
+   ],
+   "shot": "double-touch-120-same-pair.png",
+   "errors": []
+  },
+  {
+   "input": "touch",
+   "gap": 120,
+   "path": "new-pair",
+   "afterConfirm": {
+    "view": "modelLoad",
+    "sessions": 0
+   },
+   "end": {
+    "view": "play",
+    "sessions": 1,
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "characters": [
+     "kai",
+     "jerry"
+    ],
+    "flow": "serving",
+    "serve": "holding",
+    "action": "none",
+    "stamina": 100,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "menus": []
+   },
+   "events": [
+    "serveReady"
+   ],
+   "shot": "double-touch-120-new-pair.png",
+   "errors": []
+  }
+ ]
+}

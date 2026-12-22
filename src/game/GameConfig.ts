@@ -1,11 +1,13 @@
 export type Difficulty = 'easy' | 'normal' | 'hard';
 export type TrainingMode = 'smash' | 'defense' | 'net' | 'serve' | 'free';
+export type GraphicsPreset = 'low' | 'medium' | 'high';
 
 /** Mọi thông số gameplay. Hệ thống đọc trực tiếp mỗi tick; lil-gui ghi thẳng vào đây. */
 export const config = {
   physics: { fixedDt: 1 / 120, maxFrameDt: 0.25 },
   camera: {
     fov: 72, sprintFovBoost: 5, distance: 3.4, minDistance: 2.2, maxDistance: 6, targetHeight: 1.15,
+    /** Doubles: a player this close to the line of sight fades to `fadeOpacity`. */ fadeRadius: 0.55, fadeOpacity: 0.28,
     minHeight: 0.35, sensitivity: 0.0022, invertY: false, pitchMin: -1.1, pitchMax: 1.3, aimMaxDist: 22, aimNetMargin: 0.5, aimHeightPitchStep: 0.10,
   },
   movement: {
@@ -50,9 +52,33 @@ export const config = {
     hard: { reaction: 0.065, speedMul: 1.0, timingSigmaMs: 22, scatterMul: 0.6 },
     baseZ: 3.0,
     rallyAssist: {baseTargetZ:3.6,minContactY:.33,maxContactY:1.65,maxPlanSeconds:2.5,windupMoveReserve:.10,arrivalSlack:.15,settledTimingSigmaMs:18,coarseReaction:.083,
-      targetLateralTrack:.35,targetDepthTrack:.25,targetLateralMax:.95,targetDepthWindow:.6},
+      targetLateralTrack:.35,targetDepthTrack:.25,targetLateralMax:.95,targetDepthWindow:.6,
+      // Bot Vừa: một cú dựng cầu, sau đó ép góc trống. Đo bằng scripts/measure-rallies.mjs (A02).
+      pressure:{afterStrokes:1,minLeadSeconds:.21,lateralMin:1.4,lateralMax:2.0,driveShare:.9,driveDepth:4.6,shortDepth:1.2}},
+    // Đội hình đôi (E03): mét tính từ lưới và từ giữa sân; rethink là giây giữa hai lần xét lại người đón.
+    doubles: {frontZ:1.9,backZ:4.7,netCallZ:1.2,sidesX:1.45,sidesZ:3.7,frontDepth:3.2,followX:.3,
+      clearance:1.4,switchMargin:.5,rethink:.05},
   },
-  training: { mode: 'smash' as TrainingMode, autoFeed: true, feedInterval: 3.0 },
+  training: { mode: 'smash' as TrainingMode, autoFeed: true, feedInterval: 3.0, assist: true },
+  /** Hồ sơ chọn preset và fps; fps chỉ giới hạn số khung vẽ, mô phỏng luôn chạy theo physics.fixedDt. */
+  graphics: {
+    preset: 'high' as GraphicsPreset, fps: 60 as 30 | 60,
+    presets: {
+      low: { pixelRatio: 1, shadows: false, spectators: false },
+      medium: { pixelRatio: 1.5, shadows: true, spectators: false },
+      high: { pixelRatio: 2, shadows: true, spectators: true },
+    } satisfies Record<GraphicsPreset, unknown>,
+  },
+  /** Bài 9–12 của Học viện (C06): sáu góc và bạn tập của bài chiến thuật. */
+  academy: {
+    routeSeconds: 6, cornerX: 2.0, cornerRadius: 0.5, centreRadius: 0.6,
+    /** Bot đứng cách lưới không quá mức này thì coi là đã bị kéo lên. */
+    frontDepth: 2.5,
+    /** Phần tốc độ còn lại của bot khi lùi, để sân sau còn trống. */
+    rivalRetreat: 0.1,
+    /** Cầu không bao giờ tới gần hơn mức này (ở dưới tầm với) thì báo ngoài tầm, không phải bỏ cầu. */
+    standingReach: 1.1, reachHeight: 2.6,
+  },
   fx: { hitStopPerfectSmash: 0.05, hitStopPerfect: 0.025, showLanding: true },
   character: { scale: 1.4, racketScale: 1.25 },
 };

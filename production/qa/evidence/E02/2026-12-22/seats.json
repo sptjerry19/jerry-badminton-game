@@ -1,0 +1,31 @@
+{
+ "seats": {
+  "seats": [],
+  "localControllerSeatId": null,
+  "viewerSeatId": null,
+  "scoreByTeam": null,
+  "serverTeam": null,
+  "responsible": null,
+  "shuttleLog": null,
+  "serverSeatId": null,
+  "lastHitterSeatId": null,
+  "archivedResult": null
+ },
+ "truoc": {
+  "server": "s1",
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "flow": "serving"
+ },
+ "sau": {
+  "server": "s4",
+  "score": {
+   "near": 0,
+   "far": 2
+  },
+  "flow": "pointEnd"
+ },
+ "errors": []
+}

@@ -139,7 +139,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Có báo cáo tái lập được, so với mốc 271 bài kiểm thử. Bản phát hành không lộ window.__dev.
   - **Ca chuẩn** — [A01-01](./jerry-testcases.md#tc-A01-01) · [A01-02](./jerry-testcases.md#tc-A01-02) · [A01-03](./jerry-testcases.md#tc-A01-03)
 
-- [ ] **A02 · Kiểm tra độ dài pha cầu** (1–4 ngày công · Cần A01)
+- [x] **A02 · Kiểm tra độ dài pha cầu** (1–4 ngày công · Cần A01)
   - Dùng DevHooks mô phỏng bot Vừa trong 180 giây, chia lô tối đa 10 giây. Thu sự kiện sau từng lô, đếm pha ít nhất 4 lần chạm tính cả giao. Nếu thiếu, phân loại di chuyển, chọn điểm đón, lệch nhịp và giao hỏng rồi chỉnh BotBrain hoặc BotPerception.
   - **Nghiệm thu** — Đạt ít nhất 15 pha dài trong lượt chuẩn. Lưu đầu vào, số liệu trước và sau, thử thêm hai lượt. Không tăng tầm vợt để đạt chỉ tiêu.
   - **Ca chuẩn** — [A02-01](./jerry-testcases.md#tc-A02-01) · [A02-02](./jerry-testcases.md#tc-A02-02) · [A02-03](./jerry-testcases.md#tc-A02-03)
@@ -159,7 +159,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Cùng đầu vào đã ghi chạy được cả trong trình duyệt và tiến trình không có DOM. So điểm, bên giao, loại cú, vị trí cầu trong sai số đã ghi suốt 10 pha.
   - **Ca chuẩn** — [A05-01](./jerry-testcases.md#tc-A05-01) · [A05-02](./jerry-testcases.md#tc-A05-02) · [A05-03](./jerry-testcases.md#tc-A05-03)
 
-- [ ] **A06 · Kiểm thử hồi quy V1** (2–3 ngày công · Cần A02, A03, A05)
+- [x] **A06 · Kiểm thử hồi quy V1** (2–3 ngày công · Cần A02, A03, A05)
   - Tự động hóa vào trận, ghi điểm, kết thúc, đấu lại, đổi bài tập. Lưu ảnh 6 dáng di chuyển và 4 nhóm cú đánh. Cập nhật brief và README về model, phím và phạm vi mới.
   - **Nghiệm thu** — Bộ cũ và mới đạt, đối chiếu kết quả trước/sau tách mô phỏng. Chơi tay từ menu tới kết quả ở cả ba mức khó.
   - **Ca chuẩn** — [A06-01](./jerry-testcases.md#tc-A06-01) · [A06-02](./jerry-testcases.md#tc-A06-02) · [A06-03](./jerry-testcases.md#tc-A06-03) · [A06-04](./jerry-testcases.md#tc-A06-04)
@@ -291,7 +291,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
 
 ### E · V1.4 · Đánh đôi 2vs2
 
-- [ ] **E01 · Luật đánh đôi** (3–5 ngày công · Cần A06)
+- [x] **E01 · Luật đánh đôi** (3–5 ngày công · Cần A06)
   - Mở rộng CourtGeometry, MatchRules, RallyReferee, ServeSystem. Lưu thứ tự 4 người, người giao/nhận hợp lệ, điểm chẵn lẻ, vị trí ban đầu và chuyển quyền giao. Tách biên giao khỏi biên pha cầu.
   - **Nghiệm thu** — Thử hai phía, chẵn/lẻ, giữ và đổi quyền, sai người đỡ, biên dọc rộng và biên giao sau ngắn. Chạy lại toàn bộ ca đánh đơn.
   - **Ca chuẩn** — [E01-01](./jerry-testcases.md#tc-E01-01) · [E01-02](./jerry-testcases.md#tc-E01-02) · [E01-03](./jerry-testcases.md#tc-E01-03) · [E01-04](./jerry-testcases.md#tc-E01-04) · [E01-05](./jerry-testcases.md#tc-E01-05) · [E01-06](./jerry-testcases.md#tc-E01-06)

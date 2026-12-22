@@ -1,0 +1,184 @@
+{
+ "browser": "158.0.8127.107",
+ "errors": [],
+ "layout": {
+  "rects": {
+   "jb-pause": [
+    747,
+    11,
+    795,
+    53
+   ],
+   "jb-score": [
+    298,
+    11,
+    546,
+    40
+   ],
+   "jb-energy": [
+    48,
+    344,
+    216,
+    369
+   ],
+   "move": [
+    47,
+    222,
+    160,
+    335
+   ],
+   "save": [
+    653,
+    234,
+    715,
+    296
+   ],
+   "jump": [
+    633,
+    304,
+    696,
+    367
+   ],
+   "smash": [
+    727,
+    203,
+    789,
+    265
+   ],
+   "hit": [
+    707,
+    277,
+    797,
+    367
+   ],
+   "Đập": [
+    151,
+    45,
+    195,
+    85
+   ],
+   "Phòng thủ": [
+    199,
+    45,
+    280,
+    85
+   ],
+   "Bỏ nhỏ": [
+    284,
+    45,
+    346,
+    85
+   ],
+   "Giao": [
+    350,
+    45,
+    398,
+    85
+   ],
+   "Tự do": [
+    402,
+    45,
+    457,
+    85
+   ],
+   "Bắn cầu": [
+    471,
+    45,
+    539,
+    85
+   ],
+   "Tự bắn: Bật": [
+    543,
+    45,
+    631,
+    85
+   ],
+   "Đặt lại": [
+    635,
+    45,
+    693,
+    85
+   ]
+  },
+  "outsideSafeArea": [],
+  "overlaps": []
+ },
+ "drills": [
+  "smash",
+  "defense",
+  "net",
+  "serve",
+  "free"
+ ],
+ "feeder": {
+  "off": 0,
+  "manual": 1,
+  "on": 2,
+  "misses": [
+   1,
+   0
+  ]
+ },
+ "cancel": {
+  "held": {
+   "strokes": 0,
+   "move": [
+    0.9285714285714286,
+    0
+   ],
+   "held": true
+  },
+  "canceled": {
+   "strokes": 0,
+   "move": [
+    0.9285714285714286,
+    0
+   ],
+   "held": false
+  },
+  "released": {
+   "strokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  },
+  "again": {
+   "strokes": 1,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  }
+ },
+ "secondFingerPause": true,
+ "rotateHint": true,
+ "interruptions": {
+  "portrait": {
+   "extraStrokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  },
+  "landscapeFlip": {
+   "extraStrokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  },
+  "blur": {
+   "extraStrokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  }
+ }
+}

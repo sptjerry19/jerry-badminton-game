@@ -6,6 +6,7 @@ import { stepMatchTick } from '../simulation/MatchTick';
 import { placeSinglesPlayer, registerSinglesHit, setupSinglesServe, singlesBotIntent } from '../simulation/SinglesLifecycle';
 import { emptyIntent, other, type PlayerIntent, type SeatId, type Side } from './types';
 import { MatchRoster } from './MatchRoster';
+import { FigureRoster } from './FigureRoster';
 import { installDevHooks, type DevRuntime } from './DevHooks';
 import { InputManager } from '../core/InputManager';
 import { createLocalRecordId } from '../core/localRecordId';
@@ -14,15 +15,20 @@ import { wrapAngle } from '../core/math';
 import { mulberry32 } from '../core/rng';
 import { AudioManager } from '../core/AudioManager';
 import { COURT_VISUALS, CourtScene, type CourtVisualId } from '../court/CourtRegistry';
-import { COURT } from '../court/CourtGeometry';
+import { COURT, inDoubles } from '../court/CourtGeometry';
 import { ShuttleController, type BodyCapsule } from '../shuttle/ShuttleController';
 import { predictLanding, simulateUntil } from '../shuttle/ShuttlePhysics';
 import { ShuttleView } from '../shuttle/ShuttleView';
-import { loadCharacterTemplate } from '../player/CharacterLoader';
-import { CHARACTERS, DEFAULT_ROSTER_PICKS, ROSTER, rosterCharacterId, rosterTeamPalette, type RosterPicks } from '../player/CharacterCatalog';
-import { createSimulationFigure, type SimulationFigure as Figure } from '../simulation/SimulationFigure';
+import { CHARACTERS, DEFAULT_ROSTER_PICKS, ROSTER, rosterCharacterId, type RosterPicks } from '../player/CharacterCatalog';
+import { createDoublesSeat, doublesBotIntent, registerDoublesHit, setupDoublesServe, stepDoublesTick, type DoublesContext } from '../simulation/DoublesTick';
+import { DoublesTactics } from '../ai/DoublesTactics';
+import { DoublesRules } from '../match/DoublesRules';
+import { lobbyDoublesRoster, mainAndPartner, withPartners, type CourtPicks } from './DoublesLineup';
+import { SeatMarkers } from '../fx/SeatMarkers';
+import { TeamCalls } from '../ui/TeamCalls';
+import type { SimulationFigure as Figure } from '../simulation/SimulationFigure';
 import { advanceSimulationFigure } from '../simulation/AdvanceFigure';
-import { CharacterLoadMenu, type CharacterLoadStage } from '../ui/CharacterLoadMenu';
+import { CharacterLoadMenu } from '../ui/CharacterLoadMenu';
 import { PlayerController } from '../player/PlayerController';
 import { locoMode } from '../player/poses/Locomotion';
 import { SquealDetector } from '../player/SquealDetector';
@@ -48,16 +54,16 @@ import { GuestProfileSession } from '../profile/GuestProfileSession';
 import { balanceFor, WardrobeStore } from '../wardrobe/WardrobeStore';
 import { WardrobeLook } from '../wardrobe/WardrobeLook';
 import { WardrobeMenu } from '../ui/WardrobeMenu';
-import { MovementLesson } from '../training/MovementLesson';
-import { AcademySession, AcademyTutorial } from '../training/AcademySession';
+import { LessonDirector, type AcademyKind } from '../training/LessonDirector';
 import { AcademyPanel } from '../ui/AcademyPanel';
-import { inBox, serviceBox, type Box } from '../court/CourtGeometry';
+import { serviceBox, type Box } from '../court/CourtGeometry';
 import { ControlsScreen } from '../ui/ControlsScreen';
 import { ResultScreen } from '../ui/ResultScreen';
 import { HUD } from '../ui/HUD';
 import { predictTimingCue } from '../ui/TimingCue';
 import { DebugPanel } from '../ui/DebugPanel';
 import { TuningPanel } from '../ui/TuningPanel';
+import { PerfPanel } from '../ui/FrameMeter';
 import { HitboxDebugView } from '../ui/HitboxDebugView';
 import { ShuttleIndicator } from '../fx/ShuttleIndicator';
 import { ImpactMarker } from '../fx/ImpactMarker';
@@ -67,7 +73,8 @@ import { Particles } from '../fx/Particles';
 import { cameraImpulse } from '../fx/CameraImpulse';
 import { Feedback } from './Feedback';
 
-type StartMode={kind:'match';difficulty:Difficulty;points:21|11}|{kind:'training';mode:TrainingMode;movementLesson?:boolean;academy?:'tutorial'|'sample'|'practice'|'official'};
+type StartMode={kind:'match';difficulty:Difficulty;points:21|11;doubles?:boolean}|{kind:'training';mode:TrainingMode;movementLesson?:boolean;academy?:AcademyKind};
+type DoublesGame=DoublesContext&{readonly localId:SeatId|null};
 type View='main'|'play'|'pause'|'settings'|'controls'|'result'|'modelLoad'|'profiles'|'academy'|'wardrobe';
 const profileInventory:ProfileInventory={
  avatar:ROSTER,character:ROSTER,
@@ -86,6 +93,9 @@ export class Game {
  readonly shuttle=new ShuttleController(this.events);
  readonly kai=new PlayerController('kai','near');
  readonly mai=new PlayerController('mai','far');
+ private readonly partners:Record<Side,PlayerController>={near:new PlayerController('kai','near'),far:new PlayerController('mai','far')};
+ private doubles:DoublesGame|null=null;
+ private readonly seatMarkers=new SeatMarkers(this.scene);
  readonly cam=new CameraController(this.camera);
  readonly input:InputManager;
  private touchInput:TouchInput|null=null;
@@ -96,7 +106,15 @@ export class Game {
  readonly aimPoint=new THREE.Vector3(0,0,-3);
  aimValid=false;
  private readonly rng=mulberry32(314159);
- private readonly figure:Partial<Record<Side,Figure>>={};
+ private readonly roster=new FigureRoster({scene:this.scene,shuttle:this.shuttle,events:this.events,rng:this.rng,
+  player:side=>this.player(side),partner:side=>this.partners[side],farVisible:()=>this.mode.kind==='match',
+  beforeDiscard:root=>{if(this.wardrobeLook?.root===root){this.wardrobeLook.look.dispose();this.wardrobeLook=null;}},
+  onStage:stage=>{
+   this.characterLoadMenu.update(stage);
+   // A real-browser start needs a new user gesture for pointer lock after an async load.
+   if(stage==='ready'&&this.view==='modelLoad'&&this.pendingStart&&!this.pendingStart.lock)this.finishCharacterLoad();
+  }});
+ private readonly figure=this.roster.figures;
  private readonly bodies:BodyCapsule[]=[];
  private readonly audio=new AudioManager();
  private readonly shuttleView=new ShuttleView(this.shuttle);
@@ -116,17 +134,14 @@ export class Game {
  private readonly ui=document.createElement('div');
  private readonly hud=new HUD(this.ui);
  private readonly pad?:TouchPad;
+ private readonly teamCalls=new TeamCalls(this.hud.el,call=>{
+  const d=this.doubles;return Boolean(d?.localId&&d.tactics.call(d.localId,call));
+ });
  private readonly indicator=new ShuttleIndicator(this.scene,this.ui);
  private readonly menu:MainMenu;
  private readonly pauseMenu:PauseMenu;
  private readonly characterLoadMenu:CharacterLoadMenu;
- private characterLoadStage:CharacterLoadStage='loading';
- private pendingStart:{mode:StartMode;lock:boolean;picks:RosterPicks;court?:CourtVisualId}|null=null;
- private figuresFor:RosterPicks|null=null;
- private loadingFiguresFor:RosterPicks|null=null;
- private failedFiguresFor:RosterPicks|null=null;
- private figureLoadVersion=0;
- private readonly rosterTemplates=new Map<string,Promise<THREE.Group>>();
+ private pendingStart:{mode:StartMode;lock:boolean;picks:CourtPicks;court?:CourtVisualId}|null=null;
  private readonly profiles=new GuestProfileSession();
  private readonly profileMenu:GuestProfileMenu;
  private readonly wardrobeStore=new WardrobeStore();
@@ -134,22 +149,27 @@ export class Game {
  private readonly wardrobeMenu:WardrobeMenu;
  private wardrobeLook:{root:THREE.Object3D;look:WardrobeLook}|null=null;
  private readonly academyMenu:AcademyPanel;
- private readonly academyRun=new AcademySession();
- private tutorial:AcademyTutorial|null=null;
- private academyKind:'tutorial'|'sample'|'practice'|'official'|null=null;
- private academyNote='';
- private academyOwner:string|null=null;
- private academySampleTicks=0;
- private readonly lessonStand=new ImpactMarker(this.scene,0xffd23f);
- private readonly lessonAim=new ImpactMarker(this.scene,0x56dfff,true);
- private readonly lessonStatus=document.createElement('p');
- private movement:{owner:string;engine:MovementLesson;trial:number;wait:number;message:string}|null=null;
+ private readonly lessons=new LessonDirector({scene:this.scene,shuttle:this.shuttle,events:this.events,
+  learner:this.kai.pos,aim:this.aimPoint,usesTouch:()=>Boolean(this.touchInput),
+  profileId:()=>this.profiles.current().profile.id,receiverBox:()=>this.flow.rules.receiverBox(),
+  setTrainingMode:mode=>this.training.setMode(mode),resetPracticeServe:()=>this.resetPracticeServe(),
+  prepareServe:court=>{this.training.setMode('serve');this.practiceServeCourt=court;this.placePracticeServer();this.resetPracticeServe();},
+  stars:()=>this.profiles.current().profile.academy,
+  rival:this.mai.pos,saving:()=>this.kai.lungeDive.state!=='none',prepareRival:({x,z})=>{
+   this.mai.restrictTo(null);this.mai.facingYaw=Math.PI;this.place(this.mai,x,z);
+   this.figure.far?.swing.reset();if(this.figure.far)this.figure.far.root.visible=true;
+   this.aiFar=new BotBrain('normal',this.rng,{rallyAssist:true});
+   this.senseFar=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
+  },
+  recordLesson:(owner,lesson,run)=>Boolean(this.profiles.recordLesson(owner,lesson,run).warning),
+  showAcademy:()=>{this.show('academy');if(this.input.pointerLocked)document.exitPointerLock();}});
  private matchRecord:{profileId:string;id:string}|null=null;
  private readonly settingsMenu:SettingsMenu;
  private readonly controls:ControlsScreen;
  private readonly result:ResultScreen;
  private readonly debug=new DebugPanel(this.ui);
  private readonly tuning=new TuningPanel(this.ui);
+ private readonly perf=new PerfPanel(this.ui);
  private readonly feedback:Feedback;
  private readonly loop:GameLoop;
  private view:View='main';
@@ -163,7 +183,7 @@ export class Game {
  private aiFar=new BotBrain('normal',this.rng);
  private aiNear=new BotBrain('normal',this.rng);
  private senseFar=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
- private senseNear=new BotPerception(difficultyParams('normal'),this.rng);
+ private senseNear=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
  private autopilot=false;
  private hitStop=0;
  private time=0;
@@ -191,38 +211,37 @@ export class Game {
   document.body.append(this.ui);
   this.hud.pause.onclick=()=>{if(this.view==='play')this.doPause();};
   if(!initial&&matchMedia('(pointer: coarse)').matches){
-   this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch());
+   this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch(),code=>this.practiceCommand(code));
    this.setTouchInput(this.pad.input);
   }
-  this.menu=new MainMenu(this.ui,{match:(difficulty,points,court,picks)=>{this.nextRoster=null;this.enter({kind:'match',difficulty,points},true,court,picks);},
+  this.menu=new MainMenu(this.ui,{match:(difficulty,points,court,picks,doubles)=>{this.nextRoster=null;this.enter({kind:'match',difficulty,points,doubles},true,court,picks);},
    training:(mode,court,picks)=>this.enter({kind:'training',mode},true,court,picks),settings:()=>this.openSettings(),controls:()=>this.show('controls'),profiles:()=>this.show('profiles'),
-   template:model=>this.template(model),
+   template:model=>this.roster.template(model),
    account:()=>{const p=this.profiles.current().profile,wardrobe=this.wardrobeStore.open(p.id);return {name:p.name,balance:balanceFor(wardrobe),equipped:wardrobe.equipped};},
    academy:()=>{this.sectionBack='main';this.show('academy');},
    wardrobe:shop=>{this.sectionBack='main';this.wardrobeMenu.shop=shop;this.show('wardrobe');}});
   this.pauseMenu=new PauseMenu(this.ui,{resume:()=>this.resume(),settings:()=>this.openSettings(),menu:()=>this.show('main')});
   this.characterLoadMenu=new CharacterLoadMenu(this.ui,{retry:()=>{
-   if(this.characterLoadStage==='failed'&&this.pendingStart)void this.loadFigures(this.pendingStart.picks);
+   if(this.roster.stage==='failed'&&this.pendingStart)void this.roster.load(this.pendingStart.picks);
   },enter:()=>this.finishCharacterLoad(),back:()=>this.backFromCharacterLoad()});
-  this.settingsMenu=new SettingsMenu(this.ui,()=>this.show(this.backView),s=>{this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);},this.profiles);
+  this.settingsMenu=new SettingsMenu(this.ui,()=>this.show(this.backView),s=>{this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);
+   this.perf.el.hidden=!s.showPerf;this.applyGraphics();},this.profiles);
   this.profileMenu=new GuestProfileMenu(this.ui,this.profiles,()=>this.applyProfile(),()=>this.show('main'),
    ()=>this.enter({kind:'training',mode:'free',movementLesson:true},true,this.profileCourt()),profileInventory,
    ()=>{this.sectionBack='profiles';this.show('academy');},()=>{this.sectionBack='profiles';this.wardrobeMenu.shop=false;this.show('wardrobe');});
   this.wardrobeMenu=new WardrobeMenu(this.ui,this.wardrobeStore,{guest:()=>this.profiles.current().profile.id,
-   name:()=>this.profiles.current().profile.name,back:()=>this.show(this.sectionBack),template:()=>this.template(CHARACTERS.kai.model)});
+   name:()=>this.profiles.current().profile.name,back:()=>this.show(this.sectionBack),template:()=>this.roster.template(CHARACTERS.kai.model)});
   this.academyMenu=new AcademyPanel(this.ui,{
    tutorial:()=>this.enterAcademy('tutorial'),sample:()=>this.enterAcademy('sample'),practice:()=>this.enterAcademy('practice'),
-   official:()=>{this.academyRun.resetOfficial();this.enterAcademy('official');},next:()=>this.enterAcademy('official'),
+   select:lesson=>{this.lessons.select(lesson);this.show('academy');},
+   official:()=>{this.lessons.resetOfficial();this.enterAcademy('official');},next:()=>this.enterAcademy('official'),fix:()=>this.enterAcademy('fix'),
    match:()=>this.enter({kind:'match',difficulty:'normal',points:21},true,this.profileCourt()),back:()=>this.show(this.sectionBack),
   });
   this.menu.setCourtDefault(this.profileCourt());
   this.menu.setCharacterDefault(this.profileCharacter());
-  this.lessonStatus.setAttribute('role','status');this.lessonStatus.hidden=true;
-  Object.assign(this.lessonStatus.style,{position:'absolute',left:'50%',top:'15%',transform:'translateX(-50%)',
-   background:'#12213b',color:'#fff',padding:'8px 12px',zIndex:'12',pointerEvents:'none'});
-  this.ui.append(this.lessonStatus);
+  this.ui.append(this.lessons.status);
   this.controls=new ControlsScreen(this.ui,()=>this.show('main'));
-  this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.figuresFor??undefined),menu:()=>this.show('main')});
+  this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.roster.picks??undefined),menu:()=>this.show('main')});
   this.feedback=new Feedback(this.events,{audio:this.audio,hitStop:sec=>{this.hitStop=Math.max(this.hitStop,sec);},
    shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust')});
   this.kai.pos.set(0,0,3);this.mai.pos.set(0,0,-3);this.mai.facingYaw=Math.PI;
@@ -232,20 +251,21 @@ export class Game {
   window.addEventListener('keydown',this.onKey);window.addEventListener('resize',this.resize);
   this.resize();
   this.loop=new GameLoop({fixedDt:()=>config.physics.fixedDt,maxFrameDt:()=>config.physics.maxFrameDt,
-   step:dt=>this.step(dt),render:(a,dt)=>this.render(a,dt)});
+   step:dt=>this.step(dt),render:(a,dt)=>this.render(a,dt),maxFps:()=>config.graphics.fps});
   installDevHooks({shuttle:this.shuttle,events:this.events,runtime:this.runtime,camera:this.camera,
    kai:this.kai,mai:this.mai,cam:this.cam,teleportKai:(x,z)=>this.teleportKai(x,z),
    aim:()=>({point:this.aimPoint,valid:this.aimValid}),renderer:this.renderer,
    setRoster:data=>{const roster=new MatchRoster(data);this.nextRoster=roster;return roster;},
    setViewer:id=>this.setViewer(id),
-   startRoster:()=>{if(this.nextRoster?.seats.length!==2)throw new Error('Only singles can start now');
-    this.enter({kind:'match',difficulty:'normal',points:21},false);},
+   startRoster:()=>{if(!this.nextRoster)throw new Error('Set a roster first');
+    this.enter({kind:'match',difficulty:'normal',points:21,doubles:this.nextRoster.seats.length===4},false);},
    rosterState:()=>({seats:this.activeRoster?.seats.map(s=>({...s,
-    pos:this.player(s.side).pos.toArray(),fastestSmashKmh:this.flow.fastestSmashForSeat(s.id)}))??[],
+    pos:(this.doubles?.seats.find(d=>d.id===s.id)?.player??this.player(s.side)).pos.toArray(),fastestSmashKmh:this.flow.fastestSmashForSeat(s.id)}))??[],
     localControllerSeatId:this.activeRoster?.localControllerSeatId??null,viewerSeatId:this.viewerSeatId,
     scoreByTeam:this.activeRoster?Object.fromEntries(this.activeRoster.seats.map(s=>[s.teamId,this.flow.rules.score[s.side]])):null,
     serverTeam:this.activeRoster?.seatsOnSide(this.flow.rules.server)[0]?.teamId??null,
-    lastHitterSeatId:this.shuttle.lastHitter?this.activeRoster?.seatsOnSide(this.shuttle.lastHitter)[0]?.id??null:null,
+    responsible:this.doubles?.tactics.responsible()??null,shuttleLog:this.doubles?.tactics.log??null,serverSeatId:this.doubles?.rules.serverSeat()??null,
+    lastHitterSeatId:this.shuttle.lastHitterSeat??(this.shuttle.lastHitter?this.activeRoster?.seatsOnSide(this.shuttle.lastHitter)[0]?.id??null:null),
     archivedResult:this.archivedResult}),
    setScore:(n,f)=>{this.flow.rules.score.near=n;this.flow.rules.score.far=f;this.flow.beginServe();this.events.flush();},
    autoplayer:on=>{this.autopilot=on;if(on&&this.view==='main')this.enter(this.mode,false);},
@@ -258,7 +278,7 @@ export class Game {
       far:{state:this.figure.far?.swing.state,shot:this.figure.far?.swing.shot,face:this.figure.far?.swing.hitbox.curr.toArray(),plan:this.aiFar.debug.intercept?.toArray()} }}),
    drop:()=>{if(this.mode.kind==='match'&&this.flow.state==='serving'){this.flow.onServeOutcome('served');this.flow.referee.onHit(other(this.flow.rules.server));this.kai.restrictTo(null);this.mai.restrictTo(null);}},
   });
-  void this.loadFigures({near:this.profileCharacter(),far:'mai'});
+  void this.roster.load({near:this.profileCharacter(),far:'mai'});
   if(initial)this.enter(initial,false);else this.show('main');
  }
  /** Begin the render/simulation loop. */
@@ -272,39 +292,32 @@ export class Game {
  private bindEvents():void{
   this.events.on('serveReady',()=>{if(this.mode.kind==='match')this.setupServe();});
   this.events.on('shuttleHit',e=>{
-   if(e.academyAttemptId!==undefined)this.academyRun.contact({attemptId:e.academyAttemptId,owner:e.owner,shot:e.shot,position:e.pos,errorMs:e.errorMs});
-   if(this.tutorial?.step==='return'&&e.owner==='near'&&e.shot!=='serveLong'&&e.shot!=='serveShort'){
-    this.tutorial.confirm('return');this.finishAcademy('Hướng dẫn hoàn tất. Bạn có thể vào trận đầu.');
-   }
-   const local=this.controlSide();if(local&&e.owner===other(local))this.figure[local]?.swing.clearBufferedStroke();
+   this.lessons.onHit(e);
+   const local=this.controlSide(),own=this.isLocalHit(e);
+   // A partner's hit also cancels a stroke still waiting for that shuttle.
+   if(local&&!own)this.figure[local]?.swing.clearBufferedStroke();
    this.landing=null;this.predictionT=0;
-   if(this.mode.kind==='match')registerSinglesHit(this.singlesContext(),e);
+   if(this.doubles){
+    registerDoublesHit(this.doubles,e,this.time);
+    if(e.owner===local)this.teamCalls.mark(null);
+   }else if(this.mode.kind==='match')registerSinglesHit(this.singlesContext(),e);
    this.senseNear.onShuttleHit(this.shuttle.state,this.time);this.senseFar.onShuttleHit(this.shuttle.state,this.time);
-   if(e.owner===local){this.hud.notifyHit(e.grade,e.errorMs,e.speed);this.lastTiming=e.errorMs;}
+   if(own){this.hud.notifyHit(e.grade,e.errorMs,e.speed);this.lastTiming=e.errorMs;}
    this.impact.update(null);
   });
   this.events.on('swingMissed',e=>{
-   if(e.owner===this.controlSide())this.hud.notifyMiss();
-   const face=this.figure.near?.swing.hitbox.curr;
-   if(e.academyAttemptId!==undefined&&face&&face.distanceTo(this.shuttle.state.pos)>config.swing.hitRadius)
-    this.academyRun.unreachable(e.academyAttemptId,e.owner);
+   if(this.isLocalHit(e))this.hud.notifyMiss();
+   this.lessons.onMiss(e,this.figure.near?.swing.hitbox.curr);
   });
   this.events.on('shuttleNet',()=>{if(this.mode.kind==='match')this.flow.onNet();});
   this.events.on('shuttleLanded',e=>{
-   if(e.academyAttemptId!==undefined){
-    const result=this.academyRun.landed(e.academyAttemptId,e.lastHitter,e.pos);
-    if(result)this.finishAcademy('Lượt đã chấm.');
-   }
-
+   this.lessons.onAttemptLanded(e);
    if(this.directTouchServeDrill()&&e.lastHitter==='near'){
     const referee=new RallyReferee();
     referee.beginRally('near',this.activeServiceTargetBox());
     this.practiceServeCall=referee.judgeLanded(e.pos,'near').call==='in'?'in':'serveFault';
    }
-   if(this.tutorial?.step==='serve'&&e.lastHitter==='near'&&inBox(e.pos.x,e.pos.z,this.flow.rules.receiverBox(),config.shuttle.corkRadius)){
-    this.tutorial.confirm('serve');this.training.setMode('free');
-    this.serveTutorialReturn();
-   }else if(this.tutorial?.step==='return'&&e.lastHitter==='far')this.serveTutorialReturn();
+   this.lessons.onTutorialLanded(e);
    this.clearHumanBuffer();this.landing=null;this.predictionT=0;
    this.impact.update(e.pos);
    if(this.mode.kind==='match')this.flow.onLanded(e.pos,e.lastHitter);
@@ -312,7 +325,7 @@ export class Game {
   });
   this.events.on('shuttleBody',e=>{if(this.mode.kind==='match')this.flow.onBody(e.owner);});
   this.events.on('shuttleOutOfHall',()=>{if(this.mode.kind==='match')this.flow.onOutOfHall();});
-  this.events.on('rallyEnded',e=>{this.hud.notifyCall(e.result.call);this.feedback.pointScored();this.reactionTime=0;});
+  this.events.on('rallyEnded',e=>{this.doubles?.tactics.endRally();this.teamCalls.mark(null);this.hud.notifyCall(e.result.fault??e.result.call);this.feedback.pointScored();this.reactionTime=0;});
   this.events.on('gameOver',e=>{
    if(e.seatResult)this.archivedResult=e.seatResult;
    const local=this.controlSide()??'near';
@@ -326,23 +339,21 @@ export class Game {
   });
  }
  private show(view:View):void{
-  if(view==='main'||view==='profiles'||view==='result'){this.movement?.engine.abort();this.movement=null;
-   if(this.academyKind){this.academyRun.abort();this.academyKind=null;this.tutorial=null;this.events.tagAcademyAttempt(null);}
-  }
-  if(view!=='play'){this.lessonStand.group.visible=false;this.lessonAim.group.visible=false;this.lessonStatus.hidden=true;} else if(this.movement&&!this.movement.engine.snapshot().finished){this.lessonStand.group.visible=true;this.lessonAim.group.visible=true;}
+  if(view==='main'||view==='profiles'||view==='result')this.lessons.abandon();
+  this.lessons.setCourtVisible(view==='play');
   if(this.touchInput&&view!=='play'&&this.view==='play'){this.touchInput.clear();this.touchSession++;}
-  this.view=view;this.flow.paused=view!=='play';
-  if(view!=='play')this.pad?.reset();
+  this.view=this.ui.dataset.view=view;this.flow.paused=view!=='play';
+  // Keys pressed on a menu stay latched, so drop them before the court reads input.
+  if(view!=='play')this.pad?.reset();else this.input.state.clear();
   this.menu.hide();this.pauseMenu.hide();this.settingsMenu.hide();this.controls.hide();this.result.hide();this.hud.hide();
   this.characterLoadMenu.hide();this.profileMenu.hide();this.academyMenu.hide();this.wardrobeMenu.hide();
   if(view==='academy'){
-   const owner=this.profiles.current().profile.id;
-   if(owner!==this.academyOwner){this.academyOwner=owner;this.academyRun.resetOfficial();this.academyNote='';}
-   this.academyMenu.update(this.academyRun.snapshot(),this.academyNote);this.academyMenu.show();}
+   this.lessons.syncOwner();
+   this.academyMenu.update(this.lessons.snapshot(),this.lessons.note,this.lessons.lesson,this.profiles.current().profile);this.academyMenu.show();}
   if(view==='wardrobe')this.wardrobeMenu.show();
   if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause')this.pauseMenu.show();if(view==='settings')this.settingsMenu.show();
   if(view==='controls')this.controls.show();if(view==='result')this.result.show();if(view==='play'){this.syncWardrobe();this.hud.show();}
-  if(view==='modelLoad'){this.characterLoadMenu.update(this.characterLoadStage);this.characterLoadMenu.show();}
+  if(view==='modelLoad'){this.characterLoadMenu.update(this.roster.stage);this.characterLoadMenu.show();}
  }
 
  /** Opt the browser session into touch explicitly; ordinary desktop sessions never call this. */
@@ -357,7 +368,7 @@ export class Game {
   const figure=this.figure[side];
   if(this.view==='play'&&local&&figure){
    if(this.mode.kind==='training')phase=this.training.mode==='serve'&&figure.serve.state!=='done'?'serve':'rally';
-   else if(this.flow.state==='serving')phase=this.flow.rules.server===side?'serve':'waiting';
+   else if(this.flow.state==='serving')phase=this.localServes()?'serve':'waiting';
    else phase=this.flow.state==='rally'?'rally':'waiting';
   }
   return {phase,session:this.touchSession,side,
@@ -393,21 +404,30 @@ export class Game {
   } catch { /* unsupported in this preview */ }
  }
  private resume():void{this.show('play');this.lock();}
- private enter(mode:StartMode,lock:boolean,court?:CourtVisualId,requested?:RosterPicks):void{
-  const roster=mode.kind==='match'&&this.nextRoster?.seats.length===2?this.nextRoster:undefined;
-  const picks=requested??{near:rosterCharacterId(roster?.seatsOnSide('near')[0]?.characterId,this.profileCharacter()),
+ private enter(mode:StartMode,lock:boolean,court?:CourtVisualId,requested?:CourtPicks):void{
+  const doubles=mode.kind==='match'&&Boolean(mode.doubles);
+  let roster=mode.kind==='match'&&this.nextRoster?.seats.length===(doubles?4:2)?this.nextRoster:undefined;
+  let picks:CourtPicks=requested??{near:rosterCharacterId(roster?.seatsOnSide('near')[0]?.characterId,this.profileCharacter()),
    far:rosterCharacterId(roster?.seatsOnSide('far')[0]?.characterId,DEFAULT_ROSTER_PICKS.far)};
-  if(this.characterLoadStage!=='ready'||!this.sameRoster(this.figuresFor,picks)){
+  if(doubles){
+   if(roster){
+    const [near,mate]=mainAndPartner(roster,'near'),[far,rival]=mainAndPartner(roster,'far');
+    picks={near:near.characterId,far:far.characterId,partners:{near:mate.characterId,far:rival.characterId}};
+   }else{
+    picks=withPartners(picks);roster=lobbyDoublesRoster(picks);
+   }
+  }
+  if(!this.roster.isReady(picks)){
    this.pendingStart={mode,lock,court,picks};this.show('modelLoad');
-   if(!this.sameRoster(this.loadingFiguresFor,picks)&&!(this.characterLoadStage==='failed'&&this.sameRoster(this.failedFiguresFor,picks)))void this.loadFigures(picks);
+   this.roster.request(picks);
    return;
   }
-  this.movement?.engine.abort();this.movement=null;
-  this.academyRun.abort();this.events.tagAcademyAttempt(null);this.academyKind=null;this.tutorial=null;
-  this.lessonStand.update(null);this.lessonAim.update(null);this.lessonStatus.hidden=true;
+  this.lessons.reset();
+  this.kai.stamina.reset();this.mai.stamina.reset();
   if(court)this.courtScene.switchTo(court);
+  this.applyGraphics();
   if(this.touchInput){this.touchInput.clear();this.touchSession++;}
-  this.activeRoster=mode.kind==='match'&&this.nextRoster?.seats.length===2?this.nextRoster:null;
+  this.activeRoster=roster??null;
   this.viewerSeatId=this.activeRoster?.viewerSeatId??null;
   this.matchRecord=mode.kind==='match'?{profileId:this.profiles.current().profile.id,id:createLocalRecordId()}:null;
   this.practiceServeCourt='right';this.practiceServeCall=null;
@@ -417,12 +437,14 @@ export class Game {
   this.training.active=t;this.training.stats.reset();
   this.feeder.visible=t&&!mode.movementLesson;this.zones.visible=t&&!mode.movementLesson;
   if(this.figure.far)this.figure.far.root.visible=!t;
-  this.flow=new MatchFlow(new MatchRules(mode.kind==='match'?mode.points:21),new RallyReferee(),this.events,this.activeRoster??undefined);
+  this.leaveDoubles();
+  if(mode.kind==='match'&&doubles&&roster)this.setupDoubles(roster,mode);
+  else this.flow=new MatchFlow(new MatchRules(mode.kind==='match'?mode.points:21),new RallyReferee(),this.events,this.activeRoster??undefined);
   this.show('play');
   if(mode.kind==='match'){
    this.aiFar=new BotBrain(mode.difficulty,this.rng,{rallyAssist:mode.difficulty==='normal'});this.senseFar=new BotPerception(difficultyParams(mode.difficulty),this.rng,
     mode.difficulty==='normal'?config.bot.rallyAssist.coarseReaction:undefined);
-   this.aiNear=new BotBrain('normal',this.rng);this.senseNear=new BotPerception(difficultyParams('normal'),this.rng);
+   this.aiNear=new BotBrain('normal',this.rng,{rallyAssist:true});this.senseNear=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
    this.flow.beginServe();this.events.flush();
   }else{
    this.place(this.kai,0,3);this.kai.restrictTo(null);this.kai.facingYaw=0;
@@ -432,62 +454,33 @@ export class Game {
    if(mode.mode==='serve')this.centerServeAim();
    this.shuttle.hold(new THREE.Vector3(0,1,0));
   }
-  if(mode.kind==='training'&&mode.academy)this.startAcademy(mode.academy);
-  if(mode.kind==='training'&&mode.movementLesson){
-   this.movement={owner:this.profiles.current().profile.id,engine:new MovementLesson(),trial:0,wait:0,message:''};
-   this.nextMovementTrial();
+  if(mode.kind==='training'&&mode.academy){
+   this.feeder.visible=false;this.zones.visible=false;this.lessons.startAcademy(mode.academy);
   }
+  if(mode.kind==='training'&&mode.movementLesson)this.lessons.startMovement();
   if(lock)this.lock();
  }
- private enterAcademy(kind:'tutorial'|'sample'|'practice'|'official'):void{
+ private enterAcademy(kind:AcademyKind):void{
   this.enter({kind:'training',mode:'free',academy:kind},true,this.profileCourt());
  }
- private startAcademy(kind:'tutorial'|'sample'|'practice'|'official'):void{
-  this.academyKind=kind;
-  this.feeder.visible=false;this.zones.visible=false;
-  if(kind==='tutorial'){
-   this.tutorial=new AcademyTutorial();this.lessonStand.update(new THREE.Vector3(.95,0,3),.52);
-   return;
-  }
-  this.lessonAim.update(new THREE.Vector3(-1.3,0,-4.15),.8);
-  const id=this.academyRun.begin({mode:kind,owner:'near',shot:'halfSmash',
-   target:{x:-1.3,z:-4.15,radius:.8},ticks:Math.round(5/config.physics.fixedDt)});
-  this.events.tagAcademyAttempt(id);
-  this.academySampleTicks=Math.round(2.5/config.physics.fixedDt);
-  new Feeder(this.shuttle).feed('lift',new THREE.Vector3(this.kai.pos.x+.35,0,this.kai.pos.z-.45));
+ /** Give all four seats a player and a figure; the local seat keeps the side's main one, so input, HUD and aim work as in singles. */
+ private setupDoubles(roster:MatchRoster,mode:Extract<StartMode,{kind:'match'}>):void{
+  const lineup=(['near','far'] as const).flatMap(side=>{
+   const [main,partner]=mainAndPartner(roster,side);
+   return [{id:main.id,player:this.player(side),figure:this.figure[side]!},{id:partner.id,player:this.partners[side],figure:this.roster.partners[side]!}];
+  });
+  const seats=lineup.map(({id,player,figure})=>{
+   player.seatId=id;player.stamina.reset();figure.root.visible=true;
+   return createDoublesSeat(player,figure,mode.difficulty,this.rng);
+  });
+  const rules=new DoublesRules(mode.points,roster,lineup[0]!.id,lineup[2]!.id);
+  this.flow=new MatchFlow(rules,new RallyReferee(),this.events,roster);
+  this.doubles={flow:this.flow,rules,shuttle:this.shuttle,tactics:new DoublesTactics(seats),seats,localId:roster.localControllerSeatId};
  }
- private serveTutorialReturn():void{
-  new Feeder(this.shuttle).feed('lift',new THREE.Vector3(this.kai.pos.x+.35,0,this.kai.pos.z-.45));
- }
- private finishAcademy(note:string):void{
-  this.academyKind=null;this.tutorial=null;this.events.tagAcademyAttempt(null);
-  this.lessonStand.update(null);this.lessonAim.update(null);this.lessonStatus.hidden=true;
-  this.academyNote=note;this.show('academy');
-  if(this.input.pointerLocked)document.exitPointerLock();
- }
- private stepAcademy():void{
-  const kind=this.academyKind;if(!kind)return;
-  const touch=Boolean(this.touchInput),t=this.tutorial;
-  let text='';
-  if(t){
-   if(t.step==='move'&&Math.hypot(this.kai.pos.x-.95,this.kai.pos.z-3)<=.52){
-    t.confirm('move');this.lessonStand.update(null);this.lessonAim.update(new THREE.Vector3(-1.3,0,-4.15),.75);
-   }
-   if(t.step==='aim'&&Math.hypot(this.aimPoint.x+1.3,this.aimPoint.z+4.15)<=.75){
-    t.confirm('aim');this.lessonAim.update(null);this.training.setMode('serve');this.resetPracticeServe();
-   }
-   if(t.step==='move')text=touch?'Kéo cần trái để vào vòng vàng.':'Dùng W/A/S/D để vào vòng vàng.';
-   else if(t.step==='aim')text=touch?'Dùng vùng ngắm để đưa dấu ngắm vào vòng xanh.':'Rê chuột để đưa dấu ngắm vào vòng xanh.';
-   else if(t.step==='serve')text=touch?'Chọn ô giao và chạm Giao cầu.':'Chọn ô giao và bấm chuột trái.';
-   else if(t.step==='return')text=touch?'Đón cầu rồi chạm nút đánh.':'Đón cầu rồi bấm chuột phải hoặc trái.';
-  }else if(kind==='sample'){
-   text='Mẫu đường cầu · không tính lượt.';
-   if(--this.academySampleTicks<=0){this.academyRun.abort();this.finishAcademy('Đã xem mẫu, không tính lượt.');return;}
-  }else{
-   if(this.academyRun.advance()){this.finishAcademy('Lượt đã chấm.');return;}
-   text=touch?'Di chuyển đón cầu, ngắm vòng xanh và đánh.':'Đón cầu, ngắm vòng xanh rồi đánh đập.';
-  }
-  this.lessonStatus.hidden=false;if(this.lessonStatus.textContent!==text)this.lessonStatus.textContent=text;
+ private leaveDoubles():void{
+  this.doubles=null;this.kai.seatId=this.mai.seatId=undefined;
+  this.seatMarkers.clear();this.teamCalls.update(false,null);
+  for(const figure of Object.values(this.roster.partners))if(figure)figure.root.visible=false;
  }
  private syncWardrobe():void{
   const local=this.controlSide(),root=local===null?undefined:this.figure[local]?.root;
@@ -510,43 +503,17 @@ export class Game {
   this.settingsMenu.reloadProfile();this.menu.setCourtDefault(this.profileCourt());
   this.menu.setCharacterDefault(this.profileCharacter());
  }
- private nextMovementTrial():void{
-  const lesson=this.movement;if(!lesson)return;
-  const sign=lesson.trial%2===0?1:-1;
-  const stand={x:sign*.8,z:3,radius:.57},aim={x:-sign*1.3,z:-4.15,radius:.7};
-  lesson.trial=lesson.engine.begin({stand,aim,deadlineTicks:Math.round(3/config.physics.fixedDt)});
-  this.lessonStand.update(new THREE.Vector3(stand.x,0,stand.z),stand.radius);
-  this.lessonAim.update(new THREE.Vector3(aim.x,0,aim.z),aim.radius);
- }
- private stepMovementLesson():void{
-  const lesson=this.movement;if(!lesson)return;
-  const before=lesson.engine.snapshot();
-  if(!before.finished){
-   if(lesson.wait>0){
-    if(--lesson.wait===0)this.nextMovementTrial();
-   }else{
-    const result=lesson.engine.step(lesson.trial,this.kai.pos,this.aimPoint);
-    if(result){
-     const after=lesson.engine.snapshot();
-     lesson.message=result.outcome==='success'?'Đạt':result.outcome==='wrong-aim'?'Ngắm sai vùng':'Đến trễ';
-     if(after.finished){
-      const saved=this.profiles.recordMovementLesson(lesson.owner,lesson.engine);
-      lesson.message='Hoàn thành '+after.correct+'/10 · '+after.stars+' sao'+(saved.warning?' · Chỉ dùng trong phiên này':'');
-      this.lessonStand.update(null);this.lessonAim.update(null);
-     }else lesson.wait=Math.round(.5/config.physics.fixedDt);
-    }
-   }
-  }
-  const left=lesson.engine.snapshot().remainingTicks;
-  const prompt='Lượt '+lesson.trial+'/10 · Vào vòng vàng và ngắm vòng xanh · '+((left??0)*config.physics.fixedDt).toFixed(1)+' giây';
-  const text=left===null?lesson.message:prompt;
-  this.lessonStatus.hidden=false;
-  if(this.lessonStatus.textContent!==text)this.lessonStatus.textContent=text;
- }
  private controlSide():Side|null{
   if(!this.activeRoster)return 'near';
   const id=this.activeRoster.localControllerSeatId;
   return id?this.activeRoster.seat(id)?.side??null:null;
+ }
+ /** Whether the locally controlled player struck; a doubles partner shares the side but not the seat. */
+ private isLocalHit(e:{owner:Side;seatId?:SeatId}):boolean{
+  return e.owner===this.controlSide()&&(!this.doubles||e.seatId===this.doubles.localId);
+ }
+ private localServes():boolean{
+  return this.flow.state==='serving'&&(this.doubles?this.doubles.rules.serverSeat()===this.doubles.localId:this.flow.rules.server===this.controlSide());
  }
  private viewSide():Side{
   return (this.viewerSeatId&&this.activeRoster?.seat(this.viewerSeatId)?.side)||this.controlSide()||'near';
@@ -566,9 +533,10 @@ export class Game {
   const side=this.controlSide();if(side)this.figure[side]?.swing.clearBufferedStroke();
  }
  private rosterLabels():Readonly<Record<Side,string>>|undefined{
-  const a=this.activeRoster?.seatsOnSide('near')[0],b=this.activeRoster?.seatsOnSide('far')[0];
-  if(a&&b)return{near:a.displayName,far:b.displayName};
-  return this.figuresFor?{near:CHARACTERS[this.figuresFor.near].label,far:CHARACTERS[this.figuresFor.far].label}:undefined;
+  const names=(side:Side)=>this.activeRoster!.seatsOnSide(side).map(s=>s.displayName).join(' · ');
+  if(this.activeRoster)return{near:names('near'),far:names('far')};
+  const picks=this.roster.picks;
+  return picks?{near:CHARACTERS[picks.near].label,far:CHARACTERS[picks.far].label}:undefined;
  }
  private player(side:Side):PlayerController{return side==='near'?this.kai:this.mai;}
  private singlesContext(){
@@ -578,19 +546,23 @@ export class Game {
   placeSinglesPlayer(player,this.figure[player.side],x,z);
  }
  private setupServe():void{
+  if(this.doubles){
+   setupDoublesServe(this.doubles);if(this.localServes()&&!this.autopilot)this.centerServeAim();
+   return;
+  }
   setupSinglesServe(this.singlesContext(),()=>{
    this.aiFar=new BotBrain(this.mode.kind==='match'?this.mode.difficulty:'normal',this.rng,
     {rallyAssist:this.mode.kind==='match'&&this.mode.difficulty==='normal'});
-   this.aiNear=new BotBrain('normal',this.rng);
+   this.aiNear=new BotBrain('normal',this.rng,{rallyAssist:true});
   },server=>{if(server===this.controlSide()&&!this.autopilot)this.centerServeAim();});
  }
 
  private directTouchServeDrill():boolean{
   return Boolean(this.touchInput&&this.mode.kind==='training'&&this.mode.mode==='serve'&&
-   this.training.mode==='serve'&&!this.academyKind&&!this.movement);
+   this.training.mode==='serve'&&!this.lessons.active);
  }
  private activeServiceTargetBox():Box{
-  return this.directTouchServeDrill()?serviceBox('far',this.practiceServeCourt):this.flow.rules.receiverBox();
+  return this.directTouchServeDrill()||this.lessons.serveCourt?serviceBox('far',this.practiceServeCourt):this.flow.rules.receiverBox();
  }
  private placePracticeServer():void{
   const b=serviceBox('near',this.practiceServeCourt);
@@ -607,57 +579,26 @@ export class Game {
  private resetPracticeServe():void{this.figure.near?.serve.reset();this.figure.near?.swing.reset();
   if(this.mode.kind==='training'&&this.training.mode==='serve')this.centerServeAim();
  }
- private sameRoster(a:RosterPicks|null,b:RosterPicks):boolean{return a?.near===b.near&&a?.far===b.far;}
- private template(model:string):Promise<THREE.Group>{
-  const cached=this.rosterTemplates.get(model);if(cached)return cached;
-  const request=loadCharacterTemplate(model).catch(e=>{this.rosterTemplates.delete(model);throw e;});
-  this.rosterTemplates.set(model,request);return request;
- }
- private discardFigure(figure:Figure):void{
-  if(this.wardrobeLook?.root===figure.root){this.wardrobeLook.look.dispose();this.wardrobeLook=null;}
-  this.scene.remove(figure.root);
-  const materials=new Set<THREE.Material>();
-  figure.root.traverse(node=>{if(node instanceof THREE.Mesh){const m=node.material;
-    if(Array.isArray(m))m.forEach(x=>materials.add(x));else materials.add(m);}});
-  for(const material of materials)material.dispose();
- }
- private async loadFigures(picks:RosterPicks):Promise<void>{
-  const version=++this.figureLoadVersion;
-  this.loadingFiguresFor=picks;this.characterLoadStage='loading';
-  this.characterLoadMenu.update('loading');
-  try{
-   // Share loaded templates; neither seat swaps until both replacements are valid.
-   const [nearTemplate,farTemplate]=await Promise.all([this.template(CHARACTERS[picks.near].model),this.template(CHARACTERS[picks.far].model)]);
-   if(version!==this.figureLoadVersion)return;
-   const [near,far]=await Promise.all([this.makeFigure('near',nearTemplate,picks.near),this.makeFigure('far',farTemplate,picks.far)]);
-   if(version!==this.figureLoadVersion){this.discardFigure(near);this.discardFigure(far);return;}
-   for(const old of Object.values(this.figure))if(old)this.discardFigure(old);
-   this.figure.near=near;this.figure.far=far;this.figuresFor=picks;this.scene.add(near.root,far.root);
-  }catch(e){
-   if(version!==this.figureLoadVersion)return;
-   console.error('Character load failed',e);
-   this.failedFiguresFor=picks;this.loadingFiguresFor=null;this.characterLoadStage='failed';this.characterLoadMenu.update('failed');return;
-  }
-  this.failedFiguresFor=null;this.loadingFiguresFor=null;this.characterLoadStage='ready';this.characterLoadMenu.update('ready');
-  // A real-browser start needs a new user gesture for pointer lock after an async load.
-  if(this.view==='modelLoad'&&this.pendingStart&&!this.pendingStart.lock)this.finishCharacterLoad();
- }
  private finishCharacterLoad():void{
   const pending=this.pendingStart;
-  if(!pending||this.characterLoadStage!=='ready'||!this.sameRoster(this.figuresFor,pending.picks))return;
+  if(!pending||!this.roster.isReady(pending.picks))return;
   this.pendingStart=null;
   this.enter(pending.mode,pending.lock,pending.court,pending.picks);
  }
  private backFromCharacterLoad():void{
   this.pendingStart=null;this.show('main');
  }
- private async makeFigure(side:Side,template:THREE.Group,id:RosterPicks[Side]):Promise<Figure>{
-  const figure=await createSimulationFigure(template,this.player(side),this.shuttle,this.events,this.rng,rosterTeamPalette(side));
-  figure.root.userData.characterId=id;
-  figure.root.visible=side==='near'||this.mode.kind==='match';
-  return figure;
+ /** Apply the chosen preset to the renderer and the current court. */
+ private applyGraphics():void{
+  const {shadows,spectators}=config.graphics.presets[config.graphics.preset];
+  this.courtScene.root.traverse(o=>{
+   if(o instanceof THREE.DirectionalLight)o.castShadow=shadows;
+   else if(o.name==='Spectators')o.visible=spectators;
+  });
+  this.resize();this.perf.meter.reset();
  }
  private readonly resize=():void=>{
+  this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,config.graphics.presets[config.graphics.preset].pixelRatio));
   this.renderer.setSize(window.innerWidth,window.innerHeight,false);
   this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();
  };
@@ -668,27 +609,32 @@ export class Game {
   if(e.repeat)return;
   if(e.code==='F3'){e.preventDefault();this.debugActive=this.debug.toggle();this.tuning.setVisible(this.debugActive);this.hitDebug.setVisible(this.debugActive);return;}
   if(e.code==='Escape'&&this.view==='play'){
-   if(this.academyKind){this.academyRun.abort();this.finishAcademy('Đã rời lượt, không tính.');}
+   if(this.lessons.academyActive)this.lessons.leaveAcademy();
    else this.doPause();return;
   }
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
   if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
   if(this.view!=='play')return;
   if(this.flow.state==='interval')this.flow.skipInterval();
-  if(this.mode.kind==='training'&&!this.movement&&!this.academyKind){
+  if(this.doubles&&this.teamCalls.key(e.code))return;
+  this.practiceCommand(e.code);
+ };
+ /** One drill command, from its key or from the touch button that stands for it. */
+ private practiceCommand(code:string):void{
+  if(this.view==='play'&&this.mode.kind==='training'&&!this.lessons.active){
    const old=this.training.mode,stagedService=this.directTouchServeDrill();
-   this.training.command(e.code,this.kai.pos);
+   this.training.command(code,this.kai.pos);
    if(old!==this.training.mode){
     if(stagedService&&!this.directTouchServeDrill())this.kai.restrictTo(null);
     else if(!stagedService&&this.directTouchServeDrill())this.placePracticeServer();
    }
-   if(old!==this.training.mode||e.code==='KeyR'){
+   if(old!==this.training.mode||code==='KeyR'){
     this.shuttle.hold(new THREE.Vector3(0,1,0));this.resetPracticeServe();this.impact.update(null);
    }
   }
- };
+ }
  private buildIntent(dt:number):PlayerIntent{
-
+  const demo=this.lessons.demo(this.intent);if(demo)return demo;
   if(this.touchInput){
    this.touchInput.sync(this.getTouchFrame());
    const target=this.touchInput.target();
@@ -717,18 +663,20 @@ export class Game {
  private bot(dt:number,side:Side,serving:boolean):PlayerIntent{
   const sense=side==='near'?this.senseNear:this.senseFar;
   const ai=side==='near'?this.aiNear:this.aiFar;
-  return singlesBotIntent(this.singlesContext(),ai,sense,dt,side,serving);
+  const i=singlesBotIntent(this.singlesContext(),ai,sense,dt,side,serving);
+  return this.mode.kind==='training'?this.lessons.pace(i):i;
  }
  private step(dt:number):void{
   if(this.view!=='play')return;
   const near=this.figure.near,far=this.figure.far;
   if(!near||(!far&&this.mode.kind==='match'))return;
   this.time+=dt;
+  if(this.doubles){this.stepDoubles(dt,this.doubles);return;}
   stepMatchTick(dt,{
    flow:this.flow,events:this.events,shuttle:this.shuttle,bodies:this.bodies,
    near:{player:this.kai,figure:near},far:far?{player:this.mai,figure:far}:undefined,
    practice:this.mode.kind==='training'?{update:(dt)=>this.training.update(dt,this.kai.pos),
-    isServing:()=>this.training.mode==='serve',resetServe:()=>this.resetPracticeServe()}:undefined,
+    isServing:()=>this.training.mode==='serve',resetServe:()=>this.resetPracticeServe(),hasRival:()=>this.lessons.hasRival}:undefined,
    autopilot:this.autopilot,controlSide:()=>this.controlSide(),buildIntent:dt=>this.buildIntent(dt),
    usesBot:side=>{const seat=this.activeRoster?.seatsOnSide(side)[0];return !seat||seat.inputSource==='bot';},
    bot:(dt,side,serving)=>this.bot(dt,side,serving),
@@ -736,16 +684,35 @@ export class Game {
    advanceFigure:(pl,f,i,dt,server,waiting)=>this.advanceFigure(pl,f,i,dt,server,waiting),
    afterPhysics:(ni,fi,local)=>{
     this.aimPoint.copy(local==='far'?fi.aim:ni.aim);this.aimValid=local!==null&&aimIsValid(this.aimPoint,local);
-    this.reactionTime+=dt;this.stepMovementLesson();
+    this.reactionTime+=dt;this.lessons.stepMovement();
    },
   });
-  this.stepAcademy();
+  this.lessons.stepAcademy();
+ }
+ private stepDoubles(dt:number,d:DoublesGame):void{
+  let local:PlayerIntent|null=null,sampled=false;
+  stepDoublesTick(dt,{...d,events:this.events,bodies:this.bodies,isBot:id=>this.autopilot||id!==d.localId,
+   intent:(seat,dt,serving)=>{
+    const human=seat.id===d.localId&&!this.autopilot;
+    if(human&&serving)this.constrainServeAim(this.courtAim);
+    const intent=human?this.buildIntent(dt):doublesBotIntent(d,seat,dt,serving);
+    sampled||=human;if(seat.id===d.localId)local=intent;
+    return intent;
+   },
+   advanceFigure:(seat,i,dt,server,waiting)=>this.advanceFigure(seat.player,seat.figure as Figure,i,dt,server,waiting),
+  });
+  // Between points nobody is asked for a command; drop what was pressed so it cannot act on the next serve.
+  if(!sampled)this.buildIntent(dt);
+  const side=this.controlSide(),i=local as PlayerIntent|null;
+  this.aimPoint.copy(i?.aim??this.courtAim);
+  this.aimValid=side!==null&&inDoubles(this.aimPoint.x,this.aimPoint.z,other(side));
+  this.reactionTime+=dt;
  }
  private advanceFigure(pl:PlayerController,f:Figure,i:PlayerIntent,dt:number,server:Side|null,waiting:boolean):void{
-  const human=pl.side===this.controlSide(),bot=!human||this.autopilot;
+  const control=this.controlSide(),human=control!==null&&pl===this.player(control),bot=!human||this.autopilot;
   advanceSimulationFigure(pl,f,i,{
    dt,time:this.time,reactionTime:this.reactionTime,rallyWinner:this.flow.lastResult?.winner??null,
-   server,waiting,bot,assist:!bot&&(this.mode.kind==='training'||this.mode.difficulty==='easy')||Boolean(bot&&i.preferredShot),
+   server,waiting,bot,assist:!bot&&(this.mode.kind==='training'?config.training.assist:this.mode.difficulty==='easy')||Boolean(bot&&i.preferredShot),
    aimHeight:bot?undefined:this.cam.aimHeight,shuttle:this.shuttle,bodies:this.bodies,
    onGroundAction:human?()=>this.feedback.dust(pl.pos):undefined,
   });
@@ -767,25 +734,25 @@ export class Game {
     const sensitivity=config.camera.sensitivity/0.0022;
     const sign=this.controlSide()==='far'?-1:1;
     this.courtAim.multiplyScalar(sign);
-    moveCourtAim(this.courtAim,m.dx*sensitivity,m.dy*sensitivity,config.camera.invertY);
+    moveCourtAim(this.courtAim,m.dx*sensitivity,m.dy*sensitivity,config.camera.invertY,this.doubles?COURT.doublesHalfWidth:undefined);
     this.courtAim.multiplyScalar(sign);
     this.updateCameraAim();
    }
    this.cam.applyMouse(0,0,m.wheel);
   }
-  for(const side of ['near','far'] as const){
-   const pl=this.player(side),f=this.figure[side];
+  for(const [pl,f] of this.doubles?this.doubles.seats.map(s=>[s.player,s.figure] as const)
+   :(['near','far'] as const).map(side=>[this.player(side),this.figure[side]] as const)){
    if(f){f.root.position.lerpVectors(f.prev,pl.pos,alpha);f.root.rotation.y=f.yaw+wrapAngle(pl.facingYaw-f.yaw)*alpha;}
   }
   this.shuttleView.sync(alpha);
-  const local=this.controlSide(),v=this.viewSide(),viewed=this.player(v);
+  const local=this.controlSide(),v=this.viewSide(),d=this.doubles,seen=d?.seats.find(s=>s.id===this.viewerSeatId),viewed=seen?.player??this.player(v);
   const controlled=this.player(local??v),a=local?this.figure[local]:undefined;
   if(!this.runtime.freeCam){
-   this.pivot.copy(this.figure[v]?.root.position??viewed.pos);this.pivot.y+=config.camera.targetHeight;
+   this.pivot.copy((seen?.figure??this.figure[v])?.root.position??viewed.pos);this.pivot.y+=config.camera.targetHeight;
    this.cam.update(dt,this.pivot,{sprinting:viewed.sprinting});
   }
   const play=this.view==='play',practice=this.mode.kind==='training',live=play&&this.shuttle.inPlay;
-  if(play&&this.pad)this.pad.update(this.getTouchFrame());
+  if(play&&this.pad)this.pad.update(this.getTouchFrame(),practice&&!this.lessons.active);
   const labels=this.rosterLabels();this.courtScene.updateScore(this.flow.rules.score,practice,labels);
   this.aimRing.update(this.aimPoint,this.aimValid);this.aimRing.setVisible(play&&local!==null);
   this.shuttle.renderPosition(alpha,this.shuttleRender);this.trail.update(this.shuttleRender,live);
@@ -818,11 +785,17 @@ export class Game {
    :null;
   this.hud.updateTiming(keyCue??cue,keyCue?'smash':charging==='power'?'power':charging==='soft'?'rightRelease':cue?.button==='power'?'leftClick':'soft',
    live&&Boolean(buffered),inReceiveZone&&(swing==='ready'||swing==='charging'));
+  if(d){
+   const targets=[this.pivot,this.shuttleRender];if(live&&this.landing)targets.push(this.landing);
+   this.seatMarkers.update(d.seats,seen?.id??d.seats[0]!.id,this.flow.state==='serving'?d.rules.serverSeat():null,this.camera.position,targets);
+   const taker=live?d.tactics.responsible():null;
+   this.teamCalls.update(play&&d.localId!==null,taker===null||d.seats.find(s=>s.id===taker)!.side!==local?null:taker===d.localId?'self':'partner');
+  }
   if(play)this.hud.update({points:this.mode.kind==='match'?this.mode.points:undefined,score:this.flow.rules.score,labels,server:this.flow.rules.server,stamina:controlled.stamina.value,
    flashT:controlled.stamina.flashT,aimHeight:this.cam.aimHeight,training:practice?this.training.stats.snapshot():undefined,
    interval:!practice&&this.flow.state==='interval',
    serveReady:!this.autopilot&&a?.serve.state==='holding'&&(practice?this.training.mode==='serve'
-    :this.flow.state==='serving'&&this.flow.rules.server===local),
+    :this.localServes()),
    serveKind:serveKindForAim(this.aimPoint.z)},dt);
   if(this.debugActive&&a){
    const ctx={localVel:a.local,speed:Math.hypot(a.local.x,a.local.z),grounded:controlled.grounded,vy:controlled.vel.y,
@@ -834,5 +807,6 @@ export class Game {
    this.hitDebug.update(a.swing.hitbox.curr,this.bodies.map(b=>({a:b.a1,b:b.b1,radius:b.r})),path);
   }
   this.renderer.render(this.scene,this.camera);
+  if(play)this.perf.frame(dt*1000,this.renderer.info.render,config.graphics.preset+' · '+config.graphics.fps+' FPS · '+this.renderer.getPixelRatio()+'x · '+this.courtScene.id);
  }
 }

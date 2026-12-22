@@ -15,6 +15,8 @@ export interface PracticeTick {
   update(dt: number): void;
   isServing(): boolean;
   resetServe(): void;
+  /** A lesson that plays against a live far side; plain practice leaves that court empty. */
+  hasRival?(): boolean;
 }
 
 /** A fixed tick's dependencies; adapters provide inputs and presentation callbacks only. */
@@ -49,9 +51,10 @@ export function stepMatchTick(dt: number, x: MatchTick): void {
   const serving = !practice && flow.state === 'serving';
   const practiceServe = practice?.isServing() && near.figure.serve.state !== 'done';
   const waiting = !practice && (flow.state === 'interval' || flow.state === 'pointEnd');
+  const farLive = !practice || Boolean(practice.hasRival?.());
   const human = x.buildIntent(dt), allowAI = x.autopilot && !practice, local = x.controlSide();
   const intentFor = (side: Side): PlayerIntent => {
-    if (waiting || (practice && side === 'far')) return emptyIntent();
+    if (waiting || (!farLive && side === 'far')) return emptyIntent();
     if (side === local && !allowAI) return human;
     if (x.usesBot(side) || allowAI) return x.bot(dt, side, serving && flow.rules.server === side);
     return x.availableIntent?.(side) ?? { ...emptyIntent(), facingYaw: side === 'near' ? 0 : Math.PI };
@@ -74,9 +77,9 @@ export function stepMatchTick(dt: number, x: MatchTick): void {
   }
   bodies.length = 0;
   x.advanceFigure(near.player, near.figure, ni, dt, server, waiting);
-  if (!practice && far) x.advanceFigure(far.player, far.figure, fi, dt, server, waiting);
+  if (farLive && far) x.advanceFigure(far.player, far.figure, fi, dt, server, waiting);
   near.figure.swing.resolveContact(shuttle);
-  if (!practice) far?.figure.swing.resolveContact(shuttle);
+  if (farLive) far?.figure.swing.resolveContact(shuttle);
   shuttle.step(dt, bodies);
   x.afterPhysics(ni, fi, local);
   events.flush();

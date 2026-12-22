@@ -1,0 +1,669 @@
+{
+ "newProfile": [
+  "Bài 01 · Di chuyển và ngắm · Đã mở",
+  "Bài 02 · Giao ngắn và dài · Đang khóa",
+  "Bài 03 · Phông và nâng · Đang khóa",
+  "Bài 04 · Bỏ nhỏ và gài lưới · Đang khóa",
+  "Bài 05 · Tạt và phản tạt · Đang khóa",
+  "Bài 06 · Đập đứng · Đang khóa"
+ ],
+ "locked": "Cần 1 sao ở bài 01 để làm chính thức · Chính thức: 0/10",
+ "lesson1": "Hoàn thành 10/10 · 3 sao",
+ "after1": [
+  "Bài 01 · Di chuyển và ngắm · 3 sao",
+  "Bài 02 · Giao ngắn và dài · Đã mở",
+  "Bài 03 · Phông và nâng · Đang khóa",
+  "Bài 04 · Bỏ nhỏ và gài lưới · Đang khóa",
+  "Bài 05 · Tạt và phản tạt · Đang khóa",
+  "Bài 06 · Đập đứng · Đang khóa"
+ ],
+ "lesson2": [
+  {
+   "hint": "Giao ngắn: ngắm trong 1 m đầu ô sáng rồi bấm chuột trái.",
+   "technique": "giao ngắn",
+   "shot": "serveShort",
+   "errorMs": -18,
+   "contactY": 0.94,
+   "landed": [
+    -1.32,
+    -2.69
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 18 ms"
+  },
+  {
+   "hint": "Giao dài: ngắm sâu vào ô sáng rồi bấm chuột trái.",
+   "technique": "giao dài",
+   "shot": "serveLong",
+   "errorMs": -21,
+   "contactY": 0.95,
+   "landed": [
+    1.32,
+    -6.04
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 2/10 · Lệch TB: 20 ms"
+  },
+  {
+   "hint": "Giao ngắn: ngắm trong 1 m đầu ô sáng rồi bấm chuột trái.",
+   "technique": "giao ngắn",
+   "shot": "serveShort",
+   "errorMs": -18,
+   "contactY": 0.94,
+   "landed": [
+    1.19,
+    -2.72
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 3/10 · Lệch TB: 19 ms"
+  },
+  {
+   "hint": "Giao dài: ngắm sâu vào ô sáng rồi bấm chuột trái.",
+   "technique": "giao dài",
+   "shot": "serveLong",
+   "errorMs": -21,
+   "contactY": 0.95,
+   "landed": [
+    -1.54,
+    -6.01
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 4/10 · Lệch TB: 20 ms"
+  },
+  {
+   "hint": "Giao ngắn: ngắm trong 1 m đầu ô sáng rồi bấm chuột trái.",
+   "technique": "giao ngắn",
+   "shot": "serveShort",
+   "errorMs": -18,
+   "contactY": 0.94,
+   "landed": [
+    -1.36,
+    -2.73
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 5/10 · Lệch TB: 19 ms"
+  },
+  {
+   "hint": "Giao dài: ngắm sâu vào ô sáng rồi bấm chuột trái.",
+   "technique": "giao dài",
+   "shot": "serveLong",
+   "errorMs": -21,
+   "contactY": 0.95,
+   "landed": [
+    1.45,
+    -6.03
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 6/10 · Lệch TB: 20 ms"
+  },
+  {
+   "hint": "Giao ngắn: ngắm trong 1 m đầu ô sáng rồi bấm chuột trái.",
+   "technique": "giao ngắn",
+   "shot": "serveShort",
+   "errorMs": -18,
+   "contactY": 0.94,
+   "landed": [
+    1.03,
+    -2.99
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 7/10 · Lệch TB: 19 ms"
+  },
+  {
+   "hint": "Giao dài: ngắm sâu vào ô sáng rồi bấm chuột trái.",
+   "technique": "giao dài",
+   "shot": "serveLong",
+   "errorMs": -21,
+   "contactY": 0.95,
+   "landed": [
+    -1.51,
+    -5.72
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 8/10 · Lệch TB: 20 ms"
+  },
+  {
+   "hint": "Giao ngắn: ngắm trong 1 m đầu ô sáng rồi bấm chuột trái.",
+   "technique": "giao ngắn",
+   "shot": "serveShort",
+   "errorMs": -18,
+   "contactY": 0.94,
+   "landed": [
+    -1.39,
+    -2.8
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 9/10 · Lệch TB: 19 ms"
+  },
+  {
+   "hint": "Giao dài: ngắm sâu vào ô sáng rồi bấm chuột trái.",
+   "technique": "giao dài",
+   "shot": "serveLong",
+   "errorMs": -21,
+   "contactY": 0.95,
+   "landed": [
+    1.45,
+    -5.93
+   ],
+   "panel": "Hoàn thành bài 2 · Đã mở bài 3 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 20 ms · Kết quả: 10/10 · 3 sao"
+  }
+ ],
+ "lesson3": [
+  {
+   "hint": "Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.",
+   "technique": "phông",
+   "shot": "clear",
+   "errorMs": -31,
+   "contactY": 1.81,
+   "landed": [
+    -0.26,
+    -5.56
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 31 ms"
+  },
+  {
+   "hint": "Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.",
+   "technique": "nâng",
+   "shot": "lift",
+   "errorMs": -21,
+   "contactY": 0.52,
+   "landed": [
+    -0.05,
+    -5.81
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 2/10 · Lệch TB: 26 ms"
+  },
+  {
+   "hint": "Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.",
+   "technique": "phông",
+   "shot": "clear",
+   "errorMs": -31,
+   "contactY": 1.81,
+   "landed": [
+    0,
+    -5.98
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 3/10 · Lệch TB: 28 ms"
+  },
+  {
+   "hint": "Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.",
+   "technique": "nâng",
+   "shot": "lift",
+   "errorMs": -21,
+   "contactY": 0.52,
+   "landed": [
+    -0.11,
+    -5.96
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 4/10 · Lệch TB: 26 ms"
+  },
+  {
+   "hint": "Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.",
+   "technique": "phông",
+   "shot": "clear",
+   "errorMs": -31,
+   "contactY": 1.81,
+   "landed": [
+    -0.43,
+    -5.77
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 5/10 · Lệch TB: 27 ms"
+  },
+  {
+   "hint": "Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.",
+   "technique": "nâng",
+   "shot": "lift",
+   "errorMs": -21,
+   "contactY": 0.52,
+   "landed": [
+    -0.09,
+    -5.8
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 6/10 · Lệch TB: 26 ms"
+  },
+  {
+   "hint": "Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.",
+   "technique": "phông",
+   "shot": "clear",
+   "errorMs": -31,
+   "contactY": 1.81,
+   "landed": [
+    -0.12,
+    -5.87
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 7/10 · Lệch TB: 27 ms"
+  },
+  {
+   "hint": "Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.",
+   "technique": "nâng",
+   "shot": "lift",
+   "errorMs": -21,
+   "contactY": 0.52,
+   "landed": [
+    -0.12,
+    -5.83
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 8/10 · Lệch TB: 26 ms"
+  },
+  {
+   "hint": "Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.",
+   "technique": "phông",
+   "shot": "clear",
+   "errorMs": -31,
+   "contactY": 1.81,
+   "landed": [
+    -0.12,
+    -5.47
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 9/10 · Lệch TB: 27 ms"
+  },
+  {
+   "hint": "Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.",
+   "technique": "nâng",
+   "shot": "lift",
+   "errorMs": -21,
+   "contactY": 0.52,
+   "landed": [
+    0.03,
+    -5.86
+   ],
+   "panel": "Hoàn thành bài 3 · Đã mở bài 4 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 26 ms · Kết quả: 10/10 · 3 sao"
+  }
+ ],
+ "lesson4": [
+  {
+   "hint": "Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.",
+   "technique": "bỏ nhỏ",
+   "shot": "drop",
+   "errorMs": -30,
+   "contactY": 1.81,
+   "landed": [
+    1.23,
+    -1.94
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.",
+   "technique": "gài lưới",
+   "shot": "netShot",
+   "errorMs": -32,
+   "contactY": 1.25,
+   "landed": [
+    1.6,
+    -1.4
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 2/10 · Lệch TB: 31 ms"
+  },
+  {
+   "hint": "Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.",
+   "technique": "bỏ nhỏ",
+   "shot": "fastDrop",
+   "errorMs": -28,
+   "contactY": 1.8,
+   "landed": [
+    1.28,
+    -1.9
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 3/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.",
+   "technique": "gài lưới",
+   "shot": "netShot",
+   "errorMs": -31,
+   "contactY": 1.24,
+   "landed": [
+    1.26,
+    -1.33
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 4/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.",
+   "technique": "bỏ nhỏ",
+   "shot": "drop",
+   "errorMs": -30,
+   "contactY": 1.81,
+   "landed": [
+    1.21,
+    -1.88
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 5/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.",
+   "technique": "gài lưới",
+   "shot": "netShot",
+   "errorMs": -32,
+   "contactY": 1.25,
+   "landed": [
+    1.32,
+    -1.47
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 6/10 · Lệch TB: 31 ms"
+  },
+  {
+   "hint": "Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.",
+   "technique": "bỏ nhỏ",
+   "shot": "fastDrop",
+   "errorMs": -28,
+   "contactY": 1.8,
+   "landed": [
+    1.15,
+    -1.96
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 7/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.",
+   "technique": "gài lưới",
+   "shot": "netShot",
+   "errorMs": -31,
+   "contactY": 1.24,
+   "landed": [
+    1.36,
+    -1.37
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 8/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.",
+   "technique": "bỏ nhỏ",
+   "shot": "drop",
+   "errorMs": -30,
+   "contactY": 1.81,
+   "landed": [
+    1.24,
+    -2.01
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 9/10 · Lệch TB: 30 ms"
+  },
+  {
+   "hint": "Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.",
+   "technique": "gài lưới",
+   "shot": "netShot",
+   "errorMs": -32,
+   "contactY": 1.25,
+   "landed": [
+    1.53,
+    -1.71
+   ],
+   "panel": "Hoàn thành bài 4 · Đã mở bài 5 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 30 ms · Kết quả: 10/10 · 3 sao"
+  }
+ ],
+ "switchLesson": {
+  "cut": {
+   "hint": "Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.",
+   "technique": "phông",
+   "shot": "clear",
+   "errorMs": -31,
+   "contactY": 1.81
+  },
+  "flying": true,
+  "four": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 30 ms",
+  "three": "Chính thức: 0/10"
+ },
+ "lesson5": [
+  {
+   "hint": "Tạt chéo sang trái: bấm chuột trái khi cầu ngang người.",
+   "technique": "tạt",
+   "shot": "drive",
+   "errorMs": -20,
+   "contactY": 1.21,
+   "landed": [
+    -1.67,
+    -4.73
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 20 ms"
+  },
+  {
+   "hint": "Phản tạt chéo sang phải: bấm chuột phải khi cầu ngang người bên trái.",
+   "technique": "phản tạt",
+   "shot": "drive",
+   "errorMs": -7,
+   "contactY": 1.16,
+   "landed": [
+    1.39,
+    -4.62
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 2/10 · Lệch TB: 14 ms"
+  },
+  {
+   "hint": "Tạt chéo sang trái: bấm chuột trái khi cầu ngang người.",
+   "technique": "tạt",
+   "shot": "drive",
+   "errorMs": -20,
+   "contactY": 1.21,
+   "landed": [
+    -1.52,
+    -4.76
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 3/10 · Lệch TB: 16 ms"
+  },
+  {
+   "hint": "Phản tạt chéo sang phải: bấm chuột phải khi cầu ngang người bên trái.",
+   "technique": "phản tạt",
+   "shot": "drive",
+   "errorMs": -7,
+   "contactY": 1.16,
+   "landed": [
+    1.43,
+    -4.59
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 4/10 · Lệch TB: 14 ms"
+  },
+  {
+   "hint": "Tạt chéo sang trái: bấm chuột trái khi cầu ngang người.",
+   "technique": "tạt",
+   "shot": "drive",
+   "errorMs": -20,
+   "contactY": 1.21,
+   "landed": [
+    -1.45,
+    -4.81
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 5/10 · Lệch TB: 15 ms"
+  },
+  {
+   "hint": "Phản tạt chéo sang phải: bấm chuột phải khi cầu ngang người bên trái.",
+   "technique": "phản tạt",
+   "shot": "drive",
+   "errorMs": -7,
+   "contactY": 1.16,
+   "landed": [
+    1.33,
+    -4.84
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 6/10 · Lệch TB: 14 ms"
+  },
+  {
+   "hint": "Tạt chéo sang trái: bấm chuột trái khi cầu ngang người.",
+   "technique": "tạt",
+   "shot": "drive",
+   "errorMs": -20,
+   "contactY": 1.21,
+   "landed": [
+    -1.62,
+    -4.75
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 7/10 · Lệch TB: 15 ms"
+  },
+  {
+   "hint": "Phản tạt chéo sang phải: bấm chuột phải khi cầu ngang người bên trái.",
+   "technique": "phản tạt",
+   "shot": "drive",
+   "errorMs": -7,
+   "contactY": 1.16,
+   "landed": [
+    1.45,
+    -4.71
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 8/10 · Lệch TB: 14 ms"
+  },
+  {
+   "hint": "Tạt chéo sang trái: bấm chuột trái khi cầu ngang người.",
+   "technique": "tạt",
+   "shot": "drive",
+   "errorMs": -20,
+   "contactY": 1.21,
+   "landed": [
+    -1.52,
+    -4.64
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 9/10 · Lệch TB: 14 ms"
+  },
+  {
+   "hint": "Phản tạt chéo sang phải: bấm chuột phải khi cầu ngang người bên trái.",
+   "technique": "phản tạt",
+   "shot": "drive",
+   "errorMs": -7,
+   "contactY": 1.16,
+   "landed": [
+    1.43,
+    -4.64
+   ],
+   "panel": "Hoàn thành bài 5 · Đã mở bài 6 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 14 ms · Kết quả: 10/10 · 3 sao"
+  }
+ ],
+ "lesson6": [
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.39,
+    -4.56
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 1/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.34,
+    -4.56
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 2/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.26,
+    -4.54
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 3/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.24,
+    -4.54
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 4/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.23,
+    -4.59
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 5/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.23,
+    -4.61
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 6/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.34,
+    -4.6
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 7/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.28,
+    -4.52
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 8/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.33,
+    -4.54
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 9/10 · Lệch TB: 0 ms"
+  },
+  {
+   "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+   "technique": "đập đứng",
+   "shot": "halfSmash",
+   "errorMs": 0,
+   "contactY": 1.94,
+   "landed": [
+    1.32,
+    -4.59
+   ],
+   "panel": "Hoàn thành bài 6 · Đạt · Đúng nhịp · Chính thức: 10/10 · Lệch TB: 0 ms · Kết quả: 10/10 · 3 sao"
+  }
+ ],
+ "jumpSmash": {
+  "hint": "Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.",
+  "technique": "đập đứng",
+  "shot": "jumpSmash",
+  "errorMs": 0,
+  "contactY": 2.89,
+  "panel": "Làm thử, không tính lượt. · Chưa đạt · Sai loại cú · cần đập đứng · Chính thức: 10/10 · Lệch TB: 0 ms · Kết quả: 10/10 · 3 sao"
+ },
+ "sample": [
+  "shuttleHit:clear",
+  "shuttleLanded:"
+ ],
+ "samplePanel": "Đã xem mẫu, không tính lượt. · Chính thức: 0/10",
+ "afterReload": [
+  "Bài 01 · Di chuyển và ngắm · 3 sao",
+  "Bài 02 · Giao ngắn và dài · 3 sao",
+  "Bài 03 · Phông và nâng · 3 sao",
+  "Bài 04 · Bỏ nhỏ và gài lưới · 3 sao",
+  "Bài 05 · Tạt và phản tạt · 3 sao",
+  "Bài 06 · Đập đứng · 3 sao"
+ ],
+ "touch": {
+  "hint": "Phông cầu cao: kéo nút Đánh lên để ngắm cuối sân rồi thả.",
+  "panel": "Cần 1 sao ở bài 02 để làm chính thức · Làm thử, không tính lượt. · Đạt · Sớm · Chính thức: 0/10"
+ },
+ "errors": [],
+ "browser": "158.0.8127.107"
+}

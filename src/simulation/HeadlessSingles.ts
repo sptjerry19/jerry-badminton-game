@@ -55,7 +55,7 @@ export class HeadlessSingles {
     this.rng = () => { const v = seeded(); options.onRandomDraw?.(v); return v; };
     this.flow = new MatchFlow(new MatchRules(options.points), new RallyReferee(), this.events, options.roster);
     this.players.near.pos.set(0, 0, 3); this.players.far.pos.set(0, 0, -3);
-    this.sense = { near: new BotPerception(difficultyParams('normal'), this.rng),
+    this.sense = { near: new BotPerception(difficultyParams('normal'), this.rng, config.bot.rallyAssist.coarseReaction),
       far: new BotPerception(difficultyParams(options.difficulty), this.rng, options.difficulty === 'normal' ? config.bot.rallyAssist.coarseReaction : undefined) };
     this.brains = { near: this.nearBrain(), far: this.farBrain() };
     this.events.on('serveReady', () => setupSinglesServe(this.context(), () => {
@@ -87,7 +87,7 @@ export class HeadlessSingles {
     ]);
     return match;
   }
-  private nearBrain(): BotBrain { return new BotBrain('normal', this.rng); }
+  private nearBrain(): BotBrain { return new BotBrain('normal', this.rng, { rallyAssist: true }); }
   private farBrain(): BotBrain { return new BotBrain(this.options.difficulty, this.rng, { rallyAssist: this.options.difficulty === 'normal' }); }
   private context() {
     return { flow: this.flow, shuttle: this.shuttle, player: (s: Side) => this.players[s], figure: (s: Side) => this.figures[s] };

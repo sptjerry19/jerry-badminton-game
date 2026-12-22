@@ -27,6 +27,7 @@ export class BodyHitbox {
     const sin = Math.sin(pitch), cos = Math.cos(pitch);
     for(let i=0;i<2;i++){
       const part=this.pieces[i]!;
+      part.seatId=owner.seatId;
       part.a0.copy(part.a1);part.b0.copy(part.b1);
       // Rotate the standing endpoints around the same hip as the visible pose.
       const a = i===0?0:.08*scale-hip, b = i===0?1.22*scale-hip:0;

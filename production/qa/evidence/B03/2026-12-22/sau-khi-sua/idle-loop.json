@@ -1,0 +1,33 @@
+{
+ "browser": "158.0.8127.107",
+ "rows": [
+  {
+   "where": "sảnh",
+   "view": "main",
+   "lobby": 34,
+   "wardrobe": 0
+  },
+  {
+   "where": "trong trận",
+   "view": "play",
+   "lobby": 0,
+   "wardrobe": 0
+  },
+  {
+   "portraitFlash": false
+  },
+  {
+   "where": "về sảnh",
+   "view": "main",
+   "lobby": 32,
+   "wardrobe": 0
+  },
+  {
+   "where": "Trang bị",
+   "view": "wardrobe",
+   "lobby": 0,
+   "wardrobe": 33
+  }
+ ],
+ "errors": []
+}

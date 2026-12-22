@@ -1,0 +1,124 @@
+{
+ "auto": {
+  "network": "RTT 100 ms, dao động 20 ms, mất/lặp/đảo 1%",
+  "agreedRallies": 3,
+  "A": {
+   "commands": 709,
+   "corrections": 47,
+   "correctionP95Metres": 0.22761220734131202,
+   "correctionMaxMetres": 0.6902735461950158,
+   "inputAckP95Ms": 175,
+   "rttP95Ms": 108.33333333333334,
+   "leadTicks": 19
+  },
+  "B": {
+   "commands": 841,
+   "corrections": 65,
+   "correctionP95Metres": 0.149031965997645,
+   "correctionMaxMetres": 0.22750064032146483,
+   "inputAckP95Ms": 175,
+   "rttP95Ms": 108.33333333333334,
+   "leadTicks": 20
+  },
+  "menuServerTicks": 246,
+  "warning": "Trận chưa kết thúc. Rời bây giờ sẽ dừng trận của cả hai người.",
+  "server": {
+   "match": "fd2134ba-43bf-47a7-a8e6-cd4cec26a6dc",
+   "ticks": 4484,
+   "seconds": 37.36666666666667,
+   "score": {
+    "near": 2,
+    "far": 2
+   },
+   "winner": null,
+   "rallies": [
+    {
+     "id": 6,
+     "tick": 821,
+     "type": "rally",
+     "rally": 1,
+     "winner": "near",
+     "call": "in",
+     "score": {
+      "near": 1,
+      "far": 0
+     },
+     "server": "near"
+    },
+    {
+     "id": 13,
+     "tick": 1789,
+     "type": "rally",
+     "rally": 2,
+     "winner": "far",
+     "call": "net",
+     "score": {
+      "near": 1,
+      "far": 1
+     },
+     "server": "far"
+    },
+    {
+     "id": 26,
+     "tick": 3840,
+     "type": "rally",
+     "rally": 3,
+     "winner": "near",
+     "call": "in",
+     "score": {
+      "near": 2,
+      "far": 1
+     },
+     "server": "near"
+    },
+    {
+     "id": 29,
+     "tick": 4417,
+     "type": "rally",
+     "rally": 4,
+     "winner": "far",
+     "call": "in",
+     "score": {
+      "near": 2,
+      "far": 2
+     },
+     "server": "far"
+    }
+   ],
+   "hits": 24,
+   "rejected": {
+    "duplicate": 5912
+   },
+   "droppedMs": 0,
+   "maxStepMs": 8.429858000000422,
+   "bytesPerSecond": {
+    "near": {
+     "in": 6006,
+     "out": 12203
+    },
+    "far": {
+     "in": 7083,
+     "out": 11765
+    }
+   }
+  }
+ },
+ "manual": {
+  "keyToMotionMs": [
+   26,
+   26,
+   33,
+   22
+  ],
+  "stats": {
+   "commands": 18,
+   "corrections": 6,
+   "correctionP95Metres": 0.07624999999999993,
+   "correctionMaxMetres": 0.07624999999999993,
+   "inputAckP95Ms": 191.66666666666669,
+   "rttP95Ms": 116.66666666666667,
+   "leadTicks": 17
+  }
+ },
+ "pageErrors": []
+}

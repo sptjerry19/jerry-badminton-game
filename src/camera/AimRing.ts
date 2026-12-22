@@ -36,9 +36,8 @@ export function aimIsValid(point: THREE.Vector3, side: Side): boolean {
   return inSingles(point.x, point.z, other(side));
 }
 
-/** Mouse deltas select a point directly on the far singles court. */
-export function moveCourtAim(point: THREE.Vector3, dx: number, dy: number, invertY = false): void {
-  const w = COURT.singlesHalfWidth;
+/** Mouse deltas select a point directly on the far court; doubles passes its wider half width. */
+export function moveCourtAim(point: THREE.Vector3, dx: number, dy: number, invertY = false, w: number = COURT.singlesHalfWidth): void {
   const sx = Number.isFinite(dx) ? dx * 0.016 : 0;
   const sz = Number.isFinite(dy) ? dy * 0.022 * (invertY ? -1 : 1) : 0;
   point.set(clamp(point.x + sx, -w, w), 0, clamp(point.z + sz, -COURT.halfLength, -config.camera.aimNetMargin));

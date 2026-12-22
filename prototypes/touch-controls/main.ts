@@ -1,3 +1,4 @@
+import '../../src/ui/match.css';
 import { TouchInput, touchDefaults, type TouchAimMode, type TouchPhase, type TouchRole, type TouchFrame } from '../../src/core/TouchInput';
 import { COURT } from '../../src/court/CourtGeometry';
 import type { PlayerIntent, Side } from '../../src/game/types';

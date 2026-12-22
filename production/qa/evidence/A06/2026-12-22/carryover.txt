@@ -1,0 +1,8 @@
+== trước khi sửa
+trận đầu stamina 100 -> 100 action none grounded true
+(1) sau khi tiêu 60, vào trận mới stamina 48.98333333333317 -> 50.1 action none grounded true
+(2) bấm Q ở menu rồi vào trận stamina 73.80000000000018 -> 74.9 action getUp grounded true
+== sau khi sửa Game.ts
+trận đầu stamina 100 -> 100 action none grounded true
+(1) sau khi tiêu 60, vào trận mới stamina 100 -> 100 action none grounded true
+(2) bấm Q ở menu rồi vào trận stamina 100 -> 100 action none grounded true

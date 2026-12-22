@@ -1,5 +1,5 @@
 import { serviceBox, type Box } from '../court/CourtGeometry';
-import { other, type Side } from '../game/types';
+import { other, type SeatId, type Side } from '../game/types';
 
 /** Singles game scoring and service court selection. */
 export class MatchRules {
@@ -33,6 +33,9 @@ export class MatchRules {
 
   /** The server's own singles service box. */
   serverBox(): Box { return serviceBox(this.server, this.serviceCourt()); }
+
+  /** The one seat allowed to return the serve; undefined in singles. */
+  receiverSeat(): SeatId | undefined { return undefined; }
 
   /** Win by two once at target, or win at the absolute point cap. */
   winner(): Side | null {

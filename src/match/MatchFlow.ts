@@ -85,7 +85,7 @@ export class MatchFlow {
     if (kind === 'reserve') this.beginServe();
     if (kind === 'fault') this.finish(this.referee.judgeServeMiss(this.rules.server));
     if (kind === 'served') {
-      this.referee.beginRally(this.rules.server, this.rules.receiverBox());
+      this.referee.beginRally(this.rules.server, this.rules.receiverBox(), this.rules.receiverSeat());
       this.lastHitter = this.rules.server;
       this.hits = 1;
       this.elapsed = 0;
@@ -113,15 +113,18 @@ export class MatchFlow {
     if (!this.paused && this.state === 'rally' && owner) this.finish(this.referee.judgeOutOfHall(owner));
   }
 
-  /** Track the latest hitter and running performance totals. */
-  onHit(owner: Side, shot: ShotType, speed: number, _grade: Grade, errorMs: number): void {
+  /** Track the latest hitter and running performance totals. Doubles callers must identify the seat. */
+  onHit(owner: Side, shot: ShotType, speed: number, _grade: Grade, errorMs: number, seatId?: SeatId): void {
     if (this.paused || this.state !== 'rally') return;
     if (this.hits === 1 && owner === this.rules.server && (shot === 'serveLong' || shot === 'serveShort')) return;
+    const fault = seatId && owner === this.lastHitter ? this.referee.judgeDoubleTouch(owner)
+      : this.referee.judgeReceiver(owner, seatId);
+    if (fault) { this.finish(fault); return; }
     this.referee.onHit(owner); this.lastHitter = owner; this.hits++;
     if (shot === 'jumpSmash' || shot === 'halfSmash') {
       this.stats.fastestSmashKmh = Math.max(this.stats.fastestSmashKmh, speed * 3.6);
     }
-    const seat = this.singlesSeat(owner);
+    const seat = seatId ? this.roster?.seat(seatId) : this.singlesSeat(owner);
     if (seat) {
       if (shot === 'jumpSmash' || shot === 'halfSmash') {
         this.fastestBySeat.set(seat.id, Math.max(this.fastestBySeat.get(seat.id) ?? 0, speed * 3.6));
@@ -160,7 +163,7 @@ export class MatchFlow {
     this.state = 'pointEnd'; this.elapsed = 0; this.lastResult = result;
     this.stats.longestRally = Math.max(this.stats.longestRally, this.hits);
     if (result.call === 'in') this.stats.winners[result.winner]++;
-    else if (result.call !== 'body') this.stats.errors[other(result.winner)]++;
+    else if (result.call !== 'body' || result.fault) this.stats.errors[other(result.winner)]++;
     this.rules.awardRally(result.winner);
     this.events.emit('rallyEnded', { result });
   }

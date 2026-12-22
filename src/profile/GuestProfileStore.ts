@@ -1,3 +1,4 @@
+import type {GraphicsPreset} from '../game/GameConfig';
 /** Minimal browser storage boundary; the supplier may throw (blocked storage). */
 type StoragePort=Pick<Storage,'getItem'|'setItem'|'key'|'length'>;
 export interface GuestProfile {
@@ -5,14 +6,23 @@ export interface GuestProfile {
  readonly id:string;
  readonly name:string;
  readonly appearance:{avatar:string;character:string;outfit:string;court:string};
- readonly settings:{sensitivity:number;invertY:boolean;volume:number;showLanding:boolean|null};
+ readonly settings:{sensitivity:number;invertY:boolean;volume:number;showLanding:boolean|null;
+  /** Touch layout: scale of the buttons, and how far (0–1) the stroke cluster moves inward and up. */
+  leftHanded:boolean;buttonSize:number;hitX:number;hitY:number;
+  practiceAssist:boolean;graphics:GraphicsPreset;fps:30|60;showPerf:boolean};
  readonly academy:Readonly<Record<string,number>>;
+ /** Best finished run by lesson; absent in profiles saved before records were kept. */
+ readonly academyBest?:Readonly<Record<string,LessonBest>>;
  readonly recent:readonly {id:string;for:number;against:number}[];
 }
+/** Lifetime records of one lesson, apart from the result of the current session. */
+export interface LessonBest {readonly correct:number;readonly smashKmh:number}
 type Warning='corrupt'|'storage-unavailable'|'session-only';
 export interface ProfileAccess {profile:GuestProfile;persisted:boolean;warning?:Warning}
 const PREFIX='badminton.profile.';
 const LEGACY='badminton.settings';
+/** Handedness lived outside the profile before the touch layout settings. */
+const LEGACY_HAND='badminton.hand.';
 const DEFAULT='default';
 const MAX_RECENT=20;
 const token=(v:unknown):v is string=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(v);
@@ -24,16 +34,34 @@ function object(v:unknown):Record<string,unknown>{
 }
 function defaults(id:string):GuestProfile{
  return {version:1,id,name:'Khách',appearance:{avatar:'kai',character:'kai',outfit:'default',court:'default'},
-  settings:{sensitivity:.0022,invertY:false,volume:.7,showLanding:null},academy:{},recent:[]};
+  settings:{...defaultSettings},academy:{},recent:[]};
 }
+/** Settings of a new guest, also used by "Đặt lại". */
+export const defaultSettings:GuestProfile['settings']={sensitivity:.0022,invertY:false,volume:.7,showLanding:null,
+ leftHanded:false,buttonSize:1,hitX:0,hitY:0,practiceAssist:true,graphics:'high',fps:60,showPerf:false};
+/** Fields added after the first release: a missing or bad value falls back alone and keeps the rest of the profile. */
+function addedSettings(s:Record<string,unknown>){
+ const d=defaultSettings,number=(v:unknown,min:number,max:number,otherwise:number)=>within(v,min,max)?v:otherwise;
+ const flag=(v:unknown,otherwise:boolean)=>typeof v==='boolean'?v:otherwise;
+ return {leftHanded:flag(s.leftHanded,d.leftHanded),buttonSize:number(s.buttonSize,.8,1.4,d.buttonSize),
+  hitX:number(s.hitX,0,1,d.hitX),hitY:number(s.hitY,0,1,d.hitY),practiceAssist:flag(s.practiceAssist,d.practiceAssist),
+  graphics:s.graphics==='low'||s.graphics==='medium'||s.graphics==='high'?s.graphics:d.graphics,
+  fps:s.fps===30||s.fps===60?s.fps:d.fps,showPerf:flag(s.showPerf,d.showPerf)};
+}
+const lessonKey=(k:string)=>whole(Number(k),1,12)&&String(Number(k))===k;
 function decode(v:unknown,id:string):GuestProfile{
  const p=object(v),a=object(p.appearance),s=object(p.settings),academy=object(p.academy);
  if(p.version!==1||p.id!==id||typeof p.name!=='string'||!p.name.trim()||p.name.length>48||
   !token(a.avatar)||!token(a.character)||!token(a.outfit)||!token(a.court)||
   !within(s.sensitivity,.0005,.008)||typeof s.invertY!=='boolean'||!within(s.volume,0,1)||
   (s.showLanding!==null&&typeof s.showLanding!=='boolean')||
-  Object.entries(academy).some(([lesson,stars])=>!whole(Number(lesson),1,12)||String(Number(lesson))!==lesson||!whole(stars,0,3))||
+  Object.entries(academy).some(([lesson,stars])=>!lessonKey(lesson)||!whole(stars,0,3))||
   !Array.isArray(p.recent)||p.recent.length>MAX_RECENT)throw new Error('Invalid profile fields');
+ const best=p.academyBest===undefined?undefined:Object.fromEntries(Object.entries(object(p.academyBest)).map(([lesson,v])=>{
+  const {correct,smashKmh}=object(v);
+  if(!lessonKey(lesson)||!whole(correct,0,10)||!whole(smashKmh,0,400))throw new Error('Invalid lesson record');
+  return [lesson,{correct,smashKmh}];
+ })) as Record<string,LessonBest>|undefined;
  const ids=new Set<string>();
  const recent=p.recent.map(v=>{
   const r=object(v);
@@ -41,8 +69,8 @@ function decode(v:unknown,id:string):GuestProfile{
   ids.add(r.id);return {id:r.id,for:r.for as number,against:r.against as number};
  });
  return {version:1,id,name:p.name,appearance:{avatar:a.avatar,character:a.character,outfit:a.outfit,court:a.court},
-  settings:{sensitivity:s.sensitivity,invertY:s.invertY,volume:s.volume,showLanding:s.showLanding},
-  academy:academy as Record<string,number>,recent};
+  settings:{sensitivity:s.sensitivity,invertY:s.invertY,volume:s.volume,showLanding:s.showLanding,...addedSettings(s)},
+  academy:academy as Record<string,number>,...best&&{academyBest:best},recent};
 }
 
 /** Independent versioned records. A failed browser operation never discards session values. */
@@ -70,13 +98,16 @@ export class GuestProfileStore {
   const cached=this.cache.get(id);
   if(cached)return this.snapshot(cached);
   const initial=defaults(id);
-  let raw:string|null,legacy:string|null=null;
+  let raw:string|null,legacy:string|null=null,left=false;
   try{
-   const storage=this.access();raw=storage.getItem(PREFIX+id);
+   const storage=this.access();raw=storage.getItem(PREFIX+id);left=storage.getItem(LEGACY_HAND+id)==='true';
    if(raw===null&&id===DEFAULT)legacy=storage.getItem(LEGACY);
   }catch{this.readable=false;return this.remember({profile:initial,persisted:false,warning:'storage-unavailable'});}
   try{
-   if(raw!==null)return this.remember({profile:decode(JSON.parse(raw),id),persisted:true});
+   if(raw!==null){
+    const saved=object(JSON.parse(raw));
+    return this.remember({profile:decode({...saved,settings:{leftHanded:left,...object(saved.settings)}},id),persisted:true});
+   }
    if(legacy!==null){
     const s=object(JSON.parse(legacy)),settings={...initial.settings};
     if(typeof s.sensitivity==='number'&&Number.isFinite(s.sensitivity))settings.sensitivity=Math.max(.0005,Math.min(.008,s.sensitivity));

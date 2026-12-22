@@ -1,7 +1,9 @@
 import {GuestProfileStore,type GuestProfile,type ProfileAccess} from './GuestProfileStore';
-import type {MovementLesson} from '../training/MovementLesson';
+import {minCorrect} from '../training/Lessons';
 import { createLocalRecordId } from '../core/localRecordId';
 
+/** What a lesson run reports once it is over; `stars` stays null until then. */
+export interface FinishedRun {snapshot():{stars:number|null;correct:number;topSmashKmh?:number}}
 /** Owns the selected guest for the lifetime of one game instance. */
 export class GuestProfileSession{
  private selected='default';
@@ -30,12 +32,15 @@ export class GuestProfileSession{
  settings(settings:GuestProfile['settings']):ProfileAccess{
   return this.store.save({...this.current().profile,settings});
  }
- /** Save lesson 01 only from a completed graded run, without lowering prior progress. */
- recordMovementLesson(profileId:string,lesson:MovementLesson):ProfileAccess{
+ /** Save a lesson only from a completed graded run; stars, count and smash speed never drop, and repeats change nothing. */
+ recordLesson(profileId:string,lesson:number,run:FinishedRun):ProfileAccess{
   const result=this.store.open(profileId),profile=result.profile;
-  const stars=lesson.snapshot().stars;
-  if(stars===null||stars<=(profile.academy['1']??-1))return result;
-  return this.store.save({...profile,academy:{...profile.academy,1:stars}});
+  const {stars,correct,topSmashKmh=0}=run.snapshot(),prior=profile.academy[lesson],best=profile.academyBest?.[lesson];
+  if(stars===null)return result;
+  const kept={correct:Math.max(correct,best?.correct??0,minCorrect(prior)),smashKmh:Math.max(topSmashKmh,best?.smashKmh??0)};
+  if(stars<=(prior??-1)&&best&&kept.correct===best.correct&&kept.smashKmh===best.smashKmh)return result;
+  return this.store.save({...profile,academy:{...profile.academy,[lesson]:Math.max(stars,prior??0)},
+   academyBest:{...profile.academyBest,[lesson]:kept}});
  }
  /** The owner and id are captured when the match starts, independent of current selection. */
  recordMatch(profileId:string,match:GuestProfile['recent'][number]):ProfileAccess{

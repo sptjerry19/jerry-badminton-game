@@ -1,0 +1,628 @@
+{
+ "browser": "158.0.8127.107",
+ "results": [
+  {
+   "name": "premise",
+   "rows": [
+    {
+     "name": "Training Center",
+     "court": "training-center",
+     "screens": [
+      "play"
+     ],
+     "requestsAfterConfirm": []
+    },
+    {
+     "name": "Professional Arena",
+     "court": "professional-arena",
+     "screens": [
+      "play"
+     ],
+     "requestsAfterConfirm": []
+    },
+    {
+     "name": "Jerry Outdoor",
+     "court": "jerry-outdoor",
+     "screens": [
+      "play"
+     ],
+     "requestsAfterConfirm": []
+    }
+   ],
+   "errors": []
+  },
+  {
+   "name": "rival",
+   "held": "/models/roster/bona.glb",
+   "seat": "far",
+   "cancel": "click",
+   "loading": {
+    "view": "modelLoad",
+    "sessions": 0,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 21
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": null,
+    "menusVisible": [
+     "jb-menu jb-character-load"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "bona",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Training Center",
+    "audioCount": {
+     "contexts": 0,
+     "starts": 0
+    }
+   },
+   "loadingButtons": [
+    "Về menu"
+   ],
+   "loadingShot": "load-rival-loading.png",
+   "cancelledBeforeResponse": true,
+   "lobby": {
+    "view": "main",
+    "sessions": 0,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 21
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": null,
+    "menusVisible": [
+     "jb-menu jb-home"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "bona",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Training Center",
+    "audioCount": {
+     "contexts": 0,
+     "starts": 0
+    }
+   },
+   "match": {
+    "view": "play",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "audioCount": {
+     "contexts": 1,
+     "starts": 0
+    }
+   },
+   "responseStillHeld": true,
+   "matchShot": "load-rival-match-before-late.png",
+   "heldMs": 21094,
+   "afterLate": {
+    "view": "play",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "audioCount": {
+     "contexts": 1,
+     "starts": 0
+    }
+   },
+   "afterShot": "load-rival-match-after-late.png",
+   "lobbyAfter": {
+    "view": "main",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [
+     "jb-menu jb-home"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "audioCount": {
+     "contexts": 1,
+     "starts": 0
+    }
+   },
+   "lobbyShot": "load-rival-lobby-after.png",
+   "unchanged": [],
+   "errors": []
+  },
+  {
+   "name": "player",
+   "held": "/models/roster/bona.glb",
+   "seat": "near",
+   "cancel": "Escape",
+   "loading": {
+    "view": "modelLoad",
+    "sessions": 0,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 21
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": null,
+    "menusVisible": [
+     "jb-menu jb-character-load"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Training Center",
+    "audioCount": {
+     "contexts": 0,
+     "starts": 0
+    }
+   },
+   "loadingButtons": [
+    "Về menu"
+   ],
+   "loadingShot": "load-player-loading.png",
+   "cancelledBeforeResponse": true,
+   "lobby": {
+    "view": "main",
+    "sessions": 0,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 21
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": null,
+    "menusVisible": [
+     "jb-menu jb-home"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Training Center",
+    "audioCount": {
+     "contexts": 0,
+     "starts": 0
+    }
+   },
+   "match": {
+    "view": "play",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "audioCount": {
+     "contexts": 1,
+     "starts": 0
+    }
+   },
+   "responseStillHeld": true,
+   "matchShot": "load-player-match-before-late.png",
+   "heldMs": 11218,
+   "afterLate": {
+    "view": "play",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "audioCount": {
+     "contexts": 1,
+     "starts": 0
+    }
+   },
+   "afterShot": "load-player-match-after-late.png",
+   "lobbyAfter": {
+    "view": "main",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [
+     "jb-menu jb-home"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "mai",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "audioCount": {
+     "contexts": 1,
+     "starts": 0
+    }
+   },
+   "lobbyShot": "load-player-lobby-after.png",
+   "unchanged": [],
+   "errors": []
+  },
+  {
+   "name": "stay-in-lobby",
+   "afterLate": {
+    "view": "main",
+    "sessions": 0,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 21
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "bona"
+    },
+    "characters": [
+     "kai",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 0,
+    "canvases": 3,
+    "audio": null,
+    "menusVisible": [
+     "jb-menu jb-home"
+    ],
+    "dialogs": 0,
+    "pointerLock": false,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "Đấu máy",
+     "Đối thủ máy": "bona",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Training Center",
+    "audioCount": {
+     "contexts": 0,
+     "starts": 0
+    }
+   },
+   "errors": []
+  }
+ ]
+}

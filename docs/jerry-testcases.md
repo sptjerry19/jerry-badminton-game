@@ -100,7 +100,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-A02-01"></a>
 ### A02-01 · Đo 180 giây bot Vừa với hạt giống cố định
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/RallyLength.test.ts)
 
 **Chuẩn bị** — Trang dev mới, Vừa 21 điểm, seed 314159, hai model sẵn sàng, không có đầu vào khác. Lưu cấu hình bot, hitRadius, reachX, reachY.
 
@@ -112,7 +112,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-A02-02"></a>
 ### A02-02 · Đo lặp và khoanh vùng pha ngắn
 
-**P1** · Tích hợp
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/RallyLength.test.ts)
 
 **Chuẩn bị** — Đã có log A02-01. Tải lại từ đầu hai lần với cùng seed, cấu hình và lệnh.
 
@@ -124,7 +124,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-A02-03"></a>
 ### A02-03 · Đếm pha đủ ngưỡng qua ranh giới lô
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/RallyLength.test.ts)
 
 **Chuẩn bị** — Dùng nhật ký giả có seq tăng, ký hiệu H là shuttleHit, R là rallyEnded, S là serveReady.
 
@@ -488,7 +488,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 **Chuẩn bị** — Lặp lại bằng chuột, bàn phím và chạm. Cấu hình Mai gặp bot Khó, đánh đơn 11 điểm tại Professional Arena.
 
 1. Chọn cấu hình, xác nhận và vào trận. Chơi hoặc dùng kịch bản hợp lệ kết thúc 11–9.
-   - **Cần đạt** — Tóm tắt và sân khớp lựa chọn. Kết quả ghi Mai, đúng hai phía và tỷ số 11–9.
+   - **Cần đạt** — Trước khi xác nhận, thẻ tên và bảng chọn ở sảnh hiện đúng Mai, đối thủ, Khó, 11 điểm và Professional Arena. Trận mở đúng các lựa chọn đó. Kết quả ghi Mai, đúng hai phía và tỷ số 11–9.
 2. Chọn Đấu lại, kiểm tra rồi quay về sảnh.
    - **Cần đạt** — Bắt đầu từ 0–0 trên cùng sân, cùng chọn người, điểm và độ khó. Sảnh nhận thao tác sau khi thoát.
 
@@ -497,12 +497,12 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 
 **P0** · Đầu cuối
 
-**Chuẩn bị** — Bộ nạp tài nguyên thử giữ phản hồi của Training Center trong 5 giây.
+**Chuẩn bị** — Sân dựng sẵn trong gói game nên không có bước tải. Công cụ thử giữ phản hồi mẫu 3D của Bona ít nhất 5 giây, tới khi trận mới đã mở.
 
-1. Bắt đầu tải Training Center, bấm Hủy trước khi nhận phản hồi rồi mở trận ở Jerry Outdoor.
+1. Chọn Bona và Training Center, vào trận, bấm Về menu khi mẫu chưa tải xong. Đổi sang nhân vật đã tải rồi mở trận ở Jerry Outdoor.
    - **Cần đạt** — Sảnh mở lại, chỉ một trận Jerry Outdoor bắt đầu.
-2. Trả tài nguyên Training Center sau khi đã vào trận mới.
-   - **Cần đạt** — Sân vẫn là Jerry Outdoor, không bật thêm HUD, âm thanh hoặc trận nền.
+2. Trả mẫu Bona sau khi đã vào trận mới.
+   - **Cần đạt** — Sân vẫn là Jerry Outdoor, hai nhân vật không đổi, không bật thêm HUD, âm thanh hoặc trận nền.
 
 <a id="tc-B03-04"></a>
 ### B03-04 · Ngăn vào chế độ chưa mở hoặc tạo trùng trận
@@ -792,7 +792,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C02-01"></a>
 ### C02-01 · Hủy một ngón không làm kẹt giữ lực
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
 **Chuẩn bị** — Giữ joystick bằng ngón 1 và tích lực bằng ngón 2. Ghi các lệnh đánh.
 
@@ -804,7 +804,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C02-02"></a>
 ### C02-02 · Đổi hướng, về nền và trở lại trong lúc đánh
 
-**P0** · Thủ công
+**P0** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
 **Chuẩn bị** — Điện thoại có vùng khuyết, đang chơi bot ngang. Thử hai chiều ngang, màn dọc và chuyển ứng dụng.
 
@@ -816,7 +816,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C02-03"></a>
 ### C02-03 · Lưu bố trí tay trái, kích thước và độ nhạy
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
 **Chuẩn bị** — Hồ sơ mới dùng tay phải. Có trang chỉnh điều khiển và bài tập ngắm.
 
@@ -828,7 +828,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C02-04"></a>
 ### C02-04 · Hoàn tất trận và điều khiển năm bài nhanh chỉ bằng chạm
 
-**P0** · Thủ công
+**P0** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
 **Chuẩn bị** — Android và iPhone không có bàn phím. Chọn trận bot 11 điểm.
 
@@ -840,7 +840,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C02-05"></a>
 ### C02-05 · Bảo toàn bàn phím và chuột sau khi thêm cảm ứng
 
-**P0** · Thủ công
+**P0** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
 **Chuẩn bị** — Chrome và Edge trên PC, vào tập luyện và khóa con trỏ.
 
@@ -855,7 +855,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C03-01"></a>
 ### C03-01 · Đo 10 phút trên sân nặng nhất ở mức thấp
 
-**P0** · Hiệu năng
+**P0** · Hiệu năng · [Kiểm tra tự động liên quan](../tests/acceptance/GraphicsPresets.test.ts)
 
 **Chuẩn bị** — Android Chrome tầm trung và iPhone Safari thật. Ghi model, hệ điều hành, trình duyệt, pin, nhiệt độ ban đầu và phiên bản game. Chọn đồ họa thấp.
 
@@ -867,7 +867,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C03-02"></a>
 ### C03-02 · So sánh ba cấu hình và mục tiêu 60 FPS
 
-**P1** · Hiệu năng
+**P1** · Hiệu năng · [Kiểm tra tự động liên quan](../tests/acceptance/GraphicsPresets.test.ts)
 
 **Chuẩn bị** — Máy hỗ trợ 60 Hz, bản dựng có chỉ số độ phân giải, bóng và khán giả. Dùng cùng trận mẫu và góc nhìn.
 
@@ -981,7 +981,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-01"></a>
 ### C05-01 · Đổi bài giữa lượt chưa kết thúc
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Bài 1–6 đã mở. Trong bài 3, cầu vừa được phông nhưng chưa chạm đất.
 
@@ -993,7 +993,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-02"></a>
 ### C05-02 · Bài 01 · Di chuyển và ngắm
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Mở bài 01, dùng bản ghi riêng cho từng lượt. Vùng đứng bên phải, tâm đích bên trái, hạn T.
 
@@ -1007,7 +1007,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-03"></a>
 ### C05-03 · Bài 02 · Giao ngắn và dài
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Mở bài 02, dùng bản ghi riêng cho từng lượt. Có 5 lượt giao ngắn, 5 lượt dài, đổi bên. Dùng mốc giữa vùng trước và sau của ô nhận.
 
@@ -1021,7 +1021,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-04"></a>
 ### C05-04 · Bài 03 · Phông và nâng
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Mở bài 03, dùng bản ghi riêng cho từng lượt. Máy bắn luân phiên cao và thấp tới vùng đón, đích cuối sân.
 
@@ -1035,7 +1035,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-05"></a>
 ### C05-05 · Bài 04 · Bỏ nhỏ và gài lưới
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Mở bài 04, dùng bản ghi riêng cho từng lượt. Cấp cầu từ cuối sân và sát lưới với vùng đích trước bên phải.
 
@@ -1049,7 +1049,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-06"></a>
 ### C05-06 · Bài 05 · Tạt và phản tạt
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Mở bài 05, dùng bản ghi riêng cho từng lượt. Cấp cầu ngang từ cả hai bên, chỉ định hướng chéo.
 
@@ -1063,7 +1063,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C05-07"></a>
 ### C05-07 · Bài 06 · Đập đứng
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons.test.ts)
 
 **Chuẩn bị** — Mở bài 06, dùng bản ghi riêng cho từng lượt. Cầu cao vừa tầm, mục tiêu nửa phải sân đối phương.
 
@@ -1080,7 +1080,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-01"></a>
 ### C06-01 · Bài 07 · Nhảy đập
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Mở bài 07, dùng bản ghi riêng cho từng lượt. Cấp cầu cao sâu, đủ thể lực, xác định tick tiếp đất D.
 
@@ -1094,7 +1094,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-02"></a>
 ### C06-02 · Bài 08 · Phòng thủ
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Mở bài 08, dùng bản ghi riêng cho từng lượt. Bot luân phiên đập dọc và tạt chéo.
 
@@ -1108,7 +1108,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-03"></a>
 ### C06-03 · Bài 09 · Cứu cầu
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Mở bài 09, dùng bản ghi riêng cho từng lượt. Cầu ngoài tầm đứng, trong tầm nhoài, chạm sàn ở tick F nếu không được cứu.
 
@@ -1122,7 +1122,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-04"></a>
 ### C06-04 · Bài 10 · Di chuyển sáu góc
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Mở bài 10, dùng bản ghi riêng cho từng lượt. Lập 10 cặp góc có đủ sáu vị trí và vùng trung tâm đã định.
 
@@ -1136,7 +1136,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-05"></a>
 ### C06-05 · Bài 11 · Liên hoàn ba cú
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Mở bài 11, dùng bản ghi riêng cho từng lượt. Một lượt gồm ba quả có đích riêng theo thứ tự phông, bỏ nhỏ, đập.
 
@@ -1150,7 +1150,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-06"></a>
 ### C06-06 · Bài 12 · Chiến thuật với bot
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Mở bài 12, dùng bản ghi riêng cho từng lượt. Mục tiêu kéo đối thủ lên lưới rồi đánh vào vùng cuối sân bỏ trống. Dùng mốc vùng trước đã khai báo.
 
@@ -1164,7 +1164,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-07"></a>
 ### C06-07 · Hoàn thành liên tục 12 bài và mở lại giữa lộ trình
 
-**P0** · Đầu cuối
+**P0** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Khách mới chỉ mở bài 1, cấu hình 10 lượt mỗi bài và mở bài kế tiếp từ một sao.
 
@@ -1176,7 +1176,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-08"></a>
 ### C06-08 · Chơi lại không cộng trùng sao và kỷ lục
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Bài 7 đã có 2 sao, kỷ lục 8/10, tốc độ đập cao nhất 170 km/h.
 
@@ -1188,7 +1188,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C06-09"></a>
 ### C06-09 · Tập lại đúng lỗi của buổi gần nhất
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyLessons7to12.test.ts)
 
 **Chuẩn bị** — Hoàn thành bài 8 với 8 lượt đạt, một lần ngoài tầm bên trái và một lần trả không qua lưới.
 
@@ -1344,7 +1344,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D03-01"></a>
 ### D03-01 · Đồng bộ ở RTT 40 ms, dao động 0 ms, mất gói 0%
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/OnlineSync.test.ts)
 
 **Chuẩn bị** — Trận thường 1vs1 A gặp B, hai máy có nhật ký tick và số lệnh. Đặt bộ mô phỏng mạng theo ba giá trị trong tiêu đề. Cố định hạt ngẫu nhiên 42.
 
@@ -1356,7 +1356,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D03-02"></a>
 ### D03-02 · Đồng bộ ở RTT 100 ms, dao động 20 ms, mất gói 1%
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/OnlineSync.test.ts)
 
 **Chuẩn bị** — Trận thường 1vs1 A gặp B, hai máy có nhật ký tick và số lệnh. Đặt bộ mô phỏng mạng theo ba giá trị trong tiêu đề. Cố định hạt ngẫu nhiên 42.
 
@@ -1368,7 +1368,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D03-03"></a>
 ### D03-03 · Đồng bộ ở RTT 180 ms, dao động 40 ms, mất gói 3%
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/OnlineSync.test.ts)
 
 **Chuẩn bị** — Trận thường 1vs1 A gặp B, hai máy có nhật ký tick và số lệnh. Đặt bộ mô phỏng mạng theo ba giá trị trong tiêu đề. Cố định hạt ngẫu nhiên 42.
 
@@ -1380,7 +1380,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D03-04"></a>
 ### D03-04 · Loại lệnh lặp và lệnh cũ
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/OnlineSync.test.ts)
 
 **Chuẩn bị** — Máy chủ mô phỏng và hai máy khách, có thể ghi lệnh từng tick. A trong tầm đánh. Mốc đã xử lý là 40.
 
@@ -1392,7 +1392,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D03-05"></a>
 ### D03-05 · Tách hiệu ứng đứng hình và menu khỏi đồng hồ trận
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/OnlineSync.test.ts)
 
 **Chuẩn bị** — Máy chủ mô phỏng và hai máy khách, có thể ghi lệnh từng tick. Tick vật lý 120 Hz, có thể dừng riêng phần hiển thị A.
 
@@ -1404,7 +1404,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D03-06"></a>
 ### D03-06 · Sửa dự đoán di chuyển bị từ chối
 
-**P1** · Tích hợp
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/OnlineSync.test.ts)
 
 **Chuẩn bị** — Máy chủ mô phỏng và hai máy khách, có thể ghi lệnh từng tick. Đặt A sát giới hạn vùng di chuyển, máy chủ dùng vị trí hợp lệ đã ghi.
 
@@ -1736,7 +1736,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E01-01"></a>
 ### E01-01 · Giữ quyền giao và đổi ô theo điểm
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesRules.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 bắt đầu giao.
 
@@ -1748,7 +1748,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E01-02"></a>
 ### E01-02 · Đổi quyền giao luân phiên đủ bốn người
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesRules.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 giao bên phải.
 
@@ -1760,7 +1760,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E01-03"></a>
 ### E01-03 · Sai người nhận giao và quyền đón trong pha
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesRules.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 giao hợp lệ cho B1 ở hai trận độc lập.
 
@@ -1772,7 +1772,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E01-04"></a>
 ### E01-04 · Biên dọc đôi rộng hơn đơn ở hai phía
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesRules.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Kiểm tra theo tọa độ mét với biên phụ bằng 0.
 
@@ -1784,7 +1784,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E01-05"></a>
 ### E01-05 · Vạch giao dài và biên cuối sân đôi
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesRules.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Dùng cả hai hướng, |x| = 1 thuộc đúng ô chéo và biên phụ bằng 0.
 
@@ -1796,7 +1796,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E01-06"></a>
 ### E01-06 · Ô giao chéo khi đảo góc nhìn
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesRules.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cả hai bên lần lượt làm bên giao ở các trạng thái độc lập.
 
@@ -1811,7 +1811,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-01"></a>
 ### E02-01 · Đồng đội cùng vung trong một tick
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesContact.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cầu đang hướng về A, cả hai vợt đều trong vùng chạm.
 
@@ -1823,7 +1823,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-02"></a>
 ### E02-02 · Hòa thời điểm tiếp xúc
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesContact.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Hai vợt cùng chạm hợp lệ ở 3 ms. Chốt quy tắc thử ưu tiên slotId nhỏ hơn.
 
@@ -1835,7 +1835,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-03"></a>
 ### E02-03 · Hai lần chạm riêng biệt cùng đội
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesContact.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 vừa đánh cầu, chưa chạm lưới hoặc vợt đội B.
 
@@ -1847,7 +1847,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-04"></a>
 ### E02-04 · Chạm thân trước vợt và giới hạn di chuyển
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesContact.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A2 ở phía trước A1, đường cầu từ B cắt thân A2 trước mặt vợt A1.
 
@@ -1859,7 +1859,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-05"></a>
 ### E02-05 · Kiểm tra camera từ bốn ghế
 
-**P1** · Thủ công
+**P1** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesLineup.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cả bốn chọn Kai, hai đội có dấu màu khác nhau.
 
@@ -1874,7 +1874,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E03-01"></a>
 ### E03-01 · Một người và ba bot hoàn tất cả hai thể thức
 
-**P0** · Đầu cuối
+**P0** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesTeamplay.test.ts)
 
 **Chuẩn bị** — A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Đặt mức Vừa trước trận.
 
@@ -1886,7 +1886,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E03-02"></a>
 ### E03-02 · Chuyển đội hình tấn công và phòng thủ
 
-**P1** · Tích hợp
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesTeamplay.test.ts)
 
 **Chuẩn bị** — A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Đặt B1 cuối sân sẵn sàng đập và B2 giữa sân.
 
@@ -1898,7 +1898,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E03-03"></a>
 ### E03-03 · Hai mươi quả giữa sân
 
-**P1** · Tích hợp
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesTeamplay.test.ts)
 
 **Chuẩn bị** — A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Bật ghi lại, cố định 20 quả trong tầm ít nhất một bot B, gồm 10 quả lệch trái và 10 lệch phải.
 
@@ -1910,7 +1910,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E03-04"></a>
 ### E03-04 · Bot phản ứng với ba lệnh phối hợp
 
-**P1** · Tích hợp
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesTeamplay.test.ts)
 
 **Chuẩn bị** — A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Ba pha độc lập, đủ thời gian để A2 đổi vị trí.
 

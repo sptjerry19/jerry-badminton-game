@@ -8,13 +8,15 @@ import type { ChibiRig } from '../player/ChibiRig';
 import { rallyPose, swingPose, type Hand, type SwingFamily } from '../player/poses/Swings';
 import type { ShuttleController } from '../shuttle/ShuttleController';
 import { integrateShuttle, predictLanding, simulateUntil } from '../shuttle/ShuttlePhysics';
-import { sweptShuttleNet } from '../shuttle/ShuttleCollision';
+import { sweptShuttleNet, type SweepHit } from '../shuttle/ShuttleCollision';
 import { keyboardSmashContact, predictTimingCue, smashShoulderY } from '../ui/TimingCue';
 import { computeOutcome } from './ShotOutcome';
 import { heightZone, selectBotShot, selectShot, type Button } from './ShotTable';
 import { RacketHitbox, type FaceRig } from './RacketHitbox';
 
 export type SwingState='ready'|'charging'|'swinging'|'follow';
+/** A racket contact found in this tick but not yet played; `t` is the fraction of the tick. */
+export type RacketContact=Pick<SweepHit,'t'|'point'>&{centering:number};
 interface SwingOptions {
  allowedShots?:readonly ShotType[]; scatterMul?:number; assist?:boolean; bot?:boolean;
  inputBuffer?:boolean; receiveAssist?:boolean; aimHeight?:-1|0|1; airSmash?:boolean; keyboardSmash?:'ground'|'air';
@@ -183,7 +185,7 @@ export class SwingSystem {
   }
   if(!justQueued)pending.remaining-=dt;
   if(pending.remaining< -1e-9){
-   this.clearBufferedStroke();this.events.emit('swingMissed',{owner:this.owner.side});return;
+   this.clearBufferedStroke();this.emitMiss();return;
   }
   const cfg=config.swing;
   const windup=(pending.button==='power'?cfg.powerDuration:cfg.softDuration)*cfg.idealPhase;
@@ -349,21 +351,29 @@ export class SwingSystem {
   }
   pose.rot.armR.copy(old);
  }
+ private emitMiss():void{
+  const {side,seatId}=this.owner;
+  this.events.emit('swingMissed',{owner:side,...(seatId&&{seatId})});
+ }
+ /** Find and play this tick's contact. Singles only: doubles must compare every racket first. */
+ resolveContact(shuttle:ShuttleController):void{this.commitContact(shuttle,this.probeContact(shuttle));}
+ /** End this swing's claim on the shuttle without a hit or a miss: a teammate got there first. */
+ forfeit():void{this.resolved=true;}
  /** Sweep the face and shuttle through this fixed tick, clipping to the active window. */
- resolveContact(shuttle:ShuttleController):void{
+ probeContact(shuttle:ShuttleController):RacketContact|null{
   this.hitbox.sample(this.rig);
   const rootDy=this.sampledOwnerY===null?0:this.owner.pos.y-this.sampledOwnerY;
   this.sampledOwnerY=this.owner.pos.y;
-  if(this.state!=='swinging')return;
+  if(this.state!=='swinging')return null;
   const cfg=config.swing;
   const normalStart=this.dive?this.contactIdeal*.25:this.duration*cfg.activeStart;
   const start=this.keyboardSmash?Math.min(normalStart,this.contactIdeal):normalStart;
-  const end=this.dive?this.duration:this.duration*cfg.activeEnd;
+  const end=this.swingEnd;
   // A wind-up can pass through the cork on the way back. Only score the
   // requested stroke direction when the actual strings move through it.
   const dy=this.hitbox.curr.y-this.hitbox.prev.y-(this.airSmash?rootDy:0);
   const forwardStroke=!this.humanStroke||(this.family==='under'?dy>=0:dy<=0);
-  const valid=(forwardStroke||this.keyboardSmash!==null)&&shuttle.inPlay&&!shuttle.held&&(this.serve||shuttle.lastHitter!==this.owner.side);
+  const valid=(forwardStroke||this.keyboardSmash!==null)&&shuttle.inPlay&&!shuttle.held&&(this.serve||shuttle.lastHitter!==this.owner.side||shuttle.lastHitterSeat!==this.owner.seatId);
   if(!this.resolved&&valid&&this.elapsed>=start&&this.prior<=end&&this.dt>0&&this.shot){
    const before=shuttle.state.pos;
    const after={pos:before.clone(),vel:shuttle.state.vel.clone()};
@@ -394,21 +404,29 @@ export class SwingSystem {
    }
    // ShuttleController advances the floor sweep after this method. A dive
    // cannot rescue a cork that touched the floor earlier in the same tick.
-   if(hit&&hit.point.y>config.shuttle.corkRadius&&(!this.airSmash||this.owner.airborne&&hit.point.y>=cfg.airSmashMinWorldY)){
+   if(hit&&hit.point.y>config.shuttle.corkRadius&&(!this.airSmash||this.owner.airborne&&hit.point.y>=cfg.airSmashMinWorldY))return hit;
+  }
+  return null;
+ }
+ private get swingEnd():number{return this.dive?this.duration:this.duration*config.swing.activeEnd;}
+ /** Play a probed contact, then close the swing when its active window has passed. */
+ commitContact(shuttle:ShuttleController,hit:RacketContact|null):void{
+  if(this.state!=='swinging')return;
+  if(hit&&this.shot){
+    const {side,seatId}=this.owner;
     const actual=this.prior+hit.t*this.dt;
     // The long racket sweep touches with its leading edge before its center reaches the cork.
-    const timingError=actual-this.contactIdeal+(this.airSmash&&!this.keyboardSmash?cfg.airSmashEdgeLead:0);
+    const timingError=actual-this.contactIdeal+(this.airSmash&&!this.keyboardSmash?config.swing.airSmashEdgeLead:0);
     const out=computeOutcome({shot:this.shot,from:hit.point,aim:this.aim,errorS:timingError,
       upstroke:this.dive?true:this.humanStroke?this.family==='under':undefined,
-      centering:hit.centering,charge:this.charge,backhand:this.hand==='back',side:this.owner.side,rng:this.rng,scatterMul:this.scatterMul,assist:this.easyAssist});
-    shuttle.launch(hit.point,out.vel,this.owner.side);
-    this.events.emit('shuttleHit',{owner:this.owner.side,pos:hit.point.clone(),speed:out.speed,shot:this.shot,grade:out.grade,errorMs:out.errorMs});
+      centering:hit.centering,charge:this.charge,backhand:this.hand==='back',side,rng:this.rng,scatterMul:this.scatterMul,assist:this.easyAssist});
+    shuttle.launch(hit.point,out.vel,side,seatId);
+    this.events.emit('shuttleHit',{owner:side,...(seatId&&{seatId}),pos:hit.point.clone(),speed:out.speed,shot:this.shot,grade:out.grade,errorMs:out.errorMs});
     this.resolved=true;
     this.finishStart=Math.max(.6,this.elapsed/this.duration);
-   }
   }
-  if(this.elapsed>=end){
-   if(!this.resolved)this.events.emit('swingMissed',{owner:this.owner.side});
+  if(this.elapsed>=this.swingEnd){
+   if(!this.resolved)this.emitMiss();
    if(this.dive)this.reset();
    else {this.state='follow';this.owner.swingSpeedMul=1;}
   }

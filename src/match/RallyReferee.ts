@@ -1,26 +1,37 @@
 import type { Vector3 } from 'three';
-import { inBox, inSingles, type Box } from '../court/CourtGeometry';
+import { inBox, inDoubles, inSingles, type Box } from '../court/CourtGeometry';
 import { config } from '../game/GameConfig';
-import { other, type Side } from '../game/types';
+import { other, type SeatId, type Side } from '../game/types';
 
 /** Terminal calls that a rally can receive. */
 export type CallKind = 'in' | 'out' | 'net' | 'body' | 'serveFault' | 'outOfHall';
 
 /** Rally winner, call, and (when applicable) cork landing location. */
-export interface RallyResult { winner: Side; call: CallKind; pos?: Vector3 }
+export interface RallyResult { winner: Side; call: CallKind; pos?: Vector3; fault?: 'wrongReceiver' | 'doubleTouch' }
 
 const crossed = (z: number, hitter: Side): boolean => hitter === 'near' ? z < 0 : z > 0;
 
 /** Per-rally officiating state, independent from scoring and rendering. */
 export class RallyReferee {
-  private service: { server: Side; receiverBox: Box } | null = null;
+  private service: { server: Side; receiverBox: Box; receiver?: SeatId } | null = null;
+  private doubles = false;
   private netTouched = false;
 
-  /** Reset rally tracking and enable the service-box test. */
-  beginRally(server: Side, box: Box): void {
-    this.service = { server, receiverBox: { ...box } };
+  /** Reset rally tracking and enable the service-box test. Naming a receiver selects doubles bounds. */
+  beginRally(server: Side, box: Box, receiver?: SeatId): void {
+    this.service = { server, receiverBox: { ...box }, receiver };
+    this.doubles = receiver !== undefined;
     this.netTouched = false;
   }
+
+  /** In doubles, a serve returned by anyone but the receiver is a fault; an unidentified seat counts as wrong. */
+  judgeReceiver(owner: Side, seatId?: SeatId): RallyResult | null {
+    if (!this.service?.receiver || owner === this.service.server || seatId === this.service.receiver) return null;
+    return { winner: this.service.server, call: 'serveFault', fault: 'wrongReceiver' };
+  }
+
+  /** Doubles: a pair may touch the shuttle once per flight, whichever partner does it. */
+  judgeDoubleTouch(owner: Side): RallyResult { return { winner: other(owner), call: 'body', fault: 'doubleTouch' }; }
 
   /** Start a fresh flight. The receiver's first hit ends serve-box enforcement. */
   onHit(owner: Side): void {
@@ -43,7 +54,7 @@ export class RallyReferee {
     if (!crossed(pos.z, lastHitter)) {
       return { winner: other(lastHitter), call: this.netTouched ? 'net' : 'out', pos: landing };
     }
-    const good = inSingles(pos.x, pos.z, other(lastHitter), margin);
+    const good = (this.doubles ? inDoubles : inSingles)(pos.x, pos.z, other(lastHitter), margin);
     return { winner: good ? lastHitter : other(lastHitter), call: good ? 'in' : 'out', pos: landing };
   }
 

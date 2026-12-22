@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { MatchFlowEvents } from '../match/MatchFlow';
-import type { Grade, ShotType, Side } from './types';
+import type { Grade, SeatId, ShotType, Side } from './types';
 
 export type NetHitPart = 'mesh' | 'tape' | 'post';
 
@@ -9,12 +9,12 @@ export interface GameEventMap extends MatchFlowEvents {
   /** Chạm sàn lần đầu; sau đó inPlay = false. */
   shuttleLanded: { pos: THREE.Vector3; lastHitter: Side | null; academyAttemptId?:number };
   shuttleNet: { pos: THREE.Vector3; part: NetHitPart; speed: number };
-  shuttleBody: { pos: THREE.Vector3; owner: Side };
+  shuttleBody: { pos: THREE.Vector3; owner: Side; seatId?: SeatId };
   shuttleOutOfHall: { pos: THREE.Vector3 };
   /** Phát ở Task 9. */
-  shuttleHit: { owner: Side; pos: THREE.Vector3; speed: number; shot: ShotType; grade: Grade; errorMs: number; academyAttemptId?:number };
+  shuttleHit: { owner: Side; seatId?: SeatId; pos: THREE.Vector3; speed: number; shot: ShotType; grade: Grade; errorMs: number; academyAttemptId?:number };
   /** Phát ở Task 9. */
-  swingMissed: { owner: Side; academyAttemptId?:number };
+  swingMissed: { owner: Side; seatId?: SeatId; academyAttemptId?:number };
 }
 
 type Listener<K extends keyof GameEventMap> = (e: GameEventMap[K]) => void;

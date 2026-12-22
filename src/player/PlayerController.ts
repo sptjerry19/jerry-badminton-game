@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { config } from '../game/GameConfig';
 import { COURT, type Box } from '../court/CourtGeometry';
-import type { PlayerId, PlayerIntent, Side } from '../game/types';
+import type { PlayerId, PlayerIntent, SeatId, Side } from '../game/types';
 import { clamp } from '../core/math';
 import { computeWishDir, stepFacing, stepHorizontalVelocity } from './Movement';
 import { JumpController } from './JumpController';
@@ -33,7 +33,8 @@ export class PlayerController {
   private readonly _bounds: Box = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
   private restricted: Box | null = null;
 
-  constructor(readonly id: PlayerId, readonly side: Side) {
+  /** Doubles names the seat so contacts can be told apart within a side; singles leaves it unset. */
+  constructor(readonly id: PlayerId, readonly side: Side, public seatId?: SeatId) {
     this.facingYaw = side === 'near' ? 0 : Math.PI;
   }
 
