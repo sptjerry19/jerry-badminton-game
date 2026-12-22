@@ -28,7 +28,7 @@ function scenery(id: CourtVisualId): Scenery {
     }
     else {
       const floor = new T.Mesh(new T.PlaneGeometry(18, 26), new T.MeshStandardMaterial({
-        color: id === 'training-center' ? 0xa99d86 : 0x263b56, roughness: 0.85,
+        color: id === 'training-center' ? 0x647c99 : 0x263b56, roughness: 0.85,
       }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
