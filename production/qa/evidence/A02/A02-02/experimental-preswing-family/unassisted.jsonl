@@ -1,0 +1,4 @@
+{"mode":"baseline","seed":271828,"qualifying":3,"count":23,"score":23,"incomplete":false,"h":{"2":5,"3":15,"4":3},"calls":{"in":19,"net":2,"out":2},"stats":{"attempts":0,"predicted":0,"delayed":0,"previewTicks":0},"events":150,"restarts":0}
+{"mode":"safe","seed":271828,"qualifying":3,"count":22,"score":22,"incomplete":false,"h":{"1":11,"2":2,"3":6,"4":1,"5":1,"7":1},"calls":{"in":20,"net":1,"out":1},"stats":{"attempts":0,"predicted":0,"delayed":0,"previewTicks":0},"events":163,"restarts":1}
+{"mode":"baseline","seed":8675309,"qualifying":3,"count":23,"score":23,"incomplete":false,"h":{"1":6,"2":8,"3":6,"4":3},"calls":{"in":18,"out":5},"stats":{"attempts":0,"predicted":0,"delayed":0,"previewTicks":0},"events":161,"restarts":0}
+{"mode":"safe","seed":8675309,"qualifying":3,"count":20,"score":20,"incomplete":false,"h":{"1":6,"2":3,"3":8,"4":1,"6":1,"9":1},"calls":{"in":20},"stats":{"attempts":0,"predicted":0,"delayed":0,"previewTicks":0},"events":164,"restarts":0}

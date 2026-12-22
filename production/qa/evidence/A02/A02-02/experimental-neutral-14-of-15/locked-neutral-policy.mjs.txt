@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+let s=globalThis.__a02BundledHeadless;
+s=s.replace("[['baseline',314159],['pressure',314159],['window',314159],['window',271828],['window',314159]]","[['pressure',271828],['pressure',8675309],['neutral',271828],['neutral',8675309],['open',271828],['open',8675309],['pressure',42807],['pressure',75521],['neutral',42807],['neutral',75521]]");
+s=s.replace("if(mode!=='window'||serving","if((mode!=='neutral'&&mode!=='open')||serving");
+const a=s.indexOf(' stats.attempts++;const orig=forecast'),z=s.indexOf(' return best.i;}return i;',a);
+if(a<0)throw Error('missing chooser');
+const end=s.indexOf('\n}',a);
+s=s.slice(0,a)+`
+ stats.attempts++;const orig=forecast(side,i,0,true);
+ const player=side==='near'?game.kai:game.mai,receiver=side==='near'?game.mai:game.kai,sign=side==='near'?-1:1;
+ const neutralAim=i.aim.clone().set(i.aim.x*.45,0,sign*3.3);
+ const opts=[];
+ if(!orig || (i.preferredShot==='lift'&&orig.air>1.9)){
+   opts.push(['block',true,neutralAim.clone().setZ(sign*2.35)],['attackClear',false,neutralAim]);
+ }
+ if(mode==='open'&&orig&&(!i.softPressed)&&game.shuttle.state.pos.y-player.pos.y>1.58&&Math.abs(receiver.pos.x)>.8&&receiver.pos.x*receiver.vel.x>.4){
+   opts.push(['drive',false,neutralAim.clone().setX(receiver.pos.x>0?-1.7:1.7)]);
+ }
+ let best=null;
+ for(const [shot,soft,aim] of opts){
+  const next={...mute(i),aim,preferredShot:shot,softPressed:soft,powerPressed:!soft,powerReleased:!soft};
+  const r=forecast(side,next,0,true);if(!r)continue;
+  if(shot==='drive'){if(!orig||r.window<.045||r.air>orig.air-.22)continue;}
+  else if(orig&&(r.window<.19||r.air>orig.air-.22))continue;
+  else if(!orig&&r.window<.115)continue;
+  const score=r.air+Math.max(0,.22-r.window)*3.2;
+  if(!best||score<best.score)best={next,score};
+ }
+ if(best){stats.delayed++;return best.next;}if(orig)stats.predicted++;return i;
+`+s.slice(end);
+s=s.replace("from 'vite'",'from '+JSON.stringify(import.meta.resolve('vite'))); await import('data:text/javascript,'+encodeURIComponent(s));

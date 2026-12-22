@@ -1,0 +1,86 @@
+{
+  "browser": "158.0.8127.108",
+  "errors": [],
+  "items": [
+    {
+      "id": "bona",
+      "distance": 2.25,
+      "viewer": "near",
+      "control": "near",
+      "yaw": 0,
+      "pitch": -0.6,
+      "camera": [
+        -0.6,
+        2.4204455651388295,
+        2.9370051335467764
+      ],
+      "headNDC": [
+        0.1806041558664931,
+        0.49652101666375076,
+        0.9608604727932588
+      ],
+      "fov": 72,
+      "visibleRosterAssets": "bona"
+    },
+    {
+      "id": "mai",
+      "distance": 2.25,
+      "viewer": "near",
+      "control": "near",
+      "yaw": 0,
+      "pitch": -0.6,
+      "camera": [
+        -0.6,
+        2.4204455651388295,
+        2.9370051335467764
+      ],
+      "headNDC": [
+        0.1806041558664931,
+        0.49652101666375076,
+        0.9608604727932588
+      ],
+      "fov": 72,
+      "visibleRosterAssets": "mai"
+    },
+    {
+      "id": "kai",
+      "distance": 2.25,
+      "viewer": "near",
+      "control": "near",
+      "yaw": 0,
+      "pitch": -0.6,
+      "camera": [
+        -0.6,
+        2.4204455651388295,
+        2.9370051335467764
+      ],
+      "headNDC": [
+        0.1806041558664931,
+        0.49652101666375076,
+        0.9608604727932588
+      ],
+      "fov": 72,
+      "visibleRosterAssets": "kai"
+    },
+    {
+      "id": "jerry",
+      "distance": 2.25,
+      "viewer": "near",
+      "control": "near",
+      "yaw": 0,
+      "pitch": -0.6,
+      "camera": [
+        -0.6,
+        2.4204455651388295,
+        2.9370051335467764
+      ],
+      "headNDC": [
+        0.1806041558664931,
+        0.49652101666375076,
+        0.9608604727932588
+      ],
+      "fov": 72,
+      "visibleRosterAssets": "jerry"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerry Badminton · Duyệt giao diện</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060f21;color:#fff;font:500 15px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;gap:18px;padding:12px 3vw}
+strong{font-size:18px;font-style:italic;letter-spacing:-.5px}
+strong span{color:#56e5ff}
+nav{display:flex;justify-content:center;gap:4px;flex:1}
+a,button{font:inherit;color:#c3d4ef;background:none;border:0;cursor:pointer;text-decoration:none}
+nav a,header button{padding:8px 14px;border-radius:9px;font-weight:650}
+nav a[aria-current]{background:#1257cc;color:white}
+a:hover,button:hover{color:white}
+header button{border:1px solid #364563}
+main{display:grid;place-items:center}
+figure{position:relative;margin:0;width:min(96vw,calc((100dvh - 136px)*1.777),1672px);aspect-ratio:1672/941;isolation:isolate}
+img{display:block;width:100%;height:100%;border-radius:12px}
+figure button{position:absolute;border-radius:10px;padding:0}
+figure button:hover,figure button:focus-visible,.show button{outline:2px solid #fff;box-shadow:0 0 16px #00edff;background:#88e9ff22}
+footer{color:#bacce3;font-size:14px;min-height:60px;justify-content:center;text-align:center}
+footer a{color:#57e9fc;white-space:nowrap}
+dialog{background:#0b2043;border:1px solid #529fe4;color:white;width:min(450px,90vw);padding:24px;border-radius:16px}
+dialog::backdrop{background:#020918aa;backdrop-filter:blur(6px)}
+dialog h2{margin:0;font-size:24px}dialog p{color:#cfdded;white-space:pre-line;line-height:1.75}
+dialog button{background:#156bea;padding:9px 24px;border-radius:8px;color:white}
+@media(max-width:1010px){strong{display:none}header{padding:6px;gap:2px}header button,nav a{padding:6px;font-size:13px}nav{gap:0}footer{font-size:12px;padding:6px}}
+@media(max-width:610px){header{flex-direction:column}figure{width:100vw}footer{flex-direction:column;gap:8px}nav a{font-size:12px}img{border-radius:0}}
+@media(max-height:560px) and (orientation:landscape){footer{display:none}figure{width:min(100vw,calc((100dvh - 48px)*1.777))}img{border-radius:0}}
+</style>
+<header><strong>JERRY <span>BADMINTON</span></strong><nav aria-label="Chọn ảnh"></nav><button id="tips" aria-pressed="false">Vùng bấm</button></header>
+<main><figure><img alt=""></figure></main>
+<footer><span id="note"></span><a id="open" target="_blank" rel="noopener">Ảnh gốc ↗</a></footer>
+<dialog><h2></h2><p></p><form method="dialog"><button>Đóng</button></form></dialog>
+<script>
+const screens = [
+ ['Sảnh','01-sanh','Thử bấm Cài đặt, Trang bị, Cửa hàng hoặc Chơi ngay. Mục Đấu máy mở danh sách chế độ.'],
+ ['Cài đặt','02-cai-dat','Tay thuận là đề xuất mới cho cảm ứng. Chọn Xong để về sảnh.'],
+ ['Cửa hàng','03-cua-hang','Bấm Thử đồ để sang Trang bị. Giá và số dư chỉ minh họa, không có giao dịch.'],
+ ['Trang bị','04-trang-bi','Bấm áo Nắng Hè để mở cửa hàng. Áp dụng sẽ đưa bạn về sảnh.'],
+ ['Mobile','05-mobile','Bố cục ngang đề xuất. Chạm nút tạm dừng để về sảnh.']
+]
+const nav=document.querySelector('nav'), figure=document.querySelector('figure'), img=document.querySelector('img')
+const dialog=document.querySelector('dialog'), toggle=document.querySelector('#tips')
+let current=0
+function info(title,body){
+ dialog.querySelector('h2').textContent=title
+ dialog.querySelector('p').textContent=body
+ dialog.showModal()
+}
+function jump(i){location.hash=screens[i][1]}
+function hot(label,x,y,w,h,target){
+ const b=document.createElement('button')
+ b.setAttribute('aria-label',label)
+ b.title=label
+ Object.assign(b.style,{left:x/16.72+'%',top:y/9.41+'%',width:w/16.72+'%',height:h/9.41+'%'})
+ b.onclick=()=>typeof target==='number'?jump(target):info(label,target)
+ figure.append(b)
+}
+screens.forEach(([label,slug])=>{
+ const a=document.createElement('a')
+ a.href='#'+slug
+ a.textContent=label
+ nav.append(a)
+})
+function show(){
+ current=Math.max(0,screens.findIndex(s=>location.hash==='#'+s[1]))
+ const [label,slug,note]=screens[current]
+ dialog.close()
+ img.src=slug+'.png'
+ img.alt='Mẫu giao diện Jerry Badminton · '+label
+ document.querySelector('#open').href=img.src
+ document.querySelector('#note').textContent=note
+ Array.from(nav.children).forEach((a,i)=>i===current?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+ figure.querySelectorAll('button').forEach(b=>b.remove())
+ if(current>0 && current<4) hot('Quay lại',8,9,115,88,0)
+ if(current===0){
+  hot('Hồ sơ',340,13,280,79,'Hồ sơ khách lưu nhân vật, trang bị, cài đặt và lịch sử trên máy.')
+  hot('Cài đặt',1445,12,212,82,1)
+  hot('Học viện',23,185,329,95,'Tập nhanh gồm đập cầu, phòng thủ, bỏ nhỏ, giao cầu và tự do. Lộ trình 12 bài thuộc kế hoạch Alpha.')
+  hot('Nhân vật',22,300,330,91,'Kai · Mai · Jerry · Bona')
+  hot('Trang bị',20,414,328,93,3)
+  hot('Cửa hàng',16,526,324,100,2)
+  hot('Sự kiện',14,642,310,102,'Dự kiến mở cùng nhiệm vụ và phần thưởng mùa ở mốc F05.')
+  hot('Bạn bè',25,849,209,68,'Mời bạn và tạo phòng riêng thuộc mốc D04.')
+  hot('Tin nhắn',245,848,253,69,'Trò chuyện và tin nhắn nhanh thuộc mốc D07.')
+  hot('Đánh đôi',1390,147,267,77,'Đấu đôi với bot và đấu đôi trực tuyến thuộc mốc E.')
+  hot('Đấu máy',1119,244,528,74,'Đấu máy · Có thể chơi trong bản hiện tại\nPhòng bạn bè · Dự kiến D04\nĐấu thường · Dự kiến D05\nXếp hạng · Dự kiến F02')
+  hot('Đối thủ',1118,328,509,85,'Kai · Mai · Jerry · Bona')
+  hot('Độ khó',1115,427,511,58,'Dễ · Vừa · Khó')
+  hot('Điểm thắng',1110,498,504,54,'11 điểm hoặc 21 điểm')
+  hot('Chọn sân',1104,570,503,83,'Jerry Outdoor · Training Center · Professional Arena')
+  hot('Chơi ngay',1077,686,549,121,4)
+ }else if(current===1){
+  hot('Xong',817,743,479,100,0)
+  hot('Điều khiển',125,293,336,97,'Joystick trái để di chuyển, kéo phía phải để ngắm. Có thể xem bố cục nút trong ảnh Mobile.')
+ }else if(current===2){
+  hot('Thử đồ',994,794,230,88,3)
+  hot('Mua Áo Nắng Hè',1233,771,417,122,'Giá minh họa 850 xu. Nếu xác nhận, số dư dự kiến còn 1.600 xu. Bản xem thử không trừ xu.')
+ }else if(current===3){
+  hot('Áo Nắng Hè',1315,280,300,335,2)
+  hot('Áp dụng',1020,769,565,112,0)
+  hot('Lưu bộ',1337,655,258,75,'Bộ sân nhà gồm áo, quần, giày và vợt. Trang phục chỉ thay đổi ngoại hình.')
+ }else{
+  hot('Về sảnh',1563,15,99,74,0)
+ }
+}
+toggle.onclick=()=>toggle.setAttribute('aria-pressed',String(figure.classList.toggle('show')))
+addEventListener('hashchange',show)
+addEventListener('keydown',e=>{
+ if(dialog.open)return
+ if(e.key==='ArrowRight')jump((current+1)%5)
+ if(e.key==='ArrowLeft')jump((current+4)%5)
+ if(e.key==='Escape')jump(0)
+})
+show()
+</script>
+</html>

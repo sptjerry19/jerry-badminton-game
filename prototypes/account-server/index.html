@@ -1,0 +1,12 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>D02 Hồ sơ thử</title>
+<h1>D02 · Sảnh thử localhost</h1><p id="status" aria-live="polite">Đang kiểm tra…</p>
+<a href="/guest-game">Chơi khách · Đấu bot</a>
+<form id="login"><label>Tài khoản thử <input name="login" autocomplete="off" required></label><label>Mật khẩu thử <input name="password" type="password" autocomplete="off" required></label><button>Đăng nhập</button></form>
+<section id="member" hidden><h2>Hồ sơ cá nhân</h2>
+<form id="profile"><label>Tên <input name="name" maxlength="24" required></label>
+<label>Avatar <select name="avatar"><option value="default">Mặc định</option><option value="kai">Kai</option><option value="mai">Mai</option></select></label>
+<label>Ẩn trạng thái <input name="hidden" type="checkbox"></label><button>Lưu hồ sơ</button></form>
+<pre id="view"></pre><button id="logout">Đăng xuất</button>
+<form id="preview"><label>Mã khách thử <input name="claim" autocomplete="off" required></label><button>Xem trước ghép</button></form>
+<aside id="merge" hidden><pre id="preview-view"></pre><button id="confirm">Xác nhận ghép</button><button id="cancel">Hủy</button></aside>
+</section><script type="module" src="/client.js"></script></html>

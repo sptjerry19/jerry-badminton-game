@@ -1,0 +1,491 @@
+{
+  "genuineMatches": [
+    {
+      "prefix": "edge-1366x768",
+      "errors": [],
+      "scores": [
+        "0:0",
+        "0:1",
+        "0:2",
+        "0:3",
+        "0:4",
+        "0:5",
+        "0:6",
+        "0:9",
+        "0:10",
+        "0:11"
+      ],
+      "final": "Kết quả\n\nKAI 0 : 11 MAI · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 0 · Tự đánh hỏng: 0 · Lệch trung bình: 9ms\n\nĐấu lại\nVề menu",
+      "rematch": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+      "resultGone": true
+    },
+    {
+      "prefix": "edge-1920x1080",
+      "errors": [],
+      "scores": [
+        "0:0",
+        "0:1",
+        "0:2",
+        "0:3",
+        "0:4",
+        "0:5",
+        "0:6",
+        "0:7",
+        "0:9",
+        "0:10",
+        "0:11"
+      ],
+      "final": "Kết quả\n\nKAI 0 : 11 MAI · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 0 · Tự đánh hỏng: 0 · Lệch trung bình: 9ms\n\nĐấu lại\nVề menu",
+      "rematch": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+      "resultGone": true
+    },
+    {
+      "prefix": "chrome-1366x768",
+      "errors": [],
+      "scores": [
+        "0:0",
+        "0:1",
+        "0:2",
+        "0:3",
+        "0:4",
+        "0:5",
+        "0:6",
+        "0:7",
+        "0:8",
+        "0:9",
+        "0:10",
+        "0:11"
+      ],
+      "final": "Kết quả\n\nKAI 0 : 11 MAI · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 0 · Tự đánh hỏng: 0 · Lệch trung bình: 10ms\n\nĐấu lại\nVề menu",
+      "rematch": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+      "resultGone": true
+    },
+    {
+      "prefix": "chrome-1920x1080",
+      "errors": [],
+      "scores": [
+        "0:0",
+        "0:1",
+        "0:2",
+        "0:3",
+        "0:4",
+        "0:5",
+        "0:6",
+        "0:7",
+        "0:8",
+        "0:9",
+        "0:10",
+        "0:11"
+      ],
+      "final": "Kết quả\n\nKAI 0 : 11 MAI · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 0 · Tự đánh hỏng: 0 · Lệch trung bình: 10ms\n\nĐấu lại\nVề menu",
+      "rematch": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+      "resultGone": true
+    }
+  ],
+  "browserVersions": {
+    "chrome": "158.0.8127.108",
+    "edge": "159.0.4402.55"
+  },
+  "png": [
+    {
+      "bytes": 491124,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-menu.png"
+    },
+    {
+      "bytes": 1166970,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-serve.png"
+    },
+    {
+      "bytes": 631253,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-match-point.png"
+    },
+    {
+      "bytes": 1167115,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-rematch.png"
+    },
+    {
+      "bytes": 1144110,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-training-smash.png"
+    },
+    {
+      "bytes": 1144245,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-training-defense.png"
+    },
+    {
+      "bytes": 1144245,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-training-net.png"
+    },
+    {
+      "bytes": 1146687,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-training-serve.png"
+    },
+    {
+      "bytes": 1144245,
+      "width": 1366,
+      "height": 768,
+      "file": "edge-1366x768-training-free.png"
+    },
+    {
+      "bytes": 961828,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-menu.png"
+    },
+    {
+      "bytes": 1979552,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-serve.png"
+    },
+    {
+      "bytes": 1176069,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-match-point.png"
+    },
+    {
+      "bytes": 1976659,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-rematch.png"
+    },
+    {
+      "bytes": 1957107,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-training-smash.png"
+    },
+    {
+      "bytes": 1956896,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-training-defense.png"
+    },
+    {
+      "bytes": 1956491,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-training-net.png"
+    },
+    {
+      "bytes": 1959889,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-training-serve.png"
+    },
+    {
+      "bytes": 1956691,
+      "width": 1920,
+      "height": 1080,
+      "file": "edge-1920x1080-training-free.png"
+    },
+    {
+      "bytes": 491058,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-menu.png"
+    },
+    {
+      "bytes": 1168720,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-serve.png"
+    },
+    {
+      "bytes": 631185,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-match-point.png"
+    },
+    {
+      "bytes": 1167128,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-rematch.png"
+    },
+    {
+      "bytes": 1144145,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-training-smash.png"
+    },
+    {
+      "bytes": 1144157,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-training-defense.png"
+    },
+    {
+      "bytes": 1144194,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-training-net.png"
+    },
+    {
+      "bytes": 1146681,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-training-serve.png"
+    },
+    {
+      "bytes": 1144144,
+      "width": 1366,
+      "height": 768,
+      "file": "chrome-1366x768-training-free.png"
+    },
+    {
+      "bytes": 961941,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-menu.png"
+    },
+    {
+      "bytes": 1973434,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-serve.png"
+    },
+    {
+      "bytes": 1176030,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-match-point.png"
+    },
+    {
+      "bytes": 1976596,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-rematch.png"
+    },
+    {
+      "bytes": 1957281,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-training-smash.png"
+    },
+    {
+      "bytes": 1956488,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-training-defense.png"
+    },
+    {
+      "bytes": 1956383,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-training-net.png"
+    },
+    {
+      "bytes": 1959886,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-training-serve.png"
+    },
+    {
+      "bytes": 1957155,
+      "width": 1920,
+      "height": 1080,
+      "file": "chrome-1920x1080-training-free.png"
+    }
+  ],
+  "dev": {
+    "kai": true,
+    "browser": "edge",
+    "mai": true,
+    "ready": true
+  },
+  "method": "Public menu + mouse serve; no returns; no DevHooks or forced score in production.",
+  "productionSmoke": [
+    {
+      "prefix": "edge-1366x768",
+      "errors": [],
+      "screens": [
+        "edge-1366x768-menu.png",
+        "edge-1366x768-serve.png",
+        "edge-1366x768-training-smash.png",
+        "edge-1366x768-training-defense.png",
+        "edge-1366x768-training-net.png",
+        "edge-1366x768-training-serve.png",
+        "edge-1366x768-training-free.png"
+      ],
+      "training": [
+        {
+          "mode": "Đập cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Phòng thủ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Bỏ nhỏ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Giao cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+          "noScore": true
+        },
+        {
+          "mode": "Tự do",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        }
+      ],
+      "before": "undefined",
+      "after": "undefined",
+      "serve": true
+    },
+    {
+      "prefix": "edge-1920x1080",
+      "errors": [],
+      "screens": [
+        "edge-1920x1080-menu.png",
+        "edge-1920x1080-serve.png",
+        "edge-1920x1080-training-smash.png",
+        "edge-1920x1080-training-defense.png",
+        "edge-1920x1080-training-net.png",
+        "edge-1920x1080-training-serve.png",
+        "edge-1920x1080-training-free.png"
+      ],
+      "training": [
+        {
+          "mode": "Đập cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Phòng thủ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Bỏ nhỏ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Giao cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+          "noScore": true
+        },
+        {
+          "mode": "Tự do",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true,
+          "errors": []
+        }
+      ],
+      "before": "undefined",
+      "after": "undefined",
+      "serve": true,
+      "failure": null,
+      "resolvedRetry": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4183/\", waiting until \"load\"\u001b[22m\n"
+    },
+    {
+      "prefix": "chrome-1366x768",
+      "errors": [],
+      "screens": [
+        "chrome-1366x768-menu.png",
+        "chrome-1366x768-serve.png",
+        "chrome-1366x768-training-smash.png",
+        "chrome-1366x768-training-defense.png",
+        "chrome-1366x768-training-net.png",
+        "chrome-1366x768-training-serve.png",
+        "chrome-1366x768-training-free.png"
+      ],
+      "training": [
+        {
+          "mode": "Đập cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Phòng thủ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Bỏ nhỏ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Giao cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+          "noScore": true
+        },
+        {
+          "mode": "Tự do",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        }
+      ],
+      "before": "undefined",
+      "after": "undefined",
+      "serve": true
+    },
+    {
+      "prefix": "chrome-1920x1080",
+      "errors": [],
+      "screens": [
+        "chrome-1920x1080-menu.png",
+        "chrome-1920x1080-serve.png",
+        "chrome-1920x1080-training-smash.png",
+        "chrome-1920x1080-training-defense.png",
+        "chrome-1920x1080-training-net.png",
+        "chrome-1920x1080-training-serve.png",
+        "chrome-1920x1080-training-free.png"
+      ],
+      "training": [
+        {
+          "mode": "Đập cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Phòng thủ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Bỏ nhỏ",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        },
+        {
+          "mode": "Giao cầu",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+          "noScore": true
+        },
+        {
+          "mode": "Tự do",
+          "hud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms · QUỸ ĐẠO: TỰ ĐỘNG",
+          "noScore": true
+        }
+      ],
+      "before": "undefined",
+      "after": "undefined",
+      "serve": true
+    }
+  ]
+}

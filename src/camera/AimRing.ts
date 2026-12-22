@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { config } from '../game/GameConfig';
 import type { Side } from '../game/types';
-import { inSingles } from '../court/CourtGeometry';
+import { COURT, inSingles } from '../court/CourtGeometry';
 import { other } from '../game/types';
+import { clamp } from '../core/math';
 
 /**
  * Floor aim point of a camera ray. The ray's floor hit is used when it lies within aimMaxDist (planar);
@@ -35,6 +36,14 @@ export function aimIsValid(point: THREE.Vector3, side: Side): boolean {
   return inSingles(point.x, point.z, other(side));
 }
 
+/** Mouse deltas select a point directly on the far singles court. */
+export function moveCourtAim(point: THREE.Vector3, dx: number, dy: number, invertY = false): void {
+  const w = COURT.singlesHalfWidth;
+  const sx = Number.isFinite(dx) ? dx * 0.016 : 0;
+  const sz = Number.isFinite(dy) ? dy * 0.022 * (invertY ? -1 : 1) : 0;
+  point.set(clamp(point.x + sx, -w, w), 0, clamp(point.z + sz, -COURT.halfLength, -config.camera.aimNetMargin));
+}
+
 const GREEN = 0x3ddc84, RED = 0xff4d4d;
 
 /** Flat ring on the floor marking where the shot will land. */
@@ -42,12 +51,12 @@ export class AimRing {
   readonly root = new THREE.Group();
   private ring: THREE.Mesh;
   private dot: THREE.Mesh;
-  private mat = new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+  private mat = new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
 
   constructor(scene: THREE.Scene) {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.44, 40), this.mat);
-    this.dot = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), this.mat);
-    for (const m of [this.ring, this.dot]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.03; m.renderOrder = 5; this.root.add(m); }
+    this.dot = new THREE.Mesh(new THREE.CircleGeometry(0.10, 20), this.mat);
+    for (const m of [this.ring, this.dot]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.03; m.renderOrder = 20; this.root.add(m); }
     scene.add(this.root);
   }
 

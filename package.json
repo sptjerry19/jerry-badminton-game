@@ -7,8 +7,12 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:plan": "node scripts/acceptance.mjs --check",
+    "plan:sync": "node scripts/acceptance.mjs --write",
+    "plan:case": "node scripts/acceptance.mjs --show",
     "preview": "vite preview",
-    "sync-models": "node scripts/sync-models.mjs"
+    "sync-models": "node scripts/sync-models.mjs",
+    "build:character": "node scripts/build-naruto.mjs --athlete"
   },
   "type": "module",
   "private": true,

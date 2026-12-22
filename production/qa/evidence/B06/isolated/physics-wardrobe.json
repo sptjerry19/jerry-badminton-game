@@ -1,0 +1,126 @@
+{
+  "fixture": "Actual imported canonical athlete.glb; same seed/pose/tick, one-mm outside and inside authoritative measurement; one actual jump smash then physical floor.",
+  "inventory": {
+    "substitutions": [
+      {
+        "racket": "racket-b",
+        "shoes": "shoes-a",
+        "pants": "pants-a",
+        "shirt": "shirt-a"
+      },
+      {
+        "racket": "racket-b",
+        "shoes": "shoes-b",
+        "pants": "pants-a",
+        "shirt": "shirt-a"
+      },
+      {
+        "racket": "racket-b",
+        "shoes": "shoes-b",
+        "pants": "pants-b",
+        "shirt": "shirt-a"
+      },
+      {
+        "racket": "racket-b",
+        "shoes": "shoes-b",
+        "pants": "pants-b",
+        "shirt": "shirt-b"
+      }
+    ],
+    "defaultPreset": true,
+    "namedPreset": true,
+    "reload": true,
+    "rejectedUnowned": true,
+    "sessionOnly": true,
+    "independentGuest": true,
+    "missingShoeFallback": true
+  },
+  "measurements": {
+    "A": {
+      "beforeFace": [
+        0.3777076818048232,
+        1.1579898726842128,
+        3.958
+      ],
+      "afterFace": [
+        0.3777076818048232,
+        1.1579898726842128,
+        3.958
+      ],
+      "bbox": [
+        0.2819203958304967,
+        0.3178746015573948,
+        0.0031657797284423417
+      ],
+      "tick": 41,
+      "used": 75,
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.3,
+          "y": 2.898253402745503,
+          "z": 3.55
+        },
+        "speed": 43.518536353423116,
+        "shot": "jumpSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14
+      },
+      "launchVelocity": [
+        -1.4835734086034944,
+        -13.254160902320228,
+        -38.150863857355546
+      ],
+      "landing": [
+        0.03380999597494536,
+        0.0125,
+        -3.295214766492845
+      ]
+    },
+    "B": {
+      "beforeFace": [
+        0.3777076818048232,
+        1.1579898726842128,
+        3.958
+      ],
+      "afterFace": [
+        0.3777076818048232,
+        1.1579898726842128,
+        3.958
+      ],
+      "bbox": [
+        0.32138924882583253,
+        0.3623770492478513,
+        0.0036089888773860324
+      ],
+      "tick": 41,
+      "used": 75,
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.3,
+          "y": 2.898253402745503,
+          "z": 3.55
+        },
+        "speed": 43.518536353423116,
+        "shot": "jumpSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14
+      },
+      "launchVelocity": [
+        -1.4835734086034944,
+        -13.254160902320228,
+        -38.150863857355546
+      ],
+      "landing": [
+        0.03380999597494536,
+        0.0125,
+        -3.295214766492845
+      ]
+    }
+  },
+  "shortsDye": {
+    "changedClothVertices": 462,
+    "untouchedOtherVertices": 1090
+  }
+}

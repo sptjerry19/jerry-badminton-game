@@ -1,0 +1,226 @@
+{
+  "old": {
+    "shuttle": {
+      "pos": [
+        0.35206193104144995,
+        1.829032966694582,
+        1.6093087240177706
+      ],
+      "vel": [
+        1.4202266335405271,
+        16.35535573423402,
+        -13.033294396255263
+      ],
+      "inPlay": true,
+      "held": false,
+      "lastHitter": "near"
+    },
+    "events": [
+      {
+        "seq": 1,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.6897814101990838,
+            "z": 1.72
+          },
+          "speed": 21.840238799929104,
+          "shot": "clear",
+          "grade": "good",
+          "errorMs": -36.666666666666664,
+          "academyAttemptId": 2
+        }
+      }
+    ],
+    "meta": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "0"
+    }
+  },
+  "switched": {
+    "shuttle": {
+      "pos": [
+        0,
+        1.2,
+        -5.5
+      ],
+      "vel": [
+        0.748818096798166,
+        20.271807629225144,
+        17.22281622635782
+      ],
+      "inPlay": true,
+      "held": false,
+      "lastHitter": "far"
+    },
+    "events": [
+      {
+        "seq": 1,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.6897814101990838,
+            "z": 1.72
+          },
+          "speed": 21.840238799929104,
+          "shot": "clear",
+          "grade": "good",
+          "errorMs": -36.666666666666664,
+          "academyAttemptId": 2
+        }
+      }
+    ],
+    "meta": {
+      "c05Target": "{\"minX\":0.1,\"maxX\":2.59,\"minZ\":-2.8,\"maxZ\":-0.15}",
+      "c05Lesson": "4",
+      "c05Count": "0"
+    }
+  },
+  "next": {
+    "shuttle": {
+      "pos": [
+        0.9755392767621723,
+        0.0125,
+        -1.7047566668721246
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "inPlay": false,
+      "held": false,
+      "lastHitter": "near"
+    },
+    "events": [
+      {
+        "seq": 1,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.6897814101990838,
+            "z": 1.72
+          },
+          "speed": 21.840238799929104,
+          "shot": "clear",
+          "grade": "good",
+          "errorMs": -36.666666666666664,
+          "academyAttemptId": 2
+        }
+      },
+      {
+        "seq": 2,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.3465376718870168,
+            "z": 1.68
+          },
+          "speed": 6.607583803134777,
+          "shot": "netShot",
+          "grade": "good",
+          "errorMs": -61.66666666666667,
+          "academyAttemptId": 3
+        }
+      },
+      {
+        "seq": 3,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": 0.9755392767621723,
+            "y": 0.0125,
+            "z": -1.7047566668721246
+          },
+          "lastHitter": "near",
+          "academyAttemptId": 3
+        }
+      }
+    ],
+    "meta": {
+      "c05Target": "{\"minX\":0.1,\"maxX\":2.59,\"minZ\":-2.8,\"maxZ\":-0.15}",
+      "c05Lesson": "4",
+      "c05Count": "1"
+    }
+  },
+  "reopened": {
+    "shuttle": {
+      "pos": [
+        0,
+        1.2,
+        -5.5
+      ],
+      "vel": [
+        0.748818096798166,
+        20.271807629225144,
+        17.22281622635782
+      ],
+      "inPlay": true,
+      "held": false,
+      "lastHitter": "far"
+    },
+    "events": [
+      {
+        "seq": 1,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.6897814101990838,
+            "z": 1.72
+          },
+          "speed": 21.840238799929104,
+          "shot": "clear",
+          "grade": "good",
+          "errorMs": -36.666666666666664,
+          "academyAttemptId": 2
+        }
+      },
+      {
+        "seq": 2,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.3465376718870168,
+            "z": 1.68
+          },
+          "speed": 6.607583803134777,
+          "shot": "netShot",
+          "grade": "good",
+          "errorMs": -61.66666666666667,
+          "academyAttemptId": 3
+        }
+      },
+      {
+        "seq": 3,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": 0.9755392767621723,
+            "y": 0.0125,
+            "z": -1.7047566668721246
+          },
+          "lastHitter": "near",
+          "academyAttemptId": 3
+        }
+      }
+    ],
+    "meta": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "0"
+    }
+  }
+}

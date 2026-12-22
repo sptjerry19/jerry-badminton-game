@@ -1,0 +1,233 @@
+{
+  "results": [
+    {
+      "difficulty": "hard",
+      "points": 11,
+      "finish": {
+        "score": {
+          "near": 3,
+          "far": 11
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 108,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 166.13940961926426,
+                "avgTimingMs": 60.70016328554842,
+                "longestRally": 7,
+                "winners": {
+                  "near": 1,
+                  "far": 3
+                },
+                "errors": {
+                  "near": 7,
+                  "far": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "result-hard-11.png"
+    },
+    {
+      "difficulty": "easy",
+      "points": 21,
+      "finish": {
+        "score": {
+          "near": 4,
+          "far": 21
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 196,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 165.933506053635,
+                "avgTimingMs": 54.170498863824086,
+                "longestRally": 7,
+                "winners": {
+                  "near": 3,
+                  "far": 17
+                },
+                "errors": {
+                  "near": 4,
+                  "far": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "result-easy-21.png"
+    },
+    {
+      "difficulty": "normal",
+      "points": 21,
+      "finish": {
+        "score": {
+          "near": 2,
+          "far": 21
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 138,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 157.9043885713492,
+                "avgTimingMs": 105.11040842331683,
+                "longestRally": 5,
+                "winners": {
+                  "near": 2,
+                  "far": 9
+                },
+                "errors": {
+                  "near": 12,
+                  "far": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "result-normal-21.png"
+    },
+    {
+      "difficulty": "hard",
+      "points": 21,
+      "finish": {
+        "score": {
+          "near": 10,
+          "far": 21
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 223,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 168.06728203680436,
+                "avgTimingMs": 66.21803102399839,
+                "longestRally": 7,
+                "winners": {
+                  "near": 6,
+                  "far": 6
+                },
+                "errors": {
+                  "near": 14,
+                  "far": 3
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "result-hard-21.png"
+    },
+    {
+      "difficulty": "easy",
+      "points": 11,
+      "finish": {
+        "score": {
+          "near": 2,
+          "far": 11
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 107,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 165.933506053635,
+                "avgTimingMs": 48.34772611493908,
+                "longestRally": 7,
+                "winners": {
+                  "near": 2,
+                  "far": 11
+                },
+                "errors": {
+                  "near": 0,
+                  "far": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "result-easy-11.png"
+    },
+    {
+      "difficulty": "normal",
+      "points": 11,
+      "finish": {
+        "score": {
+          "near": 0,
+          "far": 11
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 65,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 152.73223553325587,
+                "avgTimingMs": 117.08979979163995,
+                "longestRally": 5,
+                "winners": {
+                  "near": 0,
+                  "far": 3
+                },
+                "errors": {
+                  "near": 8,
+                  "far": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "result-normal-11.png"
+    }
+  ],
+  "pageErrors": []
+}

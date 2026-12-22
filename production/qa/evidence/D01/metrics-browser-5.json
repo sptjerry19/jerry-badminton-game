@@ -1,0 +1,362 @@
+{
+  "clients": [
+    {
+      "tick": 48,
+      "seq": 0,
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "server": "near",
+      "phase": "serving",
+      "near": [
+        1.295,
+        0,
+        4.34
+      ],
+      "far": [
+        -1.295,
+        0,
+        -4.34
+      ],
+      "cork": [
+        1.135,
+        0.85,
+        4
+      ],
+      "live": false,
+      "calls": [],
+      "hits": []
+    },
+    {
+      "tick": 48,
+      "seq": 0,
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "server": "near",
+      "phase": "serving",
+      "near": [
+        1.295,
+        0,
+        4.34
+      ],
+      "far": [
+        -1.295,
+        0,
+        -4.34
+      ],
+      "cork": [
+        1.135,
+        0.85,
+        4
+      ],
+      "live": false,
+      "calls": [],
+      "hits": []
+    }
+  ],
+  "measurements": [
+    {
+      "room": "verify-0",
+      "ticks": 21600,
+      "sent": {
+        "near": 3600,
+        "far": 3600
+      },
+      "wallSeconds": 180.15062700000001,
+      "cpuMs": 28172,
+      "activeAtStart": 3,
+      "appBytesIn": {
+        "near": 1160752,
+        "far": 1317695
+      },
+      "appBytesOut": {
+        "near": 660551,
+        "far": 660551
+      },
+      "p95InputQueueMs": 36.250400000019,
+      "p95StepMs": 0.33699999999953434,
+      "p95PoseMs": 0.06839999996009283,
+      "p95CollisionMs": 0.0069000000366941094,
+      "p95AllRoomsMs": 8.224099999992177,
+      "p95SchedulerQueueMs": 1292.1403665418911,
+      "memory": {
+        "rss": 165388288,
+        "heapTotal": 102932480,
+        "heapUsed": 53308200,
+        "external": 27763610,
+        "arrayBuffers": 980163
+      },
+      "snapshot": {
+        "tick": 21600,
+        "seq": 0,
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          -1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          1.135,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [],
+        "hits": []
+      }
+    },
+    {
+      "room": "verify-1",
+      "ticks": 21600,
+      "sent": {
+        "near": 3600,
+        "far": 3600
+      },
+      "wallSeconds": 180.0025691,
+      "cpuMs": 28047,
+      "activeAtStart": 1,
+      "appBytesIn": {
+        "near": 1159070,
+        "far": 1318203
+      },
+      "appBytesOut": {
+        "near": 660551,
+        "far": 660551
+      },
+      "p95InputQueueMs": 32.14420000000973,
+      "p95StepMs": 0.6512999999686144,
+      "p95PoseMs": 0.11589999997522682,
+      "p95CollisionMs": 0.01009999998495914,
+      "p95AllRoomsMs": 8.224099999992177,
+      "p95SchedulerQueueMs": 1292.1403665418911,
+      "memory": {
+        "rss": 162586624,
+        "heapTotal": 67985408,
+        "heapUsed": 46521240,
+        "external": 27830978,
+        "arrayBuffers": 971971
+      },
+      "snapshot": {
+        "tick": 21600,
+        "seq": 0,
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          -1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          1.135,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [],
+        "hits": []
+      }
+    },
+    {
+      "room": "verify-2",
+      "ticks": 21600,
+      "sent": {
+        "near": 3600,
+        "far": 3600
+      },
+      "wallSeconds": 180.08983529999998,
+      "cpuMs": 28109,
+      "activeAtStart": 2,
+      "appBytesIn": {
+        "near": 1158510,
+        "far": 1312742
+      },
+      "appBytesOut": {
+        "near": 660551,
+        "far": 660551
+      },
+      "p95InputQueueMs": 33.53059999999823,
+      "p95StepMs": 0.4092999999993481,
+      "p95PoseMs": 0.08089999997173436,
+      "p95CollisionMs": 0.008000000001629815,
+      "p95AllRoomsMs": 8.224099999992177,
+      "p95SchedulerQueueMs": 1292.1403665418911,
+      "memory": {
+        "rss": 162983936,
+        "heapTotal": 68321280,
+        "heapUsed": 41245848,
+        "external": 27763610,
+        "arrayBuffers": 980163
+      },
+      "snapshot": {
+        "tick": 21600,
+        "seq": 0,
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          -1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          1.135,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [],
+        "hits": []
+      }
+    },
+    {
+      "room": "verify-3",
+      "ticks": 21600,
+      "sent": {
+        "near": 3600,
+        "far": 3600
+      },
+      "wallSeconds": 180.2044997,
+      "cpuMs": 28219,
+      "activeAtStart": 4,
+      "appBytesIn": {
+        "near": 1159518,
+        "far": 1314139
+      },
+      "appBytesOut": {
+        "near": 660551,
+        "far": 660551
+      },
+      "p95InputQueueMs": 35.96489999999176,
+      "p95StepMs": 0.3707999999751337,
+      "p95PoseMs": 0.08209999999962747,
+      "p95CollisionMs": 0.009199999971315265,
+      "p95AllRoomsMs": 8.224099999992177,
+      "p95SchedulerQueueMs": 1292.1403665418911,
+      "memory": {
+        "rss": 176721920,
+        "heapTotal": 102932480,
+        "heapUsed": 47364152,
+        "external": 27763610,
+        "arrayBuffers": 980163
+      },
+      "snapshot": {
+        "tick": 21600,
+        "seq": 0,
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          -1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          1.135,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [],
+        "hits": []
+      }
+    },
+    {
+      "room": "verify-4",
+      "ticks": 21600,
+      "sent": {
+        "near": 3600,
+        "far": 3600
+      },
+      "wallSeconds": 180.26021020000002,
+      "cpuMs": 28250,
+      "activeAtStart": 5,
+      "appBytesIn": {
+        "near": 1158734,
+        "far": 1320362
+      },
+      "appBytesOut": {
+        "near": 660551,
+        "far": 660551
+      },
+      "p95InputQueueMs": 42.202699999994365,
+      "p95StepMs": 0.4268999999621883,
+      "p95PoseMs": 0.08649999991757795,
+      "p95CollisionMs": 0.009599999990314245,
+      "p95AllRoomsMs": 8.224099999992177,
+      "p95SchedulerQueueMs": 1292.1403665418911,
+      "memory": {
+        "rss": 192851968,
+        "heapTotal": 102580224,
+        "heapUsed": 40810984,
+        "external": 27763610,
+        "arrayBuffers": 980163
+      },
+      "snapshot": {
+        "tick": 21600,
+        "seq": 0,
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          -1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          1.135,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [],
+        "hits": []
+      }
+    }
+  ]
+}

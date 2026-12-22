@@ -1,0 +1,76 @@
+{
+  "case": "B01-01",
+  "browser": "153.0.8010.12",
+  "location": "http://localhost:5182/prototypes/lobby/index.html",
+  "touchscreenNote": "Chromium viewport/touch emulation only; no physical handset was tested. No claim of playable touchscreen controls in the 3D court.",
+  "observations": [
+    {
+      "case": "B01-01",
+      "tag": "desktop",
+      "width": 1366,
+      "height": 768,
+      "touchEmulation": false,
+      "gesturesToLoading": 2,
+      "gesturesToPointerControl": 3,
+      "labels": [
+        "Đấu máy · Đơn",
+        "Vừa",
+        "21 điểm",
+        "Jerry Outdoor"
+      ],
+      "loadedGameHUD": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "ready": true,
+      "pageErrors": [],
+      "geometry": {
+        "width": 1366,
+        "height": 768,
+        "scrollWidth": 1366,
+        "horizontalOverflow": false,
+        "layoutDpr": 1
+      },
+      "launchURL": "http://localhost:5182/prototypes/lobby/play.html?court=jerry-outdoor&difficulty=normal&points=21"
+    },
+    {
+      "case": "B01-01",
+      "tag": "touch-viewport",
+      "width": 844,
+      "height": 390,
+      "touchEmulation": true,
+      "gesturesToLoading": 2,
+      "gesturesToPointerControl": null,
+      "labels": [
+        "Đấu máy · Đơn",
+        "Vừa",
+        "21 điểm",
+        "Jerry Outdoor"
+      ],
+      "loadedGameHUD": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "ready": true,
+      "pageErrors": [],
+      "geometry": {
+        "width": 844,
+        "height": 390,
+        "scrollWidth": 844,
+        "horizontalOverflow": false,
+        "layoutDpr": 1
+      },
+      "launchURL": "http://localhost:5182/prototypes/lobby/play.html?court=jerry-outdoor&difficulty=normal&points=21"
+    }
+  ],
+  "screenshots": [
+    "desktop-lobby.png",
+    "desktop-summary.png",
+    "desktop-court.png",
+    "touch-viewport-lobby.png",
+    "touch-viewport-summary.png",
+    "touch-viewport-court.png"
+  ]
+}

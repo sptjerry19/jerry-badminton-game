@@ -1,0 +1,1059 @@
+{
+  "mode": "touch",
+  "scenario": "20 real racket services, descending cork terminal segments setup only after service contact; actual swept floor, referee and MatchRules emitted every score; no synthetic scoring or referee events",
+  "score": {
+    "near": 11,
+    "far": 9
+  },
+  "card": "Jerry Badminton\n\nMai · Kéo ngang để xoay mẫu\n\nKết quả\n\nMai · Đấu máy đơn · Khó · 11 điểm · Professional Arena\n\nMai 11–9 Mai\n\nĐấu lạiVề sảnh",
+  "opts": "{\"character\":\"mai\",\"court\":\"professional-arena\",\"difficulty\":\"hard\",\"points\":11,\"mode\":\"singles-bot\"}",
+  "reHud": "Mai 0 ● : 0 Mai · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái",
+  "court": "professional-arena",
+  "wins": [
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "far",
+    "near",
+    "near"
+  ],
+  "errors": [],
+  "fixtures": [
+    {
+      "expected": "in",
+      "server": "near",
+      "x": -1.295,
+      "z": -4.34,
+      "seq": 2
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": -1.35,
+      "z": -4.34,
+      "seq": 6
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": 1.35,
+      "z": 4.34,
+      "seq": 10
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": 1.35,
+      "z": -4.34,
+      "seq": 14
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": -1.35,
+      "z": 4.34,
+      "seq": 18
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": -1.35,
+      "z": -4.34,
+      "seq": 22
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": 1.35,
+      "z": 4.34,
+      "seq": 26
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": 1.35,
+      "z": -4.34,
+      "seq": 30
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": -1.35,
+      "z": 4.34,
+      "seq": 34
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": -1.35,
+      "z": -4.34,
+      "seq": 38
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": 1.35,
+      "z": 4.34,
+      "seq": 42
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": 1.35,
+      "z": -4.34,
+      "seq": 46
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": -1.35,
+      "z": 4.34,
+      "seq": 50
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": -1.35,
+      "z": -4.34,
+      "seq": 54
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": 1.35,
+      "z": 4.34,
+      "seq": 58
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": 1.35,
+      "z": -4.34,
+      "seq": 62
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": -1.35,
+      "z": 4.34,
+      "seq": 66
+    },
+    {
+      "expected": "serveFault",
+      "server": "near",
+      "x": -1.35,
+      "z": -4.34,
+      "seq": 70
+    },
+    {
+      "expected": "serveFault",
+      "server": "far",
+      "x": 1.35,
+      "z": 4.34,
+      "seq": 74
+    },
+    {
+      "expected": "in",
+      "server": "near",
+      "x": -1.295,
+      "z": -4.34,
+      "seq": 78
+    }
+  ],
+  "journal": [
+    {
+      "seq": 2,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": 1.135,
+          "y": 0.9185918888253747,
+          "z": 4
+        },
+        "speed": 19.11361853972138,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -19.2705339438224
+      }
+    },
+    {
+      "seq": 3,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.295,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 4,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "in",
+          "pos": {
+            "x": -1.295,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 6,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": -1.4549999999999998,
+          "y": 0.8254446805696806,
+          "z": 4
+        },
+        "speed": 45.71427184003876,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -23.93031125152713
+      }
+    },
+    {
+      "seq": 7,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 8,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": 1.455,
+          "y": 0.9185918888253747,
+          "z": -4
+        },
+        "speed": 18.99629360541587,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -19.270533943822414
+      }
+    },
+    {
+      "seq": 11,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 12,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 14,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": 1.135,
+          "y": 0.9550821459704978,
+          "z": 4
+        },
+        "speed": 18.586468245462054,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -16.810209847121254
+      }
+    },
+    {
+      "seq": 15,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 16,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 18,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": -1.1349999999999998,
+          "y": 0.9724599407959106,
+          "z": -4
+        },
+        "speed": 18.349452952961368,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -15.478854713940878
+      }
+    },
+    {
+      "seq": 19,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 20,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 22,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": -1.4549999999999998,
+          "y": 0.9532731262522968,
+          "z": 4
+        },
+        "speed": 43.7953867960457,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -21.082739389508873
+      }
+    },
+    {
+      "seq": 23,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 24,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": 1.455,
+          "y": 0.8994290500453145,
+          "z": -4
+        },
+        "speed": 19.904793935461097,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -20.389221030777048
+      }
+    },
+    {
+      "seq": 27,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 28,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 30,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": 1.135,
+          "y": 0.8708170238750863,
+          "z": 4
+        },
+        "speed": 44.63700036711691,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -23.24472074781489
+      }
+    },
+    {
+      "seq": 31,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 32,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 34,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": -1.1349999999999998,
+          "y": 0.9371335654886586,
+          "z": -4
+        },
+        "speed": 19.25255020894232,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -18.07551581481205
+      }
+    },
+    {
+      "seq": 35,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 36,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 38,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": -1.4549999999999998,
+          "y": 0.9723339076266715,
+          "z": 4
+        },
+        "speed": 45.570900777344534,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -20.426673372750837
+      }
+    },
+    {
+      "seq": 39,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 40,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 42,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": 1.455,
+          "y": 0.9892314192399437,
+          "z": -4
+        },
+        "speed": 18.433342204916727,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -14.089393729715113
+      }
+    },
+    {
+      "seq": 43,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 44,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 46,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": 1.135,
+          "y": 0.9371335654886587,
+          "z": 4
+        },
+        "speed": 19.108276678619983,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -18.075515814812064
+      }
+    },
+    {
+      "seq": 47,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 48,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 50,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": -1.1349999999999998,
+          "y": 0.9185918888253747,
+          "z": -4
+        },
+        "speed": 19.071274887151873,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -19.2705339438224
+      }
+    },
+    {
+      "seq": 51,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 52,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 54,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": -1.4549999999999998,
+          "y": 0.8994290500453145,
+          "z": 4
+        },
+        "speed": 20.11183873276609,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -20.38922103077702
+      }
+    },
+    {
+      "seq": 55,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 56,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 58,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": 1.455,
+          "y": 0.9532731262522968,
+          "z": -4
+        },
+        "speed": 44.216046416735544,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -21.082739389508873
+      }
+    },
+    {
+      "seq": 59,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 60,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 62,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": 1.135,
+          "y": 0.8708170238750863,
+          "z": 4
+        },
+        "speed": 44.325472085798,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -23.24472074781489
+      }
+    },
+    {
+      "seq": 63,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 64,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 66,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": -1.1349999999999998,
+          "y": 0.9550821459704978,
+          "z": -4
+        },
+        "speed": 17.68887685666067,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -16.810209847121254
+      }
+    },
+    {
+      "seq": 67,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 68,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 70,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": -1.4549999999999998,
+          "y": 0.9532731262522968,
+          "z": 4
+        },
+        "speed": 43.31619905575991,
+        "shot": "serveLong",
+        "grade": "perfect",
+        "errorMs": -21.082739389508873
+      }
+    },
+    {
+      "seq": 71,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.35,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 72,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "far",
+          "call": "serveFault",
+          "pos": {
+            "x": -1.35,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 74,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "far",
+        "pos": {
+          "x": 1.455,
+          "y": 0.9185918888253747,
+          "z": -4
+        },
+        "speed": 19.052719464088387,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -19.270533943822414
+      }
+    },
+    {
+      "seq": 75,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": 1.35,
+          "y": 0.0125,
+          "z": 4.34
+        },
+        "lastHitter": "far"
+      }
+    },
+    {
+      "seq": 76,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "serveFault",
+          "pos": {
+            "x": 1.35,
+            "y": 0.0125,
+            "z": 4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 78,
+      "type": "shuttleHit",
+      "data": {
+        "owner": "near",
+        "pos": {
+          "x": 1.135,
+          "y": 0.9185918888253747,
+          "z": 4
+        },
+        "speed": 17.859128912896047,
+        "shot": "serveShort",
+        "grade": "perfect",
+        "errorMs": -19.2705339438224
+      }
+    },
+    {
+      "seq": 79,
+      "type": "shuttleLanded",
+      "data": {
+        "pos": {
+          "x": -1.295,
+          "y": 0.0125,
+          "z": -4.34
+        },
+        "lastHitter": "near"
+      }
+    },
+    {
+      "seq": 80,
+      "type": "rallyEnded",
+      "data": {
+        "result": {
+          "winner": "near",
+          "call": "in",
+          "pos": {
+            "x": -1.295,
+            "y": 0.0125,
+            "z": -4.34
+          }
+        }
+      }
+    },
+    {
+      "seq": 81,
+      "type": "gameOver",
+      "data": {
+        "winner": "near",
+        "stats": {
+          "fastestSmashKmh": 0,
+          "avgTimingMs": 0,
+          "longestRally": 1,
+          "winners": {
+            "near": 2,
+            "far": 0
+          },
+          "errors": {
+            "near": 9,
+            "far": 9
+          }
+        }
+      }
+    }
+  ]
+}

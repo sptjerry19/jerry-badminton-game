@@ -1,0 +1,22 @@
+{
+  "mode": "Isolated Chromium, local prototype play.html",
+  "results": [
+    {
+      "configuration": "Jerry Outdoor / Hard / 11",
+      "label": "Jerry Outdoor · Đấu máy đơn · Khó · 11 điểm",
+      "fixture": "Started actual game; set score 10–9, drove one outside landing through the simulation",
+      "finalScore": {
+        "near": 11,
+        "far": 9
+      },
+      "view": "result",
+      "gameOverEvents": 1
+    },
+    {
+      "configuration": "Training Center / Hard / 11 direct URL",
+      "blockedBeforeGame": true,
+      "devHooksAbsent": true,
+      "fallbackCourt": false
+    }
+  ]
+}

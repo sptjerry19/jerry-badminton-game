@@ -1,0 +1,44 @@
+{
+  "url": "http://127.0.0.1:4186/",
+  "browser": "159.0.4402.55",
+  "scores": [
+    "0:0",
+    "0:1",
+    "0:2",
+    "0:3",
+    "0:4",
+    "0:5",
+    "0:6",
+    "0:7",
+    "0:8",
+    "0:9",
+    "0:10",
+    "0:11",
+    "0:12",
+    "0:13",
+    "0:14",
+    "0:15",
+    "0:16",
+    "0:17",
+    "0:18",
+    "0:19",
+    "0:20",
+    "0:21"
+  ],
+  "intervals": [
+    {
+      "score": "0:11",
+      "text": "KAI 0 : ● 11 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nNghỉ giữa ván"
+    }
+  ],
+  "serves": [
+    "0:0"
+  ],
+  "errors": [],
+  "started": "2026-12-20T18:34:34.535Z",
+  "hookBefore": "undefined",
+  "hookAfter": "undefined",
+  "final": "Kết quả\n\nKAI 0 : 21 MAI · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 0 · Tự đánh hỏng: 0 · Lệch trung bình: 10ms\n\nĐấu lại\nVề menu",
+  "passed": true,
+  "rematch": "KAI 0 ● : 0 MAI · QUỸ ĐẠO: TỰ ĐỘNG\nGiao cao thuận tay · Bấm chuột trái"
+}

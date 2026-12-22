@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerry Badminton · Sảnh V2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061429;color:#eef8ff;font:bold 15px system-ui,sans-serif;display:grid;place-content:center;min-height:100dvh}
+main{position:relative;width:min(100vw, calc((100dvh - 58px)*1.7768))}
+img{width:100%;display:block}
+nav{height:58px;display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+nav a,dialog button{border:1px solid #406189;background:#102c50;border-radius:9px;font:inherit;color:inherit;text-decoration:none;padding:8px 12px;cursor:pointer}
+nav a:hover,dialog button:hover{border-color:#ffe068}
+nav a:first-child{color:#ffd456}
+main>*:not(img){border:0;position:absolute;background:transparent;cursor:pointer;border-radius:12px}
+main>*:is(a,button):hover,main>*:focus-visible{background:#66dbff26;outline:2px solid #8becff}
+dialog{background:#102c50;color:white;border:1px solid #4996df;border-radius:16px;width:min(420px,90vw);text-align:center}
+dialog::backdrop{background:#041b3477;backdrop-filter:blur(4px)}
+dialog button{background:#ffac26;color:#061429;padding-inline:2em}
+@media(max-width:600px){nav{height:auto;font-size:13px;margin-top:6px}}
+</style>
+<main><img src="lobby.png" alt="Sảnh V2 · Kai tại Jerry Outdoor"></main>
+<nav><a href="./#pc">HUD PC</a><a href="./#mobile">Mobile</a><a href="../ui-review/">So với V1</a><a href="../touch-controls/?play=1">Sân tập 3D</a></nav>
+<dialog><h2></h2><p></p><button>Đóng</button></dialog>
+<script>
+const dialog=document.querySelector('dialog')
+dialog.querySelector('button').onclick=()=>dialog.close()
+function area(label,x,y,w,h,target){
+ const link=target.startsWith('.')
+ const el=document.createElement(link?'a':'button')
+ el.title=label
+ el.setAttribute('aria-label',label)
+ if(link) el.href=target
+ else el.onclick=()=>{
+  dialog.querySelector('h2').textContent=label
+  dialog.querySelector('p').textContent=target
+  dialog.showModal()
+ }
+ Object.assign(el.style,{left:x/16.72+'%',top:y/9.41+'%',width:w/16.72+'%',height:h/9.41+'%'})
+ document.querySelector('main').append(el)
+}
+const characters='Kai · Mai · Jerry · Bona'
+area('Hồ sơ',283,20,208,66,'Minh Anh · Kai')
+area('Hộp thư',1484,23,90,62,'Chưa có thư mới.')
+area('Cài đặt',1574,23,74,62,'../ui-review/#02-cai-dat')
+area('Học viện',31,205,244,96,'../touch-controls/?play=1')
+area('Nhân vật',31,301,244,93,characters)
+area('Trang bị',31,394,244,91,'../ui-review/#04-trang-bi')
+area('Cửa hàng',31,485,244,92,'../ui-review/#03-cua-hang')
+area('Sự kiện',31,577,244,98,'Nhiệm vụ và phần thưởng theo mùa.')
+area('Bạn bè',37,853,72,54,'Mời bạn · Tạo phòng')
+area('Tin nhắn',118,853,70,54,'Chưa có tin nhắn.')
+area('Chọn nhân vật',630,850,330,52,characters)
+area('Đánh đôi',1435,432,201,63,'Chế độ này chưa mở.')
+area('Chế độ chơi',1211,506,425,57,'Đấu máy · Phòng bạn bè · Đấu thường · Xếp hạng')
+area('Đối thủ',1211,572,150,64,characters)
+area('Độ khó',1361,572,118,64,'Dễ · Vừa · Khó')
+area('Điểm thắng',1479,572,157,64,'11 điểm · 21 điểm')
+area('Chọn sân',1211,646,425,60,'Jerry Outdoor · Training Center · Professional Arena')
+area('Chơi ngay',1211,725,425,92,'./')
+</script>
+</html>

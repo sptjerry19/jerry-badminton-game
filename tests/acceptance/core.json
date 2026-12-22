@@ -1,0 +1,462 @@
+[
+  {
+    "id": "A01-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đo bản dựng từ cùng một trạng thái mã",
+    "pre": "Cài phụ thuộc theo lockfile, ghi Node, hệ điều hành, trình duyệt, git rev-parse HEAD và git status --short.",
+    "steps": [
+      "Chạy npm run typecheck rồi npm test, lưu log số tệp, số ca và danh sách bỏ qua.",
+      "Chạy npm run build rồi npm run preview từ cùng cây mã. Mở URL mà preview in ra."
+    ],
+    "expected": [
+      "Cả hai trả mã 0. Đối chiếu 271 ca gốc theo tên, giải thích các ca thay thế hoặc xóa. Ca mới không che lỗi ca cũ.",
+      "Build thành công, trang tải được sân, lưới và nhân vật, không có lỗi chưa xử lý. Báo cáo chứa log, phiên bản và ảnh menu."
+    ],
+    "tags": [
+      "build",
+      "desktop"
+    ]
+  },
+  {
+    "id": "A01-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tách công cụ phát triển khỏi bản phát hành",
+    "pre": "Dùng hai cửa sổ riêng cho Vite dev và preview vừa build. Mở mới, không dùng cache.",
+    "steps": [
+      "Ở dev, đợi cả hai nhân vật tải rồi đọc window.__dev.state().ready.",
+      "Ở preview, kiểm tra window.__dev trước và sau khi bấm Đấu với máy."
+    ],
+    "expected": [
+      "Giá trị true và có thể đọc trạng thái hai người.",
+      "Cả hai thời điểm đều là undefined. Có thể vào sân bằng menu mà không cần công cụ thử."
+    ],
+    "tags": [
+      "build",
+      "desktop"
+    ]
+  },
+  {
+    "id": "A01-03",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Lưu bằng chứng cho các màn hình hiện có",
+    "pre": "Chrome và Edge, mỗi trình duyệt ở 1366×768 và 1920×1080, giao diện tiếng Việt.",
+    "steps": [
+      "Chụp menu, bắt đầu trận 11 điểm, chụp giao đầu, điểm chốt và màn hình sau Đấu lại.",
+      "Về menu và mở lần lượt Đập cầu, Phòng thủ, Bỏ nhỏ, Giao cầu và Tự do, chụp HUD mỗi chế độ."
+    ],
+    "expected": [
+      "Tên tệp ghi trình duyệt, kích thước và trạng thái. Tỷ số mới là 0–0, không bị lớp kết quả che.",
+      "Mỗi tổ hợp có đủ 5 ảnh tập, bảng tập hiển thị số lượt và tốc độ, không hiển thị tỷ số đấu bot."
+    ],
+    "tags": [
+      "desktop",
+      "training"
+    ]
+  },
+  {
+    "id": "A02-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đo 180 giây bot Vừa với hạt giống cố định",
+    "pre": "Trang dev mới, Vừa 21 điểm, seed 314159, hai model sẵn sàng, không có đầu vào khác. Lưu cấu hình bot, hitRadius, reachX, reachY.",
+    "steps": [
+      "Gọi forceRun(true) và autoplayer(true). Chạy đồng bộ 18 lô runSimulation(10), thu events từ seq cuối sau từng lô.",
+      "Đếm shuttleHit kể cả giao, đóng pha khi có rallyEnded, giữ bộ đếm qua ranh giới lô, bỏ pha dở cuối."
+    ],
+    "expected": [
+      "Không mất hay lặp seq. Chỉ tính thời gian mô phỏng trong trận. Nếu kết thúc sớm, đấu lại và tiếp tục phần còn thiếu, không tính thời gian ở menu.",
+      "Có ít nhất 15 pha kết thúc với ≥4 lần chạm trong lượt chuẩn. Mỗi pha kết thúc cộng đúng một điểm. Lưu phân bố số chạm và nguyên nhân kết thúc."
+    ],
+    "tags": [
+      "bot",
+      "simulation"
+    ]
+  },
+  {
+    "id": "A02-02",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Đo lặp và khoanh vùng pha ngắn",
+    "pre": "Đã có log A02-01. Tải lại từ đầu hai lần với cùng seed, cấu hình và lệnh.",
+    "steps": [
+      "So chuỗi bên giao, loại cú, bên thắng và số chạm ba lần đo.",
+      "Với pha dưới 4 lần chạm, xem vị trí cầu, người, thời gian và mặt vợt ở lần mất cầu. Đối chiếu cấu hình trước/sau chỉnh bot."
+    ],
+    "expected": [
+      "Ba lượt có cùng chuỗi cho cùng đầu vào. Ghi riêng các sai lệch và pha đầu tiên xảy ra khác biệt nếu có.",
+      "Có số pha theo nhóm giao hỏng, chọn sai điểm, đến chậm, vung lệch nhịp và lỗi khác. Tầm với và hitRadius không tăng so với mốc A01."
+    ],
+    "tags": [
+      "bot",
+      "regression"
+    ]
+  },
+  {
+    "id": "A02-03",
+    "priority": "P1",
+    "type": "unit",
+    "title": "Đếm pha đủ ngưỡng qua ranh giới lô",
+    "pre": "Dùng nhật ký giả có seq tăng, ký hiệu H là shuttleHit, R là rallyEnded, S là serveReady.",
+    "steps": [
+      "Đọc lô S H H H R S H H và lô kế H H R S R S H H H H.",
+      "Nạp lại sự kiện cuối lô có cùng seq rồi tạo một khoảng trống trong seq."
+    ],
+    "expected": [
+      "Ghi ba pha hoàn tất dài 3, 4 và 0. Chỉ một pha đạt ngưỡng. Bốn chạm chưa kết thúc không tính.",
+      "Bản ghi trùng không cộng thêm chạm. Khoảng trống làm lượt đo bị đánh dấu thiếu dữ liệu, không báo đạt."
+    ],
+    "tags": [
+      "bot",
+      "events"
+    ]
+  },
+  {
+    "id": "A03-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Giao ngắn và dài bằng một lần bấm",
+    "pre": "Bắt đầu bên gần, điểm 0–0. Dùng cảnh tập giao hoặc đặt lại mỗi lần, cố định sai số ngẫu nhiên.",
+    "steps": [
+      "Ngắm x = −1 m, z = −2,4 m trong ô chéo, bấm trái một lần rồi rê chuột ra xa.",
+      "Lặp với z = −5,5 m. Thử lại từ điểm lẻ, đảo dấu x."
+    ],
+    "expected": [
+      "Chỉ một lần tung và một cú serveShort theo hướng đã khóa. Không cần bấm lần hai.",
+      "Chọn serveLong ở đích sâu và đổi đúng ô chéo theo điểm. Không mang lệnh của lần giao cũ sang lần mới."
+    ],
+    "tags": [
+      "desktop",
+      "serve"
+    ]
+  },
+  {
+    "id": "A03-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Biên ô giao và biên đơn có xét bán kính đế cầu",
+    "pre": "Đơn 0–0, bên gần giao. Dùng r = config.shuttle.corkRadius. Mỗi tọa độ là một pha mới.",
+    "steps": [
+      "Thả giao ở (x,z) = (−1,−1,98+r) rồi (−1,−1,98+r+0,001).",
+      "Sau khi đỡ giao, cho bên xa trả về (2,59+r,3) và (2,59+r+0,001,3). Lặp đối xứng cho bên gần."
+    ],
+    "expected": [
+      "Pha đầu chạm vạch hợp lệ, pha thứ hai lỗi giao. Trọng tài cho điểm hai phía tương ứng.",
+      "Đúng giới hạn tính trong, vượt 1 mm tính ngoài ở cả hai phía, không còn dùng giới hạn ô giao."
+    ],
+    "tags": [
+      "singles",
+      "boundary"
+    ]
+  },
+  {
+    "id": "A03-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hòa kéo dài và chốt trần ở cả hai thể thức",
+    "pre": "Tạo trận 11 và 21. Thử lần lượt người thắng cuối là gần và xa. Tạo tỷ số bằng các pha hợp lệ.",
+    "steps": [
+      "Luân phiên ghi đến 10–10 hoặc 20–20, cho một bên dẫn 1 điểm rồi bên kia gỡ.",
+      "Tiếp tục đến 14–14 hoặc 29–29, ghi điểm cuối rồi gửi lại sự kiện chạm đất và tiến đồng hồ thêm 5 giây."
+    ],
+    "expected": [
+      "Chưa kết thúc. Bên vừa ghi được giao đúng ô theo điểm của mình. Trận 21 chỉ nghỉ một lần khi bên đầu đạt 11.",
+      "Kết quả 15–14 hoặc 30–29 đúng bên. Chỉ một gameOver, không phát thêm lượt giao hay điểm."
+    ],
+    "tags": [
+      "singles",
+      "score"
+    ]
+  },
+  {
+    "id": "A03-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Điểm khi chạm lưới, trúng người hoặc ra ngoài nhà thi đấu",
+    "pre": "Mỗi lần dựng một pha đã đỡ giao. Bên xa là người vừa đánh.",
+    "steps": [
+      "Cho cầu chạm lưới rồi rơi lại bên xa. Lặp lần khác với cầu chạm lưới, vượt qua và rơi trong sân gần.",
+      "Thử trúng thân người bên gần, rồi ở pha riêng cho cú bên xa bay ra khỏi nhà thi đấu. Mô phỏng thêm va chạm đất sau mỗi kết quả."
+    ],
+    "expected": [
+      "Chạm lưới chưa chốt điểm. Lần đầu bên gần thắng vì lỗi lưới, lần hai bên xa thắng vì trong sân.",
+      "Lần đầu bên xa thắng, lần sau bên gần thắng. Mỗi pha chỉ phát một rallyEnded và một điểm."
+    ],
+    "tags": [
+      "singles",
+      "collision"
+    ]
+  },
+  {
+    "id": "A03-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tạm dừng và hủy lệnh tích lực",
+    "pre": "Đấu bot trên desktop, đang có cầu bay tới. Thử riêng chuột trái và phải.",
+    "steps": [
+      "Giữ phím di chuyển, tích lực rồi Esc hoặc mất khóa chuột, chờ 5 giây, thả khi ngoài game.",
+      "Tiếp tục, không nhập gì trong khung đầu rồi bấm một lệnh mới."
+    ],
+    "expected": [
+      "Hiện tạm dừng. Vị trí cầu, người và điểm không đổi trong 5 giây.",
+      "Không tự chạy, vung hoặc nhả lực từ trạng thái cũ. Lệnh mới nhận đúng một lần."
+    ],
+    "tags": [
+      "desktop",
+      "input"
+    ]
+  },
+  {
+    "id": "A03-06",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Phông, bỏ nhỏ, tạt và đập theo tư thế",
+    "pre": "Sân tập, tâm ngắm và vị trí đón cố định. Dùng cầu trong tầm, nhân vật đủ thể lực.",
+    "steps": [
+      "Cấp cầu cao rồi giữ S + trái để phông, bỏ S và ngắm sát lưới để bỏ nhỏ. Cấp cầu ngang vai và đánh trái.",
+      "Cấp cầu cao cho E và Space + E, sau đó cầu thấp ngoài tầm đứng nhưng trong tầm nhoài cho Q."
+    ],
+    "expected": [
+      "Lần lượt phông sâu, bỏ nhỏ và tạt. Đối chiếu shot trong sự kiện, hướng và điểm rơi trong cảnh mẫu.",
+      "Lần lượt có đập đứng, nhảy đập khi rời sàn và nhoài cứu. Ở mẫu cầu ngoài cả tầm nhoài không phát cú chạm giả."
+    ],
+    "tags": [
+      "desktop",
+      "shots"
+    ]
+  },
+  {
+    "id": "A03-07",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Phản hồi nhịp chạm theo hai phía ngưỡng",
+    "pre": "Cấu hình perfect 25 ms, good 55 ms. Chuẩn bị cùng cú và dữ liệu chạm trong tầm, thay đổi sai số thời gian.",
+    "steps": [
+      "Đánh với sai số 0, ±24, ±26 và ±54 ms.",
+      "Lặp với −56 và +56 ms, sau đó vung hụt."
+    ],
+    "expected": [
+      "0 và ±24 hiện HOÀN HẢO. ±26 và ±54 hiện TỐT. Mỗi cú chỉ có một phản hồi.",
+      "Hiện SỚM 56ms, MUỘN 56ms và TRƯỢT đúng thứ tự. Cú hụt không được tính là chạm."
+    ],
+    "tags": [
+      "timing",
+      "hud"
+    ]
+  },
+  {
+    "id": "A03-08",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Phục hồi khi model chưa tải được",
+    "pre": "Môi trường thử, dùng bộ tải giả trả lỗi cho athlete.glb lần đầu và trả tệp thật khi thử lại.",
+    "steps": [
+      "Mở trận khi tệp bị lỗi.",
+      "Khôi phục tệp, dùng Thử lại và giao cầu một lần."
+    ],
+    "expected": [
+      "Có thông báo tải thất bại, nút thử lại hoặc về menu. Không bắt đầu tính điểm với nhân vật thiếu.",
+      "Hai người hiện đúng một bản mỗi người, điều khiển và vòng đời giao hoạt động, không đăng ký trùng sự kiện."
+    ],
+    "tags": [
+      "desktop",
+      "recovery"
+    ]
+  },
+  {
+    "id": "A04-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hai người cùng chọn Kai",
+    "pre": "Ghế s1 tên An đội A, s2 tên Bình đội B. Cùng chọn Kai, s1 dùng bàn phím, s2 là bot.",
+    "steps": [
+      "Cho s2 đập 40 m/s thắng pha, s1 đập 30 m/s thắng pha sau.",
+      "Chuyển góc nhìn sang s2 và mở kết quả hoặc thống kê."
+    ],
+    "expected": [
+      "HUD 1–1, tên hai người khác nhau. Sự kiện lưu đúng ghế và đội, kỷ lục lần lượt 144 km/h của Bình và 108 km/h của An.",
+      "Camera theo Bình, số liệu vẫn đi với chủ sở hữu, không bị đổi theo phía nhìn hay gộp theo model Kai."
+    ],
+    "tags": [
+      "identity",
+      "singles"
+    ]
+  },
+  {
+    "id": "A04-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tạo đội hình 2 và 4 ghế",
+    "pre": "Ghế s1–s4, hai đội A và B, có người máy và khách chưa đăng nhập.",
+    "steps": [
+      "Tạo 1 ghế mỗi đội rồi 2 ghế mỗi đội, thay nhân vật của s3.",
+      "Thử trùng ID ghế, thiếu đội B và thêm ghế thứ năm."
+    ],
+    "expected": [
+      "Nhận đúng 2 rồi 4 ID khác nhau. Đổi model không đổi đội, nguồn lệnh hay điểm của s3.",
+      "Từ chối cấu hình không hợp lệ trước khi vào trận. Cấu hình hợp lệ trước đó không bị ghi đè."
+    ],
+    "tags": [
+      "identity",
+      "doubles"
+    ]
+  },
+  {
+    "id": "A04-03",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Không gắn dữ liệu debug và kết quả với tên cứng",
+    "pre": "Chọn Jerry và Bona, tên hiển thị Hạ và Nam, vị trí người chơi cục bộ ở phía xa.",
+    "steps": [
+      "Xem trạng thái dev, phát lệnh di chuyển cho ghế Nam và ghi một điểm.",
+      "Chốt trận và đấu lại, chuyển người điều khiển cục bộ sang Hạ."
+    ],
+    "expected": [
+      "Chỉ ghế Nam nhận lệnh, số điểm và bên giao thuộc đúng đội Nam. Có thể tra dữ liệu bằng ID ghế.",
+      "Kết quả cũ lưu đúng tên và bên thắng. HUD, camera và lệnh mới theo Hạ. Không tự đổi tên thành Kai hoặc Mai."
+    ],
+    "tags": [
+      "identity",
+      "hud"
+    ]
+  },
+  {
+    "id": "A05-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Phát lại 10 pha trong trình duyệt và Node",
+    "pre": "Bản ghi gồm seed 314159, phiên bản cấu hình, trạng thái gốc và lệnh theo tick của 10 pha đủ giao, trả, chạm lưới và tính điểm.",
+    "steps": [
+      "Phát bản ghi với bước 1/120 giây trong trình duyệt và tiến trình không DOM hoặc WebGL.",
+      "So các mốc chạm và điểm cuối của từng pha."
+    ],
+    "expected": [
+      "Cả hai chạy đủ 10 pha không cần bộ dựng hình trong Node. Ghi lại tick, người giao, cú đánh, tọa độ và tỷ số.",
+      "Chuỗi người giao, loại cú, người thắng và điểm giống hệt. Sai lệch vị trí từng trục tại cùng tick ≤ 0,001 m theo ngưỡng thử."
+    ],
+    "tags": [
+      "simulation",
+      "replay"
+    ]
+  },
+  {
+    "id": "A05-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Cùng quỹ đạo ở 30, 60 và 144 FPS",
+    "pre": "Bước cố định 120 Hz, tốc độ thời gian 1. Cầu tại x=0, y=2, z=0,5 m, vận tốc (0,0,−20) m/s, không có người chắn.",
+    "steps": [
+      "Tiến đồng hồ đúng 2 giây tại mỗi tần số, ghi số tick và sự kiện cầu rơi.",
+      "So điểm rơi, tick xảy ra và bên chạm cuối."
+    ],
+    "expected": [
+      "Mỗi lượt có 240 tick, đúng một lần rơi ở phía xa. Không có lần phóng thứ hai.",
+      "Ba lần trùng tick, cùng bên gần đánh cuối và sai lệch tọa độ nhỏ hơn 0,001 m."
+    ],
+    "tags": [
+      "simulation",
+      "physics"
+    ]
+  },
+  {
+    "id": "A05-03",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Đầu vào PC và bot đi qua cùng mô phỏng",
+    "pre": "Cố định tư thế, thể lực, hạt giống và vị trí cầu, ghi một PlayerIntent hợp lệ và một lần vung ngoài tầm.",
+    "steps": [
+      "Đưa cùng lệnh vào từ bộ chuyển đổi bàn phím và bot khi các tùy chọn hỗ trợ giống nhau.",
+      "Phát lệnh ngoài tầm, tắt toàn bộ hiệu ứng và lặp lại."
+    ],
+    "expected": [
+      "Cùng kiểu cú và tick chạm, cùng trạng thái thể lực và vận tốc ra trong sai số 0,001 m/s.",
+      "Cả hai trượt. Đổi phần hiển thị không thay đổi va chạm hay điểm số."
+    ],
+    "tags": [
+      "input",
+      "bot",
+      "simulation"
+    ]
+  },
+  {
+    "id": "A06-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Từ menu đến kết quả và đấu lại",
+    "pre": "Tạo sáu tổ hợp Dễ/Vừa/Khó × 11/21. Ghi phiên bản và trình duyệt.",
+    "steps": [
+      "Vào từng trận từ menu, giao, trả, chơi hết trận và đối chiếu điểm từng pha.",
+      "Đấu lại rồi về menu, đổi cấu hình."
+    ],
+    "expected": [
+      "Đúng mức khó, đúng thể thức. Kết quả và tỷ số cuối khớp nhật ký pha, không còn điều khiển trên màn kết quả.",
+      "Tỷ số, thống kê và thể lực về đầu trận. Không thừa nhân vật hay sự kiện của lượt trước. Chọn mới có hiệu lực."
+    ],
+    "tags": [
+      "desktop",
+      "bot",
+      "regression"
+    ]
+  },
+  {
+    "id": "A06-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Chuyển 5 bài, bắn tay, tự động và đặt lại",
+    "pre": "Mở tập luyện, chu kỳ bắn 3 giây, bật tự động. Dùng phím 1 đến 5 theo thứ tự menu.",
+    "steps": [
+      "Chuyển Đập, Phòng thủ, Bỏ nhỏ. Ở mỗi bài chờ 2,9 giây rồi 0,1 giây, sau đó bấm T.",
+      "Chuyển sang Giao cầu rồi Tự do. Chờ 4 giây và thử T ở mỗi bài.",
+      "Quay về Đập, tắt tự động bằng B, nhấn R, chờ 4 giây rồi bật B và chờ đủ chu kỳ."
+    ],
+    "expected": [
+      "Không bắn trước hạn. Đúng hạn bắn một lần rồi T thêm một lần. Loại cầu lần lượt lift, smash/drive, short.",
+      "Không tự bắn ở hai bài. T không bắn trong Giao cầu, Tự do cho phép bắn tay.",
+      "R xóa số liệu. Không có cầu khi tắt, sau khi bật bắn đúng một lần mỗi chu kỳ."
+    ],
+    "tags": [
+      "training",
+      "events"
+    ]
+  },
+  {
+    "id": "A06-03",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Đối chiếu tư thế và tài liệu sau thay đổi",
+    "pre": "Ảnh mốc A01, cùng camera, model, ánh sáng và tỷ lệ. Có danh sách phím hiện tại.",
+    "steps": [
+      "Chụp đứng, chạy tới, lùi, ngang trái, ngang phải, nhoài và giữa 4 động tác giao, tạt, đập, đỡ.",
+      "Đối chiếu README, design/game-brief.md và màn Điều khiển với model chạy thật, phím E, Space + E, Q và 5 bài."
+    ],
+    "expected": [
+      "Đủ 10 ảnh so sánh. Chân không xuyên sàn, cán vợt trong lòng bàn tay, không có khớp gãy hoặc tay xoắn ngoài tư thế mẫu.",
+      "Không mô tả sai model, phím hoặc tình trạng tính năng. Ghi rõ phần đã kiểm thử và phần đang lên kế hoạch."
+    ],
+    "tags": [
+      "animation",
+      "docs"
+    ]
+  },
+  {
+    "id": "A06-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Thống kê tập chỉ nhận sự kiện của người tập",
+    "pre": "Tạo TrainingManager mới, bật active. Mục tiêu đầu tiên x=−1,8, z=−5,85 m.",
+    "steps": [
+      "Đưa vào một cú đập của người tập 40 m/s lệch −20 ms, một cú của máy 55 m/s, một lần trượt của người tập và một lần người tập đánh trúng đích.",
+      "Tắt active, phát lại chuỗi, bật lại và nhấn R."
+    ],
+    "expected": [
+      "HUD nhận 1 chạm, 1 trượt, 1 đích, kỷ lục 144 km/h và lệch trung bình 20 ms.",
+      "Trong lúc tắt mọi giá trị giữ nguyên. Sau R tất cả trở về 0, không thay đổi ảnh chụp dữ liệu cũ."
+    ],
+    "tags": [
+      "training",
+      "stats"
+    ]
+  }
+]

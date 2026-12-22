@@ -1,0 +1,5 @@
+# Receiver racket-pose experiments (isolated HeadlessSingles)
+The real game and its A02 gate were not changed. Comparison is to the locked neutral overlay, which was not shipped.
+- Authored block pose: elbow/wrist short forehand/backhand, unchanged authored root, physical rig/sweep and rules. Seed 271828 14/17 -> 13/15; seed 42807 11/18 -> 12/19. All finished calls IN. Aggregate qualifying result unchanged, one seed regressed.
+- Target-driven elbow correction: existing shoulder guidance retained; only hinge angle interpolated inside the actual stroke's authored elbow range, and only when it reduces true racket-face error within current reach. No additional physical contact radius, no root/wrist changes, only near-front-court low block. Seed 271828 remained 14/17 (162 records); seed 42807 remained 11/18 (156 records). Exact recorded call/hit distribution and point count unchanged. All IN, no sequence gaps.
+- Neither advanced to official seed or Chromium. Current active acceptance baseline 2/25; best isolated Chromium candidate 14/15, below 15 required. No source, tests, spec, plan, or testcase change.

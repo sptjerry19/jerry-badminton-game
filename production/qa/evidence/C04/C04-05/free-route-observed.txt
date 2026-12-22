@@ -1,0 +1,2 @@
+Chrome with original menus and fixed-step clock: ten real no-input Academy trials settled on timeout with no contacts. The button for trial 11 disabled. Main menu opened normal free practice and advanced its game simulation. No event or score injection.
+{"official":[0,10,0],"allAbandoned":true,"eleventhDisabled":true,"free":"actual menu opened and advanced game"}

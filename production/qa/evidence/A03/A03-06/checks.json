@@ -1,0 +1,1238 @@
+{
+  "case": "A03-06",
+  "result": "functional mechanics observed; subjective ergonomics not signed",
+  "browser": "Isolated Chromium, project dev index / (port 5182), real trusted keyboard/mouse under pointer lock",
+  "setup": "Only shuttle/Kai/selected-aim values injected through existing __dev, then actual trusted input and 120Hz in-engine step trace, not injected hits. Training Free does not auto-feed and has no opponent; Normal has live Mai.",
+  "assistance": "Training gets regular Easy/Training trajectory assistance; Normal ordinary stroke doesn't get that mode assistance. Keyboard E has its own assist path in both modes. Q here used a real dive contact. Read speed/trajectory and quality as per-fixture, not a physics equivalence across modes.",
+  "caveats": "A launch projection is counterfactual and not an actual landing when Mai returns it. Net margin is center height minus tape and shuttle radius at crossing. A dive save is verified for crossing and in-court legal return, not close placement. Ground E in this fixture starts slightly upward to clear, unlike Space+E.",
+  "traces": [
+    {
+      "mode": "Training free",
+      "fixture": "S + LMB clear",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.32,
+          1.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -5.5
+      ],
+      "expectedShot": "clear",
+      "launch": {
+        "kind": "clear",
+        "grade": "perfect",
+        "speed": 28.326698743297914,
+        "feet": 0,
+        "pos": [
+          0.32,
+          1.6558465225959147,
+          3.55
+        ],
+        "velocity": [
+          -0.7170672383566555,
+          18.161268962602282,
+          -19.849456499836787
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          -0.0064819125330386395,
+          0.0125,
+          -5.487490731914869
+        ]
+      },
+      "crossing": {
+        "x": 0.1917552444729626,
+        "y": 4.602291913904646,
+        "margin": 3.0426572790337296
+      },
+      "landing": {
+        "pos": [
+          -0.010698390547793209,
+          0.0125,
+          -5.6042089313520735
+        ],
+        "owner": "near",
+        "error": 0.10475665579739689,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyS",
+          true
+        ],
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ],
+        [
+          "keyup",
+          "KeyS",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "LMB shallow drop",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.32,
+          1.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -1.5
+      ],
+      "expectedShot": "drop",
+      "launch": {
+        "kind": "drop",
+        "grade": "good",
+        "speed": 11.869415837071648,
+        "feet": 0,
+        "pos": [
+          0.32,
+          1.6900071535443664,
+          3.55
+        ],
+        "velocity": [
+          -0.6574973755410843,
+          2.3594997324107316,
+          -11.345746114173929
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          0.006520495323342271,
+          0.0125,
+          -1.8593886977593217
+        ]
+      },
+      "crossing": {
+        "x": 0.11427393670876357,
+        "y": 1.6280696390033116,
+        "margin": 0.06909550052645
+      },
+      "landing": {
+        "pos": [
+          0.004963618137182028,
+          0.0125,
+          -1.886254102766592
+        ],
+        "owner": "near",
+        "error": 0.3862859943216125,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "LMB mid drive",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.32,
+          1.1,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "drive",
+      "launch": {
+        "kind": "drive",
+        "grade": "good",
+        "speed": 15.373086406419175,
+        "feet": 0,
+        "pos": [
+          0.32,
+          1.0574729395845428,
+          3.55
+        ],
+        "velocity": [
+          -1.3130171528935803,
+          4.40162028799789,
+          -14.21620106833351
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          -0.26510032602770117,
+          0.0125,
+          -2.784954468512916
+        ]
+      },
+      "crossing": {
+        "x": -0.007880203042078992,
+        "y": 1.6492089341785305,
+        "margin": 0.09114175867718813
+      },
+      "landing": {
+        "pos": [
+          -0.2695000221789917,
+          0.0125,
+          -2.832590529464955
+        ],
+        "owner": "near",
+        "error": 0.3172636014094606,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "E standing",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.3,
+          2.05,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "halfSmash",
+      "launch": {
+        "kind": "halfSmash",
+        "grade": "perfect",
+        "speed": 17.168506624458704,
+        "feet": 0,
+        "pos": [
+          0.3,
+          1.9767991504822677,
+          3.55
+        ],
+        "velocity": [
+          -0.8362818959937651,
+          1.5098270176299318,
+          -16.56266496377143
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          -0.03623971777947365,
+          0.0125,
+          -3.109268626731099
+        ]
+      },
+      "crossing": {
+        "x": 0.12075343930027484,
+        "y": 1.9394002887301434,
+        "margin": 0.38037091514922294
+      },
+      "landing": {
+        "pos": [
+          -0.03882089432281229,
+          0.0125,
+          -3.1603891430360274
+        ],
+        "owner": "near",
+        "error": 0.1650204200693181,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "Space + E",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.3,
+          3.45,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "jumpSmash",
+      "launch": {
+        "kind": "jumpSmash",
+        "grade": "perfect",
+        "speed": 45.016639901323515,
+        "feet": 1.0880975192827338,
+        "pos": [
+          0.3,
+          2.898253402745503,
+          3.55
+        ],
+        "velocity": [
+          -1.6094863390968683,
+          -13.717786572961787,
+          -39.34963253755071
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          0.02106909281236995,
+          0.0125,
+          -3.2694606158370867
+        ]
+      },
+      "crossing": {
+        "x": 0.15479720812281,
+        "y": 1.6043312855683134,
+        "margin": 0.04501170281054526
+      },
+      "landing": {
+        "pos": [
+          0.01832791968061677,
+          0.0125,
+          -3.336478367299844
+        ],
+        "owner": "near",
+        "error": 0.3369771569418138,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "Space",
+          true
+        ],
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "Space",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "Q reachable",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          1.7,
+          0.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "lift",
+      "launch": {
+        "kind": "lift",
+        "grade": "poor",
+        "speed": 29.381866616369372,
+        "feet": 0.2750000000000003,
+        "pos": [
+          1.7,
+          0.5935916869769653,
+          3.55
+        ],
+        "velocity": [
+          -0.3484937564991691,
+          22.060944847202315,
+          -17.01123330998113
+        ],
+        "dive": "dive",
+        "projectedWithoutCollision": [
+          1.5367758790356747,
+          0.0125,
+          -4.417556238119745
+        ]
+      },
+      "crossing": {
+        "x": 1.627274359652326,
+        "y": 4.698553346862672,
+        "margin": 3.1266814998623573
+      },
+      "landing": {
+        "pos": [
+          1.534633936191762,
+          0.0125,
+          -4.522112169968975
+        ],
+        "owner": "near",
+        "error": 2.1614640353424996,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyQ",
+          true
+        ],
+        [
+          "keyup",
+          "KeyQ",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "Q outside",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          4.8,
+          0.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": null,
+      "launch": null,
+      "crossing": null,
+      "landing": {
+        "pos": [
+          4.8,
+          0.0125,
+          3.55
+        ],
+        "owner": "far",
+        "error": 8.120498753155498,
+        "inFar": false
+      },
+      "reason": "floor",
+      "nearHitCount": 0,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyQ",
+          true
+        ],
+        [
+          "keyup",
+          "KeyQ",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "fixture": "E outside",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          2.6,
+          2.05,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": null,
+      "launch": null,
+      "crossing": null,
+      "landing": {
+        "pos": [
+          2.6,
+          0.0125,
+          3.55
+        ],
+        "owner": "far",
+        "error": 7.047162549565605,
+        "inFar": false
+      },
+      "reason": "floor",
+      "nearHitCount": 0,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Training free",
+      "pageErrors": []
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "S + LMB clear",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.32,
+          1.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -5.5
+      ],
+      "expectedShot": "clear",
+      "launch": {
+        "kind": "clear",
+        "grade": "perfect",
+        "speed": 28.30027869659861,
+        "feet": 0,
+        "pos": [
+          0.32,
+          1.6558465225959147,
+          3.55
+        ],
+        "velocity": [
+          -0.726279734627793,
+          18.15350134712833,
+          -19.823733288059184
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          -0.010892487187464493,
+          0.0125,
+          -5.481677603380324
+        ]
+      },
+      "crossing": {
+        "x": 0.18993907653702644,
+        "y": 4.604174864159141,
+        "margin": 3.044555711375547
+      },
+      "landing": null,
+      "reason": "shuttleHit",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyS",
+          true
+        ],
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ],
+        [
+          "keyup",
+          "KeyS",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleHit"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "LMB shallow drop",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.32,
+          1.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -1.5
+      ],
+      "expectedShot": "drop",
+      "launch": {
+        "kind": "drop",
+        "grade": "good",
+        "speed": 14.150866311444268,
+        "feet": 0,
+        "pos": [
+          0.32,
+          1.6900071535443664,
+          3.55
+        ],
+        "velocity": [
+          -1.7072937363950402,
+          2.4153593725226368,
+          -13.468123108789905
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          -0.4385009660431288,
+          0.0125,
+          -2.433495499945538
+        ]
+      },
+      "crossing": {
+        "x": -0.1300176242261095,
+        "y": 1.7651347270635458,
+        "margin": 0.20602638010292965
+      },
+      "landing": null,
+      "reason": "shuttleHit",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleHit"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "LMB mid drive",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.32,
+          1.1,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "drive",
+      "launch": {
+        "kind": "drive",
+        "grade": "good",
+        "speed": 16.786818207421973,
+        "feet": 0,
+        "pos": [
+          0.32,
+          1.0574549590454185,
+          3.55
+        ],
+        "velocity": [
+          -0.6763187808072963,
+          4.490758344865187,
+          -15.631651738982953
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          0.030727642966152238,
+          0.0125,
+          -3.1359074022317346
+        ]
+      },
+      "crossing": {
+        "x": 0.16640575980346642,
+        "y": 1.6631337295205086,
+        "margin": 0.10371518861726606
+      },
+      "landing": null,
+      "reason": "shuttleHit",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleHit"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "E standing",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.3,
+          2.05,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "halfSmash",
+      "launch": {
+        "kind": "halfSmash",
+        "grade": "perfect",
+        "speed": 17.12523715058248,
+        "feet": 0,
+        "pos": [
+          0.3,
+          1.9767991504822677,
+          3.55
+        ],
+        "velocity": [
+          -0.9910268480906552,
+          1.50938671655475,
+          -16.51316891088303
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          -0.09888603451673766,
+          0.0125,
+          -3.096512631678638
+        ]
+      },
+      "crossing": {
+        "x": 0.08694911136025553,
+        "y": 1.9378453416630184,
+        "margin": 0.37910413612355387
+      },
+      "landing": null,
+      "reason": "shuttleHit",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleHit"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "Space + E",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          0.3,
+          3.45,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "jumpSmash",
+      "launch": {
+        "kind": "jumpSmash",
+        "grade": "perfect",
+        "speed": 46.55129807977771,
+        "feet": 1.0880975192827338,
+        "pos": [
+          0.3,
+          2.898253402745503,
+          3.55
+        ],
+        "velocity": [
+          -1.3401212450800555,
+          -14.191685043820945,
+          -40.584090486901935
+        ],
+        "dive": "none",
+        "projectedWithoutCollision": [
+          0.07347662490994514,
+          0.0125,
+          -3.3100100071572505
+        ]
+      },
+      "crossing": {
+        "x": 0.18277597543870994,
+        "y": 1.604450077468601,
+        "margin": 0.04489198718617263
+      },
+      "landing": {
+        "pos": [
+          0.07123474810205051,
+          0.0125,
+          -3.3779027680295135
+        ],
+        "owner": "near",
+        "error": 0.3845580468817821,
+        "inFar": true
+      },
+      "reason": "floor",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "Space",
+          true
+        ],
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "Space",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "Q reachable",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          1.7,
+          0.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": "lift",
+      "launch": {
+        "kind": "lift",
+        "grade": "poor",
+        "speed": 27.40750854504813,
+        "feet": 0.2750000000000003,
+        "pos": [
+          1.7,
+          0.5935916869769653,
+          3.55
+        ],
+        "velocity": [
+          -6.291608848157604,
+          21.313900159632766,
+          -13.626907654670575
+        ],
+        "dive": "dive",
+        "projectedWithoutCollision": [
+          -1.4091449587397034,
+          0.0125,
+          -3.1840536038150655
+        ]
+      },
+      "crossing": {
+        "x": 0.060947914451880504,
+        "y": 5.204612431757173,
+        "margin": 3.6460928757651248
+      },
+      "landing": null,
+      "reason": "shuttleHit",
+      "nearHitCount": 1,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyQ",
+          true
+        ],
+        [
+          "keyup",
+          "KeyQ",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleHit",
+        "shuttleHit"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "Q outside",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          4.8,
+          0.9,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": null,
+      "launch": null,
+      "crossing": null,
+      "landing": {
+        "pos": [
+          4.8,
+          0.0125,
+          3.55
+        ],
+        "owner": "far",
+        "error": 8.120498753155498,
+        "inFar": false
+      },
+      "reason": "floor",
+      "nearHitCount": 0,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyQ",
+          true
+        ],
+        [
+          "keyup",
+          "KeyQ",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "fixture": "E outside",
+      "setup": {
+        "kai": [
+          0,
+          0,
+          4
+        ],
+        "shuttle": [
+          2.6,
+          2.05,
+          3.55
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expectedAim": [
+        0,
+        0,
+        -3
+      ],
+      "expectedShot": null,
+      "launch": null,
+      "crossing": null,
+      "landing": {
+        "pos": [
+          2.6,
+          0.0125,
+          3.55
+        ],
+        "owner": "far",
+        "error": 7.047162549565605,
+        "inFar": false
+      },
+      "reason": "floor",
+      "nearHitCount": 0,
+      "netHits": 0,
+      "input": [
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ]
+      ],
+      "events": [
+        "shuttleLanded"
+      ]
+    },
+    {
+      "mode": "Normal match",
+      "pageErrors": []
+    }
+  ],
+  "evidenceRecordedAt": "2026-12-20T18:32:58.015Z"
+}

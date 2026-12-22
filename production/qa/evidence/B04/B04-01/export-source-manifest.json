@@ -1,0 +1,37 @@
+{
+  "node": "v24.14.0",
+  "npm": "11.9.0",
+  "three": "0.187.0",
+  "files": {
+    "package-lock.json": {
+      "bytes": 53722,
+      "sha256": "a9af3d1ccfef9e4ab02d0fe812bfc3229882b6b9432d27ba42fe174aa085b3a0"
+    },
+    "scripts/build-naruto.mjs": {
+      "bytes": 15547,
+      "sha256": "be5746cca6e81a63d0eadaa92c08d0ef4a7b3c3864b39587ca7b9a30b3a04cca"
+    },
+    "scripts/athlete.mjs": {
+      "bytes": 6636,
+      "sha256": "faf3ec1964a22886ce3d14cfc8efbb9ed19610362a4b7189956b47f075d6ea80"
+    },
+    "scripts/bake-occlusion.mjs": {
+      "bytes": 3141,
+      "sha256": "4ebc4e94cbc2c01745a7f1b5ec1e76786aa8e0404a32103714538b5eccd5d141"
+    },
+    "src/player/Athlete.ts": {
+      "bytes": 368,
+      "sha256": "8df0efbf6c9af7e541f1dcf4d8f2b09d3cb35c2279af81c9c92830524893fee1"
+    },
+    "public/models/athlete.glb": {
+      "bytes": 833484,
+      "sha256": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482"
+    },
+    "public/models/kai.glb": {
+      "bytes": 4391560,
+      "sha256": "405ac5ab0280ed61d28aa5e15a79dcfeb71c71e44f544839b88cd760714e1323"
+    }
+  },
+  "command": "npm run build:character",
+  "warning": "Writes public/models/athlete.glb. Run only from an isolated scratch checkout for verification."
+}

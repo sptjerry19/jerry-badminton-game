@@ -1,0 +1,285 @@
+{
+  "seed": 314159,
+  "fixedHz": 120,
+  "authority": "shared actual swept racket + RallyReferee",
+  "exact": {
+    "kai": true,
+    "mai": true,
+    "jerry": true,
+    "bona": true
+  },
+  "cases": {
+    "kai": {
+      "edge": {
+        "x": 0.97,
+        "hits": [
+          {
+            "owner": "near",
+            "pos": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "speed": 10.006782718481459,
+            "shot": "drop",
+            "grade": "perfect",
+            "errorMs": -0.2923060253164078,
+            "tick": 29
+          }
+        ],
+        "misses": [],
+        "sweeps": [
+          {
+            "tick": 29,
+            "scale": 1,
+            "point": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "substep": 0.3649232769620323
+          }
+        ],
+        "terminal": [
+          {
+            "tick": 150,
+            "winner": "near",
+            "call": "in",
+            "landing": [
+              0.11084200568261214,
+              0.0125,
+              -1.4184004662992804
+            ]
+          }
+        ]
+      },
+      "miss": {
+        "x": 0.98,
+        "hits": [],
+        "misses": [
+          {
+            "tick": 40,
+            "owner": "near"
+          }
+        ],
+        "sweeps": [],
+        "terminal": [
+          {
+            "tick": 79,
+            "winner": "far",
+            "call": "in",
+            "landing": [
+              0.98,
+              0.0125,
+              3.55
+            ]
+          }
+        ]
+      }
+    },
+    "mai": {
+      "edge": {
+        "x": 0.97,
+        "hits": [
+          {
+            "owner": "near",
+            "pos": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "speed": 10.006782718481459,
+            "shot": "drop",
+            "grade": "perfect",
+            "errorMs": -0.2923060253164078,
+            "tick": 29
+          }
+        ],
+        "misses": [],
+        "sweeps": [
+          {
+            "tick": 29,
+            "scale": 1,
+            "point": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "substep": 0.3649232769620323
+          }
+        ],
+        "terminal": [
+          {
+            "tick": 150,
+            "winner": "near",
+            "call": "in",
+            "landing": [
+              0.11084200568261214,
+              0.0125,
+              -1.4184004662992804
+            ]
+          }
+        ]
+      },
+      "miss": {
+        "x": 0.98,
+        "hits": [],
+        "misses": [
+          {
+            "tick": 40,
+            "owner": "near"
+          }
+        ],
+        "sweeps": [],
+        "terminal": [
+          {
+            "tick": 79,
+            "winner": "far",
+            "call": "in",
+            "landing": [
+              0.98,
+              0.0125,
+              3.55
+            ]
+          }
+        ]
+      }
+    },
+    "jerry": {
+      "edge": {
+        "x": 0.97,
+        "hits": [
+          {
+            "owner": "near",
+            "pos": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "speed": 10.006782718481459,
+            "shot": "drop",
+            "grade": "perfect",
+            "errorMs": -0.2923060253164078,
+            "tick": 29
+          }
+        ],
+        "misses": [],
+        "sweeps": [
+          {
+            "tick": 29,
+            "scale": 1,
+            "point": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "substep": 0.3649232769620323
+          }
+        ],
+        "terminal": [
+          {
+            "tick": 150,
+            "winner": "near",
+            "call": "in",
+            "landing": [
+              0.11084200568261214,
+              0.0125,
+              -1.4184004662992804
+            ]
+          }
+        ]
+      },
+      "miss": {
+        "x": 0.98,
+        "hits": [],
+        "misses": [
+          {
+            "tick": 40,
+            "owner": "near"
+          }
+        ],
+        "sweeps": [],
+        "terminal": [
+          {
+            "tick": 79,
+            "winner": "far",
+            "call": "in",
+            "landing": [
+              0.98,
+              0.0125,
+              3.55
+            ]
+          }
+        ]
+      }
+    },
+    "bona": {
+      "edge": {
+        "x": 0.97,
+        "hits": [
+          {
+            "owner": "near",
+            "pos": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "speed": 10.006782718481459,
+            "shot": "drop",
+            "grade": "perfect",
+            "errorMs": -0.2923060253164078,
+            "tick": 29
+          }
+        ],
+        "misses": [],
+        "sweeps": [
+          {
+            "tick": 29,
+            "scale": 1,
+            "point": [
+              0.97,
+              1.6117449661478784,
+              3.55
+            ],
+            "substep": 0.3649232769620323
+          }
+        ],
+        "terminal": [
+          {
+            "tick": 150,
+            "winner": "near",
+            "call": "in",
+            "landing": [
+              0.11084200568261214,
+              0.0125,
+              -1.4184004662992804
+            ]
+          }
+        ]
+      },
+      "miss": {
+        "x": 0.98,
+        "hits": [],
+        "misses": [
+          {
+            "tick": 40,
+            "owner": "near"
+          }
+        ],
+        "sweeps": [],
+        "terminal": [
+          {
+            "tick": 79,
+            "winner": "far",
+            "call": "in",
+            "landing": [
+              0.98,
+              0.0125,
+              3.55
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

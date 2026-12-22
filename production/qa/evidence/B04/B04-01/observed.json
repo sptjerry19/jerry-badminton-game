@@ -1,0 +1,157 @@
+{
+  "assets": {
+    "current": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482",
+    "regenerated": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482",
+    "otherKai": "405ac5ab0280ed61d28aa5e15a79dcfeb71c71e44f544839b88cd760714e1323"
+  },
+  "browser": "158.0.8127.108",
+  "current": {
+    "wrist": [
+      0.2198,
+      0.672,
+      -0.04199999999999998
+    ],
+    "elbowR": [
+      0.19879999999999998,
+      0.8442000000000001,
+      0.005600000000000024
+    ],
+    "armR": [
+      0.14279999999999998,
+      1.05,
+      1.74879562918242e-17
+    ],
+    "grip": [
+      0.2198,
+      0.672,
+      -0.041999999999999975
+    ],
+    "jacket": [
+      0.013238268421158928,
+      0.29351588635592346,
+      1.2299169457327968
+    ],
+    "bounds": [
+      0.7891288476532314,
+      1.383199965953827,
+      0.3345999896526337
+    ],
+    "jointCount": 15,
+    "joints": [
+      "root",
+      "hips",
+      "torso",
+      "head",
+      "armL",
+      "armR",
+      "elbowL",
+      "elbowR",
+      "wrist",
+      "legL",
+      "legR",
+      "kneeL",
+      "kneeR",
+      "ankleL",
+      "ankleR"
+    ],
+    "bindings": {
+      "root": [],
+      "hips": [
+        "ShortsHip"
+      ],
+      "torso": [
+        "Torso"
+      ],
+      "head": [
+        "Head"
+      ],
+      "armL": [
+        "Arm_L"
+      ],
+      "armR": [
+        "Arm_R"
+      ],
+      "elbowL": [
+        "Forearm_L"
+      ],
+      "elbowR": [
+        "Forearm_R"
+      ],
+      "wrist": [
+        "Racket"
+      ],
+      "legL": [
+        "Leg_L"
+      ],
+      "legR": [
+        "Leg_R"
+      ],
+      "kneeL": [
+        "Shin_L"
+      ],
+      "kneeR": [
+        "Shin_R"
+      ],
+      "ankleL": [
+        "Shoe_L"
+      ],
+      "ankleR": [
+        "Shoe_R"
+      ]
+    }
+  },
+  "regenerated": {
+    "wrist": [
+      0.2198,
+      0.672,
+      -0.04199999999999998
+    ],
+    "elbowR": [
+      0.19879999999999998,
+      0.8442000000000001,
+      0.005600000000000024
+    ],
+    "armR": [
+      0.14279999999999998,
+      1.05,
+      1.74879562918242e-17
+    ],
+    "grip": [
+      0.2198,
+      0.672,
+      -0.041999999999999975
+    ],
+    "jacket": [
+      0.013238268421158928,
+      0.29351588635592346,
+      1.2299169457327968
+    ],
+    "bounds": [
+      0.7891288476532314,
+      1.383199965953827,
+      0.3345999896526337
+    ],
+    "jointCount": 15
+  },
+  "legacy": {
+    "jointCount": 9,
+    "bounds": [
+      1.0260088583393947,
+      1.4759629619121553,
+      0.6809022039175034
+    ]
+  },
+  "geometry": {
+    "scale": 1.4,
+    "racketScale": 1.25
+  },
+  "rebuildTriangles": 27768,
+  "rebuildBytes": 833484,
+  "images": [
+    "current-game-entry.png",
+    "front.png",
+    "side.png",
+    "active-vs-legacy.png",
+    "back.png"
+  ]
+}

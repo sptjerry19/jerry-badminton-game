@@ -1,0 +1,294 @@
+# A01 reconstructed 271 in 41 pre-existing files; grouped by file timestamps and run count, not an archived historical runner output.
+tests/AimRing.test.ts | passed | computeAimPoint uses the floor intersection when it is in range and on the opponent side
+tests/AimRing.test.ts | passed | computeAimPoint the (0,2,8)/(0,−0.5,−1) look is the exact intersection z=4, which is the far player's opponent side
+tests/AimRing.test.ts | passed | computeAimPoint looking at the sky: point aimMaxDist ahead along the yaw
+tests/AimRing.test.ts | passed | computeAimPoint looking backwards → net margin
+tests/AimRing.test.ts | passed | computeAimPoint looking straight down → net margin; straight up finite
+tests/AimRing.test.ts | passed | computeAimPoint keeps x when pushing over the net; far side is mirrored
+tests/AimRing.test.ts | passed | computeAimPoint is never NaN, for a sweep of directions
+tests/AimRing.test.ts | passed | moveCourtAim moves independently on each axis and up goes deeper
+tests/AimRing.test.ts | passed | moveCourtAim can reach the whole singles court and immediately leave either end
+tests/AimRing.test.ts | passed | moveCourtAim honors inverted vertical aim and ignores invalid deltas
+tests/AnimationController.test.ts | passed | AnimationController crossfades upper-body sources without taking over the legs
+tests/AnimationController.test.ts | passed | locomotion mode blends eases the elbow into a new stride without interrupting racket control
+tests/AnimationController.test.ts | passed | locomotion mode blends uses stroke footwork only while planted and blends back to idle
+tests/AnimationController.test.ts | passed | locomotion mode blends eases landing legs toward idle instead of snapping at the end of the landing
+tests/AnimationController.test.ts | passed | locomotion mode blends prioritizes the fully prone root and racket pose while easing the legs
+tests/BotBrain.test.ts | passed | hard bot chooses a short serve with a low RNG draw
+tests/BotBrain.test.ts | passed | targets within the opposing half and plans an actual reachable trajectory
+tests/BotBrain.test.ts | passed | has approximately the configured hard timing deviation
+tests/BotBrain.test.ts | passed | settled Normal assist selects an uncharged high return on the same frame
+tests/BotBrain.test.ts | passed | keeps moving without precharging, then retries only with the real racket ready
+tests/BotBrain.test.ts | passed | does not schedule a safety swing on an ascending sample or after its own return
+tests/BotBrain.test.ts | passed | returns a steep descending serve with the real Mai racket
+tests/BotBrain.test.ts | passed | varies hard shot families with contact height, court depth, and opponent coverage
+tests/BotBrain.test.ts | passed | gives stronger opponents progressively faster movement and earlier reactions
+tests/BotBrain.test.ts | passed | hard Mai can block an in-reach smash but cannot return it from out of position
+tests/BotBrain.test.ts | passed | hard Mai reaches a wide drive using the real racket without widening contact
+tests/BotPerception.test.ts | passed | waits out reaction delay, and perceives velocity exactly at one metre
+tests/BotPerception.test.ts | passed | allows coarse movement before Normal confirms a swing, and flushes both on a new flight
+tests/CameraController.test.ts | passed | CameraController.poseNow uses the current yaw immediately and keeps the camera above minHeight and inside the hall
+tests/CameraController.test.ts | passed | adjusts view elevation independently of the tracked court pitch
+tests/CharacterAsset.test.ts | passed | keeps the slim athlete grounded, the grip in the palm and the teams distinct
+tests/CharacterAsset.test.ts | passed | plants each supporting shoe in world space and bends the other knee in flight
+tests/CharacterAsset.test.ts | passed | loads both jerseys with shared geometry, independent poses and the original racket reach
+tests/ChibiRig.test.ts | passed | ChibiRig groups parts under pivots and keeps the hierarchy sane
+tests/ChibiRig.test.ts | passed | ChibiRig does not move any part in world space
+tests/ChibiRig.test.ts | passed | ChibiRig apply rotates armR about the shoulder (game body frame) and moves the racket face accordingly
+tests/ChibiRig.test.ts | passed | ChibiRig racketFaceWorld is fresh right after apply, with no manual matrix update
+tests/ChibiRig.test.ts | passed | ChibiRig Pose is in the game body frame: rootOffset −z moves the character toward its facing (−z)
+tests/ChibiRig.test.ts | passed | ChibiRig positive rotation about +x swings a hanging arm forward (−z), right is +x
+tests/ChibiRig.test.ts | passed | ChibiRig racket face centre sits on the Strings, in armR pivot space
+tests/ChibiRig.test.ts | passed | ChibiRig squash keeps y×squash, xz×1/√squash on the root pivot and resets
+tests/CourtGeometry.test.ts | passed | CourtGeometry constants follow BWF
+tests/CourtGeometry.test.ts | passed | CourtGeometry netTopY interpolates centre to post
+tests/CourtGeometry.test.ts | passed | CourtGeometry inSingles respects edges and margin
+tests/CourtGeometry.test.ts | passed | CourtGeometry serviceBox for singles
+tests/CourtGeometry.test.ts | passed | CourtGeometry inBox with margin
+tests/CourtGeometry.test.ts | passed | CourtGeometry short service line is painted inside the service box (line belongs to the box)
+tests/DebugPanel.test.ts | passed | renders the documented debug fields
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a left save
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a diagonal save
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a behind save
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a short save
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a late save
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a cross-court save
+tests/DiveSave.test.ts | passed | Q puts the actual strings under the cork for a fast save
+tests/Feedback.test.ts | passed | badminton feedback routes perfect smashes and softer strokes without changing gameplay
+tests/Feedback.test.ts | passed | badminton feedback plays the long-rally gasp only at hit eleven and resets on a point
+tests/Feeder.test.ts | passed | feeds lift into near court
+tests/Feeder.test.ts | passed | feeds short into near court
+tests/GameLoop.test.ts | passed | GameLoop runs 2 fixed steps for one 60 Hz frame
+tests/GameLoop.test.ts | passed | GameLoop accumulates partial frames at 144 Hz
+tests/GameLoop.test.ts | passed | GameLoop clamps a 2 s stall to maxFrameDt
+tests/GameLoop.test.ts | passed | GameLoop alpha always in [0, 1)
+tests/GameLoop.test.ts | passed | GameLoop timeScale 0.3 turns 0.1 s into 3 steps
+tests/GameLoop.test.ts | passed | GameLoop timeScale defaults to 1
+tests/HUD.test.ts | passed | formats timing, calls and speed in Vietnamese
+tests/HUD.test.ts | passed | distinguishes wait, press or release, and late on the timing cue
+tests/InputState.test.ts | passed | InputState E is a one-frame smash edge and may share the jump edge
+tests/InputState.test.ts | passed | InputState W+D gives raw (1,1)
+tests/InputState.test.ts | passed | InputState left mouse: powerPressed on first frame, powerReleased on release frame
+tests/InputState.test.ts | passed | InputState press and release inside one frame still gives both edges
+tests/InputState.test.ts | passed | InputState right mouse maps to soft press/hold/release
+tests/InputState.test.ts | passed | InputState clear() while holding left mouse: no powerReleased, cancelActions for exactly one frame
+tests/InputState.test.ts | passed | InputState clear() while holding right mouse: no softReleased
+tests/InputState.test.ts | passed | InputState Q gives lungePressed exactly one frame
+tests/InputState.test.ts | passed | InputState Space gives jumpPressed once; Shift gives sprint
+tests/InputState.test.ts | passed | InputState S gives moveY = -1 and backHeld
+tests/InputState.test.ts | passed | InputState carries camYaw/camPitch
+tests/Jump.test.ts | passed | JumpController takeoff velocity gives a 1.1 m apex with gravity 22
+tests/Jump.test.ts | passed | JumpController starts after the startup delay, not instantly
+tests/Jump.test.ts | passed | JumpController buffers a press made up to 120 ms before landing, and ignores older ones
+tests/Jump.test.ts | passed | JumpController coyote: a jump pressed within 70 ms of leaving the ground still fires, later ones do not
+tests/Locomotion.test.ts | passed | chibi locomotion selects body-relative motions and sprint
+tests/Locomotion.test.ts | passed | chibi locomotion gives actions priority over air and landing
+tests/Locomotion.test.ts | passed | chibi locomotion uses distance for steps and replaces all previously written joints
+tests/Locomotion.test.ts | passed | chibi locomotion squashes at touch-down and stretches at lift-off
+tests/LungeDive.test.ts | passed | LungeDive lunge covers 1.6 m in 0.22 s then locks 0.35 s
+tests/LungeDive.test.ts | passed | LungeDive velocity decays over the lunge
+tests/LungeDive.test.ts | passed | LungeDive dive covers 2.6 m in 0.35 s and stays locked 0.8 s more
+tests/LungeDive.test.ts | passed | LungeDive reachBonus: 0.35 for 0.3 s of a lunge, 0.5 during a dive, else 0
+tests/LungeDive.test.ts | passed | LungeDive moves along the given direction
+tests/MatchFlow.test.ts | passed | MatchFlow awards, pauses, scales time and prepares the next service
+tests/MatchFlow.test.ts | passed | MatchFlow re-serves without points, enters interval, and can skip it
+tests/MatchFlow.test.ts | passed | MatchFlow wins by two and emits final stats only once
+tests/MatchRules.test.ts | passed | MatchRules uses diagonal boxes and gives the winner the serve
+tests/MatchRules.test.ts | passed | MatchRules adjudicates game to 21 at 21:19
+tests/MatchRules.test.ts | passed | MatchRules adjudicates game to 21 at 21:20
+tests/MatchRules.test.ts | passed | MatchRules adjudicates game to 21 at 22:20
+tests/MatchRules.test.ts | passed | MatchRules adjudicates game to 21 at 29:30
+tests/MatchRules.test.ts | passed | MatchRules adjudicates game to 11 at 11:9
+tests/MatchRules.test.ts | passed | MatchRules adjudicates game to 11 at 14:15
+tests/MatchRules.test.ts | passed | MatchRules announces the first game-to-21 interval once only
+tests/PlayerController.test.ts | passed | Movement helpers wish dir follows yaw frame and is normalised
+tests/PlayerController.test.ts | passed | Movement helpers stepFacing caps turn rate at 720 deg/s
+tests/PlayerController.test.ts | passed | PlayerController walk reaches 4.0, sprint 5.8
+tests/PlayerController.test.ts | passed | PlayerController strafe moves along the right vector of facingYaw
+tests/PlayerController.test.ts | passed | PlayerController faces the intent yaw at ≤ 720°/s
+tests/PlayerController.test.ts | passed | PlayerController near stays z ≥ 0.25, far stays z ≤ −0.25
+tests/PlayerController.test.ts | passed | PlayerController is clamped behind and beside the court
+tests/PlayerController.test.ts | passed | PlayerController sprint drains stamina and falls back to walking when empty
+tests/PlayerController.test.ts | passed | PlayerController Q while sprinting with stamina dives
+tests/PlayerController.test.ts | passed | PlayerController Q dives from rest without sprint and requires stamina
+tests/PlayerController.test.ts | passed | PlayerController Q uses a ballistic arc and stops on landing despite opposite movement input
+tests/PlayerController.test.ts | passed | PlayerController keeps the non-sprinting bot lunge separate from Q
+tests/PlayerController.test.ts | passed | PlayerController jump reaches 1.1 m and lands
+tests/PlayerController.test.ts | passed | PlayerController restrictTo confines to a box
+tests/PlayerController.test.ts | passed | PlayerController localVelocity: moving forward → negative z in body frame
+tests/PlayerController.test.ts | passed | PlayerController a dive survives an intent with cancel = true (pause/resume)
+tests/PlayerController.test.ts | passed | PlayerController Shift+Q with 20 stamina does nothing and flashes (no downgrade to lunge)
+tests/PlayerController.test.ts | passed | PlayerController holding Shift at 0 stamina stays at walk speed until stamina recovers to 10
+tests/PlayerController.test.ts | passed | PlayerController keeps sprint speed while airborne after a sprint jump, and reports landing
+tests/Pose.test.ts | passed | Pose createPose is neutral
+tests/Pose.test.ts | passed | Pose t=0 gives a and t=1 gives b
+tests/Pose.test.ts | passed | Pose t=0.5 is halfway in angle (slerp)
+tests/Pose.test.ts | passed | Pose out may alias an input
+tests/Pose.test.ts | passed | Pose copyPose deep-copies
+tests/RacketHitbox.test.ts | passed | sweeps a fast shuttle through a stationary face without tunnelling
+tests/RacketHitbox.test.ts | passed | extends horizontal receive reach without expanding vertical reach or moving the shuttle
+tests/RallyReferee.test.ts | passed | RallyReferee counts cork overlap, rejects a fault and never accepts a serve in its own half
+tests/RallyReferee.test.ts | passed | RallyReferee judges net, ordinary out and court edges after the return
+tests/RallyReferee.test.ts | passed | RallyReferee awards body, out-of-hall and missed-serve faults to the other side
+tests/RallyStroke.test.ts | passed | sweeps through halfSmash using fore (left click = true)
+tests/RallyStroke.test.ts | passed | sweeps through clear using fore (left click = true)
+tests/RallyStroke.test.ts | passed | sweeps through drop using fore (left click = true)
+tests/RallyStroke.test.ts | passed | sweeps through netShot using fore (left click = true)
+tests/RallyStroke.test.ts | passed | sweeps through drive using fore (left click = true)
+tests/RallyStroke.test.ts | passed | sweeps through drive using fore (left click = true)
+tests/RallyStroke.test.ts | passed | sweeps through block using fore (left click = false)
+tests/RallyStroke.test.ts | passed | sweeps through block using fore (left click = false)
+tests/RallyStroke.test.ts | passed | sweeps through drive using back (left click = false)
+tests/RallyStroke.test.ts | passed | sweeps through lift using fore (left click = false)
+tests/RallyStroke.test.ts | passed | sweeps through lift using back (left click = false)
+tests/RallyStroke.test.ts | passed | handles a real descending cork: left tap inside the inner ring
+tests/RallyStroke.test.ts | passed | handles a real descending cork: early left tap inside the outer ring behind Kai
+tests/RallyStroke.test.ts | passed | handles a real descending cork: unreachable cork beyond the outer ring
+tests/RallyStroke.test.ts | passed | handles a real descending cork: cork already inside the torso before the windup
+tests/RallyStroke.test.ts | passed | handles a real descending cork: tap after the cork has already landed
+tests/rng.test.ts | passed | mulberry32 same seed gives same sequence
+tests/rng.test.ts | passed | mulberry32 different seeds differ
+tests/rng.test.ts | passed | mulberry32 values are in [0,1)
+tests/ServeSystem.test.ts | passed | tosses to the intended apex and a canceled toss is replayed without swinging
+tests/ServeSystem.test.ts | passed | requests short serve when released at the intended time, and returns the contact result once
+tests/ServeSystem.test.ts | passed | reports a missed early swing rather than a reserve
+tests/ServeSystem.test.ts | passed | auto-tosses and swings from a single left press, keeping its chosen target
+tests/ServeSystem.test.ts | passed | lands a one-click service in the legal box at score 0 (short = false)
+tests/ServeSystem.test.ts | passed | lands a one-click service in the legal box at score 1 (short = false)
+tests/ServeSystem.test.ts | passed | lands a one-click service in the legal box at score 0 (short = true)
+tests/ServeSystem.test.ts | passed | lands a one-click service in the legal box at score 1 (short = true)
+tests/ShotOutcome.test.ts | passed | lands a centered clear close to the requested aim
+tests/ShotOutcome.test.ts | passed | biases early and late in opposite directions in both player frames
+tests/ShotOutcome.test.ts | passed | caps a net shot and computes smash speed and backhand penalty
+tests/ShotOutcome.test.ts | passed | clears the net on a well-timed standing smash from z=3.55
+tests/ShotOutcome.test.ts | passed | clears the net on a well-timed standing smash from z=5
+tests/ShotOutcome.test.ts | passed | lowers the net crossing for a late low drop
+tests/ShotOutcome.test.ts | passed | Easy assist gives reachable phông, bỏ nhỏ and lướt a playable net clearance
+tests/ShotOutcome.test.ts | passed | raises the human clear arc with charge while retaining the intended landing point
+tests/ShotOutcome.test.ts | passed | raises the human drop arc with charge while retaining the intended landing point
+tests/ShotOutcome.test.ts | passed | increases fixed-speed human stroke power without changing uncharged bot arcs
+tests/ShotOutcome.test.ts | passed | keeps a clean airborne human smash aimed to z=-3 downward and clear of the tape
+tests/ShotOutcome.test.ts | passed | keeps a clean airborne human smash aimed to z=-1.5 downward and clear of the tape
+tests/ShotOutcome.test.ts | passed | does not turn an infeasible low, far-back human smash into a rising lob
+tests/ShotOutcome.test.ts | passed | still fits a physically reachable human smash after an early edge contact without hiding its poor grade
+tests/ShotSolver.test.ts | passed | solveByApex lands on target and peaks at apexY
+tests/ShotSolver.test.ts | passed | solveByApex handles a short drop with low apex
+tests/ShotSolver.test.ts | passed | solveByApex long shots baseline-to-baseline clear
+tests/ShotSolver.test.ts | passed | solveByApex long shots baseline-to-baseline clear from the far side
+tests/ShotSolver.test.ts | passed | solveByApex long shots long attack clear
+tests/ShotSolver.test.ts | passed | solveByApex long shots long diagonal lift keeps its apex
+tests/ShotSolver.test.ts | passed | solveByApex unreachable aims aim z=-10 stays physical, lands past the net in the aimed direction
+tests/ShotSolver.test.ts | passed | solveByApex unreachable aims aim z=-16 stays physical, lands past the net in the aimed direction
+tests/ShotSolver.test.ts | passed | solveByApex unreachable aims aim z=-23.5 stays physical, lands past the net in the aimed direction
+tests/ShotSolver.test.ts | passed | solveByApex unreachable aims info.clamped is false for a reachable clear
+tests/ShotSolver.test.ts | passed | solveByApex unreachable aims info.clamped is true for z=-23.5
+tests/ShotSolver.test.ts | passed | solveBySpeed jump smash lands near target, descends, clears the net
+tests/ShotSolver.test.ts | passed | solveBySpeed out-of-range smash is clamped and never goes up
+tests/ShotSolver.test.ts | passed | solveBySpeed half smash 30 m/s lands within 0.5 m of a reachable target
+tests/ShotSolver.test.ts | passed | solveBySpeed half smash toward the brief target (0,0,-6) is out of reach: clamped at +8°, lands short
+tests/ShotSolver.test.ts | passed | solveBySpeed degenerate zero horizontal distance aims toward the net from either side
+tests/ShotSolver.test.ts | passed | clampTargetDistance clamps along aim direction
+tests/ShotSolver.test.ts | passed | clampTargetDistance leaves near targets alone and keeps direction
+tests/ShotTable.test.ts | passed | retains bot shot planning combinations
+tests/ShotTable.test.ts | passed | selects the overhead or forehand technique by position, depth and cut
+tests/ShotTable.test.ts | passed | keeps defense, lift and backhand drive on the upstroke
+tests/ShotTable.test.ts | passed | honors height and timing boundaries
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet 52 m/s crossing the net in one step at y=1.2 hits the mesh
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet hits the tape at y=1.50
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet passes over the net at y=1.60
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet passes under the net at y=0.5
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet misses outside the posts
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet hits a post
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet reports the hit from the far side with a -z normal
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet starting inside the r band and moving toward the plane still hits (no tunnelling)
+tests/ShuttleCollision.test.ts | passed | sweptShuttleNet a fast diagonal smash cannot tunnel: 0.43 m per step still hits
+tests/ShuttleController.test.ts | passed | ShuttleController mesh hit drops the shuttle on the side it came from
+tests/ShuttleController.test.ts | passed | ShuttleController tape reverses vy upward at ×0.25 speed
+tests/ShuttleController.test.ts | passed | ShuttleController shuttle resting on the tape is pushed to the last hitter side after 1 s
+tests/ShuttleController.test.ts | passed | ShuttleController smash and drive into the mesh drop at the foot of the net on the hitter side
+tests/ShuttleController.test.ts | passed | ShuttleController a slow forward trickle over the tape is not frozen and can carry over to the far side
+tests/ShuttleController.test.ts | passed | ShuttleController rest on the tape emits shuttleNet when pushed off
+tests/ShuttleController.test.ts | passed | ShuttleController hold() clears the previous hitter
+tests/ShuttleController.test.ts | passed | ShuttleController body capsule contact emits shuttleBody with the owner and ends play
+tests/ShuttleController.test.ts | passed | ShuttleController y > ceiling emits shuttleOutOfHall
+tests/ShuttleController.test.ts | passed | ShuttleController lands once on the floor with lastHitter
+tests/ShuttleController.test.ts | passed | ShuttleController hold keeps the shuttle in hand without integrating; release frees it
+tests/ShuttleController.test.ts | passed | ShuttleController orientation aligns the cork end (−y) with velocity after the flip
+tests/ShuttleIndicator.test.ts | passed | places arrows on the safe border and flips an object behind the camera
+tests/ShuttleIndicator.test.ts | passed | shows the configured receive radius only on the requested marker update
+tests/ShuttlePhysics.test.ts | passed | ShuttlePhysics dragK = g / vt²
+tests/ShuttlePhysics.test.ts | passed | ShuttlePhysics accel at rest is gravity only
+tests/ShuttlePhysics.test.ts | passed | ShuttlePhysics free fall from rest for 4 s reaches terminal velocity 6.8 ± 0.1
+tests/ShuttlePhysics.test.ts | passed | ShuttlePhysics horizontal 52 m/s drops below 15 m/s within 0.5 s
+tests/ShuttlePhysics.test.ts | passed | ShuttlePhysics predictLanding matches simulateUntil within 1 cm
+tests/ShuttlePhysics.test.ts | passed | ShuttlePhysics predictLanding returns null when it never lands in time
+tests/Stamina.test.ts | passed | Stamina 2 s of sprinting costs 36
+tests/Stamina.test.ts | passed | Stamina regen starts after 0.6 s at 22/s
+tests/Stamina.test.ts | passed | Stamina never exceeds max
+tests/Stamina.test.ts | passed | Stamina spend fails with 30 left for a 35 cost and flashes
+tests/Stamina.test.ts | passed | Stamina drain returns false when empty
+tests/Swings.test.ts | passed | flexes the elbow before each stroke, extends into contact and recovers
+tests/Swings.test.ts | passed | loads the overheads together and varies the follow-through for both players
+tests/Swings.test.ts | passed | steps forward for the net, lifts through a low contact and stays wide for a drive
+tests/Swings.test.ts | passed | samples repeatably and limits lateral reach
+tests/Swings.test.ts | passed | retains the raised racket through a charged mouse release
+tests/Swings.test.ts | passed | mirrors the pose key across the body and supports a low serve
+tests/SwingSystem.test.ts | passed | keeps a charged airborne left release a smash despite shallow aim or Bổng
+tests/SwingSystem.test.ts | passed | charges, cancels on focus loss, and refuses an unaffordable jump smash
+tests/SwingSystem.test.ts | passed | grades a swept contact at 0ms and emits at most once
+tests/SwingSystem.test.ts | passed | grades a swept contact at -40ms and emits at most once
+tests/SwingSystem.test.ts | passed | grades a swept contact at -60ms and emits at most once
+tests/SwingSystem.test.ts | passed | reports one miss for a shuttle outside reach
+tests/SwingSystem.test.ts | passed | only scoops a dive return if the racket reaches it (in reach = true)
+tests/SwingSystem.test.ts | passed | only scoops a dive return if the racket reaches it (in reach = false)
+tests/SwingSystem.test.ts | passed | charges the right button and releases the selected upstroke only on mouse-up
+tests/SwingSystem.test.ts | passed | holds an early release for an approaching cork and returns it once when reachable
+tests/SwingSystem.test.ts | passed | expires an unreachable input once after two seconds and never swings on its stale release
+tests/SwingSystem.test.ts | passed | does not return a buffered stroke across focus loss
+tests/SwingSystem.test.ts | passed | does not return a buffered stroke across dead flight
+tests/SwingSystem.test.ts | passed | does not return a buffered stroke across floor contact
+tests/SwingSystem.test.ts | passed | limits receive assistance to valid physical contacts: nearby incoming
+tests/SwingSystem.test.ts | passed | limits receive assistance to valid physical contacts: radius assist disabled
+tests/SwingSystem.test.ts | passed | limits receive assistance to valid physical contacts: outside the landing radius
+tests/SwingSystem.test.ts | passed | limits receive assistance to valid physical contacts: above the racket vertical reach
+tests/SwingSystem.test.ts | passed | limits receive assistance to valid physical contacts: not descending yet
+tests/SwingSystem.test.ts | passed | queues E inside the landing circle and returns a descending overhead cork once
+tests/SwingSystem.test.ts | passed | does not queue E below the shoulder, outside the circle or during a serve
+tests/SwingSystem.test.ts | passed | Space + E holds the jump until a high contact is available, then hits in the air
+tests/SwingSystem.test.ts | passed | clears a queued keyboard smash when Kai leaves the receive circle
+tests/TimingCue.test.ts | passed | predictTimingCue recommends a downstroke for a high contact and an upstroke for low or backhand contacts
+tests/TimingCue.test.ts | passed | predictTimingCue predicts the first contact window and accounts for the selected stroke
+tests/TimingCue.test.ts | passed | predictTimingCue waits for forward-phase reach when buffering a descending power
+tests/TimingCue.test.ts | passed | predictTimingCue waits for forward-phase reach when buffering a descending soft
+tests/TimingCue.test.ts | passed | predictTimingCue projects a rising player into an airborne contact without allowing a below-net smash
+tests/TimingCue.test.ts | passed | predictTimingCue handles a mirrored far-side player and contact already inside reach
+tests/TimingCue.test.ts | passed | predictTimingCue does not cue the wrong half, low floor, distant or out-of-window shots
+tests/TimingCue.test.ts | passed | predictTimingCue stops predicting when a below-floor sample would otherwise enter the envelope
+tests/TimingCue.test.ts | passed | can schedule an airborne receive behind the feet only in the assisted footprint
+tests/TimingCue.test.ts | passed | keyboard timing permits a high cork but never plans a shoulder-level cork
+tests/ToonMaterials.test.ts | passed | addOutline grows an off-centre elongated box by ~thickness on every side, centre unchanged
+tests/ToonMaterials.test.ts | passed | addOutline leaves the original geometry untouched and shares one hull material
+tests/TrainingManager.test.ts | passed | samples fifty valid smash feeds
+tests/TrainingStats.test.ts | passed | averages absolute timing and only records smash speeds
+
+# A01: 20 new acceptance tests: Gameplay.test.ts (18), Practice.test.ts (2).
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo giao từ near, vượt giới hạn 0 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo trả về near, vượt biên dọc 0 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo giao từ near, vượt giới hạn 0.001 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo trả về near, vượt biên dọc 0.001 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo giao từ far, vượt giới hạn 0 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo trả về far, vượt biên dọc 0 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo giao từ far, vượt giới hạn 0.001 m
+tests/acceptance/Gameplay.test.ts | passed | A03-02 · Biên đơn và giao chéo trả về far, vượt biên dọc 0.001 m
+tests/acceptance/Gameplay.test.ts | passed | A03-03 · Từ 0–0 đến điểm trần ván 11 điểm, near thắng
+tests/acceptance/Gameplay.test.ts | passed | A03-03 · Từ 0–0 đến điểm trần ván 11 điểm, far thắng
+tests/acceptance/Gameplay.test.ts | passed | A03-03 · Từ 0–0 đến điểm trần ván 21 điểm, near thắng
+tests/acceptance/Gameplay.test.ts | passed | A03-03 · Từ 0–0 đến điểm trần ván 21 điểm, far thắng
+tests/acceptance/Gameplay.test.ts | passed | A03-04 · net chỉ chốt một điểm
+tests/acceptance/Gameplay.test.ts | passed | A03-04 · in chỉ chốt một điểm
+tests/acceptance/Gameplay.test.ts | passed | A03-04 · body chỉ chốt một điểm
+tests/acceptance/Gameplay.test.ts | passed | A03-04 · outOfHall chỉ chốt một điểm
+tests/acceptance/Gameplay.test.ts | passed | A03-07 · giữ đúng dấu và ngưỡng khi chuyển điểm nhịp sang lời nhắc
+tests/acceptance/Gameplay.test.ts | passed | A05-02 · cùng lần chạm sàn ở 30, 60 và 144 FPS
+tests/acceptance/Practice.test.ts | passed | A06-02 · chuyển cả 5 bài và điều khiển máy bắn
+tests/acceptance/Practice.test.ts | passed | A06-04 · bỏ sự kiện của máy và sự kiện ngoài buổi tập

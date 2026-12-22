@@ -1,0 +1,41 @@
+{
+  "exactAll": true,
+  "exactAuthoritativeFrames": true,
+  "firstChangedFrame": null,
+  "frames": 7900,
+  "candidateFrames": 7900,
+  "pre": "ee60cdef4a4b494e22d3cda90c7d0948873acf719ffcc9d81d16049a77c0272e",
+  "post": "ee60cdef4a4b494e22d3cda90c7d0948873acf719ffcc9d81d16049a77c0272e",
+  "baselineRNGStreamHeader": [
+    314159,
+    530,
+    49,
+    83,
+    4581,
+    5461,
+    372,
+    300,
+    301,
+    302,
+    460,
+    773,
+    49,
+    8252
+  ],
+  "candidateRNGStreamHeader": [
+    314159,
+    530,
+    49,
+    83,
+    4581,
+    5461,
+    372,
+    300,
+    301,
+    302,
+    460,
+    773,
+    49,
+    8252
+  ]
+}

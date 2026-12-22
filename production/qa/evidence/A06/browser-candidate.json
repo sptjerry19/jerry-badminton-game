@@ -1,0 +1,47 @@
+[
+  {
+    "digit": 1,
+    "before": 0,
+    "due": 1,
+    "next": 1,
+    "feeds": [
+      "lift",
+      "lift"
+    ]
+  },
+  {
+    "digit": 2,
+    "before": 0,
+    "due": 1,
+    "next": 1,
+    "feeds": [
+      "drive",
+      "smash"
+    ]
+  },
+  {
+    "digit": 3,
+    "before": 0,
+    "due": 1,
+    "next": 1,
+    "feeds": [
+      "short",
+      "short"
+    ]
+  },
+  {
+    "digit": 4,
+    "auto": 0,
+    "manual": 0
+  },
+  {
+    "digit": 5,
+    "auto": 0,
+    "manual": 1
+  },
+  {
+    "disabled": 0,
+    "enabledDue": 1,
+    "enabledNext": 1
+  }
+]

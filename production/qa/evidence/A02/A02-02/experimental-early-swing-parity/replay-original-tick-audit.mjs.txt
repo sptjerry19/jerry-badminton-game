@@ -1,0 +1,56 @@
+import fs from 'node:fs';
+let s=fs.readFileSync('production/qa/evidence/A02/A02-02/experimental-neutral-14-of-15/headless-reference.mjs.txt','utf8');
+s=s.replace("[['baseline',314159],['pressure',314159],['window',314159],['window',271828],['window',314159]]","[['geom',8675309]]");
+s=s.replace("if(mode==='baseline')return;","if(id.endsWith('/src/shots/SwingSystem.ts'))return code.replace(\"  this.hitbox.sample(this.rig);\",\"  this.hitbox.sample(this.rig); const g=globalThis as any; if(this.owner.side==='near'){const record={k:g.shadowFrame,face:this.hitbox.curr.toArray(),cork:shuttle.state.pos.toArray(),v:shuttle.state.vel.toArray(),state:this.state,elapsed:this.elapsed,dt:this.dt,root:this.owner.pos.toArray(),phase:this.family};if(g.shadowFrame!=null) g.shadowSink?.(record); else g.liveSink?.(record);}\");return;");
+s=s.replace('delay+32','delay+34');
+s=s.replace('const intent=k===delay?{...i,aim:i.aim.clone()}:mute(i);','const intent=k>=delay?{...mute(i), ...(k===delay?{softPressed:i.softPressed,powerPressed:i.powerPressed,powerReleased:i.powerReleased}:{}),aim:i.aim.clone(),moveX:0,moveY:0, sprint:false}:moveTo(p,i);');
+const a=s.indexOf('function choose('),b=s.indexOf('match=await',a);
+s=s.slice(0,a)+`
+const moveTo=(p,i)=>{
+ const dx=i.stance.x-p.pos.x,dz=i.stance.z-p.pos.z, yaw=i.facingYaw, len=Math.hypot(dx,dz);
+ const scale=len>0.025?Math.min(1, len/(config.movement.walkSpeed*.1))/len:0;
+ return {...mute(i),lungePressed:false,jumpPressed:false,sprint:false,moveX:(dx*Math.cos(yaw)-dz*Math.sin(yaw))*scale,moveY:(-dx*Math.sin(yaw)-dz*Math.cos(yaw))*scale};
+};
+let planned=null,lastShot=-1,tried=false; const decisions={};
+function choose(side,serving,i){
+ if(side!=='near')return i;\n if(mode!=='geom'||serving||match.flow.state!=='rally'||game.shuttle.lastHitter!=='far'){planned=null;tried=false;lastShot=-1;return i;}
+ const seen=match.sense[side].known(); if(!seen)return i;
+ const token=match.events.recent.findLast(e=>e.type==='shuttleHit')?.seq??-1;
+ if(token!==lastShot){planned=null;tried=false;lastShot=token;}
+ const live=game.kai,f=match.figures.near;
+ if(planned){
+  if(game.time+tickDt*.25<planned.at)return moveTo(live,planned.i);
+  const j=planned.i;planned=null;
+  const trace=[];globalThis.shadowSink=x=>trace.push(x);const proof=forecast(side,j,0,true);globalThis.shadowSink=null;
+  if(!proof||proof.window<=.09){stats.rejected=(stats.rejected??0)+1;return i;}
+  stats.fired=(stats.fired??0)+1;decisions[token].fired=true;decisions[token].trace=trace;decisions[token].actual=[];globalThis.liveSink=x=>{if(decisions[token].actual.length<35)decisions[token].actual.push(x);};
+  return {...j,moveX:0,moveY:0};
+ }
+ if(tried||f.swing.state!=='ready'||live.lungeDive.state!=='none')return i;
+ const st={pos:seen.pos.clone(),vel:seen.vel.clone()}, opt=[];
+ for(let n=1;n*tickDt<=.55;n++){
+  integrateShuttle(st,config.shuttle,tickDt);
+  if(st.pos.y<=config.shuttle.corkRadius)break;
+  if(n*tickDt<.35||n%5||!inSingles(st.pos.x,st.pos.z,side,.15)||st.vel.y>0||st.pos.y<config.swing.zoneLow*.75||st.pos.y>config.swing.zoneHigh+.15)continue;
+  opt.push({p:st.pos.clone(), n});
+ }
+ if(!opt.length)return i;
+ tried=true;stats.attempts++;decisions[token]={time:game.time,options:opt.length};
+ const aim=i.aim.clone(), yaw=Math.atan2(live.pos.x-aim.x,live.pos.z-aim.z);
+ for(const {p,n} of opt){
+  const delay=n-Math.round(config.swing.powerDuration*config.swing.idealPhase/tickDt);
+  for(const lateral of [.35,.52])for(const forward of [.44,.63]){
+   const stance=p.clone().set(p.x-lateral*Math.cos(yaw)+forward*Math.sin(yaw),0,p.z+lateral*Math.sin(yaw)+forward*Math.cos(yaw));
+   if(stance.distanceTo(live.pos)>config.movement.walkSpeed*tickDt*delay+.1)continue;
+   const j={...mute(i),stance,aim,facingYaw:yaw,jumpPressed:false,lungePressed:false,backHeld:true,sprint:false,powerPressed:true,powerReleased:true};
+   const predicted=forecast(side,j,delay,true);
+   if(predicted&&predicted.window>.09){stats.delayed++;decisions[token].planned=true;planned={i:j,at:game.time+delay*tickDt};return moveTo(live,j);}
+  }
+ }
+ return i;
+}
+`+s.slice(b);
+s=s.replace('h,calls,stats,events:','h,calls,stats,short:measure.completed.filter(r=>r.hits===1).map(r=>[r.shots[0].data.owner,r.shots[0].data.shot,r.end.data.result.call,decisions[r.shots[0].seq]??null]),events:');
+s=s.replace('f.swing.resolveContact(s);stats.previewTicks++;','globalThis.shadowFrame=k;f.swing.resolveContact(s);globalThis.shadowFrame=null;stats.previewTicks++;');
+s=s.replace("from 'vite'",'from '+JSON.stringify(import.meta.resolve('vite')));
+await import('data:text/javascript,'+encodeURIComponent(s));

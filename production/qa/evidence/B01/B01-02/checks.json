@@ -1,0 +1,124 @@
+{
+  "case": "B01-02",
+  "browser": "153.0.8010.12",
+  "location": "http://localhost:5182/prototypes/lobby/index.html",
+  "touchscreenNote": "Chromium viewport/touch emulation only; no physical handset was tested. No claim of playable touchscreen controls in the 3D court.",
+  "observations": [
+    {
+      "case": "B01-02",
+      "tag": "wide",
+      "sections": [
+        {
+          "route": "academy",
+          "title": "Học viện",
+          "geometry": {
+            "width": 1920,
+            "height": 1080,
+            "scrollWidth": 1920,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        },
+        {
+          "route": "characters",
+          "title": "Nhân vật",
+          "geometry": {
+            "width": 1920,
+            "height": 1080,
+            "scrollWidth": 1920,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        },
+        {
+          "route": "equipment",
+          "title": "Trang bị",
+          "geometry": {
+            "width": 1920,
+            "height": 1080,
+            "scrollWidth": 1920,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        },
+        {
+          "route": "settings",
+          "title": "Cài đặt",
+          "geometry": {
+            "width": 1920,
+            "height": 1080,
+            "scrollWidth": 1920,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        }
+      ],
+      "drawers": [
+        "Hồ sơ khách",
+        "Bạn bè",
+        "Tin nhắn"
+      ],
+      "quickplayAfterClose": true
+    },
+    {
+      "case": "B01-02",
+      "tag": "mobile",
+      "sections": [
+        {
+          "route": "academy",
+          "title": "Học viện",
+          "geometry": {
+            "width": 844,
+            "height": 390,
+            "scrollWidth": 844,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        },
+        {
+          "route": "characters",
+          "title": "Nhân vật",
+          "geometry": {
+            "width": 844,
+            "height": 390,
+            "scrollWidth": 844,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        },
+        {
+          "route": "equipment",
+          "title": "Trang bị",
+          "geometry": {
+            "width": 844,
+            "height": 390,
+            "scrollWidth": 844,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        },
+        {
+          "route": "settings",
+          "title": "Cài đặt",
+          "geometry": {
+            "width": 844,
+            "height": 390,
+            "scrollWidth": 844,
+            "horizontalOverflow": false,
+            "layoutDpr": 1
+          }
+        }
+      ],
+      "drawers": [
+        "Hồ sơ khách",
+        "Bạn bè",
+        "Tin nhắn"
+      ],
+      "quickplayAfterClose": true
+    }
+  ],
+  "screenshots": [
+    "wide-academy.png",
+    "mobile-academy.png"
+  ]
+}

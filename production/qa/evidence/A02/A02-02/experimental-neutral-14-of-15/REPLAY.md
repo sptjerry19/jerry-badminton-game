@@ -1,0 +1,10 @@
+# Replay and disposition
+From repository root, with Vite dev running locally, Google Chrome installed, and Playwright Core accessible:
+  node production/qa/evidence/A02/A02-02/experimental-neutral-14-of-15/replay-locked-neutral.mjs http://localhost:5182
+Set PLAYWRIGHT_MODULE to an installed Playwright Core module entrypoint if it is not importable from this project's dependencies. No personal path or temporary dependency is required. The wrapper overlays only its own page and uses the saved benchmark unchanged; no game source is patched. The overlay recognizes the baseline BotBrain/Game module anchors and should error if later code changes prevent replay. Output is a single official-seed 180-second run. Exit 1 is expected for the observed gate failure (exit 2 indicates setup/replay error).
+- Active source baseline: 2/25 qualifying, all three repeated streams exact. This is separate from the experimental overlay.
+- Locked neutral overlay: 14/15 in real Chromium. 21,600 ticks, 150 records, 15 points, no gaps, all IN; unfinished 3-hit point not counted. Still below >=15 qualifying. Headless output independently matched this stream summary. See locked-chromium-summary.json.
+- Earlier 13/15 pressure variant and wider tempo chooser were not merged. Faster tempo finished 23 but qualified only 10 in the official seed. Delayed or broad recovery variants did not reliably improve throughput.
+- Pre-commit movement with replanning produced 6 body faults in each independent diagnostic. Frozen real intent matched all 7 shadow-selected contacts and removed body faults, but lowered eligible counts on both diagnostics. Post-firing stance did not improve either diagnostic.
+- Rejected receiver-only front bias (0.59 m, legal boxes, same physics): dev 271828 14/17 -> 14/16 with 1 OUT; dev 8675309 12/18 -> 10/19; holdout 42807 11/18 -> 10/19; holdout 75521 10/14 -> 13/14. Aggregate qualifying count unchanged (47); no official run.
+- No source, spec, plan or testcase changed. No single result is a gate pass.

@@ -1,0 +1,80 @@
+import { config } from '../game/GameConfig';
+import { other, type PlayerIntent, type Side } from '../game/types';
+import type { PlayerController } from '../player/PlayerController';
+import { reactionPose } from '../player/poses/Reactions';
+import type { BodyCapsule, ShuttleController } from '../shuttle/ShuttleController';
+import { predictLanding } from '../shuttle/ShuttlePhysics';
+import type { SimulationFigure } from './SimulationFigure';
+
+export interface FigureStep {
+  dt: number;
+  time: number;
+  reactionTime: number;
+  rallyWinner: Side | null;
+  server: Side | null;
+  waiting: boolean;
+  bot: boolean;
+  assist: boolean;
+  aimHeight?: -1 | 0 | 1;
+  shuttle: ShuttleController;
+  bodies: BodyCapsule[];
+  /** Presentation observer after the action and its swing transition are committed. */
+  onGroundAction?(): void;
+}
+
+/** Retain movement/aim while dropping all swing inputs during service or point reset. */
+export function zeroSwing(i: PlayerIntent): PlayerIntent {
+  return {
+    ...i, powerPressed: false, powerReleased: false, powerHeld: false,
+    softPressed: false, softReleased: false, softHeld: false, smashPressed: false,
+  };
+}
+
+/** Apply one authoritative player, racket pose and body-capsule tick without any renderer. */
+export function advanceSimulationFigure(
+  pl: PlayerController, f: SimulationFigure, i: PlayerIntent, frame: FigureStep,
+): void {
+  const { dt, server, waiting, bot, shuttle } = frame;
+  f.prev.copy(pl.pos);
+  f.yaw = pl.facingYaw;
+  const dive = pl.lungeDive;
+  // Sample the live trajectory on the Q edge, independent of the optional HUD marker.
+  const target = !bot && i.lungePressed && dive.state === 'none' && shuttle.inPlay &&
+    !shuttle.held && shuttle.lastHitter === other(pl.side) ? predictLanding(shuttle.state, config.shuttle) : null;
+  // Keep the toss and service stroke together. Before the toss Q can still be practised.
+  if (server === pl.side && f.serve.state !== 'holding') i.lungePressed = false;
+  f.swing.update(dt, server !== null || waiting ? zeroSwing(i) : i, shuttle, {
+    bot, assist: frame.assist, inputBuffer: !bot && server === null && !waiting,
+    receiveAssist: !bot && server === null && !waiting, aimHeight: bot ? undefined : frame.aimHeight,
+  });
+  pl.step(dt, i, target && target.pos.z * (pl.side === 'near' ? 1 : -1) > 0 ? target : null, bot);
+  // Racket sampling must see the fixed-tick transform, never a rendered interpolation.
+  f.root.position.copy(pl.pos);
+  f.root.rotation.y = pl.facingYaw;
+  pl.localVelocity(f.local);
+  const speed = Math.hypot(f.local.x, f.local.z), action = pl.lungeDive.state;
+  const diving = action === 'dive' || action === 'down' || action === 'getUp';
+  if (action !== f.action) {
+    f.action = action;
+    if (action === 'dive') {
+      if (server === null && shuttle.inPlay && shuttle.lastHitter === other(pl.side)) f.swing.startDive(i);
+      else f.swing.reset();
+    }
+    if (action === 'lunge' || action === 'dive') frame.onGroundAction?.();
+  }
+  if (pl.grounded && action === 'none') f.distance += Math.hypot(pl.pos.x - f.prev.x, pl.pos.z - f.prev.z);
+  const ctx = {
+    localVel: f.local, speed, grounded: pl.grounded, vy: pl.vel.y, landingT: pl.timeSinceLanding, time: frame.time,
+    heightAboveCourt: pl.pos.y, hasPlanarInput: i.moveX !== 0 || i.moveY !== 0,
+    courtPosition: pl.pos, courtYaw: pl.facingYaw, courtBounds: pl.bounds,
+    lunge: action, distance: f.distance, actionT: dive.elapsed, diveDuration: dive.duration, diveSetback: dive.setback,
+  };
+  f.swing.guide(shuttle);
+  f.animation.update(dt, ctx, diving ? null : waiting && frame.rallyWinner !== null
+    ? out => reactionPose(frame.rallyWinner === pl.side ? 'celebrate' : 'sad', frame.reactionTime, out)
+    : f.swing.state !== 'ready' ? out => f.swing.upperPose(out) ?? out
+    : server === pl.side && action === 'none' && (f.serve.state === 'holding' || f.serve.state === 'tossed')
+      ? out => f.serve.preparation(out) : null);
+  if (!waiting && !(server === pl.side && shuttle.lastHitter === null)) f.body.capsules(pl, frame.bodies);
+  else f.body.reset();
+}

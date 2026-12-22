@@ -1,0 +1,155 @@
+import type {Difficulty,TrainingMode} from '../game/GameConfig';
+import './style.css';
+import { CourtPicker } from './CourtPicker';
+import {COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
+import { CHARACTERS, ROSTER, rosterCharacterId, type RosterPicks } from '../player/CharacterCatalog';
+import type { CharacterId } from '../game/types';
+import {FittingViewer} from './FittingViewer';
+import {wardrobeSlots,defaultOutfit,type Outfit} from '../wardrobe/WardrobeCatalog';
+import type { Group } from 'three';
+/** Build a button with a typed click callback. */
+export function menuButton(label:string,action:()=>void):HTMLButtonElement{
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;
+}
+/** Standard menu panel with safe text-only content. */
+export class MenuPanel{
+ readonly el=document.createElement('section');
+ protected readonly content=document.createElement('div');
+ constructor(parent:HTMLElement,title:string){
+  this.el.className='jb-menu';this.el.hidden=true;
+  this.content.className='jb-card'; const h=document.createElement('h1');h.textContent=title;
+  this.content.append(h);this.el.append(this.content);parent.append(this.el);
+ }
+ /** Show panel. */ show():void{this.el.hidden=false;}
+ /** Hide panel. */ hide():void{this.el.hidden=true;}
+}
+import {icon,sprite,coins} from './Visuals';
+import './arena.css';
+export interface MainActions {
+ match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks)=>void;
+ training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
+ settings():void; controls():void; profiles():void; academy():void;
+ wardrobe(shop:boolean):void; account():{name:string;balance:number;equipped:Outfit};
+ template(model:string):Promise<Group>;
+}
+export class MainMenu extends MenuPanel{
+ private readonly picker=new CourtPicker();
+ private readonly local=document.createElement('select');
+ private readonly bot=document.createElement('select');
+ private readonly dialog=document.createElement('dialog');
+ private readonly hero=document.createElement('img');
+ private readonly model=document.createElement('canvas');
+ private viewer?:FittingViewer;
+ private generation=0;
+ dispose(){this.generation++;this.viewer?.dispose();}
+ private async preview(near:CharacterId){
+  const generation=++this.generation;
+  const {equipped}=this.a.account(),defaults=defaultOutfit();
+  this.model.hidden=true;this.hero.hidden=false;
+  if(near==='kai'&&wardrobeSlots.every(slot=>equipped[slot]===defaults[slot]))return;
+  try{
+   const template=await this.a.template(CHARACTERS[near].model);
+   if(generation!==this.generation)return;
+   const angle=document.createElement('input');
+   angle.type='range';angle.min='-180';angle.max='180';angle.value='0';
+   this.viewer??=new FittingViewer(this.model,angle);
+   await this.viewer.load(template,near==='kai');
+   if(generation!==this.generation)return;
+   this.model.hidden=false;this.hero.hidden=true;
+   this.viewer.fit(equipped);
+  }catch{/* The roster portrait remains available when a model fails to load. */}
+ }
+ private readonly rival=document.createElement('img');
+ private readonly character=document.createElement('button');
+ private readonly court=document.createElement('button');
+ setCharacterDefault(id:CharacterId):void{this.local.value=id;this.updatePortraits();}
+ private picks():RosterPicks{return{near:rosterCharacterId(this.local.value,'kai'),far:rosterCharacterId(this.bot.value,'mai')};}
+ private updatePortraits():void{
+  const {near,far}=this.picks();
+  this.hero.src=near==='kai'?'/ui/kai.png':CHARACTERS[near].avatar;
+  this.hero.classList.toggle('portrait',near!=='kai');
+  this.hero.alt=this.character.textContent=CHARACTERS[near].label;
+  this.rival.src=CHARACTERS[far].avatar;
+  if(!this.el.hidden)void this.preview(near);
+ }
+ setCourtDefault(id:CourtVisualId):void{
+  this.picker.value=id;
+  this.court.innerHTML='<img src="/courts/'+id+'.webp" alt="">'+COURT_VISUALS[id].name;
+ }
+ override show(){
+  const profile=this.a.account();
+  this.content.querySelector('.jb-profile span')!.textContent=profile.name;
+  this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance);
+  super.show();
+  void this.preview(this.picks().near);
+ }
+ private open(title:string,...children:HTMLElement[]){
+  const h=document.createElement('h2');h.textContent=title;
+  const close=menuButton('Đóng',()=>this.dialog.close());
+  this.dialog.replaceChildren(h,...children,close);
+  this.dialog.showModal();
+ }
+ constructor(parent:HTMLElement,private readonly a:MainActions){
+  super(parent,'Jerry Badminton');
+  this.el.classList.add('jb-home');
+  this.content.innerHTML=`<header class="jb-header">
+    <h1 class="jb-brand">${icon('shuttle')}<span>JERRY<br>BADMINTON</span></h1>
+    <button class="jb-profile" aria-label="Hồ sơ khách"><img alt="" src="/models/roster/kai.webp"><span></span></button>
+    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button disabled aria-label="Hộp thư chưa mở">${icon('mail')}</button>
+    <button class="jb-settings-link">${icon('gear')} Cài đặt</button></div>
+   </header>
+   <nav class="jb-dock"></nav>
+   <div class="jb-hero"></div><div class="jb-switch"></div>
+   <footer class="jb-social"><button disabled>${icon('users')} Bạn bè</button><button disabled>${icon('chat')} Tin nhắn</button></footer>
+   <section class="jb-match">
+    <div class="jb-team"><strong>${icon('shuttle')} Đánh đơn</strong><button disabled>${icon('lock')} Đánh đôi</button></div>
+    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option>Đấu máy</option><option disabled>Phòng bạn bè</option><option disabled>Đấu thường</option><option disabled>Xếp hạng</option></select></label>
+   </section>`;
+  const find=(selector:string)=>this.content.querySelector<HTMLElement>(selector)!;
+  find('.jb-settings-link').onclick=a.settings;
+  find('.jb-profile').onclick=a.profiles;
+  find('.jb-money').onclick=()=>a.wardrobe(true);
+  const panel=find('.jb-match');
+  const row=(name:string,art:string,s:HTMLSelectElement,items:string[][])=>{
+   const label=document.createElement('label');label.innerHTML=art;
+   s.setAttribute('aria-label',name);
+   s.replaceChildren(...items.map(([id,text])=>new Option(text,id)));
+   label.append(s);panel.append(label);return s;
+  };
+  const players=ROSTER.map(c=>[c.id,c.label]);
+  row('Đối thủ máy','',this.bot,players).parentElement!.prepend(this.rival);
+  this.bot.value='mai';this.bot.onchange=()=>this.updatePortraits();
+  this.local.setAttribute('aria-label','Người chơi');
+  this.local.replaceChildren(...players.map(([id,text])=>new Option(text,id)));
+  this.local.onchange=()=>{this.updatePortraits();this.dialog.close();};
+  const d=row('Độ khó',icon('bars'),document.createElement('select'),[['easy','Dễ'],['normal','Vừa'],['hard','Khó']]);d.value='normal';
+  const points=row('Điểm thắng',icon('trophy'),document.createElement('select'),[['11','11 điểm'],['21','21 điểm']]);
+  this.court.className='jb-court';this.court.setAttribute('aria-label','Chọn sân');
+  this.court.onclick=()=>this.open('Sân thi đấu',this.picker.el);
+  this.picker.el.onchange=()=>{this.setCourtDefault(this.picker.value);this.dialog.close();};
+  this.setCourtDefault(this.picker.value);
+  const play=menuButton('Chơi ngay  »',()=>a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,this.picks()));
+  play.className='jb-primary';panel.append(this.court,play);
+  this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
+  const cycle=(dir:number)=>{
+   this.local.selectedIndex=(this.local.selectedIndex+dir+players.length)%players.length;this.updatePortraits();
+  };
+  const choose=()=>this.open('Chọn nhân vật',this.local);
+  this.character.onclick=choose;
+  find('.jb-switch').append(menuButton('❮',()=>cycle(-1)),this.character,menuButton('❯',()=>cycle(1)));
+  this.updatePortraits();
+  const drill=document.createElement('select');drill.setAttribute('aria-label','Bài tập');
+  for(const [id,text] of [['smash','Đập cầu'],['defense','Phòng thủ'],['net','Bỏ nhỏ'],['serve','Giao cầu'],['free','Tự do']])drill.add(new Option(text,id));
+  const academy=()=>this.open('Học viện',drill,
+   menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());}),
+   menuButton('Bài học và thử thách',()=>{this.dialog.close();a.academy();}),
+   menuButton('Điều khiển',()=>{this.dialog.close();a.controls();}));
+  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true)];
+  ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
+   const btn=document.createElement('button');btn.innerHTML=sprite(i)+label;
+   if(actions[i])btn.onclick=actions[i];else btn.disabled=true;
+   find('.jb-dock').append(btn);
+  });
+  this.el.append(this.dialog);
+ }
+}

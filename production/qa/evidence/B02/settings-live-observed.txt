@@ -1,0 +1,5 @@
+Windows Chrome, existing game dev fixture, LIVE sources without Playwright source overlay.
+legacy {"sensitivity":0.003,"invertY":true,"volume":0.6,"showLanding":false}
+read {"sensitivity":0.0022,"invertY":false,"volume":0.6,"showLanding":null}
+quota {"sensitivity":0.0022,"invertY":false,"volume":0.6,"showLanding":null}
+Legacy 40 percent became 60 percent through Settings input, kept old options, persisted through two page reloads, and created exactly one version 1 guest record. Injected read denial and quota denial before boot; warning visibly indicated session-only, and 60 percent survived entering bot match and returning to Settings in the same session (fixture invoked actual Game routes). Typecheck and existing Vitest 43 files / 291 tests passed. Guest chooser, cosmetic persistence UI, academy and history integration not shipped by this slice.

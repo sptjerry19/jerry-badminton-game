@@ -1,0 +1,126 @@
+[
+  {
+    "seed": 8675309,
+    "miss": [
+      {
+        "hits": 2,
+        "scan": {
+          "calls": 0,
+          "valid": 0,
+          "legal": 0,
+          "findings": [],
+          "states": {
+            "ready": 123,
+            "charging": 44,
+            "swinging": 57,
+            "follow": 6
+          }
+        }
+      },
+      {
+        "hits": 2,
+        "scan": {
+          "calls": 0,
+          "valid": 0,
+          "legal": 0,
+          "findings": [],
+          "states": {
+            "ready": 129,
+            "charging": 44,
+            "swinging": 50,
+            "follow": 6
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": 314159,
+    "miss": [
+      {
+        "hits": 2,
+        "scan": {
+          "calls": 6,
+          "valid": 9,
+          "legal": 0,
+          "findings": [],
+          "states": {
+            "ready": 130,
+            "charging": 43,
+            "swinging": 50,
+            "follow": 6
+          }
+        }
+      },
+      {
+        "hits": 2,
+        "scan": {
+          "calls": 0,
+          "valid": 0,
+          "legal": 0,
+          "findings": [],
+          "states": {
+            "ready": 120,
+            "charging": 44,
+            "swinging": 60,
+            "follow": 6
+          }
+        }
+      },
+      {
+        "hits": 3,
+        "scan": {
+          "calls": 0,
+          "valid": 0,
+          "legal": 0,
+          "findings": [],
+          "states": {
+            "ready": 134,
+            "charging": 43,
+            "swinging": 50,
+            "follow": 6
+          }
+        }
+      },
+      {
+        "hits": 2,
+        "scan": {
+          "calls": 2,
+          "valid": 3,
+          "legal": 1,
+          "findings": [
+            {
+              "t": 1,
+              "hand": 0.4,
+              "soft": false,
+              "delta": -0.32,
+              "height": 0.9491070020665856,
+              "window": 0.2
+            }
+          ],
+          "states": {
+            "ready": 130,
+            "charging": 44,
+            "swinging": 50,
+            "follow": 6
+          }
+        }
+      },
+      {
+        "hits": 2,
+        "scan": {
+          "calls": 0,
+          "valid": 0,
+          "legal": 0,
+          "findings": [],
+          "states": {
+            "ready": 126,
+            "charging": 44,
+            "swinging": 57,
+            "follow": 6
+          }
+        }
+      }
+    ]
+  }
+]

@@ -19,3 +19,28 @@ describe('CameraController.poseNow', () => {
     expect(pos.x).toBeGreaterThanOrEqual(HALL.minX);
   });
 });
+
+it('adjusts view elevation independently of the tracked court pitch', () => {
+  const cam = new CameraController(new THREE.PerspectiveCamera());
+  const pos = new THREE.Vector3(), fwd = new THREE.Vector3();
+  cam.pitch = -0.08;
+  cam.adjustAimHeight(1);
+  cam.adjustAimHeight(1);
+  expect(cam.aimHeight).toBe(1);
+  cam.poseNow(pos, fwd);
+  expect(fwd.y).toBeGreaterThan(Math.sin(cam.pitch));
+
+  cam.pitch = -0.14;
+  expect(cam.aimHeight).toBe(1);
+  cam.adjustAimHeight(-1);
+  cam.poseNow(pos, fwd);
+  expect(fwd.y).toBeCloseTo(Math.sin(cam.pitch), 6);
+
+  cam.adjustAimHeight(-1);
+  cam.adjustAimHeight(-1);
+  cam.poseNow(pos, fwd);
+  expect(cam.aimHeight).toBe(-1);
+  expect(fwd.y).toBeLessThan(Math.sin(cam.pitch));
+  cam.resetAimHeight();
+  expect(cam.aimHeight).toBe(0);
+});

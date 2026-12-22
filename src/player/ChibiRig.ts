@@ -1,7 +1,10 @@
 import * as THREE from 'three';
+import { athlete } from './Athlete';
 import { RIG_JOINTS, type Pose, type RigJoint } from './Pose';
 
 type BodyJoint = Exclude<RigJoint, 'root'>;
+type Hinge = 'elbowL' | 'elbowR' | 'kneeL' | 'kneeR' | 'ankleL' | 'ankleR';
+type JointMap<T> = Record<Exclude<BodyJoint, Hinge>, T> & Partial<Record<Hinge, T>>;
 
 export interface JointDef {
   /** Pivot position, model coordinates (before scaling). */
@@ -20,7 +23,7 @@ export interface RigDef {
   modelFacesPlusZ?: boolean;
   /** Optional name of the model's root node (pivots are added under it). */
   rootName?: string;
-  joints: Record<BodyJoint, JointDef>;
+  joints: JointMap<JointDef>;
   /** The racket group (follows armR). */
   racket: string;
   /** Parts whose bounding box centre is the racket face. */
@@ -42,9 +45,31 @@ export const KAI_RIG_DEF: RigDef = {
       parts: /^(Head|Hair|Ahoge|Blush|Brow|Ear|EyeWhite|Iris|Pupil|Shine|Lash|Mouth|Nose)/,
     },
     armL: { at: [0.14, 0.53, 0], parent: 'torso', parts: /^(Arm|Wristband|Hand)_L$/ },
-    armR: { at: [-0.14, 0.53, 0], parent: 'torso', parts: /^(Arm|Wristband|Hand)_R$|^Racket$/ },
+    armR: { at: [-0.14, 0.53, 0], parent: 'torso', parts: /^(Arm|Wristband|Hand)_R$/ },
+    wrist: { at: [-0.197, 0.37, 0.03], parent: 'armR', parts: /^Racket$/ },
     legL: { at: [0.055, 0.32, 0], parent: 'hips', parts: /^(Leg|Sock|Shoe|Sole|ShoeStripe)_L$/ },
     legR: { at: [-0.055, 0.32, 0], parent: 'hips', parts: /^(Leg|Sock|Shoe|Sole|ShoeStripe)_R$/ },
+  },
+};
+
+/** The articulated athlete grips the racket at the end of the forearm. */
+export const ATHLETE_RIG_DEF: RigDef = {
+  ...KAI_RIG_DEF,
+  joints: {
+    hips: { ...KAI_RIG_DEF.joints.hips, at: [0, athlete.hipY, 0] },
+    torso: { ...KAI_RIG_DEF.joints.torso, at: [0, athlete.waistY, 0] },
+    head: { ...KAI_RIG_DEF.joints.head, at: [0, athlete.neckY, 0] },
+    armL: { ...KAI_RIG_DEF.joints.armL, at: [athlete.shoulderX, athlete.shoulderY, 0] },
+    armR: { ...KAI_RIG_DEF.joints.armR, at: [-athlete.shoulderX, athlete.shoulderY, 0] },
+    elbowL: { parent: 'armL', parts: /^Forearm_L$/, at: [athlete.elbowX, athlete.elbowY, athlete.elbowZ] },
+    elbowR: { parent: 'armR', parts: /^Forearm_R$/, at: [-athlete.elbowX, athlete.elbowY, athlete.elbowZ] },
+    wrist: { parent: 'elbowR', parts: /^Racket$/, at: [-athlete.wristX, athlete.wristY, athlete.wristZ] },
+    legL: { parent: 'hips', parts: /^Leg_L$/, at: [athlete.hipX, athlete.hipY, 0] },
+    legR: { parent: 'hips', parts: /^Leg_R$/, at: [-athlete.hipX, athlete.hipY, 0] },
+    kneeL: { parent: 'legL', parts: /^Shin_L$/, at: [athlete.kneeX, athlete.kneeY, athlete.kneeZ] },
+    kneeR: { parent: 'legR', parts: /^Shin_R$/, at: [-athlete.kneeX, athlete.kneeY, athlete.kneeZ] },
+    ankleL: { parent: 'kneeL', parts: /^Shoe_L$/, at: [athlete.ankleX, athlete.ankleY, 0] },
+    ankleR: { parent: 'kneeR', parts: /^Shoe_R$/, at: [-athlete.ankleX, athlete.ankleY, 0] },
   },
 };
 
@@ -57,16 +82,17 @@ export function faceForward(model: THREE.Object3D): THREE.Group {
   return holder;
 }
 
-const BODY_ORDER: BodyJoint[] = ['hips', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
+const BODY_ORDER = RIG_JOINTS.filter(j => j !== 'root');
 
 /**
  * Part-pivot rig: the model is a set of rigid parts with no skeleton, so parts are grouped under
  * pivot groups (hips → torso → head/arms, hips → legs) and posed by rotating the pivots.
  */
 export class ChibiRig {
-  readonly pivots = {} as Record<RigJoint, THREE.Object3D>;
+  readonly pivots = {} as JointMap<THREE.Object3D> & { root: THREE.Object3D };
   /** Racket face centre in the `armR` pivot's frame. */
   readonly racketFaceLocal = new THREE.Vector3();
+  private readonly faceFromGrip = new THREE.Vector3();
   readonly racket: THREE.Object3D | null;
   private readonly baseRootPos: THREE.Vector3;
   private readonly baseRootScale: THREE.Vector3;
@@ -84,16 +110,17 @@ export class ChibiRig {
     const nodes: THREE.Object3D[] = [];
     model.traverse((o) => { if (o !== model && o !== root) nodes.push(o); });
 
-    const test = (j: BodyJoint, o: THREE.Object3D) => def.joints[j].parts.test(o.name);
+    const test = (j: BodyJoint, o: THREE.Object3D) => def.joints[j]?.parts.test(o.name);
     const claimed = (o: THREE.Object3D) => BODY_ORDER.some((j) => test(j, o));
 
     // Pivots in the root's frame; each local position is relative to its parent pivot (identity rotations).
     for (const j of BODY_ORDER) {
       const d = def.joints[j];
+      if (!d) continue;
       const pivot = new THREE.Group();
       pivot.name = `pivot_${j}`;
-      const parent = this.pivots[d.parent];
-      const parentAt = d.parent === 'root' ? [0, 0, 0] : def.joints[d.parent as BodyJoint].at;
+      const parent = this.pivots[d.parent]!;
+      const parentAt = d.parent === 'root' ? [0, 0, 0] : def.joints[d.parent]!.at;
       pivot.position.set(d.at[0] - parentAt[0], d.at[1] - parentAt[1], d.at[2] - parentAt[2]);
       parent.add(pivot);
       this.pivots[j] = pivot;
@@ -104,7 +131,7 @@ export class ChibiRig {
     for (const n of nodes) {
       if (n.parent && claimed(n.parent)) continue;
       const j = BODY_ORDER.find((k) => test(k, n));
-      if (j) this.pivots[j].attach(n);
+      if (j) this.pivots[j]!.attach(n);
     }
     model.updateMatrixWorld(true);
 
@@ -122,6 +149,8 @@ export class ChibiRig {
     else if (parts.length) { for (const p of parts) c.add(p.getWorldPosition(new THREE.Vector3())); c.divideScalar(parts.length); }
     else if (this.racket) this.racket.getWorldPosition(c);
     this.pivots.armR.updateMatrixWorld(true);
+    this.faceFromGrip.copy(c);
+    this.pivots.wrist.worldToLocal(this.faceFromGrip);
     this.racketFaceLocal.copy(this.pivots.armR.worldToLocal(c));
   }
 
@@ -134,8 +163,12 @@ export class ChibiRig {
     for (const j of RIG_JOINTS) {
       const e = pose.rot[j];
       // Conjugating by a π turn about Y negates the x and z angles (any Euler order).
-      this.pivots[j].rotation.set(e.x * f, e.y, e.z * f, e.order);
+      this.pivots[j]?.rotation.set(e.x * f, e.y, e.z * f, e.order);
     }
+    const wrist = this.pivots.wrist;
+    this.racketFaceLocal.copy(this.faceFromGrip).applyQuaternion(wrist.quaternion).add(wrist.position);
+    const elbow = this.pivots.elbowR;
+    if (elbow) this.racketFaceLocal.applyQuaternion(elbow.quaternion).add(elbow.position);
     const root = this.pivots.root;
     const o = pose.rootOffset;
     root.position.set(this.baseRootPos.x + o.x * f, this.baseRootPos.y + o.y, this.baseRootPos.z + o.z * f);

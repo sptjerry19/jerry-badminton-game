@@ -1,0 +1,822 @@
+{
+  "browser": "159.0.4402.55",
+  "base": {
+    "jerry-outdoor": {
+      "id": "jerry-outdoor",
+      "objects": 60,
+      "nets": 1,
+      "lights": 2,
+      "boards": 1,
+      "sceneries": [
+        "jerry-outdoor"
+      ],
+      "board": {
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "practice": false
+      },
+      "sceneMemory": {
+        "geometries": 84,
+        "textures": 17
+      },
+      "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+    },
+    "training-center": {
+      "id": "training-center",
+      "objects": 26,
+      "nets": 1,
+      "lights": 2,
+      "boards": 1,
+      "sceneries": [
+        "training-center"
+      ],
+      "board": {
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "practice": false
+      },
+      "sceneMemory": {
+        "geometries": 57,
+        "textures": 6
+      },
+      "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+    },
+    "professional-arena": {
+      "id": "professional-arena",
+      "objects": 51,
+      "nets": 1,
+      "lights": 2,
+      "boards": 1,
+      "sceneries": [
+        "professional-arena"
+      ],
+      "board": {
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "practice": false
+      },
+      "sceneMemory": {
+        "geometries": 80,
+        "textures": 9
+      },
+      "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+    }
+  },
+  "loop": [
+    {
+      "matchId": "jerry-outdoor",
+      "before": "jerry-outdoor",
+      "onSelection": "jerry-outdoor",
+      "preview": "/courts/jerry-outdoor.webp",
+      "metrics": {
+        "id": "jerry-outdoor",
+        "objects": 60,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "jerry-outdoor"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 84,
+          "textures": 17
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "training-center",
+      "before": "jerry-outdoor",
+      "onSelection": "jerry-outdoor",
+      "preview": "/courts/training-center.webp",
+      "metrics": {
+        "id": "training-center",
+        "objects": 26,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "training-center"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 57,
+          "textures": 6
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "professional-arena",
+      "before": "training-center",
+      "onSelection": "training-center",
+      "preview": "/courts/professional-arena.webp",
+      "metrics": {
+        "id": "professional-arena",
+        "objects": 51,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "professional-arena"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 80,
+          "textures": 9
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "jerry-outdoor",
+      "before": "professional-arena",
+      "onSelection": "professional-arena",
+      "preview": "/courts/jerry-outdoor.webp",
+      "metrics": {
+        "id": "jerry-outdoor",
+        "objects": 60,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "jerry-outdoor"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 88,
+          "textures": 17
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "training-center",
+      "before": "jerry-outdoor",
+      "onSelection": "jerry-outdoor",
+      "preview": "/courts/training-center.webp",
+      "metrics": {
+        "id": "training-center",
+        "objects": 26,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "training-center"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 57,
+          "textures": 6
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "professional-arena",
+      "before": "training-center",
+      "onSelection": "training-center",
+      "preview": "/courts/professional-arena.webp",
+      "metrics": {
+        "id": "professional-arena",
+        "objects": 51,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "professional-arena"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 79,
+          "textures": 9
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "jerry-outdoor",
+      "before": "professional-arena",
+      "onSelection": "professional-arena",
+      "preview": "/courts/jerry-outdoor.webp",
+      "metrics": {
+        "id": "jerry-outdoor",
+        "objects": 60,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "jerry-outdoor"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 87,
+          "textures": 17
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "training-center",
+      "before": "jerry-outdoor",
+      "onSelection": "jerry-outdoor",
+      "preview": "/courts/training-center.webp",
+      "metrics": {
+        "id": "training-center",
+        "objects": 26,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "training-center"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 57,
+          "textures": 6
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "professional-arena",
+      "before": "training-center",
+      "onSelection": "training-center",
+      "preview": "/courts/professional-arena.webp",
+      "metrics": {
+        "id": "professional-arena",
+        "objects": 51,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "professional-arena"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 79,
+          "textures": 9
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "jerry-outdoor",
+      "before": "professional-arena",
+      "onSelection": "professional-arena",
+      "preview": "/courts/jerry-outdoor.webp",
+      "metrics": {
+        "id": "jerry-outdoor",
+        "objects": 60,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "jerry-outdoor"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 87,
+          "textures": 17
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "matchId": "training-center",
+      "before": "jerry-outdoor",
+      "onSelection": "jerry-outdoor",
+      "preview": "/courts/training-center.webp",
+      "metrics": {
+        "id": "training-center",
+        "objects": 26,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "training-center"
+        ],
+        "board": {
+          "score": {
+            "near": 0,
+            "far": 0
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 57,
+          "textures": 6
+        },
+        "hud": "KAI 0 ● : 0 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "id": "jerry-outdoor",
+      "first": {
+        "kind": "in",
+        "trace": [
+          {
+            "seq": 2,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 2.59,
+                "y": 0.0125,
+                "z": -4
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 3,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.59,
+                  "y": 0.0125,
+                  "z": -4
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 0
+        }
+      },
+      "second": {
+        "kind": "out",
+        "trace": [
+          {
+            "seq": 5,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 2.7,
+                "y": 0.0125,
+                "z": -4
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 6,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.7,
+                  "y": 0.0125,
+                  "z": -4
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 1
+        }
+      },
+      "net": {
+        "kind": "net",
+        "trace": [
+          {
+            "seq": 8,
+            "type": "shuttleNet",
+            "data": {
+              "pos": {
+                "x": 0,
+                "y": 0.8564725537132022,
+                "z": 0.034100000000000005
+              },
+              "part": "mesh",
+              "speed": 3.805094992416389
+            }
+          },
+          {
+            "seq": 9,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 0,
+                "y": 0.0125,
+                "z": 0.034100000000000005
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 10,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 0,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 2
+        }
+      },
+      "scoreVisual": {
+        "id": "jerry-outdoor",
+        "objects": 60,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "jerry-outdoor"
+        ],
+        "board": {
+          "score": {
+            "near": 1,
+            "far": 1
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 85,
+          "textures": 17
+        },
+        "hud": "KAI 1 : ● 1 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "id": "training-center",
+      "first": {
+        "kind": "in",
+        "trace": [
+          {
+            "seq": 12,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 2.59,
+                "y": 0.0125,
+                "z": -4
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 13,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.59,
+                  "y": 0.0125,
+                  "z": -4
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 0
+        }
+      },
+      "second": {
+        "kind": "out",
+        "trace": [
+          {
+            "seq": 15,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 2.7,
+                "y": 0.0125,
+                "z": -4
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 16,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.7,
+                  "y": 0.0125,
+                  "z": -4
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 1
+        }
+      },
+      "net": {
+        "kind": "net",
+        "trace": [
+          {
+            "seq": 18,
+            "type": "shuttleNet",
+            "data": {
+              "pos": {
+                "x": 0,
+                "y": 0.8564725537132022,
+                "z": 0.034100000000000005
+              },
+              "part": "mesh",
+              "speed": 3.805094992416389
+            }
+          },
+          {
+            "seq": 19,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 0,
+                "y": 0.0125,
+                "z": 0.034100000000000005
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 20,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 0,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 2
+        }
+      },
+      "scoreVisual": {
+        "id": "training-center",
+        "objects": 26,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "training-center"
+        ],
+        "board": {
+          "score": {
+            "near": 1,
+            "far": 1
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 57,
+          "textures": 6
+        },
+        "hud": "KAI 1 : ● 1 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    },
+    {
+      "id": "professional-arena",
+      "first": {
+        "kind": "in",
+        "trace": [
+          {
+            "seq": 22,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 2.59,
+                "y": 0.0125,
+                "z": -4
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 23,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.59,
+                  "y": 0.0125,
+                  "z": -4
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 0
+        }
+      },
+      "second": {
+        "kind": "out",
+        "trace": [
+          {
+            "seq": 25,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 2.7,
+                "y": 0.0125,
+                "z": -4
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 26,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.7,
+                  "y": 0.0125,
+                  "z": -4
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 1
+        }
+      },
+      "net": {
+        "kind": "net",
+        "trace": [
+          {
+            "seq": 28,
+            "type": "shuttleNet",
+            "data": {
+              "pos": {
+                "x": 0,
+                "y": 0.8564725537132022,
+                "z": 0.034100000000000005
+              },
+              "part": "mesh",
+              "speed": 3.805094992416389
+            }
+          },
+          {
+            "seq": 29,
+            "type": "shuttleLanded",
+            "data": {
+              "pos": {
+                "x": 0,
+                "y": 0.0125,
+                "z": 0.034100000000000005
+              },
+              "lastHitter": "near"
+            }
+          },
+          {
+            "seq": 30,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 0,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 2
+        }
+      },
+      "scoreVisual": {
+        "id": "professional-arena",
+        "objects": 51,
+        "nets": 1,
+        "lights": 2,
+        "boards": 1,
+        "sceneries": [
+          "professional-arena"
+        ],
+        "board": {
+          "score": {
+            "near": 1,
+            "far": 1
+          },
+          "practice": false
+        },
+        "sceneMemory": {
+          "geometries": 80,
+          "textures": 9
+        },
+        "hud": "KAI 1 : ● 1 MAI  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+      }
+    }
+  ],
+  "errors": []
+}

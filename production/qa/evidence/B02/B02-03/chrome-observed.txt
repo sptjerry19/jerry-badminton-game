@@ -1,0 +1,2 @@
+Chrome used only the original testcase preconditions to seed truncated A JSON and valid B with 3 stars. Actual GuestProfileMenu selected A, verified warning/default controls and entered real pointer-locked lesson trial 1/10 with both rings. Returned to profile UI, selected B and verified 3 stars. Malformed A was not modified. Exact output:
+{"corrupt":"visible warning, default controls","lesson":"entered actual trial 1, two goals visible","bStars":3,"brokenAOriginalUntouched":true}

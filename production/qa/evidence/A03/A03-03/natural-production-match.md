@@ -1,0 +1,5 @@
+# Real production 21-point match
+
+Microsoft Edge 159.0.4402.55 at 1366x768 on 2026-12-20T18:34:34.535Z. Vite preview served the existing integrated production artifact, bundle index-Dlot7qWW.js (SHA-256 9ECAE8C2D731189BBEE41C4B4F603731892B0EBF19973F234E7E67FC0A467000). No rebuild or source changes.
+
+Chose 21 points and played the public UI: one real mouse click at the opening Kai serve, no returns, watched Mai's bot rallies through the automatic break and result, then clicked rematch. No forced score, time overrides, or game state injection. Only read rendered UI and checked that window.__dev was undefined before and after play. All 22 consecutive scores 0:0 through 0:21 observed, one visible interval at 0:11, real result 0:21, rematch 0:0, no browser errors. The three PNGs record interval, result, and rematch. This complements, but does not replace, the separate cap/deuce controlled checks in checks.json.

@@ -1,0 +1,54 @@
+[
+  {
+    "target": 11,
+    "finalSide": "near",
+    "score": {
+      "near": 15,
+      "far": 14
+    },
+    "intervals": 0,
+    "tally": 29,
+    "gameOver": 1,
+    "secondsAfter": 5,
+    "extraEvents": 0
+  },
+  {
+    "target": 11,
+    "finalSide": "far",
+    "score": {
+      "near": 14,
+      "far": 15
+    },
+    "intervals": 0,
+    "tally": 29,
+    "gameOver": 1,
+    "secondsAfter": 5,
+    "extraEvents": 0
+  },
+  {
+    "target": 21,
+    "finalSide": "near",
+    "score": {
+      "near": 30,
+      "far": 29
+    },
+    "intervals": 1,
+    "tally": 59,
+    "gameOver": 1,
+    "secondsAfter": 5,
+    "extraEvents": 0
+  },
+  {
+    "target": 21,
+    "finalSide": "far",
+    "score": {
+      "near": 29,
+      "far": 30
+    },
+    "intervals": 1,
+    "tally": 59,
+    "gameOver": 1,
+    "secondsAfter": 5,
+    "extraEvents": 0
+  }
+]

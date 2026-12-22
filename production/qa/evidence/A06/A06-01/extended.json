@@ -1,0 +1,2044 @@
+{
+  "results": [
+    {
+      "difficulty": "hard",
+      "points": 11,
+      "finish": {
+        "points": [
+          {
+            "seq": 7,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "body"
+              }
+            }
+          },
+          {
+            "seq": 14,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.0814333011250876,
+                  "y": 0.0125,
+                  "z": 6.440542253190348
+                }
+              }
+            }
+          },
+          {
+            "seq": 22,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 2.05991510049591,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 27,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -4.56794833452994,
+                  "y": 0.0125,
+                  "z": -0.43996652741692716
+                }
+              }
+            }
+          },
+          {
+            "seq": 34,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 1.7713703326691077,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 40,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -1.846118335592807,
+                  "y": 0.0125,
+                  "z": 0.9507606589487411
+                }
+              }
+            }
+          },
+          {
+            "seq": 47,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "net",
+                "pos": {
+                  "x": 0.19431810176180075,
+                  "y": 0.0125,
+                  "z": -0.862351294802769
+                }
+              }
+            }
+          },
+          {
+            "seq": 55,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.6472267584549172,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 60,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -1.9939577135492055,
+                  "y": 0.0125,
+                  "z": 0.8369753573824991
+                }
+              }
+            }
+          },
+          {
+            "seq": 67,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": -1.9253190636734259,
+                  "y": 0.0125,
+                  "z": -5.362101677219179
+                }
+              }
+            }
+          },
+          {
+            "seq": 81,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 0.40535854199233495,
+                  "y": 0.0125,
+                  "z": 0.7655874938786366
+                }
+              }
+            }
+          },
+          {
+            "seq": 89,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.586891960561926,
+                  "y": 0.0125,
+                  "z": 4.708031868659546
+                }
+              }
+            }
+          },
+          {
+            "seq": 101,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "body"
+              }
+            }
+          },
+          {
+            "seq": 107,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.205978811130382,
+                  "y": 0.0125,
+                  "z": 4.538825573067494
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 3,
+          "far": 11
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 108,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 166.13940961926426,
+                "avgTimingMs": 60.70016328554842,
+                "longestRally": 7,
+                "winners": {
+                  "near": 1,
+                  "far": 3
+                },
+                "errors": {
+                  "near": 7,
+                  "far": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "extended-result-hard-11.png",
+      "summary": "Kai 3 : 11 Mai · Đập nhanh nhất: 166 km/h · Thắng trực tiếp: 1 · Tự đánh hỏng: 7 · Lệch trung bình: 61ms",
+      "frozen": true,
+      "cameraSettledDelta": [
+        -0.37078110869963,
+        0.02945634723657431,
+        0.41500697078743265
+      ],
+      "rematchStamina": [
+        100,
+        100
+      ],
+      "rematchEventTypes": [
+        "serveReady"
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "points": 21,
+      "finish": {
+        "points": [
+          {
+            "seq": 115,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.1636097722502625,
+                  "y": 0.0125,
+                  "z": -0.809021201744986
+                }
+              }
+            }
+          },
+          {
+            "seq": 123,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.8960042714764762,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 129,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.161950571184091,
+                  "y": 0.0125,
+                  "z": 6.376520016746936
+                }
+              }
+            }
+          },
+          {
+            "seq": 135,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.7332200189514775,
+                  "y": 0.0125,
+                  "z": 0.7866305501856167
+                }
+              }
+            }
+          },
+          {
+            "seq": 140,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -4.291695750286803,
+                  "y": 0.0125,
+                  "z": -1.1749176638130545
+                }
+              }
+            }
+          },
+          {
+            "seq": 146,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.4466934747777476,
+                  "y": 0.0125,
+                  "z": -1.8765520771325959
+                }
+              }
+            }
+          },
+          {
+            "seq": 153,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.372965185359373,
+                  "y": 0.0125,
+                  "z": 6.4718366484760645
+                }
+              }
+            }
+          },
+          {
+            "seq": 159,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.3797925653986147,
+                  "y": 0.0125,
+                  "z": 0.908540310715518
+                }
+              }
+            }
+          },
+          {
+            "seq": 165,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": -2.1665325425323627,
+                  "y": 0.0125,
+                  "z": -0.26440716227276967
+                }
+              }
+            }
+          },
+          {
+            "seq": 172,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 0.42427638072223095,
+                  "y": 0.0125,
+                  "z": 3.3115108238618944
+                }
+              }
+            }
+          },
+          {
+            "seq": 179,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.4567387212220084,
+                  "y": 0.0125,
+                  "z": 0.4270719180184624
+                }
+              }
+            }
+          },
+          {
+            "seq": 191,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.974169337721894,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 197,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.5986753035792656,
+                  "y": 0.0125,
+                  "z": 6.453502315588229
+                }
+              }
+            }
+          },
+          {
+            "seq": 204,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.2417009720437808,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 210,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.438225869723152,
+                  "y": 0.0125,
+                  "z": -0.8305863744808303
+                }
+              }
+            }
+          },
+          {
+            "seq": 216,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.4256398689138068,
+                  "y": 0.0125,
+                  "z": 6.4294854189538215
+                }
+              }
+            }
+          },
+          {
+            "seq": 223,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 0.26342175658176026,
+                  "y": 0.0125,
+                  "z": -4.936095383824339
+                }
+              }
+            }
+          },
+          {
+            "seq": 233,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 1.7973121288793017,
+                  "y": 0.0125,
+                  "z": -4.0107205864007165
+                }
+              }
+            }
+          },
+          {
+            "seq": 241,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 0.14963739903901252,
+                  "y": 0.0125,
+                  "z": 3.5577112933726047
+                }
+              }
+            }
+          },
+          {
+            "seq": 247,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.3251403774389467,
+                  "y": 0.0125,
+                  "z": 6.2917576361339105
+                }
+              }
+            }
+          },
+          {
+            "seq": 253,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.7952199093379897,
+                  "y": 0.0125,
+                  "z": 1.340540001908531
+                }
+              }
+            }
+          },
+          {
+            "seq": 259,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.3193346089649611,
+                  "y": 0.0125,
+                  "z": 6.587340809973629
+                }
+              }
+            }
+          },
+          {
+            "seq": 265,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.58561224025244,
+                  "y": 0.0125,
+                  "z": 0.594557752590867
+                }
+              }
+            }
+          },
+          {
+            "seq": 271,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.4052540049531135,
+                  "y": 0.0125,
+                  "z": 6.535063690857957
+                }
+              }
+            }
+          },
+          {
+            "seq": 277,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.4791429119716752,
+                  "y": 0.0125,
+                  "z": 6.547820349808235
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 4,
+          "far": 21
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 279,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 162.77083653319528,
+                "avgTimingMs": 51.50824921569057,
+                "longestRally": 6,
+                "winners": {
+                  "near": 4,
+                  "far": 10
+                },
+                "errors": {
+                  "near": 11,
+                  "far": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "extended-result-easy-21.png",
+      "summary": "Kai 4 : 21 Mai · Đập nhanh nhất: 163 km/h · Thắng trực tiếp: 4 · Tự đánh hỏng: 11 · Lệch trung bình: 52ms",
+      "frozen": true,
+      "cameraSettledDelta": [
+        -0.03543625293699104,
+        0.02633270094595952,
+        -0.1358709874554176
+      ],
+      "rematchStamina": [
+        100,
+        100
+      ],
+      "rematchEventTypes": [
+        "serveReady"
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "points": 21,
+      "finish": {
+        "points": [
+          {
+            "seq": 287,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 0.12627366458929512,
+                  "y": 0.0125,
+                  "z": 3.575062183215988
+                }
+              }
+            }
+          },
+          {
+            "seq": 297,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.4096112562151903,
+                  "y": 0.0125,
+                  "z": -4.642121908715696
+                }
+              }
+            }
+          },
+          {
+            "seq": 307,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.5248118576961125,
+                  "y": 0.0125,
+                  "z": -6.572665846198052
+                }
+              }
+            }
+          },
+          {
+            "seq": 314,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -1.7336060598730274,
+                  "y": 0.0125,
+                  "z": 0.0322392292427828
+                }
+              }
+            }
+          },
+          {
+            "seq": 319,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -2.3176231698503593,
+                  "y": 0.0125,
+                  "z": 1.0971377450070428
+                }
+              }
+            }
+          },
+          {
+            "seq": 327,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.01115565782977,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 332,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -3.736413176783543,
+                  "y": 0.0125,
+                  "z": -0.16016360427948953
+                }
+              }
+            }
+          },
+          {
+            "seq": 340,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 0.10766192256335148,
+                  "y": 0.0125,
+                  "z": 2.5101032800303353
+                }
+              }
+            }
+          },
+          {
+            "seq": 349,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -0.1551548994184379,
+                  "y": 0.0125,
+                  "z": 2.7441835909989183
+                }
+              }
+            }
+          },
+          {
+            "seq": 357,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": -2.0510242149100386,
+                  "y": 0.0125,
+                  "z": -6.078940657573617
+                }
+              }
+            }
+          },
+          {
+            "seq": 365,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 0.37579080314698543,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 370,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.3821054719762285,
+                  "y": 0.0125,
+                  "z": 3.0073071959712387
+                }
+              }
+            }
+          },
+          {
+            "seq": 377,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.5290824994087504,
+                  "y": 0.0125,
+                  "z": 6.620581830483043
+                }
+              }
+            }
+          },
+          {
+            "seq": 383,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -1.6020510868793443,
+                  "y": 0.0125,
+                  "z": 0.9025034644860053
+                }
+              }
+            }
+          },
+          {
+            "seq": 394,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.8442803379739026,
+                  "y": 0.0125,
+                  "z": -8.262626293887234
+                }
+              }
+            }
+          },
+          {
+            "seq": 401,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.9859869439424567,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 407,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.3759328859043272,
+                  "y": 0.0125,
+                  "z": 6.333250407023026
+                }
+              }
+            }
+          },
+          {
+            "seq": 413,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.2015279801608194,
+                  "y": 0.0125,
+                  "z": 6.709772669215451
+                }
+              }
+            }
+          },
+          {
+            "seq": 421,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "net",
+                "pos": {
+                  "x": 1.4154184239253276,
+                  "y": 0.0125,
+                  "z": -2.387519938783536
+                }
+              }
+            }
+          },
+          {
+            "seq": 428,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.8563528668421176,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 434,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.1584658697929675,
+                  "y": 0.0125,
+                  "z": 6.542958808947772
+                }
+              }
+            }
+          },
+          {
+            "seq": 441,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 1.9548057308820788,
+                  "y": 0.0125,
+                  "z": -0.44148721243919536
+                }
+              }
+            }
+          },
+          {
+            "seq": 449,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -0.03754268209689288,
+                  "y": 0.0125,
+                  "z": 3.5267369777441866
+                }
+              }
+            }
+          },
+          {
+            "seq": 456,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -1.982252449537954,
+                  "y": 0.0125,
+                  "z": 0.04402119505912747
+                }
+              }
+            }
+          },
+          {
+            "seq": 462,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.132102788203403,
+                  "y": 0.0125,
+                  "z": 0.8464636882135609
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 4,
+          "far": 21
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 463,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 163.32520348332008,
+                "avgTimingMs": 58.889681816262964,
+                "longestRally": 6,
+                "winners": {
+                  "near": 3,
+                  "far": 9
+                },
+                "errors": {
+                  "near": 12,
+                  "far": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "extended-result-normal-21.png",
+      "summary": "Kai 4 : 21 Mai · Đập nhanh nhất: 163 km/h · Thắng trực tiếp: 3 · Tự đánh hỏng: 12 · Lệch trung bình: 59ms",
+      "frozen": true,
+      "cameraSettledDelta": [
+        -0.07423927579038059,
+        0.04548587715875563,
+        -0.2639094451741162
+      ],
+      "rematchStamina": [
+        100,
+        100
+      ],
+      "rematchEventTypes": [
+        "serveReady"
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "points": 21,
+      "finish": {
+        "points": [
+          {
+            "seq": 471,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.6576139589488308,
+                  "y": 0.0125,
+                  "z": 5.020216453165277
+                }
+              }
+            }
+          },
+          {
+            "seq": 477,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -2.1926201568654986,
+                  "y": 0.0125,
+                  "z": 1.4636563673237823
+                }
+              }
+            }
+          },
+          {
+            "seq": 482,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.9575803321861605,
+                  "y": 0.0125,
+                  "z": -0.7780246760771019
+                }
+              }
+            }
+          },
+          {
+            "seq": 487,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.283798827660158,
+                  "y": 0.0125,
+                  "z": 2.705986504488396
+                }
+              }
+            }
+          },
+          {
+            "seq": 492,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.2929916346295163,
+                  "y": 0.0125,
+                  "z": -0.6623723352335578
+                }
+              }
+            }
+          },
+          {
+            "seq": 496,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.108217937510145,
+                  "y": 0.0125,
+                  "z": 6.550416008672694
+                }
+              }
+            }
+          },
+          {
+            "seq": 504,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "net",
+                "pos": {
+                  "x": -0.17938692496037933,
+                  "y": 0.0125,
+                  "z": -0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 511,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.2659026635158304,
+                  "y": 0.0125,
+                  "z": 4.715523564510004
+                }
+              }
+            }
+          },
+          {
+            "seq": 516,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.4519175818948356,
+                  "y": 0.0125,
+                  "z": 2.934343473774103
+                }
+              }
+            }
+          },
+          {
+            "seq": 524,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "net",
+                "pos": {
+                  "x": -0.4093779878055486,
+                  "y": 0.0125,
+                  "z": -0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 531,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.6892614346953583,
+                  "y": 0.0125,
+                  "z": 5.036738312424717
+                }
+              }
+            }
+          },
+          {
+            "seq": 537,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.2844863761328211,
+                  "y": 0.0125,
+                  "z": 3.0228960112064014
+                }
+              }
+            }
+          },
+          {
+            "seq": 545,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "net",
+                "pos": {
+                  "x": -0.02889466990021574,
+                  "y": 0.0125,
+                  "z": -0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 553,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": -1.160318839612364,
+                  "y": 0.0125,
+                  "z": -4.66995629831856
+                }
+              }
+            }
+          },
+          {
+            "seq": 560,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.6431204906572805,
+                  "y": 0.0125,
+                  "z": 4.891348711005262
+                }
+              }
+            }
+          },
+          {
+            "seq": 566,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -3.5649663047425184,
+                  "y": 0.0125,
+                  "z": 0.007232074827571452
+                }
+              }
+            }
+          },
+          {
+            "seq": 572,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 4.385340914706251,
+                  "y": 0.0125,
+                  "z": -2.201593707131569
+                }
+              }
+            }
+          },
+          {
+            "seq": 578,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -1.675857021242774,
+                  "y": 0.0125,
+                  "z": 1.1536596608497185
+                }
+              }
+            }
+          },
+          {
+            "seq": 587,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": -1.5802650687794229,
+                  "y": 0.0125,
+                  "z": -4.668034150954141
+                }
+              }
+            }
+          },
+          {
+            "seq": 599,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -1.4587222950318597,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 604,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.3827008442604447,
+                  "y": 0.0125,
+                  "z": 2.831807661092289
+                }
+              }
+            }
+          },
+          {
+            "seq": 609,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 2.231844835047711,
+                  "y": 0.0125,
+                  "z": 0.11911115216507104
+                }
+              }
+            }
+          },
+          {
+            "seq": 614,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.3497406970338222,
+                  "y": 0.0125,
+                  "z": 2.7072739171119125
+                }
+              }
+            }
+          },
+          {
+            "seq": 624,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.230245659181274,
+                  "y": 0.0125,
+                  "z": -1.9013472833328586
+                }
+              }
+            }
+          },
+          {
+            "seq": 633,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -0.12102516982812293,
+                  "y": 0.0125,
+                  "z": -7.45661796755054
+                }
+              }
+            }
+          },
+          {
+            "seq": 638,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.9758975820188796,
+                  "y": 0.0125,
+                  "z": -0.941575355958922
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 5,
+          "far": 21
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 639,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 64.93288645371327,
+                "avgTimingMs": 86.69493150232698,
+                "longestRally": 6,
+                "winners": {
+                  "near": 2,
+                  "far": 10
+                },
+                "errors": {
+                  "near": 11,
+                  "far": 3
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "extended-result-hard-21.png",
+      "summary": "Kai 5 : 21 Mai · Đập nhanh nhất: 65 km/h · Thắng trực tiếp: 2 · Tự đánh hỏng: 11 · Lệch trung bình: 87ms",
+      "frozen": true,
+      "cameraSettledDelta": [
+        0.0005575214967847256,
+        -0.002531286979851055,
+        -0.14214606049660894
+      ],
+      "rematchStamina": [
+        100,
+        100
+      ],
+      "rematchEventTypes": [
+        "serveReady"
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "points": 11,
+      "finish": {
+        "points": [
+          {
+            "seq": 648,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 0.08314239078813021,
+                  "y": 0.0125,
+                  "z": 3.420106255923059
+                }
+              }
+            }
+          },
+          {
+            "seq": 656,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -0.25681718809897963,
+                  "y": 0.0125,
+                  "z": 2.593183653531801
+                }
+              }
+            }
+          },
+          {
+            "seq": 663,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 1.038093272135495,
+                  "y": 0.0125,
+                  "z": 0.484009156947876
+                }
+              }
+            }
+          },
+          {
+            "seq": 671,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.35846448308809,
+                  "y": 0.0125,
+                  "z": -5.808737878681419
+                }
+              }
+            }
+          },
+          {
+            "seq": 677,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": -1.8147725093447111,
+                  "y": 0.0125,
+                  "z": -0.6879165943454981
+                }
+              }
+            }
+          },
+          {
+            "seq": 682,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -0.5280546175388847,
+                  "y": 0.0125,
+                  "z": 3.618701622548532
+                }
+              }
+            }
+          },
+          {
+            "seq": 687,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.263549165681163,
+                  "y": 0.0125,
+                  "z": -3.21036513025036
+                }
+              }
+            }
+          },
+          {
+            "seq": 697,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 0.7570714182726449,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 703,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.460258269523988,
+                  "y": 0.0125,
+                  "z": 6.381023145796983
+                }
+              }
+            }
+          },
+          {
+            "seq": 709,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -4.666159215051286,
+                  "y": 0.0125,
+                  "z": 0.20173233665010062
+                }
+              }
+            }
+          },
+          {
+            "seq": 717,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": 0.06455347550025424,
+                  "y": 0.0125,
+                  "z": 0.8608750588268556
+                }
+              }
+            }
+          },
+          {
+            "seq": 723,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -3.1380463979947866,
+                  "y": 0.0125,
+                  "z": -3.5778957840784407
+                }
+              }
+            }
+          },
+          {
+            "seq": 728,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.4579532402957462,
+                  "y": 0.0125,
+                  "z": -1.1755768098460182
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 2,
+          "far": 11
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 729,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 162.97385064934477,
+                "avgTimingMs": 66.61101976191914,
+                "longestRally": 4,
+                "winners": {
+                  "near": 2,
+                  "far": 4
+                },
+                "errors": {
+                  "near": 7,
+                  "far": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "extended-result-easy-11.png",
+      "summary": "Kai 2 : 11 Mai · Đập nhanh nhất: 163 km/h · Thắng trực tiếp: 2 · Tự đánh hỏng: 7 · Lệch trung bình: 67ms",
+      "frozen": true,
+      "cameraSettledDelta": [
+        -0.041551901061656904,
+        0.017736568457777935,
+        -0.1298869386376662
+      ],
+      "rematchStamina": [
+        100,
+        100
+      ],
+      "rematchEventTypes": [
+        "serveReady"
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "points": 11,
+      "finish": {
+        "points": [
+          {
+            "seq": 736,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "near",
+                "call": "in",
+                "pos": {
+                  "x": 2.067509206115329,
+                  "y": 0.0125,
+                  "z": -6.313496814267895
+                }
+              }
+            }
+          },
+          {
+            "seq": 743,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -3.987962444326804,
+                  "y": 0.0125,
+                  "z": -0.2950942603723802
+                }
+              }
+            }
+          },
+          {
+            "seq": 749,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": -3.3841153337406427,
+                  "y": 0.0125,
+                  "z": -1.976098879318938
+                }
+              }
+            }
+          },
+          {
+            "seq": 757,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 0.07460213298647692,
+                  "y": 0.0125,
+                  "z": 2.581158967879354
+                }
+              }
+            }
+          },
+          {
+            "seq": 763,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.4512915992071003,
+                  "y": 0.0125,
+                  "z": 3.036898295646775
+                }
+              }
+            }
+          },
+          {
+            "seq": 769,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": 1.6955028058776047,
+                  "y": 0.0125,
+                  "z": 6.419675974694683
+                }
+              }
+            }
+          },
+          {
+            "seq": 778,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "net",
+                "pos": {
+                  "x": -2.181941588998165,
+                  "y": 0.0125,
+                  "z": 0.034100000000000005
+                }
+              }
+            }
+          },
+          {
+            "seq": 783,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.3048747709375275,
+                  "y": 0.0125,
+                  "z": 0.16056689086589215
+                }
+              }
+            }
+          },
+          {
+            "seq": 789,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.4200281249667857,
+                  "y": 0.0125,
+                  "z": 6.392505011324215
+                }
+              }
+            }
+          },
+          {
+            "seq": 798,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -0.10630592418289055,
+                  "y": 0.0125,
+                  "z": 2.6447129994663565
+                }
+              }
+            }
+          },
+          {
+            "seq": 804,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "in",
+                "pos": {
+                  "x": -1.329260843721817,
+                  "y": 0.0125,
+                  "z": 6.679632482262247
+                }
+              }
+            }
+          },
+          {
+            "seq": 810,
+            "type": "rallyEnded",
+            "data": {
+              "result": {
+                "winner": "far",
+                "call": "out",
+                "pos": {
+                  "x": 3.0159577369134967,
+                  "y": 0.0125,
+                  "z": -2.4590493904134396
+                }
+              }
+            }
+          }
+        ],
+        "score": {
+          "near": 1,
+          "far": 11
+        },
+        "view": "result",
+        "events": [
+          {
+            "seq": 812,
+            "type": "gameOver",
+            "data": {
+              "winner": "far",
+              "stats": {
+                "fastestSmashKmh": 164.8112924865665,
+                "avgTimingMs": 90.09644115437659,
+                "longestRally": 3,
+                "winners": {
+                  "near": 1,
+                  "far": 6
+                },
+                "errors": {
+                  "near": 5,
+                  "far": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reset": {
+        "near": 0,
+        "far": 0
+      },
+      "screenshot": "extended-result-normal-11.png",
+      "summary": "Kai 1 : 11 Mai · Đập nhanh nhất: 165 km/h · Thắng trực tiếp: 1 · Tự đánh hỏng: 5 · Lệch trung bình: 90ms",
+      "frozen": true,
+      "cameraSettledDelta": [
+        -1.144242504127095,
+        0.009061484293835909,
+        -1.1896683351658979
+      ],
+      "rematchStamina": [
+        100,
+        100
+      ],
+      "rematchEventTypes": [
+        "serveReady"
+      ]
+    }
+  ],
+  "pageErrors": []
+}

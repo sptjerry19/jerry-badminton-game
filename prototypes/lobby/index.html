@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#0d1728">
+ <title>Sảnh · Jerry Badminton</title>
+ <link rel="stylesheet" href="./lobby.css">
+ <script type="module" src="./lobby.js"></script>
+</head>
+<body>
+ <div class="app">
+  <header class="topbar">
+   <button class="brand" data-view="home" aria-label="Jerry Badminton, về sảnh">
+    <span class="brand-mark" aria-hidden="true">JB</span><span>JERRY<small>BADMINTON</small></span>
+   </button>
+   <div class="session"><span></span> NGUYÊN MẪU LOCAL · B01</div>
+   <nav class="account" aria-label="Tài khoản và liên lạc">
+    <button data-drawer="profile">Hồ sơ</button><button data-drawer="friends">Bạn bè</button><button data-drawer="messages">Tin nhắn</button>
+   </nav>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer><span>JERRY BADMINTON <b>／</b> SẢNH THỬ NGHIỆM</span><span>CHƠI KHÁCH · KHÔNG CẦN TÀI KHOẢN</span></footer>
+ </div>
+
+ <dialog id="drawer" aria-labelledby="drawer-title">
+  <div class="dialog-inner"><div class="eyebrow">SẢNH THỬ NGHIỆM</div><h2 id="drawer-title"></h2><p id="drawer-copy"></p>
+   <button class="action primary" id="drawer-close" autofocus>Đóng</button></div>
+ </dialog>
+
+ <template id="lobby-template">
+  <div class="lobby-grid">
+   <aside class="rail" aria-label="Lối vào chính">
+    <div class="eyebrow">KHÁM PHÁ</div>
+    <button data-view="academy"><span aria-hidden="true">01</span>Học viện</button>
+    <button data-view="characters"><span aria-hidden="true">02</span>Nhân vật</button>
+    <button data-view="equipment"><span aria-hidden="true">03</span>Trang bị</button>
+    <button data-view="settings"><span aria-hidden="true">04</span>Cài đặt</button>
+   </aside>
+   <section class="hero" aria-labelledby="lobby-heading">
+    <svg class="hero-art" viewBox="0 0 720 490" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+     <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b1832"/><stop offset="1" stop-color="#294273"/></linearGradient>
+      <linearGradient id="court" x2="0" y2="1"><stop stop-color="#318e8b"/><stop offset="1" stop-color="#14566f"/></linearGradient>
+      <linearGradient id="light" x2="0.45" y2="1"><stop stop-color="#f8e4af" stop-opacity=".75"/><stop offset="1" stop-color="#f8e4af" stop-opacity="0"/></linearGradient>
+      <pattern id="mesh" width="13" height="12" patternUnits="userSpaceOnUse"><path d="M0 0H13M0 0V12" fill="none" stroke="#d9eeea" stroke-width=".65" opacity=".45"/></pattern>
+     </defs>
+     <path d="M0 0H720V490H0z" fill="url(#sky)"/>
+     <path d="M0 250L105 177l128 10 84-51 92 50 111-49 200 84v269H0z" fill="#192647"/>
+     <path d="M0 276l103-49 110 24 113-34 97 25 141-31 156 53v226H0z" fill="#22385c"/>
+     <circle cx="524" cy="110" r="69" fill="#f8dc9c" opacity=".82"/><circle cx="524" cy="110" r="99" fill="#f8dc9c" opacity=".09"/>
+     <path d="M510 357L606 32h10l57 325zM233 357L211 69h12l104 288z" fill="url(#light)" opacity=".43"/>
+     <g fill="#e2cc9f"><path d="M600 34h23v7h-23zM207 67h20v7h-20z"/></g>
+     <path d="M117 454L275 249h211l184 205z" fill="#183f5b" stroke="#203e59" stroke-width="19"/>
+     <path d="M127 449L280 250h203l178 199z" fill="url(#court)" stroke="#b8f0dc" stroke-width="3"/>
+     <path d="M255 283H512M215 335H559M172 390H607M296 250L173 450M466 250l144 200M377 250l6 200" fill="none" stroke="#ace8d6" stroke-width="2" opacity=".86"/>
+     <path d="M237 307V277l321 7v41z" fill="url(#mesh)" stroke="#c8ebda" stroke-width="2"/>
+     <path d="M233 309v-34m328 57v-50" fill="none" stroke="#f9e9c6" stroke-width="5"/>
+     <path d="M392 336c-22-34-43-81 16-143" stroke="#f9b96e" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" fill="none" opacity=".78"/>
+     <g transform="translate(414 178) rotate(32)" stroke="#f9e8bc" stroke-width="2" stroke-linejoin="round">
+      <path d="M-6 3l-5-23 7 5 4-5 4 5 7-5-5 23z" fill="#f9b96e"/><path d="M-6 1h12v4q-6 7-12 0z" fill="#fff5d9"/>
+     </g>
+     <ellipse cx="468" cy="413" rx="56" ry="10" fill="#122c48" opacity=".65"/>
+     <g transform="translate(453 337)" stroke="#14263e" stroke-width="4" stroke-linejoin="round">
+      <path d="M-10 30l-13 29 13 4 15-20 15 22 14-6-17-31" fill="#1e2f49"/>
+      <path d="M-22 56l-7 9 24 3 1-8m24 2 15 5 6-8-9-6" fill="#e6caa5"/>
+      <path d="M-31 18l-14-8-11 4 7 6 18 13m53-17 12-19 3-18-9-2-6 15-12 7" fill="#e6bd91"/>
+      <path d="M-22 5q15-9 34 0l12 14-8 6 3 13h-41l3-13-9-5z" fill="#ec905d"/><path d="M-7 5L-9 32M5 5L4 32" stroke="#fbe1ac" stroke-width="3"/>
+      <path d="M-20-13q1-21 23-20 18 0 19 20L9 4h-16z" fill="#edc89c"/>
+      <path d="M-26-17l6-18 9 3 6-9 7 7 13-7 8 11 7 5-10 12-4-8-18 6-15-6z" fill="#2e314a"/>
+      <path d="M36-18l12-35" stroke="#f5e0ae"/><ellipse cx="53" cy="-62" rx="11" ry="15" transform="rotate(22 53 -62)" fill="none" stroke="#f5e0ae" stroke-width="2"/>
+     </g>
+    </svg>
+    <div class="hero-copy">
+     <p class="eyebrow">JB CLUB SERIES <span>·</span> SÂN 01</p>
+     <h1 id="lobby-heading">Hẹn trên<br>sân cầu.</h1>
+     <p>Một cú giao, một pha cầu.</p>
+     <div class="hero-actions"><button class="action primary" data-view="summary">Chơi ngay <span aria-hidden="true">↗</span></button>
+      <button class="action secondary" data-view="configure">Chọn trận</button></div>
+    </div>
+    <div class="court-tag"><i></i> JERRY OUTDOOR</div>
+   </section>
+   <aside class="sidebar">
+    <div class="status-card"><div class="eyebrow">TRẬN GẦN NHẤT</div><h2>Cấu hình trận</h2><dl id="lobby-config"></dl></div>
+    <div class="notice"><div class="eyebrow">PHIÊN BẢN B01</div><p>Thử luồng sảnh và mở trận trên sân Jerry Outdoor. Các mục chưa nối game có ghi chú riêng.</p></div>
+   </aside>
+  </div>
+ </template>
+</body>
+</html>

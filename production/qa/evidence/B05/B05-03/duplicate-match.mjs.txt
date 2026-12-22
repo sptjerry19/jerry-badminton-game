@@ -1,0 +1,65 @@
+import{createServer}from'vite';import{chromium}from'file:///C:/Users/Admin/lemo-opuscar/node_modules/playwright-core/index.mjs';import{tmpdir}from'node:os';import{join}from'node:path';import{writeFileSync,mkdirSync}from'node:fs';
+const s=await createServer({configFile:false,cacheDir:join(tmpdir(),'jerry-b05-play-vite'),server:{port:5204,strictPort:true,watch:null,ws:false}});await s.listen();
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+const dir='production/qa/evidence/B05/B05-03';mkdirSync(dir,{recursive:true});
+try {
+ const p=await browser.newPage({viewport:{width:1400,height:900}}),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ const url='http://localhost:5204/__b05_match.html';
+ await p.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0}</style><canvas></canvas><script type="module">import{Game}from"/src/game/Game.ts";import{config}from"/src/game/GameConfig.ts";import{emptyIntent}from"/src/game/types.ts";let d=performance.getEntriesByType("resource").find(e=>new URL(e.name).pathname.endsWith("/three.js"));const T=await import(d.name);let canvas=document.querySelector("canvas");window.g=new Game(canvas,new T.WebGLRenderer({canvas,antialias:true}));window.dt=config.physics.fixedDt;window.I=emptyIntent;</script>'}));
+ await p.goto(url,{timeout:15000});
+ await p.getByText('Chọn nhân vật',{exact:true}).click();
+ await p.getByLabel('Người chơi',{exact:true}).selectOption('bona');
+ await p.getByLabel('Đối thủ máy',{exact:true}).selectOption('bona');
+ const portraits=await p.locator('details img').evaluateAll(el=>el.map(e=>[e.alt,e.getAttribute('src')]));
+ if(portraits.length!==2||portraits.some(x=>x[0]!=='Bona'||x[1]!=='/models/roster/bona.webp'))throw Error('roster portraits unmatched');
+ await p.screenshot({path:dir+'/lobby-bona-bona.png'});
+ await p.getByRole('button',{name:'Đấu với máy',exact:true}).click();
+ const enter=p.getByRole('button',{name:'Vào sân',exact:true});
+ if(await enter.isVisible({timeout:2000}).catch(()=>false)) await enter.click();
+ else {
+  await p.waitForFunction(()=>window.__dev.state().view==='play'||document.querySelector('.jb-character-load')?.dataset.stage==='ready');
+  if(await enter.isVisible())await enter.click();
+ }
+ const result=await p.evaluate(()=>{
+  const g=window.g,d=window.__dev,dt=window.dt,journal=[];
+  const mark=(label)=>({label,state:d.state(),control:g.controlSide(),view:g.viewSide(),loaded:[g.figure.near.root.userData.characterId,g.figure.far.root.userData.characterId]});
+  d.forceRun(true);g.show('play');d.autoplayer(true);
+  const first=mark('start'), near=g.figure.near, far=g.figure.far;
+  if(first.loaded.some(x=>x!=='bona')||near.root===far.root||near.rig.pivots.head===far.rig.pivots.head)throw Error('Bona clones not independent');
+  const jacket=f=>{let colors=[];f.root.traverse(m=>{if(m.material?.name==='Jacket')colors.push(m.material.color.getHex());});return colors;};
+  let tick=0;
+  for(const type of ['shuttleHit','shuttleLanded','pointScored','rallyEnded'])g.events.on(type,e=>journal.push({tick,type,data:JSON.parse(JSON.stringify(e))}));
+  const advance=()=>{tick++;g.step(dt);};
+  // The first rally uses the normal deterministic bot and user autopilot without relocating either seat.
+  for(let i=0;i<1350&&g.flow.rules.score.near+g.flow.rules.score.far===0;i++)advance();
+  const one=mark('first natural point');
+  const returns=journal.filter(e=>e.type==='shuttleHit');
+  if(one.state.score.far!==1||one.state.score.near!==0||returns.length<3||!returns.some(e=>e.data.owner==='near')||!returns.some(e=>e.data.owner==='far'))throw Error('first normal rally missing '+JSON.stringify({one,returns}));
+  for(let i=0;i<1050&&g.flow.state!=='rally';i++)advance();
+  if(g.flow.state!=='rally'||g.shuttle.lastHitter!=='far')throw Error('real second serve did not go in play');
+  const beforeSetup=mark('second real far serve'),tickBeforeSetup=tick;
+  // Fixture setup: start an agreed fixed physical near-edge receive after the actual far serve.
+  // Never set score, winner, shot/outcome or hit events. Both the swing and the terminal call remain real.
+  d.autoplayer(false);d.look(0,-.08);
+  g.place(g.kai,0,4);g.place(g.mai,-1.8,-6.55);g.kai.facingYaw=0;g.mai.facingYaw=Math.PI;
+  const vec=g.kai.pos.clone();g.shuttle.launch(vec.set(.97,1.9,3.55),g.kai.pos.clone().set(0,0,0),'far');
+  const old=g.buildIntent.bind(g);let n=0;
+  g.buildIntent=()=>{
+   const i=window.I();i.aim.set(0,0,-1.5);i.facingYaw=0;i.powerPressed=n===0;i.powerHeld=n<8;i.powerReleased=n===8;n++;return i;};
+  for(let i=0;i<700&&g.flow.rules.score.near===0&&g.flow.rules.score.far===1;i++)advance();
+  g.buildIntent=old;advance();g.render(1,.016);
+  const end=mark('physical reply and genuine point');
+  const last=journal.filter(e=>e.type==='rallyEnded');
+  if(last.map(e=>e.data.result.winner).join(',')!=='far,near')throw Error('score event sides do not agree '+JSON.stringify(last));
+  const nearHit=journal.find(e=>e.type==='shuttleHit'&&e.tick>tickBeforeSetup&&e.data.owner==='near');
+  if(end.state.score.near!==1||end.state.score.far!==1||end.control!=='near'||end.view!=='near'||!nearHit)throw Error('1-1 criterion not met '+JSON.stringify({end,last,journal}));
+  const answer={first,one,beforeSetup,end,returns:returns.length,jackets:{near:jacket(near),far:jacket(far)},distinctRoots:true,distinctPositions:!g.kai.pos.equals(g.mai.pos),cameraFollowsNear:end.view==='near',journal,hud:document.querySelector('.jb-score')?.textContent};
+  if(!answer.hud?.includes('1')||answer.jackets.near[0]===answer.jackets.far[0])throw Error('HUD/palette mismatch');
+  return answer;
+ });
+ await p.screenshot({path:dir+'/bona-v-bona-1-1.png'});
+ await p.evaluate(()=>{window.__dev.lookFrom(10,4,1,0,.6,-.4);window.g.render(1,.01)});await p.screenshot({path:dir+'/bona-v-bona-both-teams.png'});
+ writeFileSync(dir+'/actual-duplicate-match.json',JSON.stringify({browser:browser.version(),errors,portraits,result},null,2));
+ if(errors.length)throw Error(errors.join('|'));console.log(JSON.stringify({score:result.end.state.score,hud:result.hud,returns:result.returns,jackets:result.jackets,camera:result.cameraFollowsNear,journal:result.journal.filter(x=>x.type==='shuttleHit'||x.type==='rallyEnded')}));
+}finally{await browser.close();await s.close();}

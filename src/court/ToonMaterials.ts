@@ -19,6 +19,10 @@ export function toonMaterial(color: THREE.ColorRepresentation): THREE.MeshToonMa
   return new THREE.MeshToonMaterial({ color, gradientMap: toonGradient() });
 }
 
+export function isSharedToonResource(value: THREE.Material | THREE.Texture): boolean {
+  return value === gradient || value === outlineMat;
+}
+
 const MAX_OFFSET = 2; // × thickness, caps spikes at very sharp edges
 
 /**

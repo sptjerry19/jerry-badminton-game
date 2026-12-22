@@ -1,0 +1,2 @@
+{"mode":"baseline","seed":314159,"qualifying":2,"count":25,"score":25,"incomplete":false,"h":{"1":6,"2":14,"3":3,"4":1,"5":1},"calls":{"out":11,"in":12,"net":2},"stats":{"attempts":0,"predicted":0,"delayed":0,"previewTicks":0},"events":156,"restarts":1}
+{"mode":"geom","seed":314159,"qualifying":9,"count":21,"score":21,"incomplete":false,"h":{"1":5,"2":2,"3":5,"4":7,"5":2},"calls":{"in":16,"out":2,"net":3},"stats":{"attempts":10,"predicted":0,"delayed":9,"previewTicks":1718,"fired":9},"events":150,"restarts":0}

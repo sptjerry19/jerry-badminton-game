@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { computeAimPoint } from '../src/camera/AimRing';
+import { computeAimPoint, moveCourtAim } from '../src/camera/AimRing';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const aim = (pos: THREE.Vector3, dir: THREE.Vector3, side: 'near' | 'far' = 'near') =>
@@ -42,5 +42,36 @@ describe('computeAimPoint', () => {
         expect(Math.abs(p.z)).toBeGreaterThanOrEqual(0.5 - 1e-9);
       }
     }
+  });
+});
+
+describe('moveCourtAim', () => {
+  it('moves independently on each axis and up goes deeper', () => {
+    const p = V(0, 0, -3);
+    moveCourtAim(p, 40, 0);
+    expect(p.x).toBeGreaterThan(0);
+    expect(p.z).toBe(-3);
+    const x = p.x;
+    moveCourtAim(p, 0, -45);
+    expect(p.z).toBeLessThan(-3);
+    expect(p.x).toBe(x);
+  });
+  it('can reach the whole singles court and immediately leave either end', () => {
+    const p = V(0, 0, -3);
+    moveCourtAim(p, 9999, -9999);
+    expect(p.toArray()).toEqual([2.59, 0, -6.7]);
+    moveCourtAim(p, -9999, 9999);
+    expect(p.toArray()).toEqual([-2.59, 0, -0.5]);
+    moveCourtAim(p, 0, -1);
+    expect(p.z).toBeLessThan(-0.5);
+  });
+  it('honors inverted vertical aim and ignores invalid deltas', () => {
+    const p = V(0, 0, -3);
+    moveCourtAim(p, NaN, -30, true);
+    expect(p.x).toBe(0);
+    expect(p.z).toBeGreaterThan(-3);
+    const prev = p.clone();
+    moveCourtAim(p, Infinity, NaN);
+    expect(p.equals(prev)).toBe(true);
   });
 });

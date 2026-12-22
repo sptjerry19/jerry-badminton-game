@@ -1,0 +1,1 @@
+Chrome live menu: skip back to guest profile, reopen Academy, play two sample flights with 0 official count, let practice expire, retry clears previous feedback, and start official with 0 grades. Chrome rapid re-lock was missed on one scripted click; a fresh official context locked normally. No stars written by sample/practice.

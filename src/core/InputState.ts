@@ -1,6 +1,6 @@
 export interface InputFrame {
   moveX: number; moveY: number;
-  sprint: boolean; jumpPressed: boolean; lungePressed: boolean;
+  sprint: boolean; jumpPressed: boolean; lungePressed: boolean; smashPressed: boolean;
   powerHeld: boolean; powerPressed: boolean; powerReleased: boolean;
   softPressed: boolean; softHeld: boolean; softReleased: boolean;
   backHeld: boolean;
@@ -50,6 +50,7 @@ export class InputState {
       sprint: this.k('ShiftLeft') || this.k('ShiftRight'),
       jumpPressed: this.pressed.has('Space'),
       lungePressed: this.pressed.has('KeyQ'),
+      smashPressed: this.pressed.has('KeyE'),
       powerHeld: this.buttons.has(0),
       powerPressed: this.pressed.has('M0'),
       powerReleased: this.released.has('M0'),

@@ -1,0 +1,1 @@
+Temporary Node boundary assertions passed: early/late signed -80/+80 ms, contact-only mean absolute 80 ms, no fake timing samples for out-of-reach or abandoned. No repo tests altered.

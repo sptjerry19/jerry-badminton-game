@@ -1,0 +1,1 @@
+Original clone kept neutral stance/yaw through active sweep, live resumed ordinary locomotion after release. Ten exact release traces diverged >10cm face at expected contact; corrected heldout 14/14 show zero face, root, cork deviation. Run Node stdin replays from repo root. Fixed 10 qualifying in 180s, below 15. No source changes.

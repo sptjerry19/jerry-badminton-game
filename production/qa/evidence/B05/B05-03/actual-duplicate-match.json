@@ -1,0 +1,625 @@
+{
+  "browser": "158.0.8127.108",
+  "errors": [],
+  "portraits": [
+    [
+      "Bona",
+      "/models/roster/bona.webp"
+    ],
+    [
+      "Bona",
+      "/models/roster/bona.webp"
+    ]
+  ],
+  "result": {
+    "first": {
+      "label": "start",
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": true,
+        "shuttle": {
+          "pos": [
+            1.295,
+            0.85,
+            4.34
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": true,
+          "lastHitter": null
+        },
+        "kai": {
+          "pos": [
+            1.295,
+            0,
+            4.34
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            -1.295,
+            0,
+            -4.34
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.08,
+          "pos": [
+            0,
+            0,
+            0
+          ]
+        },
+        "aim": {
+          "point": [
+            0,
+            0,
+            -3
+          ],
+          "valid": false
+        }
+      },
+      "control": "near",
+      "view": "near",
+      "loaded": [
+        "bona",
+        "bona"
+      ]
+    },
+    "one": {
+      "label": "first natural point",
+      "state": {
+        "flow": "pointEnd",
+        "score": {
+          "near": 0,
+          "far": 1
+        },
+        "server": "far",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              -0.035588496675242,
+              2.1988809782016694,
+              3.1754725858420794
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              -0.480408844590845,
+              1.2228967889557096,
+              -2.483760118867977
+            ]
+          }
+        },
+        "forceRun": true,
+        "shuttle": {
+          "pos": [
+            -1.9569781642053508,
+            0.0125,
+            0.11428557479348085
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            -0.5326256720317226,
+            0.7928330230901539,
+            3.4797080724121914
+          ],
+          "vel": [
+            0.41166417368597735,
+            -3.676322480962898,
+            -0.44282161369681233
+          ],
+          "yaw": -0.2876990916904134,
+          "grounded": false,
+          "stamina": 75,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            -0.006162939692813969,
+            0,
+            -2.996469705172985
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.129356680694608,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.08,
+          "pos": [
+            0,
+            0,
+            0
+          ]
+        },
+        "aim": {
+          "point": [
+            2.2399999999999998,
+            0,
+            -5.898063786704223
+          ],
+          "valid": true
+        }
+      },
+      "control": "near",
+      "view": "near",
+      "loaded": [
+        "bona",
+        "bona"
+      ]
+    },
+    "beforeSetup": {
+      "label": "second real far serve",
+      "state": {
+        "flow": "rally",
+        "score": {
+          "near": 0,
+          "far": 1
+        },
+        "server": "far",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0.1259289048521417,
+              1.2247172610818942,
+              2.3054320236601917
+            ]
+          },
+          "far": {
+            "state": "swinging",
+            "shot": "serveLong",
+            "face": [
+              1.363143271233337,
+              0.8747173729876833,
+              -4.059105449618245
+            ]
+          }
+        },
+        "forceRun": true,
+        "shuttle": {
+          "pos": [
+            1.3882375528503366,
+            1.228017496594669,
+            -3.7486404623863705
+          ],
+          "vel": [
+            -7.717341332192362,
+            27.458085685677098,
+            29.05566574750986
+          ],
+          "inPlay": true,
+          "held": false,
+          "lastHitter": "far"
+        },
+        "kai": {
+          "pos": [
+            0,
+            0,
+            2.9923979683214577
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0.5529109922564972,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            1.295,
+            0,
+            -4.34
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": -3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.08,
+          "pos": [
+            0,
+            0,
+            0
+          ]
+        },
+        "aim": {
+          "point": [
+            -2.2399999999999998,
+            0,
+            -0.6373801300347255
+          ],
+          "valid": true
+        }
+      },
+      "control": "near",
+      "view": "near",
+      "loaded": [
+        "bona",
+        "bona"
+      ]
+    },
+    "end": {
+      "label": "physical reply and genuine point",
+      "state": {
+        "flow": "pointEnd",
+        "score": {
+          "near": 1,
+          "far": 1
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0.4658941608029454,
+              1.3211494838039366,
+              3.5906369418721265
+            ]
+          },
+          "far": {
+            "state": "swinging",
+            "shot": "lift",
+            "face": [
+              0.0058425580933398336,
+              0.9954445996537735,
+              -1.3897719056824644
+            ]
+          }
+        },
+        "forceRun": true,
+        "shuttle": {
+          "pos": [
+            -0.1734526204202255,
+            0.0125,
+            -1.3869963922633606
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            0,
+            0,
+            4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0.3902628995623485,
+            0,
+            -1.5636016780092608
+          ],
+          "vel": [
+            -0.008453275169348498,
+            0,
+            -0.307808531629732
+          ],
+          "yaw": 3.0629668234034924,
+          "grounded": true,
+          "stamina": 86.9499999999995,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.08,
+          "pos": [
+            0.012113655461496222,
+            1.3551959796864606,
+            7.310521143542973
+          ]
+        },
+        "aim": {
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "valid": true
+        }
+      },
+      "control": "near",
+      "view": "near",
+      "loaded": [
+        "bona",
+        "bona"
+      ]
+    },
+    "returns": 5,
+    "jackets": {
+      "near": [
+        2003967,
+        2003967,
+        2003967
+      ],
+      "far": [
+        16745264,
+        16745264,
+        16745264
+      ]
+    },
+    "distinctRoots": true,
+    "distinctPositions": true,
+    "cameraFollowsNear": true,
+    "journal": [
+      {
+        "tick": 305,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 1.135,
+            "y": 0.9185918888253747,
+            "z": 4
+          },
+          "speed": 19.11361853972138,
+          "shot": "serveShort",
+          "grade": "perfect",
+          "errorMs": -19.2705339438224
+        }
+      },
+      {
+        "tick": 385,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "far",
+          "pos": {
+            "x": -1.1085668542085496,
+            "y": 1.3701658487998352,
+            "z": -1.4604551242375305
+          },
+          "speed": 19.38625939046996,
+          "shot": "clear",
+          "grade": "good",
+          "errorMs": 38.727125079668134
+        }
+      },
+      {
+        "tick": 620,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": -0.27930816040509543,
+            "y": 1.1349390324759265,
+            "z": 3.0294738817662665
+          },
+          "speed": 21.871358361250007,
+          "shot": "drop",
+          "grade": "good",
+          "errorMs": 40.565398695609936
+        }
+      },
+      {
+        "tick": 713,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "far",
+          "pos": {
+            "x": 1.4290660114204852,
+            "y": 0.8534518859249066,
+            "z": -3.781885014603823
+          },
+          "speed": 25.948083731844864,
+          "shot": "lift",
+          "grade": "poor",
+          "errorMs": -82.606915228466
+        }
+      },
+      {
+        "tick": 911,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": -0.4537400794574797,
+            "y": 2.4914080295063257,
+            "z": 2.9442874471919005
+          },
+          "speed": 42.425620981459964,
+          "shot": "jumpSmash",
+          "grade": "good",
+          "errorMs": 42.53112029785272
+        }
+      },
+      {
+        "tick": 928,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": -1.9569781642053508,
+            "y": 0.0125,
+            "z": 0.11428557479348085
+          },
+          "lastHitter": "near"
+        }
+      },
+      {
+        "tick": 929,
+        "type": "rallyEnded",
+        "data": {
+          "result": {
+            "winner": "far",
+            "call": "out",
+            "pos": {
+              "x": -1.9569781642053508,
+              "y": 0.0125,
+              "z": 0.11428557479348085
+            }
+          }
+        }
+      },
+      {
+        "tick": 1441,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "far",
+          "pos": {
+            "x": 1.455,
+            "y": 0.99012801354035,
+            "z": -4
+          },
+          "speed": 43.95681646449588,
+          "shot": "serveLong",
+          "grade": "perfect",
+          "errorMs": -19.460609445236795
+        }
+      },
+      {
+        "tick": 1471,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.97,
+            "y": 1.6117449661478784,
+            "z": 3.55
+          },
+          "speed": 10.078018716982829,
+          "shot": "drop",
+          "grade": "perfect",
+          "errorMs": -0.2923060253164078
+        }
+      },
+      {
+        "tick": 1592,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": -0.1734526204202255,
+            "y": 0.0125,
+            "z": -1.3869963922633606
+          },
+          "lastHitter": "near"
+        }
+      },
+      {
+        "tick": 1593,
+        "type": "rallyEnded",
+        "data": {
+          "result": {
+            "winner": "near",
+            "call": "in",
+            "pos": {
+              "x": -0.1734526204202255,
+              "y": 0.0125,
+              "z": -1.3869963922633606
+            }
+          }
+        }
+      }
+    ],
+    "hud": "Bona 1 ● : 1 Bona  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+  }
+}

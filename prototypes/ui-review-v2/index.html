@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jerry Badminton · HUD V2</title>
+<link rel="stylesheet" href="hud.css">
+<script type="module" src="hud.js"></script>
+</head>
+<body>
+<main>
+ <div id="court">
+  <img id="backdrop" src="court.png" alt="">
+  <div id="player"><img src="kai.png" alt="Kai" draggable="false"></div>
+  <svg id="flight" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
+   <defs><linearGradient id="tail" x1="0%" x2="100%"><stop stop-color="#ffdb4f" stop-opacity="0"/><stop offset="1" stop-color="#fff6b3"/></linearGradient></defs>
+   <path id="trail" d="M516 180Q576 178 600 279Q566 183 516 180" fill="url(#tail)"/>
+   <path id="arc" fill="none" stroke-linecap="round" stroke="white" stroke-width="2.4" stroke-dasharray="4 7"/>
+  </svg>
+  <div id="target"><b></b></div>
+  <div id="label" role="status"></div>
+  <svg id="shuttle"><use href="../touch-controls/icons.svg#bird"/></svg>
+ </div>
+ <div class="score">
+  <span>Kai</span><strong>8</strong><i></i><strong>6</strong><span>Mai</span>
+  <small>11 điểm</small>
+ </div>
+ <button id="pause" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></svg></button>
+ <div id="energy">
+   <svg><use href="../touch-controls/icons.svg#bolt"/></svg>
+   <div><div class="stat"><span>Thể lực</span><b>78 <em>/ 100</em></b></div>
+   <div id="bar" role="meter" aria-label="Thể lực" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78"><div></div></div></div>
+ </div>
+ <div id="stick" role="group" aria-label="Cần di chuyển"><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><i></i></div>
+ <aside>
+ <div id="move"><kbd>A</kbd><kbd>D</kbd> Di chuyển</div>
+ <button id="saveBtn"><kbd>Q</kbd><svg><use href="../touch-controls/icons.svg#save"/></svg>Cứu cầu</button>
+ <button id="jumpBtn"><kbd>Space</kbd><svg><use href="../touch-controls/icons.svg#jump"/></svg>Nhảy</button>
+ <button id="smashBtn"><kbd>E</kbd><svg><use href="../touch-controls/icons.svg#smash"/></svg>Đập</button>
+ <button id="hit" title="Giữ, kéo để ngắm rồi thả để đánh"><svg class="pc"><use href="../touch-controls/icons.svg#mouse"/></svg><svg class="mobile"><use href="../touch-controls/icons.svg#racket"/></svg><span>Đánh</span></button>
+ </aside>
+ <div id="knob"></div>
+ <div id="feedback" aria-live="polite"></div>
+ <dialog>
+  <h2>Jerry Badminton <small>V2</small></h2>
+  <p>Giữ <b>Đánh</b>, kéo để đặt vòng tròn rồi thả. Kéo lên để đánh sâu, kéo xuống để bỏ nhỏ trong phạm vi 2,5 m từ lưới.</p>
+  <p>Dùng <b>A / D</b> hoặc cần trái để đưa Kai sang phía bên kia của cầu và thử đổi tay.</p>
+  <button id="resume">Tiếp tục</button>
+  <div><a href="#pc">HUD PC</a><a href="#mobile">Mobile</a><a href="../ui-review/#05-mobile">So với V1</a></div>
+  <div><a href="./lobby.html">Sảnh V2</a><a href="../touch-controls/?play=1">Thử cảm ứng 3D</a></div>
+ </dialog>
+</main>
+<div class="rotate">Xoay ngang điện thoại để thử HUD</div>
+</body>
+</html>

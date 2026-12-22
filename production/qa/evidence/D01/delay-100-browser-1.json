@@ -1,0 +1,72 @@
+{
+  "clients": [
+    {
+      "tick": 30,
+      "seq": 0,
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "server": "near",
+      "phase": "serving",
+      "near": [
+        1.295,
+        0,
+        4.34
+      ],
+      "far": [
+        -1.295,
+        0,
+        -4.34
+      ],
+      "cork": [
+        1.135,
+        0.85,
+        4
+      ],
+      "live": false,
+      "calls": [],
+      "hits": []
+    },
+    {
+      "tick": 30,
+      "seq": 0,
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "server": "near",
+      "phase": "serving",
+      "near": [
+        1.295,
+        0,
+        4.34
+      ],
+      "far": [
+        -1.295,
+        0,
+        -4.34
+      ],
+      "cork": [
+        1.135,
+        0.85,
+        4
+      ],
+      "live": false,
+      "calls": [],
+      "hits": []
+    }
+  ],
+  "appDelay": [
+    {
+      "delay": 100,
+      "samples": 120,
+      "p95Ms": 146.39999961853027
+    },
+    {
+      "delay": 100,
+      "samples": 121,
+      "p95Ms": 128.20000076293945
+    }
+  ]
+}

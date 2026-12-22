@@ -1,0 +1,127 @@
+{
+  "browser": "159.0.4402.55",
+  "method": "Exact signed contact event fixtures -> actual GameEvents -> actual HUD on real Edge DOM. Missing event distinct from contact.",
+  "timing": [
+    {
+      "ms": 0,
+      "visible": true,
+      "live": "polite",
+      "actual": "HOÀN HẢO · 72 km/h",
+      "mutations": [
+        "HOÀN HẢO · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": -24,
+      "visible": true,
+      "live": "polite",
+      "actual": "HOÀN HẢO · 72 km/h",
+      "mutations": [
+        "HOÀN HẢO · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": 24,
+      "visible": true,
+      "live": "polite",
+      "actual": "HOÀN HẢO · 72 km/h",
+      "mutations": [
+        "HOÀN HẢO · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": -26,
+      "visible": true,
+      "live": "polite",
+      "actual": "TỐT · 72 km/h",
+      "mutations": [
+        "TỐT · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": 26,
+      "visible": true,
+      "live": "polite",
+      "actual": "TỐT · 72 km/h",
+      "mutations": [
+        "TỐT · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": -54,
+      "visible": true,
+      "live": "polite",
+      "actual": "TỐT · 72 km/h",
+      "mutations": [
+        "TỐT · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": 54,
+      "visible": true,
+      "live": "polite",
+      "actual": "TỐT · 72 km/h",
+      "mutations": [
+        "TỐT · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": -56,
+      "visible": true,
+      "live": "polite",
+      "actual": "SỚM 56ms · 72 km/h",
+      "mutations": [
+        "SỚM 56ms · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": 56,
+      "visible": true,
+      "live": "polite",
+      "actual": "MUỘN 56ms · 72 km/h",
+      "mutations": [
+        "MUỘN 56ms · 72 km/h"
+      ],
+      "types": [
+        "shuttleHit"
+      ]
+    },
+    {
+      "ms": null,
+      "visible": true,
+      "live": "polite",
+      "actual": "TRƯỢT",
+      "mutations": [
+        "TRƯỢT"
+      ],
+      "types": [
+        "swingMissed"
+      ]
+    }
+  ],
+  "errors": []
+}

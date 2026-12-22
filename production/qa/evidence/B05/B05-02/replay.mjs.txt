@@ -1,0 +1,37 @@
+import {createServer} from 'vite';import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';import {Vector3} from 'three';import {tmpdir} from 'node:os';import {join} from 'node:path';
+const cacheDir=join(tmpdir(),'jerry-b05-physical-vite'),s=await createServer({configFile:false,cacheDir,server:{middlewareMode:true,watch:null,ws:false},appType:'custom'});
+try{
+const [{createSimulationFigure,parseSimulationTemplate},{advanceSimulationFigure},{PlayerController},{GameEvents},{config},{emptyIntent},{ShuttleController},{RallyReferee},{mulberry32}]=await Promise.all(['/src/simulation/SimulationFigure.ts','/src/simulation/AdvanceFigure.ts','/src/player/PlayerController.ts','/src/game/GameEvents.ts','/src/game/GameConfig.ts','/src/game/types.ts','/src/shuttle/ShuttleController.ts','/src/match/RallyReferee.ts','/src/core/rng.ts'].map(n=>s.ssrLoadModule(n)));
+const V=(...x)=>new Vector3(...x);
+const ids=['kai','mai','jerry','bona'], templates={};for(const id of ids){const f=readFileSync(id==='kai'?'public/models/athlete.glb':'public/models/roster/'+id+'.glb');templates[id]=await parseSimulationTemplate(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));}
+async function play(id,x){
+ const events=new GameEvents(),shuttle=new ShuttleController(events),pl=new PlayerController('kai','near'),ref=new RallyReferee();
+ pl.pos.set(0,0,4); const fig=await createSimulationFigure(templates[id],pl,shuttle,events,mulberry32(314159));
+ const body=[],hits=[],misses=[],sweeps=[],terminal=[];let tick=0;
+ const orig=fig.swing.hitbox.sweep;fig.swing.hitbox.sweep=function(...a){const hit=orig.apply(this,a);if(hit)sweeps.push({tick,scale:a[4]??1,point:hit.point.toArray(),substep:hit.t});return hit;};
+ events.on('shuttleHit',e=>{ref.onHit(e.owner);hits.push({...e,tick,pos:e.pos.toArray()});});
+ events.on('swingMissed',e=>misses.push({tick,owner:e.owner}));
+ events.on('shuttleNet',()=>ref.onNet());
+ events.on('shuttleBody',e=>terminal.push({tick,...ref.judgeBody(e.owner)}));
+ events.on('shuttleLanded',e=>{if(e.lastHitter){const r=ref.judgeLanded(e.pos,e.lastHitter);terminal.push({tick,winner:r.winner,call:r.call,landing:r.pos.toArray()});}});
+ const x0=typeof x==='number'?x:x.x;
+ shuttle.launch(V(x0,1.9,3.55),V(), 'far');
+ for(tick=0;tick<600&&!terminal.length;tick++){
+  const i=emptyIntent();i.aim.set(0,0,-1.5);i.powerPressed=tick===0;i.powerHeld=tick<8;i.powerReleased=tick===8;
+  body.length=0;
+  advanceSimulationFigure(pl,fig,i,{dt:config.physics.fixedDt,time:tick*config.physics.fixedDt,reactionTime:0,rallyWinner:null,server:null,waiting:false,bot:false,assist:false,shuttle,bodies:body});
+  fig.swing.resolveContact(shuttle);shuttle.step(config.physics.fixedDt,body);events.flush();
+ }
+ return {x:x0,hits,misses,sweeps,terminal};
+}
+const cases={};
+for(const id of ids)cases[id]={edge:await play(id,.97),miss:await play(id,.98)};
+const base=cases.kai;
+if(base.edge.hits.length!==1||base.edge.sweeps[0]?.scale!==1||base.edge.terminal[0]?.winner!=='near'||base.miss.hits.length!==0||base.miss.terminal[0]?.winner!=='far')throw Error('invalid Kai baseline');
+const exact=Object.fromEntries(ids.map(id=>[id,JSON.stringify(cases[id])===JSON.stringify(base)]));
+if(Object.values(exact).includes(false))throw Error('appearance changed physics');
+const out='production/qa/evidence/B05/B05-02';mkdirSync(out,{recursive:true});
+const result={seed:314159,fixedHz:120,authority:'shared actual swept racket + RallyReferee',exact,cases};
+writeFileSync(join(out,'actual-edge-hit-and-miss.json'),JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({exact,kai:base}));
+}finally{await s.close();}

@@ -1,0 +1,38 @@
+{
+  "seed": 314159,
+  "seconds": 180,
+  "ticks": 21600,
+  "recordCount": 150,
+  "restarts": 0,
+  "qualifying": 14,
+  "completed": 15,
+  "scoredPoints": 15,
+  "unfinishedHits": 3,
+  "sequenceGap": false,
+  "pass": false,
+  "histogram": {
+    "2": 1,
+    "4": 2,
+    "5": 2,
+    "6": 6,
+    "7": 3,
+    "10": 1
+  },
+  "calls": {
+    "in": 15
+  },
+  "preview": {
+    "attempts": 88,
+    "unmodifiedPhysicsForecasts": 64,
+    "selectedAlternatives": 6,
+    "ticks": 2751
+  },
+  "metrics": {
+    "simWallMs": 654.0999994277954,
+    "chromiumTaskMs": 674.8629999999999,
+    "chromiumScriptMs": 0.804
+  },
+  "hitRadius": 0.2,
+  "reachX": 0.35,
+  "reachY": 0.3
+}

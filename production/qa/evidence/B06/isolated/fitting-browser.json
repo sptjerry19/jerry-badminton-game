@@ -1,0 +1,63 @@
+{
+  "fixture": "Actual browser GLB fitting preview using isolated in-memory HTML route and real files; no Game.ts or named user data",
+  "browser": "153.0.8010.12",
+  "states": [
+    {
+      "slot": "racket",
+      "changedVisualMeshes": [
+        "racket"
+      ],
+      "equipped": {
+        "racket": "racket-b",
+        "shoes": "shoes-a",
+        "pants": "pants-a",
+        "shirt": "shirt-a"
+      }
+    },
+    {
+      "slot": "shoes",
+      "changedVisualMeshes": [
+        "shoes"
+      ],
+      "equipped": {
+        "racket": "racket-b",
+        "shoes": "shoes-b",
+        "pants": "pants-a",
+        "shirt": "shirt-a"
+      }
+    },
+    {
+      "slot": "pants",
+      "changedVisualMeshes": [
+        "pants"
+      ],
+      "equipped": {
+        "racket": "racket-b",
+        "shoes": "shoes-b",
+        "pants": "pants-b",
+        "shirt": "shirt-a"
+      }
+    },
+    {
+      "slot": "shirt",
+      "changedVisualMeshes": [
+        "shirt"
+      ],
+      "equipped": {
+        "racket": "racket-b",
+        "shoes": "shoes-b",
+        "pants": "pants-b",
+        "shirt": "shirt-b"
+      }
+    }
+  ],
+  "retainedAllB": true,
+  "restoreAandB": true,
+  "unownedPreviewVisible": true,
+  "unownedApplyAndSaveBlocked": true,
+  "cancelKeptA": true,
+  "removedShoeRepairedAlone": true,
+  "newShoesPersisted": true,
+  "pageErrors": [],
+  "remaining": "Product lobby entry and equipped match/run verification require shared Game integration."
+}

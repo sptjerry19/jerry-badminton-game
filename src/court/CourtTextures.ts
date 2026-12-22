@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { COURT, shortServiceLineSpan } from './CourtGeometry';
+import { mulberry32 } from '../core/rng';
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture {
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d')!);
   const t = new THREE.CanvasTexture(c);
@@ -10,36 +11,80 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   return t;
 }
 
-/** Parquet planks, tiled by the caller via `repeat`. */
-export function woodTexture(): THREE.CanvasTexture {
-  const t = canvasTex(1024, 1024, (g) => {
-    const planks = 16, pw = 1024 / planks;
-    for (let i = 0; i < planks; i++) {
-      const s = 150 + ((i * 37) % 40);
-      g.fillStyle = `rgb(${s + 55},${s + 5},${s - 55})`;
-      g.fillRect(i * pw, 0, pw, 1024);
-      for (let k = 0; k < 30; k++) {
-        g.strokeStyle = `rgba(110,60,20,${0.04 + ((k * 7 + i) % 5) * 0.015})`;
-        const x = i * pw + ((k * 53 + i * 11) % pw);
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + ((k % 3) - 1) * 4, 1024); g.stroke();
+/** Speckled acrylic finish. The mark size is in pixels, independent of court dimensions. */
+function grain(g: CanvasRenderingContext2D, seed: number): void {
+  const rand = mulberry32(seed);
+  const { width, height } = g.canvas;
+  for (let i=0; i<14000; i++) {
+    g.fillStyle = i%2 ? 'rgba(255,255,215,.035)' : 'rgba(0,45,76,.036)';
+    const r = 1 + rand() ** 4 * 16;
+    g.beginPath();
+    g.ellipse(width*rand(), height*rand(), r, r*.68, rand()*Math.PI, 0, Math.PI*2);
+    g.fill();
+  }
+}
+
+/** Bake distant canopy shadows in world coordinates. Both floor textures meet at the same edges. */
+function shade(g: CanvasRenderingContext2D, ppm: number): void {
+  const rand = mulberry32(49);
+  const mask = document.createElement('canvas');
+  mask.width = g.canvas.width;
+  mask.height = g.canvas.height;
+  const m = mask.getContext('2d')!;
+  m.translate(mask.width/2, mask.height/2);
+  m.scale(ppm, ppm);
+  m.fillStyle = '#09295f';
+  for (const [x,z,r] of [[4,2,1.45], [4,-3.8,1.2], [4.8,6,1.4], [-4.9,-.1,1.3], [-4.5,5.9,1.6], [-5,-6,1.35]]) {
+    for (let i=0; i<75; i++) {
+      const a = rand()*Math.PI*2;
+      const d = r*1.45*Math.sqrt(rand());
+      const cx = x+Math.cos(a)*d, cz = z+Math.sin(a)*d;
+      for (let j=0; j<24; j++) {
+        const radius = .03+rand()*.12;
+        m.beginPath();
+        m.ellipse(cx+(rand()-.5)*.63, cz+(rand()-.5)*.72, radius, radius*.5, rand()*Math.PI, 0, Math.PI*2);
+        m.fill();
       }
-      g.fillStyle = 'rgba(90,50,20,0.5)'; g.fillRect(i * pw, 0, 1.5, 1024);
-      g.fillRect(i * pw, ((i * 211) % 700) + 100, pw, 1.5);
+    }
+  }
+  g.save();
+  g.globalAlpha = .33;
+  g.filter = 'blur(1.7px)';
+  g.drawImage(mask,0,0);
+  g.restore();
+}
+
+export function clayTexture(): THREE.CanvasTexture {
+  const ppm = 64;
+  return canvasTex(20*ppm, Math.round(27.2*ppm), g => {
+    const rand = mulberry32(460);
+    g.fillStyle = '#ef8e76';
+    g.fillRect(0,0,g.canvas.width,g.canvas.height);
+    grain(g, 773);
+    shade(g, ppm);
+    g.translate(g.canvas.width/2, g.canvas.height/2);
+    g.scale(ppm, ppm);
+    for (let i=0; i<220; i++) {
+      const x=(rand()>.5?1:-1)*(3.65+rand()*1.7), z=rand()*18-9;
+      const a=rand()*Math.PI;
+      const r=.034+rand()*.05;
+      for (const dy of [.019,0]) {
+        g.fillStyle = dy ? '#79394566' : ['#ffcf25','#e6e43d','#df6023','#ffe57b'][i%4];
+        g.beginPath(); g.ellipse(x-dy,z+dy,r,r*.42,a,0,Math.PI*2); g.fill();
+      }
     }
   });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
 }
 
 /** Green mat with BWF markings; spans [-w/2,w/2] × [-l/2,l/2] metres at `ppm` pixels per metre. */
-export function courtMatTexture(w: number, l: number, ppm = 100): THREE.CanvasTexture {
+export function courtMatTexture(w: number, l: number, ppm = 125): THREE.CanvasTexture {
   return canvasTex(Math.round(w * ppm), Math.round(l * ppm), (g) => {
-    g.fillStyle = '#2f7d4f'; g.fillRect(0, 0, w * ppm, l * ppm);
-    // subtle mat grain
-    for (let i = 0; i < 1800; i++) {
-      g.fillStyle = `rgba(0,0,0,${0.015 + (i % 4) * 0.008})`;
-      g.fillRect((i * 97) % (w * ppm), (i * 211) % (l * ppm), 2 + (i % 5), 2);
-    }
+    const paint = g.createLinearGradient(0,0,w*ppm,0);
+    paint.addColorStop(0,'#149c78');
+    paint.addColorStop(.5,'#34c595');
+    paint.addColorStop(1,'#18a882');
+    g.fillStyle = paint; g.fillRect(0,0,w*ppm,l*ppm);
+    grain(g, 530);
     g.fillStyle = '#ffffff';
     // rect in court metres; x/z measured from centre, z grows downwards in the canvas
     const R = (x0: number, x1: number, z0: number, z1: number): void =>
@@ -56,6 +101,7 @@ export function courtMatTexture(w: number, l: number, ppm = 100): THREE.CanvasTe
       R(-D, D, s > 0 ? zl - lw : zl, s > 0 ? zl : zl + lw);      // doubles long service lines
       R(-lw / 2, lw / 2, s > 0 ? COURT.shortService : -L, s > 0 ? L : -COURT.shortService); // centre line
     }
+    shade(g, ppm);
   });
 }
 
@@ -63,7 +109,7 @@ export function courtMatTexture(w: number, l: number, ppm = 100): THREE.CanvasTe
 export function netTexture(): THREE.CanvasTexture {
   const t = canvasTex(256, 64, (g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 64);
-    g.strokeStyle = '#fff'; g.lineWidth = 3;
+    g.strokeStyle = '#fff'; g.lineWidth = 1.4;
     for (let x = 0; x <= 256; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); }
     for (let y = 0; y <= 64; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
   }, false);

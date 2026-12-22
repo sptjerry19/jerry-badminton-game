@@ -1,0 +1,7 @@
+import fs from 'node:fs';
+let s=fs.readFileSync('production/qa/evidence/A02/A02-02/experimental-neutral-14-of-15/headless-reference.mjs.txt','utf8');
+s=s.replace("[['baseline',314159],['pressure',314159],['window',314159],['window',271828],['window',314159]]","[['baseline',271828],['safe',271828],['baseline',8675309],['safe',8675309],['baseline',314159],['safe',314159]]");
+s=s.replace('const server=await createServer','globalThis.safeCount={};const server=await createServer').replace('h,calls,stats,events:','h,calls,stats,safety:globalThis.safeCount,events:');
+s=s.replace("if(mode==='baseline')return;","if(mode==='safe'&&id.endsWith('/src/shots/ShotOutcome.ts'))return code.replace(\"  return {vel,target,grade,q,errorMs,speed:vel.length()};\\n}\", \"  if(i.side==='near'&&i.upstroke===undefined&&grade!=='poor'&&(i.shot==='drop'||i.shot==='block')&&inSingles(target.x,target.z,'far',-.15))clearTape(i.from,target,net,vel);\\n  return {vel,target,grade,q,errorMs,speed:vel.length()};\\n}\");return;");
+s=s.replace("from 'vite'",'from '+JSON.stringify(import.meta.resolve('vite')));
+await import('data:text/javascript,'+encodeURIComponent(s));

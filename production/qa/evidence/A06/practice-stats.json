@@ -1,0 +1,34 @@
+{
+  "initial": {
+    "hits": 1,
+    "misses": 1,
+    "fastestSmashKmh": 144,
+    "avgTimingMs": 20,
+    "targetHits": 1
+  },
+  "display": "TRÚNG 1 · TRƯỢT 1 · ĐÍCH 1 · 144 km/h · 20ms  ·  QUỸ ĐẠO: TỰ ĐỘNG",
+  "inactive": {
+    "hits": 1,
+    "misses": 1,
+    "fastestSmashKmh": 144,
+    "avgTimingMs": 20,
+    "targetHits": 1
+  },
+  "final": {
+    "snapshot": {
+      "hits": 0,
+      "misses": 0,
+      "fastestSmashKmh": 0,
+      "avgTimingMs": 0,
+      "targetHits": 0
+    },
+    "retained": {
+      "hits": 1,
+      "misses": 1,
+      "fastestSmashKmh": 144,
+      "avgTimingMs": 20,
+      "targetHits": 1
+    }
+  },
+  "resetHud": "TRÚNG 0 · TRƯỢT 0 · ĐÍCH 0 · 0 km/h · 0ms  ·  QUỸ ĐẠO: TỰ ĐỘNG"
+}

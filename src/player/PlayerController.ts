@@ -61,9 +61,8 @@ export class PlayerController {
     return out.set(right, this.vel.y, -fwd);
   }
 
-  step(dt: number, intent: PlayerIntent): void {
+  step(dt: number, intent: PlayerIntent, diveTarget: { pos: THREE.Vector3; t: number } | null = null, isBot = false): void {
     const m = config.movement;
-    this.facingYaw = stepFacing(this.facingYaw, intent.facingYaw, dt, m.turnSpeedDeg);
     this.stamina.update(dt);
 
     let dash = this.lungeDive.update(dt);
@@ -72,14 +71,25 @@ export class PlayerController {
 
     // Lunge / dive start (grounded and free only); the dash begins on this very step.
     if (intent.lungePressed && this.grounded && !dash.locked) {
-      if (moving) _dir.copy(_wish); else _dir.set(-Math.sin(intent.facingYaw), 0, -Math.cos(intent.facingYaw));
-      const fast = intent.sprint && moving;
-      // Sprinting Q tries only the dive; not enough stamina → nothing happens (the bar flashes).
-      const started = this.stamina.spend(fast ? config.stamina.dive : config.stamina.lunge);
-      if (started) this.lungeDive.start(fast ? 'dive' : 'lunge', _dir);
-      if (started) dash = this.lungeDive.update(dt);
+      const kind = isBot && !(intent.sprint && moving) ? 'lunge' : 'dive';
+      if (this.stamina.spend(config.stamina[kind])) {
+        if (diveTarget) _dir.subVectors(diveTarget.pos, this.pos);
+        else if (moving) _dir.copy(_wish);
+        else _dir.set(-Math.sin(intent.facingYaw), 0, -Math.cos(intent.facingYaw));
+        this.lungeDive.start(kind, _dir, diveTarget?.t);
+        if (kind === 'dive') {
+          // Initial vertical speed for a flight ending exactly at the down pose.
+          this.vel.y = 0.5 * config.jump.gravity * this.lungeDive.duration;
+          this.grounded = false;
+          this.sprinting = false;
+        }
+        dash = this.lungeDive.update(dt);
+      }
     }
     const locked = dash.locked;
+    const diving = this.lungeDive.state === 'dive' || this.lungeDive.state === 'down';
+    this.facingYaw = stepFacing(this.facingYaw, diving ? this.lungeDive.facingYaw : intent.facingYaw,
+      dt, diving ? Math.max(m.turnSpeedDeg, 180 / this.lungeDive.duration) : m.turnSpeedDeg);
 
     // Jump
     const jo = this.jump.update(dt, { jumpPressed: intent.jumpPressed, grounded: this.grounded, canJump: !locked, vy: this.vel.y, y: this.pos.y });
@@ -107,13 +117,14 @@ export class PlayerController {
 
     this.pos.x += this.vel.x * dt;
     this.pos.z += this.vel.z * dt;
+    if (this.lungeDive.state === 'down') this.vel.x = this.vel.z = 0;
 
     // Vertical: exact constant-gravity step.
     if (!this.grounded) {
       const g = config.jump.gravity;
       this.pos.y += this.vel.y * dt - 0.5 * g * dt * dt;
       this.vel.y -= g * dt;
-      if (this.pos.y <= 0) { this.landingImpact = Math.abs(this.vel.y); this.pos.y = 0; this.vel.y = 0; this.grounded = true; this.landedThisStep = true; this.timeSinceLanding = 0; this.sprinting = false; }
+      if (this.pos.y <= 1e-9) { this.landingImpact = Math.abs(this.vel.y); this.pos.y = 0; this.vel.y = 0; this.grounded = true; this.landedThisStep = true; this.timeSinceLanding = 0; this.sprinting = false; }
     }
 
     if (!this.landedThisStep) this.timeSinceLanding += dt;

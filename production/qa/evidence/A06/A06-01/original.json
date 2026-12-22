@@ -1,0 +1,102 @@
+{
+  "baselineGitHead": "e62413f2eb1b14ae0ab105b6143404642b3dede6",
+  "screenshotsCaptured": false,
+  "rows": [
+    {
+      "difficulty": "hard",
+      "points": 11,
+      "view": "result",
+      "score": {
+        "near": 3,
+        "far": 11
+      },
+      "gameOverSeq": 108,
+      "winner": "far",
+      "longestRally": 7,
+      "rematch": {
+        "near": 0,
+        "far": 0
+      }
+    },
+    {
+      "difficulty": "easy",
+      "points": 21,
+      "view": "result",
+      "score": {
+        "near": 4,
+        "far": 21
+      },
+      "gameOverSeq": 196,
+      "winner": "far",
+      "longestRally": 7,
+      "rematch": {
+        "near": 0,
+        "far": 0
+      }
+    },
+    {
+      "difficulty": "normal",
+      "points": 21,
+      "view": "result",
+      "score": {
+        "near": 2,
+        "far": 21
+      },
+      "gameOverSeq": 138,
+      "winner": "far",
+      "longestRally": 5,
+      "rematch": {
+        "near": 0,
+        "far": 0
+      }
+    },
+    {
+      "difficulty": "hard",
+      "points": 21,
+      "view": "result",
+      "score": {
+        "near": 10,
+        "far": 21
+      },
+      "gameOverSeq": 223,
+      "winner": "far",
+      "longestRally": 7,
+      "rematch": {
+        "near": 0,
+        "far": 0
+      }
+    },
+    {
+      "difficulty": "easy",
+      "points": 11,
+      "view": "result",
+      "score": {
+        "near": 2,
+        "far": 11
+      },
+      "gameOverSeq": 107,
+      "winner": "far",
+      "longestRally": 7,
+      "rematch": {
+        "near": 0,
+        "far": 0
+      }
+    },
+    {
+      "difficulty": "normal",
+      "points": 11,
+      "view": "result",
+      "score": {
+        "near": 0,
+        "far": 11
+      },
+      "gameOverSeq": 65,
+      "winner": "far",
+      "longestRally": 5,
+      "rematch": {
+        "near": 0,
+        "far": 0
+      }
+    }
+  ]
+}

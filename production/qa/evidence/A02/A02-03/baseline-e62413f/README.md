@@ -1,0 +1,2 @@
+# A02-03 reducer evidence
+PASS for transient Node assertions against src/game/RallyEventReducer.ts. The splitter recorded completed hit counts [3,4,0], qualified one, retained the four-hit unfinished round without counting it, handled replayed records without incrementing, and marked a sequence gap incomplete. No persistent test file added and no existing test case changed.

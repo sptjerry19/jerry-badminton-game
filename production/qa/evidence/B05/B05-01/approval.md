@@ -1,0 +1,12 @@
+# B05-01: roster portrait approval
+
+Jerry approved all three rendered portraits (Mai, Jerry, Bona) on 2026-12-21 at 20:11 ICT, reply Sentinel_4a2f8d99d0888191a4d9a0b17aa25e1e to picker Sentinel_65a2f6debefc819195d9e8a8033b8f62. The exact labeled review image is portrait-review.png (Library libfile_1a76c8dfa1bc8191bd9eb56a7f2917d6). Kai already has separate B04 approval. This record applies only to these pictured versions, not to any future visual replacements.
+
+SHA-256 of the approved portraits, roster outputs and contact sheet:
+B3F52102C517EB8C11D2B558CFC2940BDB8C77DFFD00D4C8E1A88C3912193118  mai.webp
+A0D20705FDCCDCFF103E5AA3B2F8A8512DE938F6091DBC917B65CF39E444CF01  jerry.webp
+5D195FB787DC8A79C122D5285B794EFC6166CC6DC31C37DECF003EE9F93A5F4A  bona.webp
+88534BBF3E61F64B05BC91C048D65DA6EB24F785F687775C4ECBC09CEF726D66  mai.glb
+BD14FD10C3BD2F6944E678B1129B147EFDD9A585A287992E33B024909032D823  jerry.glb
+5C88B6A6F6209239EB48D1A1C7350B7755CBD60075ABA02C21E69C7B9608BFD0  bona.glb
+20C61746157A116F0D5945D143D5D88E3BFB129F2333830E8D8F299425D9E370  portrait-review.png

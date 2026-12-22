@@ -1,0 +1,7 @@
+# A03-01 - One-click service and target lock
+
+- `one-click-original.jsonl`: four verbatim tool-output rows from the original browser run, with ordinary noise. Normal 21-point match, dev index / at localhost:5182, actual pointer lock. Set 0-0 or 1-0 and aim (-1,-2.4), (-1,-5.5), (1,-2.4), or (1,-5.5) respectively. Step 0.008 s, tap LMB once, step 0.020 s, change the selected aim to the other lateral side at z=-4, then step 0.85 s. Four single correctly typed hits and rally entry observed; recorded position is a snapshot, not a landing.
+- `target-lock-real-browser.json`: actual trusted mouse-button down and up under pointer lock, same four initial aims, but change selected aim to opposite x and z=-6.35 precisely after toss initiation and before physical contact. DevHooks control fixtures/time/aim only; no injected hits. Scatter and two directional timing biases set to zero in this isolated browser tab per deterministic-case setup, not in project code. Each observed launch was within 0.21-1.21 degrees of the original bearing, versus 3.39-10.51 degrees from the later clamped bearing. Each pre-collision trajectory projected to within 0.33 m of the original selected point. Projection is not a claimed live floor event; matching launch bearing is the actual observed lock evidence.
+
+One trusted click produced one serve in each setup. Point parity changed the receiving side; changing aim after the click did not retarget the physical launch. No repository source or testcase edits were made for this evidence.
+

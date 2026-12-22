@@ -1,0 +1,60 @@
+import {createServer} from 'vite';
+import {chromium} from 'file:///C:/Users/Admin/lemo-opuscar/node_modules/playwright-core/index.mjs';
+import {mkdirSync,writeFileSync} from 'node:fs';import{tmpdir}from'node:os';import{join}from'node:path';
+const draft=join(tmpdir(),'jerry-b05-roster-draft'),out=join(tmpdir(),'jerry-b05-roster-render');mkdirSync(out,{recursive:true});
+const port=5204,server=await createServer({configFile:false,cacheDir:join(tmpdir(),'jerry-b05-roster-vite'),server:{port,strictPort:true,watch:null,ws:false}});
+await server.listen();const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+try{const p=await b.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/b05-draft/*.glb',r=>r.fulfill({path:join(draft,new URL(r.request().url()).pathname.split('/').at(-1)),contentType:'model/gltf-binary'}));
+ await p.route('**/__b05_roster.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><canvas></canvas>'}));
+ await p.goto('http://localhost:'+port+'/__b05_roster.html');
+ const data=await p.evaluate(async()=>{
+  const {loadCharacterTemplate,loadCharacter}=await import('/src/player/CharacterLoader.ts');
+  const { ATHLETE_RIG_DEF }=await import('/src/player/ChibiRig.ts');
+  const {createPose}=await import('/src/player/Pose.ts'),{locomotionPose}=await import('/src/player/poses/Locomotion.ts');
+  const {reactionPose}=await import('/src/player/poses/Reactions.ts');
+  const {CHARACTERS,rosterTeamPalette}=await import('/src/player/CharacterCatalog.ts');
+  const dep=performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname.endsWith('/three.js'));
+  if(!dep)throw Error('Missing Three.js dep');
+  const T=await import(dep.name),V=(...q)=>new T.Vector3(...q);
+  const r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
+  r.outputColorSpace=T.SRGBColorSpace;
+  const scene=new T.Scene();scene.background=new T.Color(0x132d41);
+  scene.add(new T.HemisphereLight(0xd7ecff,0x8395a9,2.3));
+  const key=new T.DirectionalLight(0xffe7d1,2.15);key.position.set(-3,5,-4);scene.add(key);
+  const rim=new T.DirectionalLight(0xaad8ff,1.1);rim.position.set(4,3,2);scene.add(rim);
+  const floor=new T.GridHelper(5,20,0x69a8c7,0x3b5c6e);floor.position.y=-.002;scene.add(floor);
+  function shot(pos,target,w,h,fov,format='image/png'){
+   const cam=new T.PerspectiveCamera(fov,w/h,.02,40);cam.position.set(...pos);cam.lookAt(...target);
+   r.setSize(w,h,false);r.render(scene,cam);return r.domElement.toDataURL(format,.94);
+  }
+  const files=[], rows=[];
+  for(const id of ['kai','mai','jerry','bona']){
+   const tpl=await loadCharacterTemplate(id==='kai'?CHARACTERS.kai.model:'/b05-draft/'+id+'.glb');
+   const ready=await loadCharacter(tpl,ATHLETE_RIG_DEF),far=await loadCharacter(tpl,ATHLETE_RIG_DEF,rosterTeamPalette('far'));
+   const pose=createPose(),trait=CHARACTERS[id].expression;
+   const readyPose=()=>{
+    locomotionPose({localVel:V(),time:.1,speed:0,grounded:true,vy:0,landingT:1,lunge:'none'},pose);
+    pose.rot.head.z+=trait.readyTilt;
+    ready.rig.apply(pose);
+   };
+   readyPose();scene.add(ready.root); ready.root.updateMatrixWorld(true);
+   const pos=ready.rig.pivots.wrist.getWorldPosition(V()).toArray(),face=ready.rig.racketFaceWorld(V()).toArray();
+   const card=shot([-.11,1.35,-1],[0,1.23,0],512,512,27,'image/webp');files.push([id+'.webp',card]);
+   const flight=shot([1.9,1.93,-3.8],[0,.79,0],540,540,29);files.push([id+'-match.png',flight]);
+   const rear=shot([-1.25,1.45,3],[0,.75,0],540,540,31);files.push([id+'-back.png',rear]);
+   reactionPose('celebrate',.32,pose);pose.rot.head.z+=trait.successTilt;
+   ready.rig.apply(pose);
+   files.push([id+'-celebrate.png',shot([1.65,1.7,-3.4],[0,.84,0],540,540,31)]);
+   readyPose();
+   const materials=(root)=>{const colors=[]; root.traverse(o=>{if(o.material?.name==='Jacket')colors.push(o.material.color.getHex());});return colors;};
+   const head=ready.rig.pivots.head;let headDraws=0;head.traverse(o=>{if(o.isMesh)headDraws++;});
+   rows.push({id,grip:pos,face,pivots:Object.keys(ready.rig.pivots).length,headDraws,near:materials(ready.root),far:materials(far.root),stage:tpl.userData,gripGap:ready.rig.pivots.wrist.getWorldPosition(V()).distanceTo(ready.rig.racket.getWorldPosition(V()))});
+   scene.remove(ready.root);
+  }
+  r.dispose();return {files,rows};
+ });
+ for(const [name,img]of data.files)writeFileSync(join(out,name),Buffer.from(img.split(',')[1],'base64'));
+ writeFileSync(join(out,'render.json'),JSON.stringify({version:b.version(),errors,rows:data.rows},null,2));
+ console.log(JSON.stringify({version:b.version(),errors,rows:data.rows})); if(errors.length)process.exitCode=1;
+}finally{await b.close();await server.close();}

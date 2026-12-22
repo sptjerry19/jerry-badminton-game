@@ -1,0 +1,70 @@
+{
+  "case": "A03-08",
+  "result": "PASS",
+  "browser": "Isolated Chromium, Windows project dev index / (port 5182)",
+  "baseline": {
+    "request": "First athlete.glb returned controlled HTTP 503",
+    "view": "play",
+    "ready": false,
+    "score": [
+      0,
+      0
+    ],
+    "visibleButtons": [],
+    "observed": "The court opened without players; no Retry or Back button."
+  },
+  "active": {
+    "controlledFailure": {
+      "requests": 1,
+      "view": "modelLoad",
+      "ready": false,
+      "score": [
+        0,
+        0
+      ],
+      "visibleActions": [
+        "Thử lại",
+        "Về menu"
+      ],
+      "rallyOrHitEvents": 0
+    },
+    "retry": {
+      "requestsTotal": 2,
+      "ready": true,
+      "viewBeforeContinue": "modelLoad",
+      "visibleAction": "Vào sân",
+      "pointerLockAfterContinue": true
+    },
+    "serve": {
+      "input": "One physical left mouse click",
+      "shot": "serveShort",
+      "nearHitCount": 1,
+      "flow": "rally",
+      "score": [
+        0,
+        0
+      ],
+      "pageErrors": []
+    },
+    "ordinaryRegression": {
+      "ready": true,
+      "normalEntry": true,
+      "modelLoadsAcrossRematch": 1,
+      "scoreEnd": [
+        21,
+        19
+      ],
+      "rematchScore": [
+        0,
+        0
+      ],
+      "devFixtureHitsIn10SimulatedSeconds": 5
+    }
+  },
+  "codePaths": [
+    "src/game/Game.ts",
+    "src/ui/CharacterLoadMenu.ts"
+  ],
+  "method": "A transient Playwright harness checked the pre-edit failure, draft overlay, and active real / dev entrypoint; no repository test source or test-case catalog edits.",
+  "evidenceRecordedAt": "2026-12-20T18:32:58.016Z"
+}

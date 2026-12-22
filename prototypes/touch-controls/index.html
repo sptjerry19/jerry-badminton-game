@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerry Badminton · Thử điều khiển cảm ứng</title>
+<link rel="stylesheet" href="./touch.css">
+<script type="module" src="./main.ts"></script>
+</head>
+<body>
+<header><strong>Jerry Badminton · C01</strong><span>Thử đầu vào, chưa phải trận đấu</span></header>
+<main id="lab">
+  <nav aria-label="Tùy chọn thử">
+    <label>Ngắm <select id="mode"><option value="relative">A · Kéo</option><option value="map">B · Sơ đồ sân</option></select></label>
+    <label>Pha <select id="phase"><option value="rally">Đánh</option><option value="serve">Giao</option></select></label>
+    <label>Bên <select id="side"><option value="near">Gần</option><option value="far">Xa</option></select></label>
+    <label id="practice-serve-label" hidden>Ô giao <select id="practice-serve-court"><option value="right">Phải</option><option value="left">Trái</option></select></label>
+    <span id="practice-serve-call" role="status" hidden></span>
+    <button id="pause" type="button">Tạm dừng</button>
+  </nav>
+  <section class="play" aria-label="Bàn thử cảm ứng">
+    <div class="joystick surface" data-touch="move" aria-label="Joystick"><span>DI CHUYỂN</span></div>
+    <div class="court surface" data-touch="aim" aria-label="Sơ đồ ngắm">
+      <i class="short"></i><i class="centre"></i><i id="marker"></i><span>NGẮM</span>
+    </div>
+    <div class="buttons" aria-label="Các nút đánh">
+      <button data-touch="jump"><svg aria-hidden="true"><use href="./icons.svg#jump"/></svg>Nhảy</button>
+      <button data-touch="smash"><svg aria-hidden="true"><use href="./icons.svg#smash"/></svg>Đập</button>
+      <button data-touch="save"><svg aria-hidden="true"><use href="./icons.svg#save"/></svg>Cứu cầu</button>
+      <button data-touch="hit" aria-label="Đánh"><svg aria-hidden="true"><use href="./icons.svg#racket"/></svg>Đánh<small>Giữ và kéo</small></button>
+      <button class="serve" data-touch="serve" hidden>Giao cầu</button>
+    </div>
+  </section>
+  <output id="readout" aria-live="off"></output>
+  <p id="orientation">Để thử đa chạm, hãy xoay ngang điện thoại.</p>
+</main>
+</body>
+</html>

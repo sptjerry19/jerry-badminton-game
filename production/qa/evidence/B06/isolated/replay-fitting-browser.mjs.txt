@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
+import {chromium} from 'file:///C:/Users/Admin/lemo-opuscar/node_modules/playwright-core/index.mjs';
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+const folder=path.join(os.tmpdir(),'jerry-b06-evidence');fs.mkdirSync(folder,{recursive:true});
+const fixture='http://localhost:5182/__wardrobe-b06-isolated.html';
+const source=`<!doctype html><meta charset="utf-8"><script type=module>
+ import {WardrobeMenu} from '/src/ui/WardrobeMenu.ts';import {WardrobeStore} from '/src/wardrobe/WardrobeStore.ts';
+ const store=new WardrobeStore(),menu=new WardrobeMenu(document.body,store,{guest:()=>'qa-kai',back:()=>menu.hide()});
+ window.wardrobeQA={menu,store,inspect:()=>{
+  const root=menu.viewer.parent.children[0],find=(group)=>root.getObjectByName(group);
+  const sig=g=>{let s=[];g?.traverse(o=>{if(o.isMesh)s.push([o.geometry.uuid,o.material.uuid]);});return s;};
+  const shirt=[];root.traverse(o=>{if(o.isMesh&&o.material.name==='Jacket')shirt.push([o.geometry.uuid,o.material.uuid]);});
+  return {racket:[...sig(find('RacketFrame')),...sig(find('Strings'))],shoes:[...sig(find('Shoe_R')),...sig(find('Shoe_L'))],pants:[...sig(find('ShortsHip')),...sig(find('Leg_L')),...sig(find('Leg_R'))],shirt};
+ }};
+ menu.show();
+</script>`;
+try{
+ const p=await browser.newPage({viewport:{width:1080,height:750}});
+ const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await p.route(fixture,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:source}));
+ const load=async()=>{await p.goto(fixture);await p.locator('.jb-wardrobe[data-ready="true"]:visible').waitFor({timeout:45000});};
+ const equipped=()=>p.evaluate(()=>wardrobeQA.store.open('qa-kai').equipped);
+ const sig=()=>p.evaluate(()=>wardrobeQA.inspect());
+ const shot=async f=>await p.screenshot({path:path.join(folder,f)});
+ const click=async s=>await p.locator(s).click({force:true,timeout:18000});
+ await load();
+ const initial=await equipped();
+ const states=[];
+ await shot('suiting-default-Kai.png');
+ let prior=await sig(),expected={...initial};
+ for(const slot of ['racket','shoes','pants','shirt']){
+  await click(`[data-slot="${slot}"]`);await click(`[data-item="${slot}-b"]`);
+  assert.deepEqual(await equipped(),expected,'Trying one item does not write equipped');
+  const current=await sig(),diff=Object.keys(prior).filter(k=>JSON.stringify(prior[k])!==JSON.stringify(current[k]));
+  assert.deepEqual(diff,[slot]);
+  await click('[data-action=apply]');
+  expected={...expected,[slot]:slot+'-b'};
+  assert.deepEqual(await equipped(),expected);
+  states.push({slot,changedVisualMeshes:diff,equipped:expected});prior=await sig();
+ }
+ await shot('suiting-all-B-Kai.png');
+ await p.getByRole('textbox',{name:'Tên bộ mới'}).fill('Bộ B');
+ await click('[data-action=save]');
+ await load();
+ assert.deepEqual(await equipped(),expected);
+ await p.locator('[data-wardrobe-presets]').selectOption('starter-a');await click('[data-action=restore]');
+ assert.deepEqual(await equipped(),initial);
+ await p.locator('[data-wardrobe-presets]').selectOption('preset-1');await click('[data-action=restore]');
+ assert.deepEqual(await equipped(),expected);
+ await p.locator('[data-wardrobe-presets]').selectOption('starter-a');await click('[data-action=restore]');
+ await click('[data-slot=shirt]');await click('[data-item=shirt-b]');
+ assert.deepEqual(await equipped(),initial);
+ await click('[data-item=shirt-preview]');
+ assert.equal(await p.locator('[data-action=apply]').isDisabled(),true);
+ assert.equal(await p.locator('[data-action=save]').isDisabled(),true);
+ await p.locator('input[aria-label="Góc xoay mẫu Kai"]').evaluate(el=>{el.value='37';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await shot('unowned-rotated-trial.png');
+ assert.deepEqual(await equipped(),initial);
+ await click('[data-action=undo]');assert.deepEqual(await equipped(),initial);
+ await p.evaluate(o=>{
+  const k='badminton.wardrobe.qa-kai',prior=JSON.parse(localStorage.getItem(k));
+  localStorage.setItem(k,JSON.stringify({...prior,equipped:{...o,shoes:'removed-footwear'}}));
+ },expected);
+ await load();
+ assert.deepEqual(await equipped(),{...expected,shoes:'shoes-a'});
+ await click('[data-slot=shoes]');
+ assert.equal(await p.locator('[data-item=shoes-a]').getAttribute('aria-pressed'),'true');
+ await shot('fallback-missing-shoes.png');
+ await click('[data-item=shoes-b]');await click('[data-action=apply]');
+ await load();assert.deepEqual(await equipped(),expected);
+ assert.deepEqual(errors,[]);
+ const result={fixture:'Actual browser GLB fitting preview using isolated in-memory HTML route and real files; no Game.ts or named user data',browser:browser.version(),states,retainedAllB:true,restoreAandB:true,
+ unownedPreviewVisible:true,unownedApplyAndSaveBlocked:true,cancelKeptA:true,removedShoeRepairedAlone:true,newShoesPersisted:true,pageErrors:errors,
+ remaining:'Product lobby entry and equipped match/run verification require shared Game integration.'};
+ fs.writeFileSync(path.join(folder,'fitting-browser.json'),JSON.stringify(result,null,2));
+ console.log(JSON.stringify(result));await p.close();
+}finally{await browser.close()}

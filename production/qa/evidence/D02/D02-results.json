@@ -1,0 +1,76 @@
+{
+  "scope": "synthetic accounts, 2 isolated Chrome contexts on one Windows machine, localhost only",
+  "D02_05": {
+    "counts": [
+      2,
+      3,
+      1
+    ],
+    "sameIdsAndOwners": true,
+    "restoredVersion": 2,
+    "restoredCredentialsBoth": true,
+    "orphanRows": 0,
+    "browserLogins": [
+      {
+        "level": 7,
+        "itemCount": 2,
+        "matchCount": 0
+      },
+      {
+        "level": 2,
+        "itemCount": 1,
+        "matchCount": 1
+      }
+    ]
+  },
+  "D02_01": {
+    "mirrored": {
+      "name": "LacViet07",
+      "avatar": "kai",
+      "level": 7,
+      "hidden": true
+    },
+    "signedOutStatus": 401,
+    "sessionRevoked": true,
+    "otherDeviceStillSignedIn": true
+  },
+  "D02_02": {
+    "responses": [
+      409,
+      200
+    ],
+    "retryStatus": 200,
+    "distinctOwners": true,
+    "sameWinnerName": true
+  },
+  "D02_03": {
+    "quoted": {
+      "number": 1,
+      "stars": 2,
+      "sku": "gift-shirt"
+    },
+    "cancelPreserved": true,
+    "firstResponseDiscarded": true,
+    "retriedSameKey": true,
+    "lessonStars": 2,
+    "shirts": 1,
+    "receipts": 1
+  },
+  "D02_04": {
+    "onlineUnavailable": true,
+    "guestMode": true,
+    "selectedPoints": 11,
+    "bot": {
+      "view": "result",
+      "score": {
+        "near": 0,
+        "far": 11
+      },
+      "gameOver": true
+    },
+    "ratingBefore": 1200,
+    "ratingAfter": 1200,
+    "loginRestored": true,
+    "automation": "Full real game simulation, both inputs controlled by existing dev autoplayer; no injected score"
+  }
+}

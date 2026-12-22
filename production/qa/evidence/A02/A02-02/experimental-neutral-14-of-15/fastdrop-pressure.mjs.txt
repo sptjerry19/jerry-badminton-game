@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';const file=readFileSync('scripts/benchmark-normal-rally.mjs','utf8'); let source=file.replace("launch({args", "launch({channel:'chrome',args").replace("async function measure()", "async function measure(seed,band)").replace("await page.goto(url.href);",`
+    await page.route("**/src/ai/BotBrain.ts*",async r=>{const res=await r.fetch();let b=await res.text();
+    const edits=[
+ ['const rallyAssist = self.side === "far" && (this.difficulty !== "normal" || this.options.rallyAssist);','const rallyAssist = (self.side === "far" && this.difficulty !== "normal") || this.difficulty === "normal";'],
+ ['z >= 0 || !inSingles(x, z, "far", .4)','(self.side==="far"?z>=0:z<=0) || !inSingles(x,z,self.side,.4)'],
+ ['normalReturn.targetZ + clamp((view.opponentPos.z - normalReturn.targetZ) * tune.targetDepthTrack, tune.targetDepthWindow)','(self.side==="far"?1:-1)*(normalReturn.targetZ + clamp((Math.abs(view.opponentPos.z)-normalReturn.targetZ)*tune.targetDepthTrack,tune.targetDepthWindow))'],
+ ['new Vector3(0, 0, -config.bot.baseZ)','new Vector3(0,0,(self.side==="far"?-1:1)*config.bot.baseZ)'],
+ ['const clamp = (n, max) => Math.max(-max, Math.min(max, n));','const clamp = (n,max)=>Math.max(-max,Math.min(max,n)); this.normalPressure=this.difficulty==="normal"&&this.rng()<.45;'],
+ ['i.aim.copy(this.rallyAim);','if(this.normalPressure&&this.difficulty==="normal"){ const x=view.opponentPos.x; this.rallyAim.x=(this.pressureLane = x>'+band+'?-1:x<-'+band+'?1:(this.pressureLane??(x>=0?-1:1)))*1.75; this.rallyAim.z=(self.side==="far"?1:-1)*(Math.abs(view.opponentPos.z)>2.75?1.25:5.35); } i.aim.copy(this.rallyAim);'],
+ ['let shot = hit.pos.y >= config.swing.zoneHigh ? "clear" : "lift";','let shot=hit.pos.y>=config.swing.zoneHigh?(this.difficulty==="normal"?"attackClear":"clear"):"lift"; if(this.normalPressure&&this.difficulty==="normal"&&hit.pos.y>=1.32&&Math.abs(hit.pos.z)<4.6&&Math.abs(i.aim.z)<2&&hit.reachable)shot="fastDrop";'],
+ ['const soft = shot === "block" || shot === "netShot" || shot === "drop"','const soft=shot==="block"||shot==="netShot"||shot==="drop"||shot==="fastDrop"']
+ ];for(const [a,z] of edits){if(!b.includes(a))throw new Error("Overlay no match: "+a);b=b.replaceAll(a,z);}await r.fulfill({response:res,body:b});});
+ await page.route("**/src/game/Game.ts*",async r=>{const res=await r.fetch();let b=await res.text();
+ b=b.replace("mulberry32(314159)","mulberry32("+seed+")").replaceAll('this.senseNear = new BotPerception(difficultyParams("normal"), this.rng);','this.senseNear = new BotPerception(difficultyParams("normal"), this.rng, config.bot.rallyAssist.coarseReaction);');await r.fulfill({response:res,body:b});});
+ await page.goto(url.href,{waitUntil:"commit",timeout:20000});
+ `).replace('() => window.__dev?.state().ready);','() => window.__dev?.state().ready,undefined,{timeout:25000});').replace('if(seed!==314159)','if(![314159,271828,8675309].includes(seed))').split('try {\n  const runs = [];')[0]+ `try { for(const [seed,band] of [[314159,0],[314159,.18],[314159,.18],[314159,.18],[271828,.18],[8675309,.18]]){try{const result=await measure(seed,band);console.log(JSON.stringify({seed,band,...result}));}catch(e){console.log(String(e));}}} finally {await browser.close();}`; await import('data:text/javascript,'+encodeURIComponent(source));

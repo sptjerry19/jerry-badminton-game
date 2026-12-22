@@ -1,0 +1,647 @@
+{
+  "verdictOverlay": [
+    {
+      "courtId": "jerry-outdoor",
+      "fixture": "in",
+      "initial": [
+        2.59,
+        0.4,
+        -4
+      ],
+      "score": {
+        "near": 1,
+        "far": 0
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 2.59,
+              "y": 0.0125,
+              "z": -4
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "near",
+              "call": "in",
+              "pos": {
+                "x": 2.59,
+                "y": 0.0125,
+                "z": -4
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "jerry-outdoor",
+      "fixture": "out",
+      "initial": [
+        2.7,
+        0.4,
+        -4
+      ],
+      "score": {
+        "near": 0,
+        "far": 1
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 2.7,
+              "y": 0.0125,
+              "z": -4
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "far",
+              "call": "out",
+              "pos": {
+                "x": 2.7,
+                "y": 0.0125,
+                "z": -4
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "jerry-outdoor",
+      "fixture": "net",
+      "initial": [
+        0,
+        0.9,
+        0.4
+      ],
+      "score": {
+        "near": 0,
+        "far": 1
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleNet",
+          "data": {
+            "pos": {
+              "x": 0,
+              "y": 0.8564725537132022,
+              "z": 0.034100000000000005
+            },
+            "part": "mesh",
+            "speed": 3.805094992416389
+          }
+        },
+        {
+          "seq": 3,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 0,
+              "y": 0.0125,
+              "z": 0.034100000000000005
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 4,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "far",
+              "call": "net",
+              "pos": {
+                "x": 0,
+                "y": 0.0125,
+                "z": 0.034100000000000005
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "training-center",
+      "fixture": "in",
+      "initial": [
+        2.59,
+        0.4,
+        -4
+      ],
+      "score": {
+        "near": 1,
+        "far": 0
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 2.59,
+              "y": 0.0125,
+              "z": -4
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "near",
+              "call": "in",
+              "pos": {
+                "x": 2.59,
+                "y": 0.0125,
+                "z": -4
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "training-center",
+      "fixture": "out",
+      "initial": [
+        2.7,
+        0.4,
+        -4
+      ],
+      "score": {
+        "near": 0,
+        "far": 1
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 2.7,
+              "y": 0.0125,
+              "z": -4
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "far",
+              "call": "out",
+              "pos": {
+                "x": 2.7,
+                "y": 0.0125,
+                "z": -4
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "training-center",
+      "fixture": "net",
+      "initial": [
+        0,
+        0.9,
+        0.4
+      ],
+      "score": {
+        "near": 0,
+        "far": 1
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleNet",
+          "data": {
+            "pos": {
+              "x": 0,
+              "y": 0.8564725537132022,
+              "z": 0.034100000000000005
+            },
+            "part": "mesh",
+            "speed": 3.805094992416389
+          }
+        },
+        {
+          "seq": 3,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 0,
+              "y": 0.0125,
+              "z": 0.034100000000000005
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 4,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "far",
+              "call": "net",
+              "pos": {
+                "x": 0,
+                "y": 0.0125,
+                "z": 0.034100000000000005
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "professional-arena",
+      "fixture": "in",
+      "initial": [
+        2.59,
+        0.4,
+        -4
+      ],
+      "score": {
+        "near": 1,
+        "far": 0
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 2.59,
+              "y": 0.0125,
+              "z": -4
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "near",
+              "call": "in",
+              "pos": {
+                "x": 2.59,
+                "y": 0.0125,
+                "z": -4
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "professional-arena",
+      "fixture": "out",
+      "initial": [
+        2.7,
+        0.4,
+        -4
+      ],
+      "score": {
+        "near": 0,
+        "far": 1
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 2.7,
+              "y": 0.0125,
+              "z": -4
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "far",
+              "call": "out",
+              "pos": {
+                "x": 2.7,
+                "y": 0.0125,
+                "z": -4
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "courtId": "professional-arena",
+      "fixture": "net",
+      "initial": [
+        0,
+        0.9,
+        0.4
+      ],
+      "score": {
+        "near": 0,
+        "far": 1
+      },
+      "trace": [
+        {
+          "seq": 2,
+          "type": "shuttleNet",
+          "data": {
+            "pos": {
+              "x": 0,
+              "y": 0.8564725537132022,
+              "z": 0.034100000000000005
+            },
+            "part": "mesh",
+            "speed": 3.805094992416389
+          }
+        },
+        {
+          "seq": 3,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 0,
+              "y": 0.0125,
+              "z": 0.034100000000000005
+            },
+            "lastHitter": "near"
+          }
+        },
+        {
+          "seq": 4,
+          "type": "rallyEnded",
+          "data": {
+            "result": {
+              "winner": "far",
+              "call": "net",
+              "pos": {
+                "x": 0,
+                "y": 0.0125,
+                "z": 0.034100000000000005
+              }
+            }
+          }
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "scenery": {
+    "browser": "159.0.4402.55",
+    "base": {
+      "jerry-outdoor": {
+        "id": "jerry-outdoor",
+        "count": 61,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 47,
+        "textures": 17
+      },
+      "training-center": {
+        "id": "training-center",
+        "count": 27,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 16,
+        "textures": 6
+      },
+      "professional-arena": {
+        "id": "professional-arena",
+        "count": 52,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 39,
+        "textures": 9
+      }
+    },
+    "switches": [
+      {
+        "id": "training-center",
+        "count": 27,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 16,
+        "textures": 6,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "professional-arena",
+        "count": 52,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 39,
+        "textures": 9,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "jerry-outdoor",
+        "count": 61,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 47,
+        "textures": 17,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "training-center",
+        "count": 27,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 16,
+        "textures": 6,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "professional-arena",
+        "count": 52,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 39,
+        "textures": 9,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "jerry-outdoor",
+        "count": 61,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 47,
+        "textures": 17,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "training-center",
+        "count": 27,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 16,
+        "textures": 6,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "professional-arena",
+        "count": 52,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 39,
+        "textures": 9,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "jerry-outdoor",
+        "count": 61,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 47,
+        "textures": 17,
+        "oldDetached": true,
+        "sameBaseline": true
+      },
+      {
+        "id": "training-center",
+        "count": 27,
+        "lights": 2,
+        "nets": 1,
+        "boards": 1,
+        "near": 1,
+        "far": 1,
+        "glyph": 393071229,
+        "sameNet": true,
+        "sameMat": true,
+        "geometries": 16,
+        "textures": 6,
+        "oldDetached": true,
+        "sameBaseline": true
+      }
+    ],
+    "scorePixelsChanged": true,
+    "attachedAfterDispose": 0,
+    "restoredBackground": true,
+    "memoryAfterDispose": {
+      "geometries": 0,
+      "textures": 1
+    },
+    "errors": []
+  }
+}

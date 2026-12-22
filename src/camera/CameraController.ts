@@ -18,6 +18,7 @@ const _fwd = new THREE.Vector3(), _pos = new THREE.Vector3();
 export class CameraController {
   yaw = 0;
   pitch = 0.15;
+  private aimLevel: -1 | 0 | 1 = 0;
   distance = config.camera.distance;
   readonly position = new THREE.Vector3();
   private readonly fwd = new THREE.Vector3(0, 0, -1);
@@ -38,11 +39,24 @@ export class CameraController {
     if (wheel) this.distance = clamp(this.distance + wheel * 0.4, c.minDistance, c.maxDistance);
   }
 
+  /** Selected vertical aim relative to the camera's court-tracking pitch. */
+  get aimHeight(): -1 | 0 | 1 { return this.aimLevel; }
+
+  /** Move one step between low, automatic and high without changing the tracked court point. */
+  adjustAimHeight(delta: -1 | 1): void {
+    this.aimLevel = clamp(this.aimLevel + delta, -1, 1) as -1 | 0 | 1;
+  }
+
+  /** Restore automatic vertical aim for a new match or training session. */
+  resetAimHeight(): void { this.aimLevel = 0; }
+
   addImpulse(dir: THREE.Vector3, magnitude: number): void { this.impulseVel.addScaledVector(dir, magnitude * 40); }
 
   /** Camera pose from the CURRENT yaw/pitch/pivot/distance (no impulse), hall-clamped. For aiming in the sim. */
   poseNow(outPos: THREE.Vector3, outFwd: THREE.Vector3): void {
-    cameraPose(this.yaw, this.pitch, this.pivot, this.distance, outPos, outFwd);
+    const c = config.camera;
+    const viewPitch = clamp(this.pitch + this.aimLevel * c.aimHeightPitchStep, c.pitchMin, c.pitchMax);
+    cameraPose(this.yaw, viewPitch, this.pivot, this.distance, outPos, outFwd);
     this.clampToHall(outPos);
   }
 

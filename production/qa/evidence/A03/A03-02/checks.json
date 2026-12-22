@@ -1,0 +1,130 @@
+[
+  {
+    "server": "near",
+    "receive": false,
+    "over": 0,
+    "r": 0.0125,
+    "coordinates": [
+      -1,
+      -1.9675
+    ],
+    "call": "in",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    }
+  },
+  {
+    "server": "near",
+    "receive": true,
+    "over": 0,
+    "r": 0.0125,
+    "coordinates": [
+      2.6025,
+      3
+    ],
+    "call": "in",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    }
+  },
+  {
+    "server": "near",
+    "receive": false,
+    "over": 0.001,
+    "r": 0.0125,
+    "coordinates": [
+      -1,
+      -1.9665000000000001
+    ],
+    "call": "serveFault",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    }
+  },
+  {
+    "server": "near",
+    "receive": true,
+    "over": 0.001,
+    "r": 0.0125,
+    "coordinates": [
+      2.6035,
+      3
+    ],
+    "call": "out",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    }
+  },
+  {
+    "server": "far",
+    "receive": false,
+    "over": 0,
+    "r": 0.0125,
+    "coordinates": [
+      1,
+      1.9675
+    ],
+    "call": "in",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    }
+  },
+  {
+    "server": "far",
+    "receive": true,
+    "over": 0,
+    "r": 0.0125,
+    "coordinates": [
+      -2.6025,
+      -3
+    ],
+    "call": "in",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    }
+  },
+  {
+    "server": "far",
+    "receive": false,
+    "over": 0.001,
+    "r": 0.0125,
+    "coordinates": [
+      1,
+      1.9665000000000001
+    ],
+    "call": "serveFault",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    }
+  },
+  {
+    "server": "far",
+    "receive": true,
+    "over": 0.001,
+    "r": 0.0125,
+    "coordinates": [
+      -2.6035,
+      -3
+    ],
+    "call": "out",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    }
+  }
+]

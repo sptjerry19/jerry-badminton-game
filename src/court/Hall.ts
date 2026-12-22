@@ -39,10 +39,10 @@ function standSide(g: THREE.Group, side: 1 | -1): void {
 }
 
 /** Walls, ceiling with light strips, low side stands with an instanced crowd. */
-export function buildHall(): THREE.Group {
+export function buildHall(style: 'legacy' | 'training' | 'arena' = 'legacy'): THREE.Group {
   const g = new THREE.Group();
   const w = HALL.maxX - HALL.minX, l = HALL.maxZ - HALL.minZ, h = HALL.ceilingY;
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.95, emissive: 0xdfe6ee, emissiveIntensity: 0.45 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: style === 'arena' ? 0x303a52 : 0xeef2f6, roughness: 0.95, emissive: 0xdfe6ee, emissiveIntensity: style === 'arena' ? 0.08 : 0.45 });
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x2f7d4f, roughness: 0.9 });
 
   const wall = (pw: number, ph: number, x: number, y: number, z: number, ry: number, mat = wallMat): void => {
@@ -57,7 +57,7 @@ export function buildHall(): THREE.Group {
   wall(w, 1.6, 0, 0.8, HALL.minZ + 0.01, 0, trimMat);
   wall(w, 1.6, 0, 0.8, HALL.maxZ - 0.01, Math.PI, trimMat);
 
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshStandardMaterial({ color: 0xdfe5ec, roughness: 1, emissive: 0xdfe6ee, emissiveIntensity: 0.5 }));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshStandardMaterial({ color: style === 'arena' ? 0x20283b : 0xdfe5ec, roughness: 1, emissive: 0xdfe6ee, emissiveIntensity: 0.5 }));
   ceil.position.y = h; ceil.rotation.x = Math.PI / 2; g.add(ceil);
 
   const strips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.1, l - 4),
@@ -66,7 +66,6 @@ export function buildHall(): THREE.Group {
   for (let i = 0; i < 5; i++) { m.makeTranslation(-6.4 + i * 3.2, h - 0.06, 0); strips.setMatrixAt(i, m); }
   g.add(strips);
 
-  standSide(g, 1);
-  standSide(g, -1);
+  if (style === 'legacy') { standSide(g, 1); standSide(g, -1); }
   return g;
 }

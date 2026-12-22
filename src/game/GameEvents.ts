@@ -1,19 +1,20 @@
 import type * as THREE from 'three';
+import type { MatchFlowEvents } from '../match/MatchFlow';
 import type { Grade, ShotType, Side } from './types';
 
 export type NetHitPart = 'mesh' | 'tape' | 'post';
 
 /** Bản đồ sự kiện; được mở rộng ở các task sau. */
-export interface GameEventMap {
+export interface GameEventMap extends MatchFlowEvents {
   /** Chạm sàn lần đầu; sau đó inPlay = false. */
-  shuttleLanded: { pos: THREE.Vector3; lastHitter: Side | null };
+  shuttleLanded: { pos: THREE.Vector3; lastHitter: Side | null; academyAttemptId?:number };
   shuttleNet: { pos: THREE.Vector3; part: NetHitPart; speed: number };
   shuttleBody: { pos: THREE.Vector3; owner: Side };
   shuttleOutOfHall: { pos: THREE.Vector3 };
   /** Phát ở Task 9. */
-  shuttleHit: { owner: Side; pos: THREE.Vector3; speed: number; shot: ShotType; grade: Grade; errorMs: number };
+  shuttleHit: { owner: Side; pos: THREE.Vector3; speed: number; shot: ShotType; grade: Grade; errorMs: number; academyAttemptId?:number };
   /** Phát ở Task 9. */
-  swingMissed: { owner: Side };
+  swingMissed: { owner: Side; academyAttemptId?:number };
 }
 
 type Listener<K extends keyof GameEventMap> = (e: GameEventMap[K]) => void;
@@ -24,12 +25,21 @@ export class GameEvents {
   private queue: Array<{ type: keyof GameEventMap; data: unknown }> = [];
   readonly recent: Array<{ seq: number; type: string; data: unknown }> = [];
   private seq = 0;
+  private academyAttempt:number|null=null;
+  /** Tag only relevant events when emitted; the queued payload retains its attempt identity. */
+  tagAcademyAttempt(id:number|null):void{this.academyAttempt=id;}
   get lastSeq(): number { return this.seq; }
 
   on<K extends keyof GameEventMap>(k: K, cb: Listener<K>): void {
     const l = this.listeners.get(k) ?? []; l.push(cb as (e: never) => void); this.listeners.set(k, l);
   }
-  emit<K extends keyof GameEventMap>(k: K, e: GameEventMap[K]): void { this.queue.push({ type: k, data: e }); }
+  emit<K extends keyof GameEventMap>(k: K, e: GameEventMap[K]): void {
+    if(this.academyAttempt!==null&&(k==='shuttleHit'||k==='shuttleLanded'||k==='swingMissed')&&
+      !Object.hasOwn(e as object,'academyAttemptId')){
+      this.queue.push({type:k,data:{...e,academyAttemptId:this.academyAttempt}});return;
+    }
+    this.queue.push({ type:k, data:e });
+  }
   flush(): void {
     const q = this.queue; this.queue = [];
     for (const ev of q) {

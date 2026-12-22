@@ -1,0 +1,5 @@
+# Locked experimental neutral policy: official-seed Headless trace
+Not an active source change and not Chrome acceptance. Seed 314159 ended with 14 qualifying of 15 completed, all IN. Unfinished #16 had only 3 hits and was still live at exactly 180 seconds; excluded.
+Rally #8: far serveShort -> near fastDrop. Mai planted zero velocity, blocker/side swing, misses. Closest active gap 0.21658 m at phase .787; face relative to cork +0.146 m x, +0.059 m y, -0.148 m z.
+Development seed 271828 #6 reproduces planted block against the same short serve/fastDrop sequence: gap 0.23713 m at phase .648, with +0.181 m x, +0.051 m y, -0.145 m z. Seed 8675309 #5 shows same sequence mirrored but receiver still moving, attempting full lift, gap .25765 m. Holdout seeds 42807 and 75521 had no two-hit endings.
+This supports diagnosis of stance/face geometry, not proof a return could be guaranteed. No reach increase, no fixed-ID treatment, no threshold tuning was done. Existing rubric remains unchanged; A02 stays open.

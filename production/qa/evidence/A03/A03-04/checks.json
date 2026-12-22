@@ -1,0 +1,82 @@
+[
+  {
+    "hitter": "far",
+    "call": "net",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "far",
+    "call": "in",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "far",
+    "call": "body",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "far",
+    "call": "outOfHall",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "near",
+    "call": "net",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "near",
+    "call": "in",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "near",
+    "call": "body",
+    "winner": "near",
+    "score": {
+      "near": 1,
+      "far": 0
+    },
+    "rallyEnded": 1
+  },
+  {
+    "hitter": "near",
+    "call": "outOfHall",
+    "winner": "far",
+    "score": {
+      "near": 0,
+      "far": 1
+    },
+    "rallyEnded": 1
+  }
+]

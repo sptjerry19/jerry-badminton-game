@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Jerry Badminton · Xuất sân 3D</title>
+<button id="export">Tải mô hình sân ngoài trời (.glb)</button>
+<output></output>
+<script type="module">
+import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { buildCourt } from '../src/court/CourtView';
+import { buildNet } from '../src/court/NetView';
+import { buildStructures } from '../src/court/Structures';
+import { buildPark } from '../src/court/Park';
+import { buildTournament } from '../src/court/Tournament';
+
+// Flatten instance colours for viewers without EXT_mesh_gpu_instancing.
+function flatten(batch) {
+  const geometries = [], matrix = new T.Matrix4(), color = new T.Color();
+  for (let i = 0; i < batch.count; i++) {
+    batch.getMatrixAt(i, matrix);
+    const part = batch.geometry.clone().applyMatrix4(matrix);
+    if (batch.instanceColor) {
+      batch.getColorAt(i, color);
+      const rgb = new T.BufferAttribute(new Uint8Array(part.attributes.position.count * 3), 3, true);
+      for (let j = 0; j < rgb.count; j++) rgb.setXYZ(j, color.r, color.g, color.b);
+      part.setAttribute('color', rgb);
+    }
+    geometries.push(part);
+  }
+  const single = new T.Mesh(mergeGeometries(geometries), batch.material.clone());
+  single.material.vertexColors = !!batch.instanceColor;
+  batch.parent.add(single);
+  batch.removeFromParent();
+  return single;
+}
+
+function model() {
+  const scene = new T.Scene();
+  const park = buildPark();
+  // Keep the nearby grove. The sky dome, skyline and infinite ground are scenery.
+  const scenery = park.children.filter(o => !o.isInstancedMesh || o.geometry.type === 'BoxGeometry');
+  park.remove(...scenery);
+  for (const [name, object] of Object.entries({Court:buildCourt(), Net:buildNet(), Stands:buildStructures(), Trees:park})) {
+    object.name = name;
+    scene.add(object);
+  }
+  buildTournament(scene);
+  const meshes = [];
+  scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const source of meshes) {
+    const mesh = source.isInstancedMesh ? flatten(source) : source;
+    const m = mesh.material;
+    if (m.isMeshLambertMaterial) {
+      mesh.material = new T.MeshStandardMaterial({
+        color:m.color, vertexColors:m.vertexColors, map:m.map, side:m.side, roughness:.9,
+      });
+    }
+    // glTF stores opacity in the base colour texture.
+    if (m.alphaMap) {
+      const a = m.alphaMap;
+      const canvas = document.createElement('canvas');
+      canvas.width = a.image.width;
+      canvas.height = a.image.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(a.image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i=0; i<pixels.data.length; i+=4) {
+        pixels.data[i+3] = pixels.data[i];
+        pixels.data[i] = pixels.data[i+1] = pixels.data[i+2] = 255;
+      }
+      ctx.putImageData(pixels, 0, 0);
+      m.map = new T.CanvasTexture(canvas);
+      m.map.wrapS = m.map.wrapT = T.RepeatWrapping;
+      m.map.repeat.copy(a.repeat);
+      m.map.colorSpace = T.SRGBColorSpace;
+      m.alphaMap = null;
+    }
+  }
+  return scene;
+}
+
+const button = document.querySelector('button');
+button.onclick = async () => {
+  button.disabled = true;
+  try {
+    const data = await new GLTFExporter().parseAsync(model(), { binary:true });
+    const link = document.createElement('a');
+    link.download = 'jerry-court.glb';
+    link.href = URL.createObjectURL(new Blob([data], {type:'model/gltf-binary'}));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  } catch (error) {
+    document.querySelector('output').textContent = error.message;
+    throw error;
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
+</html>

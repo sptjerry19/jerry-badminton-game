@@ -1,0 +1,8 @@
+# A02-02 experimental trace (gate still FAIL)
+Run from project root against Vite on localhost:5182: node production/qa/evidence/A02/A02-02/experimental-fastdrop-13-of-15/replay-overlay.mjs http://localhost:5182
+This exact temporary Normal pressure overlay is not active game source. It uses the existing benchmark and isolates module changes to its private Chromium page. Requires Windows installed Playwright Core/Chrome as in the recorded run.
+13 of 15 completed rallies reached four touches (target 15). 180 seconds, 21,600 ticks, 150 unfiltered events, 15 scored points, no gap. All calls IN.
+- #13: untouched short serve, Kai did swing. Closest active world face/cork gap 0.289 m; face was 0.212 m lower and 0.160 m laterally displaced. Overhead fastDrop against a diagonal serve, not stale/no swing.
+- #14: untouched third shot (fastDrop). Kai's closest active gap 0.258 m; race to a fast falling cork left face 0.218 m too high.
+- #10/#8: 15.083 s and 14.650 s. Ten touches each with repeated high lift/short drop cycles. Trace contains actual selected fixed-tick face, cork, and stance values. It does not infer an unseen cause for every miss.
+- Later experimental real-rig previews without changing hitbox/rules: same-tick conservative physical alternative 12/13 official; compact flight + open-angle chooser 10/23 official, 6/23 and 8/23 alternate seeds. No experimental patch is active or complete.

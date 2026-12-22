@@ -1,0 +1,274 @@
+{
+  "case": "A03-01",
+  "browser": "153.0.8010.12",
+  "url": "http://localhost:5182/",
+  "mode": "Normal 21-point match",
+  "fixture": "Actual trusted mouse and pointer lock. Existing development hooks set the aim before and after click and step time; only this isolated Chrome tab sets scatter and bias to zero. Landing here is projection, not a floor event. Bearing tolerance <1.5 degrees from original and >1 degree closer to original than late clamped aim.",
+  "errors": [],
+  "rows": [
+    {
+      "score": [
+        0,
+        0
+      ],
+      "originalAim": [
+        -1,
+        0,
+        -2.4
+      ],
+      "expectedShot": "serveShort",
+      "toss": [
+        1.135,
+        0.9242867828225363,
+        4
+      ],
+      "alreadyHit": false,
+      "captured": {
+        "contact": {
+          "owner": "near",
+          "pos": {
+            "x": 1.135,
+            "y": 0.9371335654886587,
+            "z": 4
+          },
+          "speed": 16.19177803144391,
+          "shot": "serveShort",
+          "grade": "perfect",
+          "errorMs": -18.075515814812064
+        },
+        "nearHitCount": 1,
+        "phase": "rally",
+        "preCollisionVelocity": [
+          -4.7173868014547375,
+          5.450477124381531,
+          -13.958711695457955
+        ],
+        "observedBearingDeg": -18.672830194357363,
+        "originalAimBearingDeg": -18.448376471964455,
+        "laterClampedAimBearingDeg": -8.164975009322191,
+        "originalAimErrorDeg": 0.22445372239290862,
+        "laterAimErrorDeg": 10.507855185035172,
+        "projectedLandingWithoutOpponent": [
+          -1.0037101398550001,
+          0.0125,
+          -2.328427050582819
+        ]
+      },
+      "edges": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "laterAim": [
+        1,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "score": [
+        0,
+        0
+      ],
+      "originalAim": [
+        -1,
+        0,
+        -5.5
+      ],
+      "expectedShot": "serveLong",
+      "toss": [
+        1.135,
+        0.9242867828225363,
+        4
+      ],
+      "alreadyHit": false,
+      "captured": {
+        "contact": {
+          "owner": "near",
+          "pos": {
+            "x": 1.135,
+            "y": 0.9532731262522968,
+            "z": 4
+          },
+          "speed": 39.619824888665946,
+          "shot": "serveLong",
+          "grade": "perfect",
+          "errorMs": -21.082739389508887
+        },
+        "nearHitCount": 1,
+        "phase": "rally",
+        "preCollisionVelocity": [
+          -5.818824968248097,
+          26.148854750606553,
+          -25.457132498398252
+        ],
+        "observedBearingDeg": -12.87511241116595,
+        "originalAimBearingDeg": -12.666031381224094,
+        "laterClampedAimBearingDeg": -8.164975009322191,
+        "originalAimErrorDeg": 0.2090810299418564,
+        "laterAimErrorDeg": 4.71013740184376,
+        "projectedLandingWithoutOpponent": [
+          -1.0803674562236647,
+          0.0125,
+          -5.692146296454952
+        ]
+      },
+      "edges": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "laterAim": [
+        1,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "score": [
+        1,
+        0
+      ],
+      "originalAim": [
+        1,
+        0,
+        -2.4
+      ],
+      "expectedShot": "serveShort",
+      "toss": [
+        -1.4549999999999998,
+        0.9242867828225363,
+        4
+      ],
+      "alreadyHit": false,
+      "captured": {
+        "contact": {
+          "owner": "near",
+          "pos": {
+            "x": -1.4549999999999998,
+            "y": 0.9371335654886586,
+            "z": 4
+          },
+          "speed": 16.55831977434869,
+          "shot": "serveShort",
+          "grade": "perfect",
+          "errorMs": -18.07551581481205
+        },
+        "nearHitCount": 1,
+        "phase": "rally",
+        "preCollisionVelocity": [
+          5.171452622670169,
+          5.472782732703544,
+          -14.182445789058804
+        ],
+        "observedBearingDeg": 20.03375576177225,
+        "originalAimBearingDeg": 20.986501442055406,
+        "laterClampedAimBearingDeg": 9.892671272848142,
+        "originalAimErrorDeg": 0.9527456802831544,
+        "laterAimErrorDeg": 10.14108448892411,
+        "projectedLandingWithoutOpponent": [
+          0.862867663088662,
+          0.0125,
+          -2.356634175446446
+        ]
+      },
+      "edges": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "laterAim": [
+        -1,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "score": [
+        1,
+        0
+      ],
+      "originalAim": [
+        1,
+        0,
+        -5.5
+      ],
+      "expectedShot": "serveLong",
+      "toss": [
+        -1.4549999999999998,
+        0.9242867828225363,
+        4
+      ],
+      "alreadyHit": false,
+      "captured": {
+        "contact": {
+          "owner": "near",
+          "pos": {
+            "x": -1.4549999999999998,
+            "y": 0.9532731262522968,
+            "z": 4
+          },
+          "speed": 40.378982776246076,
+          "shot": "serveLong",
+          "grade": "perfect",
+          "errorMs": -21.082739389508873
+        },
+        "nearHitCount": 1,
+        "phase": "rally",
+        "preCollisionVelocity": [
+          6.1542551434354325,
+          26.40668006461099,
+          -26.073901216074383
+        ],
+        "observedBearingDeg": 13.280531586791783,
+        "originalAimBearingDeg": 14.489444977460792,
+        "laterClampedAimBearingDeg": 9.892671272848142,
+        "originalAimErrorDeg": 1.208913390669009,
+        "laterAimErrorDeg": 3.3878603139436407,
+        "projectedLandingWithoutOpponent": [
+          0.8562969089830474,
+          0.0125,
+          -5.792334877458654
+        ]
+      },
+      "edges": [
+        [
+          "mousedown",
+          0,
+          true
+        ],
+        [
+          "mouseup",
+          0,
+          true
+        ]
+      ],
+      "laterAim": [
+        -1,
+        0,
+        -6.35
+      ]
+    }
+  ]
+}

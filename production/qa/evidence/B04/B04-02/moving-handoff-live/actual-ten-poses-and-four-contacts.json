@@ -1,0 +1,261 @@
+{
+  "browser": "158.0.8127.108",
+  "errors": [],
+  "rows": [
+    {
+      "kind": "idle",
+      "tick": 40,
+      "action": "none",
+      "sample": "actual player step; authored phase support",
+      "support": [
+        "L",
+        "R"
+      ],
+      "phase": 0,
+      "speed": 0,
+      "sole": [
+        {
+          "side": "L",
+          "y": -2.3609668333267526e-17
+        },
+        {
+          "side": "R",
+          "y": -2.3609668333267526e-17
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "walk",
+      "tick": 33,
+      "action": "none",
+      "sample": "actual player step; authored phase support",
+      "support": [
+        "R"
+      ],
+      "phase": 0.6691919191919175,
+      "speed": 4,
+      "sole": [
+        {
+          "side": "L",
+          "y": 0.08908986401221478
+        },
+        {
+          "side": "R",
+          "y": -4.546841331062579e-18
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "sprint",
+      "tick": 33,
+      "action": "none",
+      "sample": "actual player step; authored phase support",
+      "support": [
+        "R"
+      ],
+      "phase": 0.6148148148148123,
+      "speed": 5.8,
+      "sole": [
+        {
+          "side": "L",
+          "y": 0.13627357999274942
+        },
+        {
+          "side": "R",
+          "y": -8.633892127901404e-17
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "back",
+      "tick": 33,
+      "action": "none",
+      "sample": "actual player step; authored phase support",
+      "support": [
+        "R"
+      ],
+      "phase": 0.6691919191919175,
+      "speed": 4,
+      "sole": [
+        {
+          "side": "L",
+          "y": 0.08908986401221483
+        },
+        {
+          "side": "R",
+          "y": -2.782843653000088e-16
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "side",
+      "tick": 35,
+      "action": "none",
+      "sample": "actual player step; authored phase support",
+      "support": [
+        "L"
+      ],
+      "phase": 0.010638297872341607,
+      "speed": 4,
+      "sole": [
+        {
+          "side": "L",
+          "y": -1.0637324146653857e-17
+        },
+        {
+          "side": "R",
+          "y": 0.028212598529478758
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "lunge",
+      "tick": 12,
+      "action": "lunge",
+      "sample": "actual player step; authored phase support",
+      "support": [
+        "L"
+      ],
+      "phase": 0,
+      "speed": 7.658402203856751,
+      "sole": [
+        {
+          "side": "L",
+          "y": -4.979350223423052e-17
+        },
+        {
+          "side": "R",
+          "y": 0.02764145419213866
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "serve",
+      "tick": 68,
+      "actual": "serveShort",
+      "point": [
+        1.135,
+        0.9371335654886586,
+        3.66
+      ],
+      "grade": "perfect",
+      "withinTick": 0.6309381022225543,
+      "sweepScale": 1,
+      "sole": [
+        {
+          "side": "L",
+          "y": 8.686801268830241e-17
+        },
+        {
+          "side": "R",
+          "y": 6.295129655955408e-17
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "clear",
+      "tick": 26,
+      "actual": "clear",
+      "point": [
+        0.32,
+        1.6558547745376024,
+        3.55
+      ],
+      "grade": "perfect",
+      "withinTick": 0.9874795270748417,
+      "sweepScale": 1,
+      "sole": [
+        {
+          "side": "L",
+          "y": -2.8900577863733144e-17
+        },
+        {
+          "side": "R",
+          "y": -7.037304349271227e-17
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "drop",
+      "tick": 26,
+      "actual": "drop",
+      "point": [
+        0.4,
+        1.6567654782562011,
+        3.55
+      ],
+      "grade": "perfect",
+      "withinTick": 0.9354277915008871,
+      "sweepScale": 1,
+      "sole": [
+        {
+          "side": "L",
+          "y": -2.8900577863733144e-17
+        },
+        {
+          "side": "R",
+          "y": -7.037304349271227e-17
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    },
+    {
+      "kind": "jump-smash",
+      "tick": 41,
+      "actual": "jumpSmash",
+      "point": [
+        0.3,
+        2.898253402745503,
+        3.55
+      ],
+      "grade": "perfect",
+      "withinTick": 0,
+      "sweepScale": 1,
+      "sole": [
+        {
+          "side": "L",
+          "y": 1.1038087619952146
+        },
+        {
+          "side": "R",
+          "y": 1.2661783516176064
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 1.0933642763858207
+    },
+    {
+      "kind": "jump-smash-landing",
+      "tick": 82,
+      "sole": [
+        {
+          "side": "L",
+          "y": 0.0007310103478125088
+        },
+        {
+          "side": "R",
+          "y": 0.0007310103478125088
+        }
+      ],
+      "gripErrorM": 0,
+      "playerFeetY": 0
+    }
+  ]
+}

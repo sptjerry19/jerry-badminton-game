@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="bolt" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M15 1h13L18 13h9L6 32l6-14H4Z"/></symbol>
+ <symbol id="racket" viewBox="0 0 48 48">
+  <g transform="rotate(42 24 24)"><ellipse cx="24" cy="14" rx="10.7" ry="12.4" stroke-width="3"/>
+  <path stroke-width="1.2" d="M15 9h18M14 14h20M15 19h18M19 4v20M24 3v22M29 4v20"/><path d="M24 27v16" stroke-width="3"/><path d="M24 36v8" stroke-width="5"/></g>
+  <path d="M3 28l10-9M2 21l9-8" stroke-width="2.3"/>
+ </symbol>
+ <symbol id="bird" viewBox="0 0 40 40">
+ <path d="M14 28Q10 35 18 38Q26 39 26 28Z" fill="white" stroke="none"/>
+ <path d="M14 26L3 6Q5 0 10 4Q15 0 20 4Q25 0 30 4Q36 0 37 6L26 26Z" fill="white" stroke="none"/>
+ <path d="M11 6l6 16M20 6v16M29 6l-6 16" stroke="#b6d6ea" stroke-width="1.6"/>
+ </symbol>
+ <symbol id="jump" viewBox="0 0 48 48">
+ <circle cx="19" cy="10" r="4.5" fill="currentColor" stroke="none"/>
+ <path d="M5 10l8 9 9-2 8-13M18 19l-3 11 11-3 4 9M16 29l-6 9-7-2" stroke-width="4.7"/><path d="M40 35V15m-5 5 5-6 5 6" stroke-width="3"/>
+ </symbol>
+ <symbol id="save" viewBox="0 0 48 48">
+ <circle cx="26" cy="16" r="4.3" fill="currentColor" stroke="none"/>
+ <path d="M4 31l9-6 8-2 12-2M21 23l8 8 6-1M13 26l-3 8-7 2" stroke-width="4.3"/><path d="M33 21l7-8" stroke-width="2"/><ellipse cx="42" cy="10" rx="3.6" ry="5.4" transform="rotate(34 42 10)" stroke-width="2"/>
+ </symbol>
+ <symbol id="smash" viewBox="0 0 48 48">
+ <path d="M5 15Q18 14 35 36L26 34M35 36l-1-9M5 23l9 3M13 32l8 3" stroke-width="3.5"/>
+ <use href="#bird" x="23" y="2" width="23" height="23" transform="rotate(30 34 14)"/>
+ </symbol>
+ <symbol id="mouse" viewBox="0 0 32 32"><rect x="6" y="2" width="20" height="28" rx="10" stroke-width="2.3"/><path d="M7 14h18M16 2v12" stroke-width="2"/><path d="M8 13Q7 5 15 4V13Z" fill="currentColor" stroke="none"/></symbol>
+</defs>
+</svg>

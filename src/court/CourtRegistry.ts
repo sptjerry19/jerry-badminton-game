@@ -1,0 +1,112 @@
+import * as T from 'three';
+import type { Side } from '../game/types';
+import { buildPlayableMat, buildOutdoorApron } from './CourtView';
+import { buildNet } from './NetView';
+import { buildPark } from './Park';
+import { buildStructures } from './Structures';
+import { buildHall } from './Hall';
+import { buildLighting } from './Lighting';
+import { buildTournament } from './Tournament';
+import { createCourtScoreboard } from './CourtScoreboard';
+import { releaseCourtResources } from './CourtSceneResources';
+
+export const COURT_VISUALS = {
+  'jerry-outdoor': { name: 'Jerry Outdoor', background: 0x9ec8e6 },
+  'training-center': { name: 'Training Center', background: 0xdfe5ec },
+  'professional-arena': { name: 'Professional Arena', background: 0x11182d },
+} as const;
+export type CourtVisualId = keyof typeof COURT_VISUALS;
+type Scenery = { root: T.Group; board: ReturnType<typeof createCourtScoreboard>; fog: T.Fog | null; background: T.Color };
+
+function scenery(id: CourtVisualId): Scenery {
+  const root = new T.Group();
+  root.name = id;
+  try {
+    if (id === 'jerry-outdoor') {
+      root.add(buildPark(), buildStructures(), buildOutdoorApron());
+      buildTournament(root, false);
+    }
+    else {
+      const floor = new T.Mesh(new T.PlaneGeometry(18, 26), new T.MeshStandardMaterial({
+        color: id === 'training-center' ? 0xa99d86 : 0x263b56, roughness: 0.85,
+      }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      root.add(floor, buildHall(id === 'professional-arena' ? 'arena' : 'training'));
+      if (id === 'professional-arena') buildTournament(root, false);
+    }
+    const board = createCourtScoreboard(COURT_VISUALS[id].name);
+    root.add(board.root);
+    const { sun, hemi } = buildLighting(id);
+    root.add(sun, sun.target, hemi);
+    return { root, board, fog: id === 'jerry-outdoor' ? new T.Fog(0xc5e4ff, 14, 90) : null,
+      background: new T.Color(COURT_VISUALS[id].background) };
+  } catch (error) {
+    releaseCourtResources(root);
+    throw error;
+  }
+}
+
+/** Owns the graphics only. No simulation, model, canvas or event listeners. */
+export class CourtScene {
+  readonly root = new T.Group();
+  readonly playable = new T.Group();
+  private readonly originalFog: T.Scene['fog'];
+  private readonly originalBackground: T.Scene['background'];
+  private active: Scenery | undefined;
+  private visualId: CourtVisualId | undefined;
+  private score: Record<Side, number> = { near: 0, far: 0 };
+  private practice = false;
+  private labels: Readonly<Record<Side, string>> | undefined;
+  private disposed = false;
+
+  constructor(private readonly scene: T.Scene, initialId: CourtVisualId) {
+    this.originalFog = scene.fog;
+    this.originalBackground = scene.background;
+    this.root.name = 'court-scene';
+    this.playable.name = 'court-playable';
+    const mat = buildPlayableMat();
+    mat.name = 'court-mat';
+    const net = buildNet();
+    net.name = 'court-net';
+    this.playable.add(mat, net);
+    this.root.add(this.playable);
+    try { this.switchTo(initialId); scene.add(this.root); }
+    catch (error) { this.dispose(); throw error; }
+  }
+
+  get id(): CourtVisualId | undefined { return this.visualId; }
+
+  switchTo(id: CourtVisualId): void {
+    if (this.disposed) throw new Error('CourtScene is disposed');
+    if (id === this.visualId) return;
+    const next = scenery(id);
+    try { next.board.update(this.score, this.practice, this.labels); }
+    catch (error) { releaseCourtResources(next.root); throw error; }
+    const previous = this.active;
+    this.root.add(next.root);
+    this.scene.fog = next.fog;
+    this.scene.background = next.background;
+    this.active = next;
+    this.visualId = id;
+    if (previous) releaseCourtResources(previous.root);
+  }
+
+  updateScore(score: Readonly<Record<Side, number>>, practice = false, labels?: Readonly<Record<Side, string>>): void {
+    if (this.disposed) return;
+    this.score = { ...score };
+    this.practice = practice;
+    this.labels = labels;
+    this.active?.board.update(this.score, practice, labels);
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.active && this.scene.fog === this.active.fog) this.scene.fog = this.originalFog;
+    if (this.active && this.scene.background === this.active.background) this.scene.background = this.originalBackground;
+    releaseCourtResources(this.root);
+    this.active = undefined;
+    this.visualId = undefined;
+  }
+}

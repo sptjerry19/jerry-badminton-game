@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+import {createServer} from 'vite';
+import {Vector3,Box3} from 'three';
+const vite=await createServer({configFile:false,appType:'custom',server:{middlewareMode:true,ws:false},optimizeDeps:{noDiscovery:true,include:[]}});
+try {
+ const [{WardrobeStore},{WardrobeLook},{defaultOutfit},{HeadlessSingles},{parseSimulationTemplate},{RacketHitbox},{emptyIntent},{config},{predictLanding},{MatchRoster}]
+  =await Promise.all(['/src/wardrobe/WardrobeStore.ts','/src/wardrobe/WardrobeLook.ts','/src/wardrobe/WardrobeCatalog.ts',
+   '/src/simulation/HeadlessSingles.ts','/src/simulation/SimulationFigure.ts','/src/shots/RacketHitbox.ts','/src/game/types.ts',
+   '/src/game/GameConfig.ts','/src/shuttle/ShuttlePhysics.ts','/src/game/MatchRoster.ts'].map(x=>vite.ssrLoadModule(x)));
+ const bytes=fs.readFileSync('public/models/athlete.glb'),tpl=await parseSimulationTemplate(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+ const memory=new Map(),local={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ let wardrobe=new WardrobeStore(()=>local);
+ const owner='qa-kai',other='qa-b';
+ const a=defaultOutfit(),b={racket:'racket-b',shoes:'shoes-b',pants:'pants-b',shirt:'shirt-b'};
+ assert.deepEqual(wardrobe.open(owner).equipped,a);
+ let working={...a};const substitutions=[];
+ for(const slot of ['racket','shoes','pants','shirt']){
+  working={...working,[slot]:b[slot]};
+  assert.deepEqual(wardrobe.apply(owner,working).equipped,working);substitutions.push({...working});
+ }
+ const named=wardrobe.savePreset(owner,'All B');assert.equal(named.presets.length,2);
+ assert.throws(()=>wardrobe.apply(owner,{...b,shirt:'shirt-preview'}),/unowned/);
+ assert.deepEqual(wardrobe.open(owner).equipped,b);
+ assert.deepEqual(wardrobe.open(other).equipped,a);
+ wardrobe=new WardrobeStore(()=>local);
+ assert.deepEqual(wardrobe.restore(owner,'starter-a').equipped,a);
+ assert.deepEqual(wardrobe.restore(owner,named.presets[1].id).equipped,b);
+ const key='badminton.wardrobe.'+owner,old=JSON.parse(memory.get(key));
+ memory.set(key,JSON.stringify({...old,equipped:{...b,shoes:'retired-model'}}));
+ wardrobe=new WardrobeStore(()=>local);
+ assert.deepEqual(wardrobe.open(owner).equipped,{...b,shoes:'shoes-a'});
+ assert.deepEqual(wardrobe.open(owner).repaired,['shoes']);
+ wardrobe.apply(owner,b);
+ assert.deepEqual(new WardrobeStore(()=>local).open(owner).equipped,b);
+ const fault=new WardrobeStore(()=>({getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}}));
+ assert.equal(fault.apply(owner,b).warning,'session-only');assert.deepEqual(fault.open(owner).equipped,b);
+
+ const dyeGame=await HeadlessSingles.create(tpl,{seed:3,points:21,difficulty:'normal'});
+ const dyeRoot=dyeGame.figures.near.root,meshRows=[];
+ for(const name of ['Leg_R','Leg_L'])dyeRoot.getObjectByName(name).traverse(o=>{if(o.isMesh&&o.geometry.getAttribute('color'))meshRows.push([o,o.geometry.getAttribute('color')]);});
+ const dyeLook=new WardrobeLook(dyeRoot);dyeLook.apply({...a,pants:'pants-b'});
+ let clothVertices=0,warmVertices=0;
+ for(const [mesh,baseline] of meshRows){
+  const visual=mesh.geometry.getAttribute('color');
+  for(let n=0;n<baseline.count;n++){
+   const r=baseline.getX(n),g=baseline.getY(n),b=baseline.getZ(n);
+   const changed=visual.getX(n)!==r||visual.getY(n)!==g||visual.getZ(n)!==b;
+   if(b>r&&b>g){assert(changed);clothVertices++;}
+   else{assert(!changed);warmVertices++;}
+  }
+ }
+ assert(clothVertices>0&&warmVertices>0);
+ const measurements={};
+ for(const [variant,outfit] of [['A',a],['B',{...a,racket:'racket-b'}]]){
+  const roster=new MatchRoster({seats:[{id:'s1',teamId:'A',side:'near',characterId:'kai',displayName:'Kai',inputSource:'keyboard'},
+   {id:'s2',teamId:'B',side:'far',characterId:'mai',displayName:'Mai',inputSource:'remote'}],localControllerSeatId:'s1',viewerSeatId:'s1'});
+  const game=await HeadlessSingles.create(tpl,{seed:314159,points:21,difficulty:'normal',roster});
+  game.start();game.flow.onServeOutcome('served');
+  const player=game.players.near,fig=game.figures.near;
+  player.restrictTo(null);player.pos.set(0,0,4);fig.root.position.copy(player.pos);fig.root.updateMatrixWorld(true);
+  const visual=new WardrobeLook(fig.root);assert(visual.ready);
+  const beforeFace=fig.rig.racketFaceWorld(new Vector3()).toArray();
+  visual.apply(outfit);
+  const afterFace=fig.rig.racketFaceWorld(new Vector3()).toArray();
+  assert.deepEqual(afterFace,beforeFace);
+  const bbox=new Box3().setFromObject(fig.root.getObjectByName('Strings')).getSize(new Vector3()).toArray();
+  const box=new RacketHitbox();box.sample(fig.rig);
+  const face=fig.rig.racketFaceWorld(new Vector3());
+  const eps=.001,rad=config.swing.hitRadius+config.shuttle.corkRadius;
+  assert.equal(box.sweep(face.clone().add(new Vector3(rad+eps,0,-.3)),face.clone().add(new Vector3(rad+eps,0,.3))),null);
+  assert(box.sweep(face.clone().add(new Vector3(rad-eps,0,-.3)),face.clone().add(new Vector3(rad-eps,0,.3))));
+  const mark=game.events.recent.at(-1)?.seq??0;
+  game.shuttle.launch(new Vector3(.30,3.45,3.55),new Vector3(),'far');
+  let hit=null,landing=null,launchVelocity=null,tick=null,used=null;
+  for(let n=0;n<430;n++){
+   const i=emptyIntent();i.aim.set(0,0,-3);if(n===0){i.jumpPressed=true;i.smashPressed=true;}
+   game.step(config.physics.fixedDt,{near:i});
+   const es=game.events.recent.filter(e=>e.seq>mark);
+   const hitEvent=es.find(e=>e.type==='shuttleHit'&&e.data.owner==='near');
+   if(!hit&&hitEvent){
+    hit=hitEvent.data;tick=n;used=player.stamina.value;
+    launchVelocity=game.shuttle.state.vel.toArray();
+   }
+   const landed=es.find(e=>e.type==='shuttleLanded'&&e.data.lastHitter==='near');
+   if(landed){landing=landed.data.pos.toArray();break;}
+   if(es.some(e=>e.type==='shuttleHit'&&e.data.owner==='far'))break;
+  }
+  assert(hit&&tick!==null,'Actual jump smash trajectory must contact');
+  assert.equal(hit.shot,'jumpSmash');assert(landing,'Observe physical landing in this unchanged fixture');
+  measurements[variant]={beforeFace,afterFace,bbox,tick,used,hit,launchVelocity,landing};
+ }
+ for(const prop of ['tick','used','hit','launchVelocity','landing'])assert.deepEqual(measurements.A[prop],measurements.B[prop]);
+ assert(measurements.B.bbox.some((v,i)=>v>measurements.A.bbox[i]*1.13));
+ const result={fixture:'Actual imported canonical athlete.glb; same seed/pose/tick, one-mm outside and inside authoritative measurement; one actual jump smash then physical floor.',inventory:{substitutions,defaultPreset:true,namedPreset:true,reload:true,rejectedUnowned:true,sessionOnly:true,independentGuest:true,missingShoeFallback:true},measurements,shortsDye:{changedClothVertices:clothVertices,untouchedOtherVertices:warmVertices}};
+ fs.writeFileSync(path.join(os.tmpdir(),'jerry-b06-physics-wardrobe.json'),JSON.stringify(result,null,2));
+ console.log(JSON.stringify(result));
+}finally{await vite.close();}

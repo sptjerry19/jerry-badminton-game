@@ -1,3 +1,62 @@
+# Jerry Badminton Game
+
+[Kế hoạch triển khai](docs/jerry-roadmap.md) · [Ca kiểm thử theo chức năng](docs/jerry-testcases.md) · [Quy trình nghiệm thu](tests/acceptance/README.md)
+
+Trước khi triển khai một việc, xem các bước và kết quả cần đạt bằng `npm run plan:case -- E01` (thay E01 bằng mã việc). Chạy `npm run test:plan` để kiểm tra liên kết giữa mã việc và ca kiểm thử.
+
+Game cầu lông 3D chibi trên web. Tài liệu gốc của Claude Code Game Studios được giữ nguyên bên dưới.
+
+## Chạy và kiểm thử
+
+```powershell
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+Vite dev mặc định ở http://localhost:5181/. Bấm vào sân để khóa chuột; Esc để thả chuột và tạm dừng. Dùng Chrome hoặc Edge trên desktop nếu trình duyệt nhúng không hỗ trợ khóa chuột.
+
+| Điều khiển | Thao tác |
+| --- | --- |
+| W A S D | Di chuyển |
+| Chuột | Rê ngang và dọc để chọn điểm rơi trên sân đối thủ |
+| Shift | Chạy nhanh |
+| Space | Nhảy |
+| Space + giữ chuột trái | Nhả trong lúc nhảy để đập xuống khi cầu cao và trong tầm. Giữ lâu hơn để tích lực. |
+| Q | Nhoài về điểm rơi để tự cứu cầu trong tầm với. Không cần Shift. Khi không có điểm rơi, nhoài theo hướng di chuyển hoặc hướng nhìn. |
+| Chuột trái | Vung từ trên xuống. Bấm để đập cầu cao hoặc tạt thuận tay. Giữ rồi nhả để tăng lực. Ngắm ngắn để bỏ nhỏ, ngắm ngắn chéo để chém, áp sát lưới để xoa cầu. |
+| Chuột phải | Vung từ dưới lên. Bấm nhanh để thủ, hoặc giữ rồi nhả để tăng lực. |
+| S + chuột | Trái phông cầu cao, phải bung cầu. |
+| Giao cầu | Chọn điểm rơi trong ô giao chéo, rồi bấm chuột trái một lần. |
+| Page Up / Page Down | Nâng/hạ góc nhìn và chọn Bổng / Tự động / Thấp, không dời điểm ngắm. |
+| Đỡ cầu | Tiến vào vòng đứt nét dự báo điểm rơi. Có thể nhả nút sớm tối đa 2 giây; cú đỡ chỉ xảy ra khi cầu còn trong tầm và chưa chạm sàn. |
+| F3 | Lớp debug trong bản dev |
+
+## Chế độ và phạm vi luật
+
+Kế hoạch gồm **Thi đấu** (11 hoặc 21 điểm, ba mức khó) và **Tập luyện** (đập, phòng thủ, sát lưới, giao và tự do). Luật đánh đơn trong mã tính điểm từng pha, yêu cầu cách biệt 2 điểm, chạm giới hạn 15/30 và chuyển quyền giao theo người thắng pha. Không mô phỏng đầy đủ luật BWF: không có đánh đôi, video challenge hay trọng tài chuyên nghiệp. Xem `docs/superpowers/plans/` để đối chiếu kế hoạch và bằng chứng kiểm thử; một mục có trong kế hoạch không đồng nghĩa đã được kiểm thử đầu-cuối.
+
+## Sân ngoài trời
+
+[Xem toàn sân](docs/jerry-court.png) · [Tải mô hình GLB](docs/jerry-court.glb) · [Xem động tác cứu cầu](docs/dive.png)
+
+Game dựng sân bằng Three.js trong `src/court` và cập nhật bảng điểm theo trận. File GLB là cảnh tĩnh với bảng điểm 0–0, không gồm bầu trời và các tòa nhà xa. Để xuất lại sau khi sửa sân, chạy `npm run dev`, mở `/scripts/export-court.html` trên máy chủ Vite rồi bấm tải.
+
+## Nhân vật 3D
+
+Hai bên dùng chung [Naruto chibi](public/models/naruto.glb). Người chơi mặc áo cam, đối thủ mặc áo xanh. Mỗi bên có bộ khớp riêng để chạy, nhảy và đánh cầu. [Xem các góc và tư thế](docs/naruto-chibi.png).
+
+Chạy `npm run build:character` để dựng lại GLB từ `scripts/build-naruto.mjs`. Màu áo mặc định nằm trong asset. Đối thủ đổi màu vật liệu `Jacket` trong `Game.loadFigure`.
+
+### Model Blender cũ
+
+Đường dẫn script nguồn theo kế hoạch: `../scripts/build_kai_chibi.py` và `../scripts/build_mai_chibi.py`. Sau khi xuất `Kai-Chibi.glb` và `Mai-Chibi.glb`, chạy `npm run sync-models` để chép vào `public/models/`. Đặt biến môi trường `MODELS_SRC` nếu thư mục xuất khác mặc định trong `scripts/sync-models.mjs`.
+
+---
+
+
 <p align="center">
   <h1 align="center">Claude Code Game Studios</h1>
   <p align="center">

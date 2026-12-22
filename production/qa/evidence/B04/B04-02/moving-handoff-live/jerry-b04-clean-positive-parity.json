@@ -1,0 +1,16 @@
+{
+  "moving": [
+    946
+  ],
+  "smash": [
+    911
+  ],
+  "sweeps": 20,
+  "same": true,
+  "first": null,
+  "sample": 7900,
+  "candidateFrames": 7900,
+  "base": "b107aff7441c375a843d30a2c32aa2b3110f2eab2a4a75f3dc759cc1711dd48a",
+  "candidate": "b107aff7441c375a843d30a2c32aa2b3110f2eab2a4a75f3dc759cc1711dd48a",
+  "seed": 314159
+}

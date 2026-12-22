@@ -1,0 +1,29 @@
+{
+  "case": "B01-03",
+  "browser": "153.0.8010.12",
+  "location": "http://localhost:5182/prototypes/lobby/index.html",
+  "touchscreenNote": "Chromium viewport/touch emulation only; no physical handset was tested. No claim of playable touchscreen controls in the 3D court.",
+  "observations": [
+    {
+      "case": "B01-03",
+      "expected": [
+        "Đấu máy · Đơn",
+        "Khó",
+        "11 điểm",
+        "Training Center"
+      ],
+      "retained": [
+        "Đấu máy · Đơn",
+        "Khó",
+        "11 điểm",
+        "Training Center"
+      ],
+      "fullNavigationBack": true,
+      "courts": 3,
+      "prototypeCourtLaunchDisabled": true
+    }
+  ],
+  "screenshots": [
+    "hard11-training-summary.png"
+  ]
+}

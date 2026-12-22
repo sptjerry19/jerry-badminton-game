@@ -76,14 +76,43 @@ describe('PlayerController', () => {
     expect(p.lungeDive.state).toBe('dive');
     expect(p.stamina.value).toBeLessThanOrEqual(before - 35 + 1);
   });
-  it('Q without sprint lunges; with 10 stamina nothing happens', () => {
+  it('Q dives from rest without sprint and requires stamina', () => {
     const p = new PlayerController('kai', 'near'); p.pos.set(0, 0, 4);
     p.step(DT, Object.assign(emptyIntent(), { lungePressed: true }));
-    expect(p.lungeDive.state).toBe('lunge');
+    expect(p.lungeDive.state).toBe('dive');
+    expect(p.airborne).toBe(true);
+    expect(p.vel.y).toBeGreaterThan(0);
+    expect(p.vel.z).toBeLessThan(0);
     const q = new PlayerController('kai', 'near'); q.pos.set(0, 0, 4); q.stamina.value = 10;
     q.step(DT, Object.assign(emptyIntent(), { lungePressed: true }));
     expect(q.lungeDive.state).toBe('none');
     expect(q.stamina.flashT).toBeGreaterThan(0);
+  });
+  it('Q uses a ballistic arc and stops on landing despite opposite movement input', () => {
+    const p = new PlayerController('kai', 'near'); p.pos.set(0, 0, 4);
+    const target = { pos: new THREE.Vector3(-2.5, 0, 4), t: .55 };
+    const input = Object.assign(emptyIntent(), { lungePressed: true, moveX: 1 });
+    p.step(DT, input, target);
+    expect(p.vel.x).toBeLessThan(0);
+    run(p, 20 * DT, () => ({ moveX: 1 }));
+    expect(p.pos.y).toBeGreaterThan(.3);
+    expect(p.vel.y).toBeCloseTo(0);
+    run(p, 21 * DT, () => ({ moveX: 1 }));
+    expect(p.pos.y).toBe(0);
+    expect(p.lungeDive.state).toBe('down');
+    expect(p.landedThisStep).toBe(true);
+    const landed = p.pos.clone();
+    run(p, .5, () => ({ moveX: 1, jumpPressed: true, lungePressed: true }));
+    expect(p.pos).toEqual(landed);
+    run(p, .4, () => ({}));
+    expect(p.lungeDive.state).toBe('none');
+    expect(p.grounded).toBe(true);
+  });
+  it('keeps the non-sprinting bot lunge separate from Q', () => {
+    const p = new PlayerController('mai', 'far'); p.pos.set(0, 0, -4);
+    p.step(DT, Object.assign(emptyIntent(), { lungePressed: true, moveY: 1 }), null, true);
+    expect(p.lungeDive.state).toBe('lunge');
+    expect(p.grounded).toBe(true);
   });
   it('jump reaches 1.1 m and lands', () => {
     const p = new PlayerController('kai', 'near'); p.pos.set(0, 0, 3);

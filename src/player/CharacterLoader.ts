@@ -103,16 +103,40 @@ async function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): Promise<v
   }
 }
 
-export async function loadCharacter(url: string, def: RigDef, palette?: Record<string, number>): Promise<LoadedCharacter> {
-  const gltf = await new GLTFLoader().loadAsync(url);
-  const model = gltf.scene;
-  toonify(model, palette);
+/** Pre-batched assets keep their vertex colours, surface finishes and small details. */
+function prepareBatches(model: THREE.Group, palette?: Record<string, number>): void {
+  const overrides = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+  model.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    node.castShadow = true;
+    const base = node.material as THREE.MeshStandardMaterial;
+    const color = palette?.[base.name];
+    if (!overrides.has(base)) {
+      const tinted = base.clone();
+      if (color !== undefined) tinted.color.setHex(color);
+      // Match the court's bright toon ramp while retaining baked contact shading.
+      tinted.color.multiplyScalar(1.65);
+      overrides.set(base, tinted);
+    }
+    node.material = overrides.get(base)!;
+  });
+}
+
+export async function loadCharacterTemplate(url: string): Promise<THREE.Group> {
+  return (await new GLTFLoader().loadAsync(url)).scene;
+}
+
+/** A shared template saves a second download and parse for alternate jerseys. */
+export async function loadCharacter(source: string | THREE.Group, def: RigDef, palette?: Record<string, number>): Promise<LoadedCharacter> {
+  const model = typeof source === 'string' ? await loadCharacterTemplate(source) : source.clone();
+  if (model.userData.gameReady) prepareBatches(model, palette);
+  else toonify(model, palette);
 
   const racket = model.getObjectByName(def.racket);
   racket?.scale.multiplyScalar(config.character.racketScale); // Racket origin sits at the grip
 
   const rig = new ChibiRig(model, def);
-  await mergeRigidGroups(rig, model);
+  if (!model.userData.gameReady) await mergeRigidGroups(rig, model);
 
   // The Blender models face +Z; the game's front is −z. Pose stays in the game body frame (see RigDef).
   const holder = faceForward(model);

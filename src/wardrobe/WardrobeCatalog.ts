@@ -9,6 +9,7 @@ export interface WardrobeItem {
  readonly description:string;
  readonly swatch:string;
  readonly owned:boolean;
+ readonly price?:number;
  readonly dye?:number;
  readonly visibleHeadScale?:number;
 }
@@ -26,7 +27,12 @@ export const wardrobeItems:readonly WardrobeItem[]=[
  {id:'pants-b',slot:'pants',name:'Quần B · Đồng nung',description:'Quần đồng nung trên cùng dáng đứng.',swatch:'#b95939',owned:true,dye:0xb85d3c},
  {id:'shirt-a',slot:'shirt',name:'Áo A · Xanh Jerry',description:'Áo và tay áo theo mẫu Kai.',swatch:'#1670d5',owned:true},
  {id:'shirt-b',slot:'shirt',name:'Áo B · Xanh ngọc',description:'Áo xanh ngọc, giữ nguyên bố cục vải và viền.',swatch:'#1bc1a2',owned:true,dye:0x169d8a},
- {id:'shirt-preview',slot:'shirt',name:'Áo vàng · Mặc thử',description:'Có thể xem trên Kai; chưa sở hữu nên không thể áp dụng.',swatch:'#f1b64d',owned:false,dye:0xe3ae42},
+ {id:'shirt-preview',slot:'shirt',name:'Áo Nắng Hè',price:850,description:'Áo vàng',swatch:'#f1b64d',owned:false,dye:0xe3ae42},
+ {id:'racket-c',slot:'racket',name:'Vợt Hải Âu',description:'Xanh biển',swatch:'#35bfff',owned:false,dye:0x20acff,price:1200},
+ {id:'shoes-c',slot:'shoes',name:'Giày Tím',description:'Tím đậm',swatch:'#8831dc',owned:false,dye:0x7321cb,price:900},
+ {id:'pants-c',slot:'pants',name:'Quần Cam',description:'Cam sáng',swatch:'#ff8120',owned:false,dye:0xff7615,price:600},
+ {id:'shirt-c',slot:'shirt',name:'Áo Lửa',description:'Đỏ tươi',swatch:'#df1837',owned:false,dye:0xe31223,price:850},
+ {id:'racket-d',slot:'racket',name:'Vợt Bạc',description:'Trắng bạc',swatch:'#f0f5ff',owned:false,dye:0xeefaff,price:1400},
 ];
 const defaultTemplate:Outfit={racket:'racket-a',shoes:'shoes-a',pants:'pants-a',shirt:'shirt-a'};
 
@@ -39,12 +45,12 @@ export function wardrobeItem(slot:WardrobeSlot,id:unknown):WardrobeItem|undefine
 }
 
 /** Repair only missing, invalid or no-longer-owned slots in a saved outfit. */
-export function repairOutfit(value:unknown):{outfit:Outfit;repaired:WardrobeSlot[]}{
+export function repairOutfit(value:unknown,purchased:readonly string[]=[]):{outfit:Outfit;repaired:WardrobeSlot[]}{
  const source=value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
  const outfit={...defaultTemplate},repaired:WardrobeSlot[]=[];
  for(const slot of wardrobeSlots){
   const item=wardrobeItem(slot,source[slot]);
-  if(item?.owned)outfit[slot]=item.id;
+  if(item&&(item.owned||purchased.includes(item.id)))outfit[slot]=item.id;
   else repaired.push(slot);
  }
  return {outfit,repaired};

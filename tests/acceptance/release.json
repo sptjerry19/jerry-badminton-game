@@ -1,0 +1,977 @@
+[
+  {
+    "id": "F01-01",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Phân hạng riêng theo thể thức",
+    "pre": "Bật luật thử 5 trận đầu. Kai chưa có điểm công khai.",
+    "steps": [
+      "Ghi 4 trận đơn xếp hạng hợp lệ và 1 trận hủy.",
+      "Ghi trận đơn hợp lệ thứ năm và một trận đôi hợp lệ."
+    ],
+    "expected": [
+      "Đếm 4/5 trận đơn, 0/5 trận đôi. Kai chưa có bậc đơn chính thức.",
+      "Hiện bậc đơn theo điểm sau trận thứ năm. Bậc đôi vẫn ở trạng thái phân hạng 1/5."
+    ],
+    "tags": [
+      "rank",
+      "elo"
+    ]
+  },
+  {
+    "id": "F01-02",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Elo đơn cho hai đối thủ ngang trình",
+    "pre": "Dùng luật thử K = 32, Kai và Mai đều 1500 điểm đơn, đã phân hạng.",
+    "steps": [
+      "Cho Kai thắng Mai 21–19.",
+      "Khôi phục dữ liệu đầu vào và cho Mai thắng 21–0."
+    ],
+    "expected": [
+      "Kai đạt 1516 và Mai còn 1484, tổng bằng 3000.",
+      "Mai đạt 1516, Kai còn 1484. Cách biệt tỷ số không làm đổi mức cộng trừ."
+    ],
+    "tags": [
+      "rank",
+      "elo"
+    ]
+  },
+  {
+    "id": "F01-03",
+    "priority": "P1",
+    "type": "unit",
+    "title": "Thắng đối thủ cao hơn 400 điểm",
+    "pre": "Dùng Elo thang 400, K = 32 và làm tròn gần nhất trong cấu hình thử. A có 1400 điểm, B có 1800.",
+    "steps": [
+      "Tính biến động khi A thắng.",
+      "Với cùng điểm ban đầu tính lại khi B thắng."
+    ],
+    "expected": [
+      "A nhận 29 điểm, B mất 29 điểm, kết quả 1429 và 1771.",
+      "A mất 3 điểm, B nhận 3 điểm, kết quả 1397 và 1803."
+    ],
+    "tags": [
+      "rank",
+      "elo"
+    ]
+  },
+  {
+    "id": "F01-04",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Elo đôi theo trung bình đội và làm tròn một lần",
+    "pre": "Luật thử K = 32, thang 400. Đội X có 1200 và 1600 điểm đôi, Y có 1750 và 1850.",
+    "steps": [
+      "Tính điểm đại diện trước trận.",
+      "Cho X thắng và đối chiếu cả 4 biến động."
+    ],
+    "expected": [
+      "Điểm X bằng 1400, Y bằng 1800, không lấy điểm người lập đội.",
+      "X đạt 1229 và 1629, Y còn 1721 và 1821. Bốn điểm đơn giữ nguyên."
+    ],
+    "tags": [
+      "rank",
+      "doubles"
+    ]
+  },
+  {
+    "id": "F01-05",
+    "priority": "P1",
+    "type": "unit",
+    "title": "Biên của cả bảy bậc xếp hạng",
+    "pre": "Nạp bảng ngưỡng thử trong roadmap, dùng người chơi đã hoàn tất phân hạng.",
+    "steps": [
+      "Tra lần lượt 999, 1499, 1999, 2499, 2999, 3499 điểm.",
+      "Tra lần lượt 1000, 1500, 2000, 2500, 3000, 3500 điểm."
+    ],
+    "expected": [
+      "Theo thứ tự trả về Đồng, Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ.",
+      "Theo thứ tự trả về Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ, Huyền Thoại."
+    ],
+    "tags": [
+      "rank",
+      "boundary"
+    ]
+  },
+  {
+    "id": "F01-06",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Phân biệt bỏ trận với lỗi máy chủ",
+    "pre": "Mô phỏng hai tài khoản 1500 điểm. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.",
+    "steps": [
+      "Ngắt A trong 31 giây khi máy chủ khỏe và B còn kết nối.",
+      "Khởi tạo lại cặp 1500 điểm và mô phỏng lỗi dịch vụ làm cả hai mất kết nối 31 giây."
+    ],
+    "expected": [
+      "A còn 1484, B đạt 1516, lý do kết thúc là bỏ trận, chỉ có một kết quả.",
+      "Trận bị hủy vì dịch vụ, hai điểm giữ 1500 và không ghi phạt cá nhân."
+    ],
+    "tags": [
+      "rank",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "F02-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tách hàng đợi, ưu tiên ping và mở rộng điểm",
+    "pre": "Dùng cấu hình thử ngưỡng ping 100 ms, chênh tối đa 50 trong 20 giây đầu, sau đó 100. A đơn 1500/40 ms.",
+    "steps": [
+      "Cho B đơn 1505/170 ms, C đơn 1580/50 ms và D đôi 1500/40 ms cùng đợi 19 giây.",
+      "Đưa đồng hồ hàng đợi qua giây 20."
+    ],
+    "expected": [
+      "A chưa được ghép. B quá ping, C ngoài ngưỡng ban đầu, D khác thể thức.",
+      "Ghép A với C đúng một lần. B và D vẫn chờ đúng hàng."
+    ],
+    "tags": [
+      "rank",
+      "matchmaking"
+    ]
+  },
+  {
+    "id": "F02-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tổ đội bạn bè chỉ gặp người thật",
+    "pre": "A và B lập đội đôi cùng khu vực với C, D. C vào lẻ. D chưa xếp hàng.",
+    "steps": [
+      "Cho A+B và C chờ hết một chu kỳ mở rộng tìm đối thủ.",
+      "Cho D đủ điều kiện xếp hàng rồi cả bốn xác nhận."
+    ],
+    "expected": [
+      "Không bắt đầu trận ba người hoặc điền bot. Hai bạn vẫn là một đội.",
+      "A+B gặp C+D. Bốn ghế gắn bốn tài khoản và không ai còn trong hàng chờ."
+    ],
+    "tags": [
+      "rank",
+      "doubles"
+    ]
+  },
+  {
+    "id": "F02-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Kiểm tra phiên bản và cấu hình trận chung",
+    "pre": "Hàng rank thử dùng bản v2, 21 điểm, sân Outdoor, mức hỗ trợ chuẩn. A chạy v2, B chạy v1.",
+    "steps": [
+      "Cho cả hai tìm trận.",
+      "Cập nhật B lên v2 nhưng giữ cài đặt đấu máy 11 điểm, hỗ trợ cao rồi ghép lại."
+    ],
+    "expected": [
+      "B thấy yêu cầu cập nhật, không lập trận khác phiên bản và không ghi thua.",
+      "Hai máy cùng nhận cấu hình rank 21 điểm, Outdoor và mức hỗ trợ chuẩn trước giao cầu."
+    ],
+    "tags": [
+      "rank",
+      "rules"
+    ]
+  },
+  {
+    "id": "F02-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Kiểm tra chủ ghế, lượt giao và nhịp đánh",
+    "pre": "Máy chủ đang chờ A giao ở 0–0. Bộ kiểm thử đưa lệnh giả lập vào hàm nhận input của trận.",
+    "steps": [
+      "Đưa lệnh của B yêu cầu ghế A, sau đó lệnh giao từ ghế B.",
+      "Cho A giao hợp lệ rồi lặp lệnh trong cùng tick và thử đánh khi pha đã chốt."
+    ],
+    "expected": [
+      "Cả hai không thể phát cầu, điểm 0–0, A vẫn giữ quyền giao.",
+      "Chỉ có một lần phóng cầu. Lệnh sau khi chốt không tái mở pha hoặc tạo điểm mới."
+    ],
+    "tags": [
+      "rank",
+      "simulation"
+    ]
+  },
+  {
+    "id": "F02-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Ghi kết quả đúng một lần khi lỗi và thử lại",
+    "pre": "Trận R1 có A, B đều 1500 điểm, luật thử K = 32. A thắng. Kho thử có thể giả lập giao dịch lỗi.",
+    "steps": [
+      "Làm giao dịch chốt R1 lỗi trước khi cập nhật lịch sử.",
+      "Gửi lại cùng kết quả ba lần, hai lần đồng thời."
+    ],
+    "expected": [
+      "Không có bản ghi kết quả công khai hoặc biến động dở dang. Cả hai vẫn 1500.",
+      "Chỉ có một trận R1, một biến động mỗi tài khoản và đúng lý do thắng/thua. Điểm 1516 và 1484."
+    ],
+    "tags": [
+      "rank",
+      "storage"
+    ]
+  },
+  {
+    "id": "F02-06",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Không cộng điểm cho hoạt động ngoài rank",
+    "pre": "Kai đã phân hạng, 1540 đơn và 1420 đôi. Chụp số bản ghi biến động hiện có.",
+    "steps": [
+      "Thắng lần lượt bot, phòng riêng và đấu thường, cả đơn lẫn đôi.",
+      "Kết thúc bài tập cục bộ 3 sao rồi nhận sự kiện hủy trận rank."
+    ],
+    "expected": [
+      "Hai điểm giữ 1540 và 1420, sổ biến động không tăng.",
+      "Không tăng số trận phân hạng, điểm hay chuỗi thắng rank."
+    ],
+    "tags": [
+      "rank",
+      "training"
+    ]
+  },
+  {
+    "id": "F03-01",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Phân trang khi bằng điểm và người xem ngoài top",
+    "pre": "Tạo 25 tài khoản đánh đơn, top 20, trang 10 dòng. Vị trí 10–11 bằng điểm, luật thử ưu tiên người đạt trước. Kai đứng 25.",
+    "steps": [
+      "Xem trang 1, trang 2 rồi tải lại hai trang khi dữ liệu không thay đổi.",
+      "Tìm vị trí bản thân bằng tài khoản Kai."
+    ],
+    "expected": [
+      "Có đúng 20 ID khác nhau, vị trí 10 thuộc người đạt trước, hai trang giữ nguyên thứ tự.",
+      "Hiện Kai hạng 25 và điểm tương ứng ở khu vực của tôi, không thay người hạng 20."
+    ],
+    "tags": [
+      "leaderboard",
+      "profile"
+    ]
+  },
+  {
+    "id": "F03-02",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Bộ lọc máy chủ, bạn bè, mùa giải và thể thức",
+    "pre": "Kai không có bạn. Máy chủ X có A đứng đầu đơn mùa 1, B đầu đơn mùa 2 và C đầu đôi mùa 2. D đứng đầu máy chủ Y.",
+    "steps": [
+      "Chọn X, đổi mùa 1 đơn → mùa 2 đơn → mùa 2 đôi.",
+      "Mở tab bạn bè rồi kết bạn C và tải lại."
+    ],
+    "expected": [
+      "Người đứng đầu lần lượt A, B, C. D không xuất hiện.",
+      "Ban đầu có trạng thái chưa có bạn. Sau kết bạn chỉ C và bản thân nếu có dòng riêng, không lẫn A hoặc B."
+    ],
+    "tags": [
+      "leaderboard",
+      "social"
+    ]
+  },
+  {
+    "id": "F03-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Gắn tốc độ đập và chuỗi thắng đúng người",
+    "pre": "Bốn người đánh đôi. A và B cùng dùng Kai. A đập 170 km/h, B đập 215 km/h, đối thủ C đập 230 km/h.",
+    "steps": [
+      "Ghi kết quả và mở bảng tốc độ đập.",
+      "Cho A có chuỗi kết quả thắng, thắng, thua, thắng trong đúng bốn trận đã chốt."
+    ],
+    "expected": [
+      "Kỷ lục A là 170, B là 215, C là 230, kể cả khi người chơi trùng model.",
+      "Hồ sơ A có 3/4 trận thắng, tỷ lệ 75%, chuỗi hiện tại 1, chuỗi tốt nhất 2. Có đủ bốn dòng lịch sử."
+    ],
+    "tags": [
+      "leaderboard",
+      "stats"
+    ]
+  },
+  {
+    "id": "F03-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Chỉ công khai thành tích tập được xác nhận",
+    "pre": "Kai có bài tập 10/10 cục bộ chưa đồng bộ. Bảng công khai dùng các phiên được máy chủ xác nhận.",
+    "steps": [
+      "Đăng nhập rồi mở hồ sơ cá nhân và bảng bài học.",
+      "Hoàn thành phiên được xác nhận 8/10 và nhận lại cùng mã phiên hai lần."
+    ],
+    "expected": [
+      "Hồ sơ riêng giữ kỷ lục 10/10. Bảng công khai không có kết quả này.",
+      "Trên bảng có một kết quả 8/10 cho Kai. Kỷ lục riêng 10/10 vẫn còn."
+    ],
+    "tags": [
+      "leaderboard",
+      "academy"
+    ]
+  },
+  {
+    "id": "F03-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Hồ sơ riêng tư trên hai thiết bị",
+    "pre": "A có avatar, cấp 9, lịch sử và thành tích. Quyền xem lịch sử và thành tích chỉ dành cho chủ hồ sơ. B là người lạ.",
+    "steps": [
+      "A mở hồ sơ trên desktop và xem các mục đã lưu.",
+      "B mở hồ sơ A từ bảng xếp hạng trên điện thoại sau khi A lưu cài đặt."
+    ],
+    "expected": [
+      "Avatar, cấp 9, đủ lịch sử và thành tích đúng tài khoản.",
+      "Chỉ có các trường công khai. Không có dòng lịch sử, thành tích bị ẩn hoặc dữ liệu của A trong phản hồi cho B."
+    ],
+    "tags": [
+      "profile",
+      "privacy"
+    ]
+  },
+  {
+    "id": "F04-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Mua đúng số dư và gửi lại cùng phiếu",
+    "pre": "Ví A có 300 xu, chưa có vợt V1 giá 300, mã mua M1.",
+    "steps": [
+      "Xác nhận M1 đồng thời trên hai phiên cùng tài khoản.",
+      "Mở lại shop, gửi lại M1 sau khi mất phản hồi rồi hỏi mua V1 bằng phiếu mới."
+    ],
+    "expected": [
+      "Số dư bằng 0, một dòng trừ 300 và một quyền sở hữu V1.",
+      "Phiếu cũ trả về cùng giao dịch. Phiếu mới báo đã sở hữu. Số dư và kho giữ nguyên."
+    ],
+    "tags": [
+      "wallet",
+      "shop"
+    ]
+  },
+  {
+    "id": "F04-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Không đủ xu và tranh chấp số dư",
+    "pre": "A có 299 xu, giày 300 xu, áo 200 xu, quần 200 xu. Chưa sở hữu món nào.",
+    "steps": [
+      "Xác nhận mua giày.",
+      "Đồng thời mua áo và quần bằng hai mã riêng."
+    ],
+    "expected": [
+      "Thông báo thiếu xu. Ví còn 299, không có dòng trừ hoặc quyền sở hữu giày.",
+      "Chỉ một món thành công. Ví còn 99, món còn lại không vào kho và báo thiếu xu."
+    ],
+    "tags": [
+      "wallet",
+      "shop"
+    ]
+  },
+  {
+    "id": "F04-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nhập đồ khách theo phiên bản danh mục",
+    "pre": "Bộ khách gồm vợt miễn phí V1, áo A1 đã ngừng dùng, giày G1 chưa sở hữu và quần Q1 được phép. Có đồ mặc định hợp lệ cho mọi ô.",
+    "steps": [
+      "Liên kết hồ sơ khách vào tài khoản dùng danh mục mới.",
+      "Đăng nhập thiết bị thứ hai và lặp lại đồng bộ hồ sơ khách."
+    ],
+    "expected": [
+      "Giữ V1 và Q1, dùng mặc định cho hai ô còn lại. Không cấp A1, G1 hoặc xu.",
+      "Hai thiết bị cùng bộ đồ hợp lệ. Không nhân đôi vật phẩm hoặc phát sinh giao dịch."
+    ],
+    "tags": [
+      "inventory",
+      "sync"
+    ]
+  },
+  {
+    "id": "F04-04",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Mặc thử, hủy và lưu bộ trang bị",
+    "pre": "A đang mặc bộ X trên máy tính, sở hữu bộ Y. Điện thoại dùng cùng tài khoản.",
+    "steps": [
+      "Mặc thử Y rồi hủy trên máy tính và tải lại hồ sơ.",
+      "Chọn Y, lưu làm bộ mặc sẵn và tải một trận trên điện thoại sau đồng bộ."
+    ],
+    "expected": [
+      "Nhân vật trở về X. Điện thoại vẫn hiển thị X. Không trừ xu.",
+      "Cả sảnh và trận dùng Y ở đúng bốn ô. Đăng nhập lại vẫn giữ Y."
+    ],
+    "tags": [
+      "inventory",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "F04-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Cộng XP và xu một lần cho trận hợp lệ",
+    "pre": "Cấu hình thử mỗi trận hợp lệ nhận 50 XP và 20 xu. A có 100 XP, 10 xu.",
+    "steps": [
+      "Chốt trận M rồi gửi lại sự kiện M sau khi khởi động lại dịch vụ.",
+      "Nhận thêm kết quả trận hủy và kiểm tra sổ thưởng."
+    ],
+    "expected": [
+      "A có 150 XP và 30 xu. Có đúng một phần thưởng gắn với M.",
+      "Số dư và XP giữ nguyên. Không có dòng thưởng cho trận bị hủy."
+    ],
+    "tags": [
+      "wallet",
+      "rewards"
+    ]
+  },
+  {
+    "id": "F05-01",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Xem giá, thử phụ kiện và hủy xác nhận",
+    "pre": "Shop có băng tay, băng đầu, tất và vệt cầu giá lần lượt 10, 20, 30, 40 xu. A có 100 xu.",
+    "steps": [
+      "Lần lượt xem thử bốn món, mở xác nhận và hủy mua.",
+      "Mua đủ bốn món bằng xu và mặc chúng trong sảnh."
+    ],
+    "expected": [
+      "Đúng vật phẩm và giá trên mỗi màn hình. Sau khi hủy ví còn 100, chưa sở hữu món nào.",
+      "Ví còn 0, bốn món hiển thị đúng vị trí hoặc hiệu ứng, mỗi món có một giao dịch."
+    ],
+    "tags": [
+      "shop",
+      "inventory"
+    ]
+  },
+  {
+    "id": "F05-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đổi ngày và tuần theo đồng hồ máy chủ",
+    "pre": "Nhiệm vụ ngày thắng 1 trận và tuần thắng 3 trận. Đặt mốc thử 00:00 UTC mỗi ngày, tuần mới thứ Hai. Bắt đầu thứ Bảy 23:59 UTC.",
+    "steps": [
+      "Thắng một trận, đổi giờ máy lên 7 ngày rồi đăng nhập lại khi máy chủ chưa qua mốc.",
+      "Đưa máy chủ sang Chủ nhật 00:00 UTC, sau đó thứ Hai 00:00 UTC."
+    ],
+    "expected": [
+      "Tiến độ ngày 1/1, tuần 1/3, hai mốc làm mới hiển thị đúng thời điểm theo múi giờ người chơi.",
+      "Chủ nhật ngày về 0/1 và tuần vẫn 1/3. Thứ Hai cả hai về 0. Mỗi mốc làm mới một lần."
+    ],
+    "tags": [
+      "missions",
+      "time"
+    ]
+  },
+  {
+    "id": "F05-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nhận thưởng ngày, tuần và thư mùa đồng thời",
+    "pre": "Cùng tài khoản trên hai máy, số dư 0, đã đủ điều kiện nhận 10 xu ngày, 30 xu tuần và 100 xu qua thư mùa.",
+    "steps": [
+      "Cả hai máy cùng bấm nhận mỗi phần thưởng.",
+      "Đăng xuất, đăng nhập lại và mở lại thư mùa đã nhận."
+    ],
+    "expected": [
+      "Ví có 140 xu, ba dòng cộng theo ba nguồn riêng. Cả hai máy hiện đã nhận sau đồng bộ.",
+      "Thư không cho nhận lại, hai nhiệm vụ vẫn đánh dấu đã nhận, số dư giữ 140."
+    ],
+    "tags": [
+      "missions",
+      "mail"
+    ]
+  },
+  {
+    "id": "F05-04",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Kiểm tra biên thời gian sự kiện",
+    "pre": "Sự kiện thử mở 09:00 và đóng 10:00 UTC, tính thời điểm mở, loại thời điểm đóng. Máy khách ở UTC+7.",
+    "steps": [
+      "Xem lịch lúc máy chủ 08:59:59 rồi đúng 09:00.",
+      "Thử tham gia mới lúc 09:59:59 và 10:00 UTC với hai tài khoản chưa tham gia."
+    ],
+    "expected": [
+      "Lịch hiển thị 16:00–17:00 giờ địa phương. Nút tham gia chỉ bật tại 16:00.",
+      "Tài khoản đầu vào được, tài khoản sau thấy sự kiện kết thúc và không được ghi danh."
+    ],
+    "tags": [
+      "events",
+      "time"
+    ]
+  },
+  {
+    "id": "F05-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Ngoại hình không làm thay đổi điểm chạm",
+    "pre": "Bản ghi 10 pha có đập nhảy, phòng thủ, cứu sát biên và chạm lưới. Cố định tick, đầu vào, seed và phiên bản.",
+    "steps": [
+      "Chạy bản ghi với bộ mặc định rồi với vợt, giày, áo, quần, phụ kiện và hiệu ứng mới.",
+      "Tắt vệt cầu, hiệu ứng đập và ăn mừng, chạy lại bản ghi."
+    ],
+    "expected": [
+      "Từng pha có cùng tick tiếp xúc, người đánh, điểm rơi theo sai số 1 mm của ca thử, phán quyết và tỷ số.",
+      "Ba hiệu ứng không hiển thị. Vị trí vùng va chạm, loại cú đánh và kết quả không đổi."
+    ],
+    "tags": [
+      "cosmetics",
+      "simulation"
+    ]
+  },
+  {
+    "id": "F06-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Chốt mùa và phát thưởng đúng một lần",
+    "pre": "Mùa thử S1 có A đứng đầu, thưởng 100 xu. S2 bắt đầu 12:00 UTC và yêu cầu phân hạng mới. S1 đóng trước đó một giây.",
+    "steps": [
+      "Chốt S1, chạy lại cùng tác vụ chốt và mở S2.",
+      "Xử lý lại bản ghi trận cuối S1 rồi chơi một trận hợp lệ tại S2."
+    ],
+    "expected": [
+      "Một ảnh bảng S1 đã khóa, một quyền nhận thưởng 100 xu cho A, S2 ghi 0/5 trận phân hạng.",
+      "Bảng S1 và thưởng cũ không đổi, S2 tăng lên 1/5 và không nhập lẫn điểm trận cũ."
+    ],
+    "tags": [
+      "season",
+      "leaderboard"
+    ]
+  },
+  {
+    "id": "F06-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hoàn tác điểm sai có dấu vết",
+    "pre": "R1 đã ghi nhầm kết quả ở hai tài khoản 1500 điểm thành 1516 và 1484. Không có trận sau R1. Người điều hành có quyền hoàn tác trên máy chủ thử.",
+    "steps": [
+      "Hoàn tác R1 với ghi chú kiểm thử và kiểm tra bảng.",
+      "Lặp lại yêu cầu hoàn tác R1."
+    ],
+    "expected": [
+      "Hai tài khoản về 1500, bảng cập nhật theo điểm gốc. Lịch sử còn R1 và thao tác bù với tác nhân, thời gian, lý do, giá trị trước và sau.",
+      "Không bù điểm lần thứ hai. Lịch sử có thể truy ra yêu cầu đã xử lý."
+    ],
+    "tags": [
+      "season",
+      "audit"
+    ]
+  },
+  {
+    "id": "F06-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Khôi phục dữ liệu mùa trên môi trường biệt lập",
+    "pre": "Bản sao thử có 6 người, 8 trận, 16 biến động và 6 phần thưởng. Ghi lại tổng số dư và bảng điểm trước sao lưu.",
+    "steps": [
+      "Khôi phục sang cơ sở dữ liệu thử trống và mở bảng mùa cũ.",
+      "Khởi động dịch vụ cấp thưởng và chạy lại tác vụ chốt mùa trên bản phục hồi."
+    ],
+    "expected": [
+      "Có đúng 6 người, 8 trận, 16 biến động và 6 phần thưởng. Điểm từng người và tổng ví khớp bản sao.",
+      "Không phát sinh phần thưởng hoặc giao dịch trùng. Các liên kết trận, mùa và người nhận còn đủ."
+    ],
+    "tags": [
+      "backup",
+      "storage"
+    ]
+  },
+  {
+    "id": "F06-04",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tạm khóa rank độc lập với đấu thường",
+    "pre": "Một cặp xếp hàng đơn, một đội đôi đang chờ. Không có trận đang đánh. Hệ thống thử cho phép tắt riêng chế độ rank.",
+    "steps": [
+      "Tắt rank, thử xếp hàng cả hai thể thức và kiểm tra người đang chờ.",
+      "Chơi xong một trận thường, sau đó mở lại rank và xếp hàng."
+    ],
+    "expected": [
+      "Không lập trận rank mới. Người chờ nhận thông báo, thoát hàng không bị phạt.",
+      "Trận thường có kết quả, không đổi điểm rank. Hàng rank hoạt động lại, không khôi phục yêu cầu chờ cũ."
+    ],
+    "tags": [
+      "season",
+      "availability"
+    ]
+  },
+  {
+    "id": "F06-05",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Đối soát số liệu vận hành mùa thử",
+    "pre": "Dùng cửa sổ thống kê trống 5 phút và mã mùa thử riêng. Có thể phát sự kiện đo thử với ID duy nhất.",
+    "steps": [
+      "Phát 2 lần bỏ trận khác nhau, 1 báo cáo, 1 cảnh báo điểm, 1 lỗi máy chủ. Gửi lặp một ID bỏ trận.",
+      "Ghi ba mẫu chờ 10, 20, 30 giây và ba mẫu 30, 45, 60 FPS. Lọc theo mùa thử."
+    ],
+    "expected": [
+      "Bảng giám sát ghi 2 lần bỏ trận và mỗi loại còn lại 1, có thể đối chiếu mã nguồn sự kiện.",
+      "Có 3 mẫu mỗi loại, trung vị chờ 20 giây và 45 FPS. Các mẫu không xuất hiện khi lọc mùa khác."
+    ],
+    "tags": [
+      "metrics",
+      "season"
+    ]
+  },
+  {
+    "id": "G01-01",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Tải và đổi đủ tám sân",
+    "pre": "Danh mục thử gồm Jerry Outdoor, Training Center, Professional Arena, School Court, Sunset Park, Rooftop Court, Night Stadium, Championship Arena. Xóa bộ đệm tài nguyên của phiên thử.",
+    "steps": [
+      "Mở từng sân từ sảnh, giao một quả, về sảnh rồi đổi sang sân kế tiếp.",
+      "Chọn lại sân đầu và đấu lại trên PC và điện thoại."
+    ],
+    "expected": [
+      "Cả tám sân đúng tên và cảnh, có một lưới, một mặt sân, một bảng điểm hoạt động. Tài nguyên riêng của sân chưa chọn không tải đồng loạt.",
+      "Chơi tiếp đúng sân đã chọn, điểm đặt lại 0–0, không còn cảnh hoặc bảng điểm sân trước."
+    ],
+    "tags": [
+      "maps",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "G01-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Mọi sân có cùng phán quyết đơn và đôi",
+    "pre": "Nạp kịch bản chuẩn trong hệ tọa độ mét của sân với biên đơn 2,59 m và đôi 3,05 m. Thử từng bên trên tám sân.",
+    "steps": [
+      "Mô phỏng cầu rơi lúc đang đánh tại x = 2,59 rồi 2,80 và 3,20 m ở giữa nửa sân còn lại.",
+      "Phát lại một pha chạm mép lưới qua sân và một pha chạm thân người với cùng seed."
+    ],
+    "expected": [
+      "Tại 2,59 m cầu trong sân cả hai thể thức. Tại 2,80 m chỉ trong sân đôi. Tại 3,20 m đều ngoài. Cả tám sân giống nhau.",
+      "Mọi sân khớp sân chuẩn về người thắng, lý do, thứ tự va chạm và điểm cuối pha."
+    ],
+    "tags": [
+      "maps",
+      "physics"
+    ]
+  },
+  {
+    "id": "G01-03",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Khả năng nhìn cầu ở sân sáng, tối và khán đài",
+    "pre": "Có ảnh tham chiếu từ cả hai góc camera và tám sân, điện thoại nằm ngang. Tắt vệt cầu để kiểm tra mức cơ bản.",
+    "steps": [
+      "Phát ba kiểu cầu phông cao, tạt ngang và sát lưới tại mỗi sân, dừng ở đỉnh, qua lưới và trước khi rơi.",
+      "Bật bóng, chuyển camera sang cả hai phía, chạy lùi sát biên và nhảy đập."
+    ],
+    "expected": [
+      "Có thể chỉ đúng vị trí cầu ở cả ba mốc mà không bật chỉ báo. Ghi ảnh và sân nếu cầu chìm vào nền.",
+      "Không có vật thể khán đài, mái hoặc tường che tâm ngắm, người điều khiển hay điểm tiếp xúc. Bóng không bị nhân đôi."
+    ],
+    "tags": [
+      "maps",
+      "visual",
+      "mobile"
+    ]
+  },
+  {
+    "id": "G01-04",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Chọn sân rank theo ngân sách khung hình",
+    "pre": "Máy Android tầm trung và iPhone thật ở cấu hình thấp. Mục tiêu thử mỗi máy ít nhất 95% khung hình dưới 34 ms. Có hồ sơ mô phỏng sân trượt ngưỡng 94%.",
+    "steps": [
+      "Chạy 10 phút trên mỗi sân cần xét, lưu mẫu theo sân, phiên bản, thiết bị và phần trăm khung hình đạt.",
+      "Áp cấu hình danh sách rank với một sân có hồ sơ 94% và một sân có hồ sơ đạt 95% trên cả hai máy, mọi tiêu chí khác đều đạt."
+    ],
+    "expected": [
+      "Có kết quả riêng từng máy cho đủ tám sân, tách thời gian tải khỏi lúc đang chơi.",
+      "Sân 94% bị loại khỏi tập chọn sân rank. Sân 95% vẫn đủ điều kiện. Sảnh không tự xóa các sân chơi thường."
+    ],
+    "tags": [
+      "maps",
+      "rank",
+      "mobile"
+    ]
+  },
+  {
+    "id": "G02-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tái tạo trận đơn và đôi theo phiên bản",
+    "pre": "Trận đơn S kết thúc 21–19, trận đôi D kết thúc 15–14 ở luật 11 điểm. Lưu đội, seed, cấu hình, tick, mốc và sự kiện gốc.",
+    "steps": [
+      "Mở từng bản ghi ở phiên bản tương thích và phát từ đầu.",
+      "Phát tới cuối rồi mở lại lần nữa."
+    ],
+    "expected": [
+      "Đúng số người, sân, trang bị, đội, thứ tự giao và điểm từng pha theo bản ghi.",
+      "S kết thúc 21–19, D kết thúc 15–14, không ghi thêm kết quả, XP hay biến động rank."
+    ],
+    "tags": [
+      "replay",
+      "singles",
+      "doubles"
+    ]
+  },
+  {
+    "id": "G02-02",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Tua, đổi góc và chọn đúng highlight",
+    "pre": "Trận đôi có pha thứ 3 dài nhất với 17 lần chạm, pha thứ 7 có cú đập cao nhất 210 km/h của ghế B2. Có dữ liệu chuẩn trước từng điểm.",
+    "steps": [
+      "Mở mục pha dài nhất rồi mục đập nhanh nhất.",
+      "Tua ngược về đầu pha 3, chuyển qua 4 góc rồi tua tiếp sang pha 7."
+    ],
+    "expected": [
+      "Mở đúng pha 3 và pha 7. Tốc độ 210 km/h thuộc B2, không gán cho đồng đội.",
+      "Mỗi lần tua khôi phục đúng điểm, người giao, vị trí cầu theo mốc. Đổi góc không làm phát lại hoặc bỏ qua điểm."
+    ],
+    "tags": [
+      "replay",
+      "highlight"
+    ]
+  },
+  {
+    "id": "G02-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Quyền xem, hạn lưu và riêng tư tin nhắn",
+    "pre": "Replay R chỉ cho thành viên trận, hết hạn 12:00 UTC. A đã chơi, B là người ngoài. Trong trận có tin riêng chứa chuỗi QA-PRIVATE-712.",
+    "steps": [
+      "Lúc 11:59, A xem replay, B thử mở cùng liên kết. Kiểm tra nội dung bản ghi thử.",
+      "Lúc 12:00, A mở lại liên kết sau khi hết hạn."
+    ],
+    "expected": [
+      "A xem được, B không được cấp nội dung. Không có tin riêng hoặc chuỗi QA-PRIVATE-712 trong dữ liệu replay hay giao diện.",
+      "Không trả dữ liệu mới. Hiện trạng thái hết hạn và có thể quay lại lịch sử."
+    ],
+    "tags": [
+      "replay",
+      "privacy"
+    ]
+  },
+  {
+    "id": "G02-04",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Không phát sai khi bản ghi không tương thích hoặc thiếu dữ liệu",
+    "pre": "Chuẩn bị R1 dùng phiên bản mô phỏng đã ngừng hỗ trợ, R2 thiếu một đoạn sự kiện giữa hai mốc kèm tổng kiểm tra không khớp.",
+    "steps": [
+      "Mở R1 bằng trình phát hiện hành.",
+      "Mở R2 và tua qua đoạn thiếu."
+    ],
+    "expected": [
+      "Thông báo không tương thích, không phát bằng luật hiện tại hoặc ghi đè tệp gốc.",
+      "Phát hiện dữ liệu thiếu, không tự dựng tỷ số sai. Có thể đóng trình phát và mở replay hợp lệ."
+    ],
+    "tags": [
+      "replay",
+      "compatibility"
+    ]
+  },
+  {
+    "id": "G03-01",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Tạo, tìm, xin gia nhập và duyệt thành viên",
+    "pre": "A, B, C là ba tài khoản thử. CLB Shuttle-17 chưa tồn tại, chế độ duyệt thủ công.",
+    "steps": [
+      "A tạo CLB, B tìm bằng tên và gửi hai lần yêu cầu gia nhập.",
+      "A duyệt B rồi từ chối yêu cầu riêng của C."
+    ],
+    "expected": [
+      "A là chủ duy nhất. Có một yêu cầu chờ của B và B chưa được quyền xem chat nội bộ.",
+      "B có vai trò thành viên, xuất hiện một lần trong danh sách. C vẫn ở ngoài CLB, không còn yêu cầu chờ."
+    ],
+    "tags": [
+      "club",
+      "membership"
+    ]
+  },
+  {
+    "id": "G03-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Phân quyền và chuyển chủ duy nhất",
+    "pre": "CLB có chủ A, quản lý B, thành viên C. Theo cấu hình thử, quản lý duyệt người mới và chỉ chủ được chuyển quyền hoặc giải tán.",
+    "steps": [
+      "Cho C thử duyệt đơn, B duyệt thay rồi thử chuyển chủ cho C.",
+      "A xác nhận chuyển chủ cho B và cả ba đăng nhập lại."
+    ],
+    "expected": [
+      "C không duyệt được. B duyệt thành công nhưng không thể tự chuyển chủ. A vẫn là chủ.",
+      "B là chủ duy nhất. A mất quyền chỉ dành cho chủ, C không đổi quyền. Không có khoảng trống chủ sau khi tải lại."
+    ],
+    "tags": [
+      "club",
+      "roles"
+    ]
+  },
+  {
+    "id": "G03-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Thu hồi quyền chat ngay khi rời hoặc bị loại",
+    "pre": "A là chủ, B và C đang mở chat CLB trên hai thiết bị. Mọi người nhận tin thử đầu tiên.",
+    "steps": [
+      "B tự rời và A loại C, sau đó A gửi một tin mới.",
+      "B và C thử gửi tin, tải lại kênh và đăng nhập lại."
+    ],
+    "expected": [
+      "Cả B và C không nhận tin mới trên phiên đang mở, danh sách thành viên chỉ còn A.",
+      "Không tin nào được phát vào CLB, không tải được lịch sử nội bộ và cả hai không còn kênh CLB."
+    ],
+    "tags": [
+      "club",
+      "chat"
+    ]
+  },
+  {
+    "id": "G03-04",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Giao hữu liên CLB chỉ cập nhật thành tích riêng",
+    "pre": "Hai CLB X và Y có đội đôi, mỗi thành viên 1500 rank đôi. Bảng giao hữu mùa này trống.",
+    "steps": [
+      "X mời Y thi đấu giao hữu, Y nhận lời và X thắng 21–17.",
+      "Mở lại kết quả và so bảng thành tích, lịch sử rank cả bốn người."
+    ],
+    "expected": [
+      "Hai CLB có cùng kết quả và đối thủ, X ghi một thắng, Y một thua trên bảng giao hữu.",
+      "Không cộng lại trận giao hữu. Bốn người vẫn 1500, không có bản ghi biến động rank."
+    ],
+    "tags": [
+      "club",
+      "friendly",
+      "rank"
+    ]
+  },
+  {
+    "id": "G03-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Hủy thao tác và xác nhận giải tán CLB thử",
+    "pre": "Dùng CLB tạm không tham gia giải, A là chủ, B là thành viên. Có cơ chế xác nhận giải tán.",
+    "steps": [
+      "A chọn giải tán rồi hủy ở bước xác nhận.",
+      "A bắt đầu lại, xác nhận giải tán CLB tạm và B tải lại."
+    ],
+    "expected": [
+      "CLB còn tìm thấy, B vẫn trong danh sách và nhận được tin thử.",
+      "CLB không còn nhận thành viên, lời mời hết hiệu lực, kênh chat ngừng hoạt động. Không ảnh hưởng CLB khác."
+    ],
+    "tags": [
+      "club",
+      "lifecycle"
+    ]
+  },
+  {
+    "id": "G04-01",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Khóa đăng ký cá nhân và đại diện CLB",
+    "pre": "Giải đơn thử tối đa 6 người, mở cả cá nhân và CLB. A đã đăng ký cá nhân. X là quản lý có quyền đăng ký đại diện CLB.",
+    "steps": [
+      "X đăng ký lại A, sau đó đăng ký thành viên B chưa có trong giải.",
+      "Điền đủ 6 người, chốt danh sách rồi cho C xin vào và A thử thay đổi suất."
+    ],
+    "expected": [
+      "A chỉ có một suất. B có đúng một suất ghi rõ CLB đại diện.",
+      "Danh sách 6 người giữ nguyên. C và A nhận thông báo đã khóa. Không xáo trộn hạt giống."
+    ],
+    "tags": [
+      "tournament",
+      "registration"
+    ]
+  },
+  {
+    "id": "G04-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nhánh đơn 6 người có hai suất miễn",
+    "pre": "Giải loại trực tiếp có hạt giống 1–6. Luật thử ưu tiên suất miễn cho hai hạt giống đầu và đặt họ ở hai nửa khác nhau.",
+    "steps": [
+      "Sinh nhánh rồi kiểm tra vòng đầu, bán kết và chung kết.",
+      "Ghi 5 kết quả hợp lệ lần lượt theo nhánh."
+    ],
+    "expected": [
+      "Khung 8 vị trí có hai suất miễn cho 1, 2. Có 2 trận vòng đầu, 2 bán kết, 1 chung kết. Suất miễn không tạo trận giả.",
+      "Mỗi trận có đúng một người đi tiếp, hai hạt giống đầu chỉ có thể gặp ở chung kết. Có một nhà vô địch."
+    ],
+    "tags": [
+      "tournament",
+      "singles"
+    ]
+  },
+  {
+    "id": "G04-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Giải đôi 8 cặp không trùng người",
+    "pre": "Tạo 8 cặp từ 16 tài khoản khác nhau ở các CLB. Luật thử mỗi người chỉ được góp mặt một cặp.",
+    "steps": [
+      "Thử thay một người của cặp 8 bằng thành viên cặp 1 rồi chốt đội hình hợp lệ ban đầu.",
+      "Chạy 4 tứ kết, 2 bán kết và 1 chung kết, chuyển kết quả tự động."
+    ],
+    "expected": [
+      "Từ chối trùng người. Danh sách cuối đủ 16 người, 8 cặp và không có suất miễn.",
+      "Có 7 trận. Từng cặp đi tiếp giữ nguyên hai ID và CLB. Đúng một cặp vô địch."
+    ],
+    "tags": [
+      "tournament",
+      "doubles"
+    ]
+  },
+  {
+    "id": "G04-04",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Điểm danh và xử lý đối thủ vắng",
+    "pre": "Cấu hình thử hết hạn lúc 10:00 UTC, đội đủ mặt được đi tiếp khi đối phương vắng, không tự tạo tỷ số. X có mặt cả hai, Y mới có một người.",
+    "steps": [
+      "Kiểm tra lúc 09:59:59, sau đó cho bộ xử lý điểm danh chạy hai lần lúc 10:00.",
+      "Thành viên còn lại của Y điểm danh lúc 10:01."
+    ],
+    "expected": [
+      "Trước hạn chưa phân thắng. Đến hạn X đi tiếp một lần với lý do đối thủ vắng, không ghi trận thi đấu giả.",
+      "Hệ thống báo trễ, không mở lại trận hoặc ghi thêm suất. Nhật ký lưu thời điểm và quyết định."
+    ],
+    "tags": [
+      "tournament",
+      "attendance"
+    ]
+  },
+  {
+    "id": "G04-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tạm giữ nhánh khi tranh chấp kết quả",
+    "pre": "Áp dụng quy tắc thử khóa trận kế tiếp cho tới khi duyệt tranh chấp. Trận bán kết X gặp Y vừa ghi X thắng. Chung kết chưa khởi tranh.",
+    "steps": [
+      "Y khiếu nại trong thời hạn và người tổ chức thử cho chung kết bắt đầu.",
+      "Người có quyền sửa kết quả thành Y thắng với lý do trên dữ liệu thử rồi đóng khiếu nại."
+    ],
+    "expected": [
+      "Bán kết hiện đang xét, chung kết chưa được khởi tranh và chưa cấp thưởng.",
+      "Y thay X đúng một suất chung kết. Có nhật ký người xử lý, thời gian, lý do, kết quả trước và sau."
+    ],
+    "tags": [
+      "tournament",
+      "dispute"
+    ]
+  },
+  {
+    "id": "G04-06",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Công bố và cấp thưởng vô địch một lần",
+    "pre": "Chung kết đôi có đội thắng A+B. Cấu hình thử mỗi người thắng nhận 100 xu, số dư đầu của cả 4 người bằng 0.",
+    "steps": [
+      "Nhận hai sự kiện cùng mã trận chung kết rồi chạy tác vụ công bố.",
+      "Chạy lại tác vụ sau khởi động lại và mở hồ sơ từng người."
+    ],
+    "expected": [
+      "Bảng giải có một nhà vô địch là A+B, mỗi người thắng nhận 100 xu. Hai người thua giữ 0 xu.",
+      "Có đúng hai bản ghi thưởng toàn giải, mỗi người thắng một huy hiệu, không thêm xu hoặc nhân đôi danh hiệu."
+    ],
+    "tags": [
+      "tournament",
+      "rewards"
+    ]
+  }
+]

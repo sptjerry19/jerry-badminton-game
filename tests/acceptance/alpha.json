@@ -1,0 +1,1333 @@
+[
+  {
+    "id": "B01-01",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Vào trận mặc định trong ba thao tác",
+    "pre": "Mở nguyên mẫu sảnh ở hồ sơ khách mới, không có hướng dẫn che màn hình. Thử PC 1366×768 và điện thoại ngang.",
+    "steps": [
+      "Từ sảnh, chọn Chơi ngay và đi theo lựa chọn mặc định. Đếm mỗi lần bấm hoặc chạm đến khi bắt đầu tải.",
+      "Xem màn hình tải và vào sân."
+    ],
+    "expected": [
+      "Tối đa ba thao tác, không cần nhập thông tin tài khoản hay cấu hình thủ công.",
+      "Đúng chế độ đơn với một bot, mức khó và số điểm trùng cấu hình mặc định hiển thị."
+    ],
+    "tags": [
+      "desktop",
+      "mobile",
+      "lobby"
+    ]
+  },
+  {
+    "id": "B01-02",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Kiểm tra các lối vào chính ở hai kích thước màn hình",
+    "pre": "Mở nguyên mẫu sảnh ở 1920×1080 rồi 844×390, phóng trang 100%.",
+    "steps": [
+      "Mở lần lượt Học viện, Nhân vật, Trang bị, Cài đặt rồi quay lại.",
+      "Mở rồi đóng các ngăn hồ sơ, bạn bè và tin nhắn nếu xuất hiện."
+    ],
+    "expected": [
+      "Từng mục đến đúng màn hình. Không cần cuộn ngang, các nút quay lại và Chơi ngay không che nhau.",
+      "Ngăn đóng được, sảnh nhận lại thao tác, không có lớp phủ vô hình bắt chạm. Mục chưa mở được ẩn hoặc ghi rõ."
+    ],
+    "tags": [
+      "desktop",
+      "mobile",
+      "lobby"
+    ]
+  },
+  {
+    "id": "B01-03",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Giữ cấu hình khi quay lại từ bước tóm tắt",
+    "pre": "Đang ở sảnh, có đủ ba sân.",
+    "steps": [
+      "Chọn đấu máy, Khó, 11 điểm, Training Center và tiến đến tóm tắt.",
+      "Quay lại bước chọn sân, về sảnh rồi mở lại cấu hình."
+    ],
+    "expected": [
+      "Hiển thị chính xác cả bốn lựa chọn.",
+      "Các lựa chọn vừa đặt vẫn được chọn, nút tiếp tục không ngầm chuyển về 21 điểm."
+    ],
+    "tags": [
+      "desktop",
+      "mobile",
+      "lobby"
+    ]
+  },
+  {
+    "id": "B02-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Lưu toàn bộ hồ sơ khách qua lần khởi động mới",
+    "pre": "Tạo hồ sơ An trên trình duyệt cho phép lưu cục bộ. Có Bona, bộ đồ B và sân Jerry Outdoor.",
+    "steps": [
+      "Chọn avatar Bona, nhân vật Bona, bộ B, Jerry Outdoor, âm lượng 40%. Hoàn thành bài 1 với 8/10 và trận thắng 11–7.",
+      "Đóng toàn bộ tab của game, mở lại cùng địa chỉ và chọn An."
+    ],
+    "expected": [
+      "Hồ sơ hiển thị đúng lựa chọn, 2 sao ở bài 1 và kết quả 11–7.",
+      "Cả tên, avatar, nhân vật, bộ đồ, sân, âm lượng, số sao và một bản ghi 11–7 được giữ nguyên."
+    ],
+    "tags": [
+      "storage",
+      "profile"
+    ]
+  },
+  {
+    "id": "B02-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nâng cấp cài đặt bản cũ đúng một lần",
+    "pre": "Kho lưu trữ chỉ có badminton.settings với sensitivity 0.003, invertY true, volume 0.4 và showLanding false.",
+    "steps": [
+      "Khởi động phiên bản mới, mở cài đặt.",
+      "Chỉnh âm lượng thành 60%, lưu rồi tải lại hai lần."
+    ],
+    "expected": [
+      "Giữ đúng bốn giá trị cũ. Các trường mới có mặc định hợp lệ, bản lưu mới ghi phiên bản dữ liệu.",
+      "Âm lượng vẫn 60%, các tùy chọn khác giữ nguyên, không sinh thêm hồ sơ hoặc khôi phục lại 40%."
+    ],
+    "tags": [
+      "storage",
+      "migration"
+    ]
+  },
+  {
+    "id": "B02-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Khôi phục khi một bản lưu hỏng",
+    "pre": "Hai hồ sơ A và B. B có 3 sao bài 1. Dùng bản sao dữ liệu thử với phần JSON của A bị cắt giữa chừng.",
+    "steps": [
+      "Mở hồ sơ A.",
+      "Vào tập bằng A rồi chuyển sang B."
+    ],
+    "expected": [
+      "Có cảnh báo dễ hiểu, có thể tiếp tục từ cấu hình mặc định, không kẹt ở màn tải.",
+      "A dùng được bài đầu. B vẫn giữ 3 sao, không bị xóa do khôi phục A."
+    ],
+    "tags": [
+      "storage",
+      "recovery"
+    ]
+  },
+  {
+    "id": "B02-04",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Chơi khách khi trình duyệt chặn lưu cục bộ",
+    "pre": "Chạy hai lần với kho thử lần lượt từ chối đọc và từ chối ghi do hết dung lượng.",
+    "steps": [
+      "Mở game, thay tên và chỉnh âm lượng.",
+      "Vào đấu bot, về sảnh rồi xem cài đặt."
+    ],
+    "expected": [
+      "Game dùng được giá trị trong phiên, báo khi không thể lưu lâu dài và không báo lưu thành công sai.",
+      "Vào sân được, tùy chỉnh trong phiên vẫn còn, không có lỗi chưa xử lý."
+    ],
+    "tags": [
+      "storage",
+      "recovery"
+    ]
+  },
+  {
+    "id": "B02-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Cô lập dữ liệu của hai người dùng chung thiết bị",
+    "pre": "Tạo khách A và B cùng trình duyệt, chưa có tiến độ.",
+    "steps": [
+      "Cho A chọn Kai, hoàn thành bài 1 được 3 sao rồi chuyển B.",
+      "Cho B chọn Jerry, chơi trận 11 điểm rồi đổi A và tải lại."
+    ],
+    "expected": [
+      "B chưa có sao, bài 2 chưa mở qua tiến độ A.",
+      "A vẫn là Kai có 3 sao và không ghi trận của B. Chuyển lại B vẫn là Jerry."
+    ],
+    "tags": [
+      "profile",
+      "storage"
+    ]
+  },
+  {
+    "id": "B03-01",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Tương tác với nhân vật 3D ở sảnh",
+    "pre": "Có Kai và Mai, sảnh tải xong. Thử với chuột và màn hình cảm ứng.",
+    "steps": [
+      "Quan sát logo, thẻ tên và nhân vật trong 5 giây rồi kéo ngang trên mẫu.",
+      "Đổi Kai sang Mai, kéo rồi thả bên ngoài vùng hiển thị."
+    ],
+    "expected": [
+      "Logo Jerry Badminton đọc được, nhân vật có chuyển động chờ, chỉ mẫu xoay theo thao tác kéo.",
+      "Thẻ tên và ảnh khớp Mai. Nhấc tay dừng điều khiển xoay, thao tác kế tiếp trên nút khác hoạt động."
+    ],
+    "tags": [
+      "lobby",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "B03-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Vào trận và đấu lại qua ba phương thức chọn menu",
+    "pre": "Lặp lại bằng chuột, bàn phím và chạm. Cấu hình Mai gặp bot Khó, đánh đơn 11 điểm tại Professional Arena.",
+    "steps": [
+      "Chọn cấu hình, xác nhận và vào trận. Chơi hoặc dùng kịch bản hợp lệ kết thúc 11–9.",
+      "Chọn Đấu lại, kiểm tra rồi quay về sảnh."
+    ],
+    "expected": [
+      "Tóm tắt và sân khớp lựa chọn. Kết quả ghi Mai, đúng hai phía và tỷ số 11–9.",
+      "Bắt đầu từ 0–0 trên cùng sân, cùng chọn người, điểm và độ khó. Sảnh nhận thao tác sau khi thoát."
+    ],
+    "tags": [
+      "lobby",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "B03-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Hủy tải và bỏ qua phản hồi về muộn",
+    "pre": "Bộ nạp tài nguyên thử giữ phản hồi của Training Center trong 5 giây.",
+    "steps": [
+      "Bắt đầu tải Training Center, bấm Hủy trước khi nhận phản hồi rồi mở trận ở Jerry Outdoor.",
+      "Trả tài nguyên Training Center sau khi đã vào trận mới."
+    ],
+    "expected": [
+      "Sảnh mở lại, chỉ một trận Jerry Outdoor bắt đầu.",
+      "Sân vẫn là Jerry Outdoor, không bật thêm HUD, âm thanh hoặc trận nền."
+    ],
+    "tags": [
+      "lobby",
+      "loading",
+      "recovery"
+    ]
+  },
+  {
+    "id": "B03-04",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Ngăn vào chế độ chưa mở hoặc tạo trùng trận",
+    "pre": "Bản Alpha chỉ bật đấu máy đơn và tập luyện, có bộ đếm phiên trận.",
+    "steps": [
+      "Dùng phím và chạm thử các mục đôi, online, rank nếu hiện.",
+      "Bấm nhanh hai lần xác nhận đấu máy."
+    ],
+    "expected": [
+      "Mục khóa có lời giải thích và không khởi tạo trận hay yêu cầu ghép.",
+      "Chỉ tạo một phiên, một HUD và một cặp người chơi."
+    ],
+    "tags": [
+      "lobby",
+      "loading"
+    ]
+  },
+  {
+    "id": "B04-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tái tạo Kai từ đúng nguồn hình mẫu",
+    "pre": "Có ảnh chuẩn Kai đang dùng athlete.glb và tệp kai.glb để đối chiếu. Môi trường xuất mới có tài liệu và nguồn đi kèm.",
+    "steps": [
+      "Xuất lại model theo quy trình lưu trong dự án và nạp bằng CharacterLoader.",
+      "Chụp trước, bên, sau ở camera và ánh sáng chuẩn rồi đối chiếu."
+    ],
+    "expected": [
+      "Model nạp được, đủ xương và điểm gắn đồ, đúng vật liệu và tỷ lệ đã ghi của Kai chuẩn.",
+      "Các góc khớp ảnh Kai đã duyệt. Không thay mẫu vì tên tệp trùng tên nhân vật."
+    ],
+    "tags": [
+      "character",
+      "assets"
+    ]
+  },
+  {
+    "id": "B04-02",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Tay cầm vợt và chân Kai ở 10 tư thế",
+    "pre": "Dùng lưới tham chiếu sàn và hiển thị điểm gắn tay. Chụp cùng góc bên và phía sau.",
+    "steps": [
+      "Dừng tại pha trụ của đứng chờ, đi, chạy, lùi, bước ngang và nhoài.",
+      "Dừng tại điểm chạm của giao, phông, bỏ nhỏ và nhảy đập, sau đó xem tiếp đất."
+    ],
+    "expected": [
+      "Chân trụ tiếp xúc sàn, không lơ lửng hoặc xuyên sàn. Cán vợt nằm trong tay ở cả sáu ảnh.",
+      "Cả bốn ảnh giữ cán đúng tay. Nhảy đập được rời sàn, khi tiếp đất chân không ngập hoặc trượt khỏi điểm đặt."
+    ],
+    "tags": [
+      "character",
+      "animation"
+    ]
+  },
+  {
+    "id": "B04-03",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Hai bản sao rig hoạt động độc lập",
+    "pre": "Nạp hai bản Kai cùng nguồn mẫu, gán áo hai màu đội và cùng tư thế đứng.",
+    "steps": [
+      "Thay góc vai, khuỷu và cổ tay của Kai bên gần.",
+      "Chạy CharacterAsset.test.ts rồi nạp lại hai bên với màu đảo ngược."
+    ],
+    "expected": [
+      "Cán đi theo cổ tay bên gần. Điểm khớp, màu áo và tư thế bên xa không đổi.",
+      "Kiểm tra khớp và màu đội đạt, màu mới chỉ gắn đúng bản sao và không đổi mẫu gốc."
+    ],
+    "tags": [
+      "character",
+      "rig"
+    ]
+  },
+  {
+    "id": "B05-01",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Nhận diện đủ bốn nhân vật trong trận",
+    "pre": "Có ảnh đại diện đã duyệt của Jerry, Bona, Kai, Mai. Dùng cùng sân và cùng kiểu áo.",
+    "steps": [
+      "Chụp bốn nhân vật ở góc camera thi đấu, ẩn tên, trộn ảnh rồi đối chiếu với chân dung.",
+      "Phát dáng chờ và ăn mừng cho từng người, kiểm tra hồ sơ nguồn model."
+    ],
+    "expected": [
+      "Ghép đúng cả bốn qua tóc, mặt và ngoại hình. Avatar trong sảnh trùng nhân vật hiển thị.",
+      "Mỗi nhân vật có hoạt ảnh không mất tóc, mặt hoặc trang phục, có nguồn và phiên bản tương ứng."
+    ],
+    "tags": [
+      "character",
+      "art"
+    ]
+  },
+  {
+    "id": "B05-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đổi ngoại hình giữ nguyên kết quả mô phỏng",
+    "pre": "Kịch bản cố định RNG, vị trí, vận tốc cầu, đầu vào và thời điểm đánh. Có một cú trúng sát mép vợt và một cú hụt.",
+    "steps": [
+      "Ghi tick tiếp xúc, loại cú, tốc độ, điểm rơi, bên ghi điểm của Kai cho cả hai lượt.",
+      "Chạy cùng kịch bản với Jerry, Bona, Mai, giữ cùng trang bị."
+    ],
+    "expected": [
+      "Lượt đầu chạm đúng một lần, lượt sau hụt. Có dữ liệu chuẩn cho từng lượt.",
+      "Từng lượt trùng tick, loại cú, trạng thái trúng/hụt và bên thắng. Tốc độ, tọa độ trùng trong sai số mô phỏng đã chốt."
+    ],
+    "tags": [
+      "character",
+      "physics"
+    ]
+  },
+  {
+    "id": "B05-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Cùng một nhân vật ở hai đội",
+    "pre": "Đặt người chơi và bot cùng chọn Bona, cùng bộ đồ A.",
+    "steps": [
+      "Vào trận và giao cầu rồi trả qua lại.",
+      "Để mỗi bên thắng một pha rồi so HUD với người chạm cuối."
+    ],
+    "expected": [
+      "Có hai bản Bona với dấu hiệu phân đội rõ. Vị trí và tư thế mỗi bên độc lập.",
+      "Đúng 1–1, mỗi điểm gắn đúng ghế, camera giữ người điều khiển."
+    ],
+    "tags": [
+      "character",
+      "teams"
+    ]
+  },
+  {
+    "id": "B06-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Thay riêng từng ô trang bị trên Kai",
+    "pre": "Kai sở hữu hai lựa chọn A, B ở mỗi ô vợt, giày, quần, áo. Mặc toàn bộ A.",
+    "steps": [
+      "Lần lượt đổi một ô từ A sang B, áp dụng, kiểm tra mẫu rồi chuyển ô kế tiếp.",
+      "Lưu toàn bộ B thành bộ riêng, tải lại rồi chọn lại giữa hai bộ."
+    ],
+    "expected": [
+      "Sau mỗi lần chỉ ô được đổi thay đổi. Ô đã chọn giữ B, ô chưa động tới vẫn A.",
+      "Cả hai bộ khôi phục đủ bốn ô và hình hiển thị khớp danh mục."
+    ],
+    "tags": [
+      "equipment",
+      "inventory"
+    ]
+  },
+  {
+    "id": "B06-02",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Hủy mặc thử và chặn lưu vật phẩm chưa sở hữu",
+    "pre": "Kai đang dùng bộ A và có áo B. Danh mục có một vợt được phép thử nhưng chưa sở hữu.",
+    "steps": [
+      "Thử áo B và vợt chưa sở hữu, xoay mẫu rồi thử lưu vợt.",
+      "Hoàn tác, đóng kho đồ rồi vào trận."
+    ],
+    "expected": [
+      "Xem được ngoại hình, không ghi vợt vào bộ đang sở hữu hoặc báo đã trang bị.",
+      "Mẫu và nhân vật thi đấu mặc nguyên bộ A."
+    ],
+    "tags": [
+      "equipment",
+      "preview"
+    ]
+  },
+  {
+    "id": "B06-03",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Khôi phục khi trang bị bị gỡ khỏi danh mục",
+    "pre": "Bản lưu của Kai có mã giày đã bị loại, vợt, áo và quần B còn hợp lệ.",
+    "steps": [
+      "Nạp bản lưu và mở kho.",
+      "Vào sân, chạy, đổi giày hợp lệ và lưu lại."
+    ],
+    "expected": [
+      "Giày hiển thị mẫu mặc định, ba ô còn lại vẫn B và kho mở bình thường.",
+      "Không mất bàn chân, không lỗi tải. Giày hợp lệ được giữ sau khi mở lại."
+    ],
+    "tags": [
+      "equipment",
+      "recovery"
+    ]
+  },
+  {
+    "id": "B06-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đổi kích thước vợt hiển thị không tăng tầm đánh",
+    "pre": "Hai vợt có mặt hiển thị khác nhau. Kịch bản cầu vừa ngoài vùng chạm vật lý và kịch bản đập chuẩn, cùng RNG.",
+    "steps": [
+      "Chạy kịch bản sát ngoài bằng cả hai vợt.",
+      "Lặp cú đập chuẩn cùng lực và cùng tick với hai vợt."
+    ],
+    "expected": [
+      "Cả hai cùng hụt, không phát sự kiện đánh trúng.",
+      "Cùng tick tiếp xúc, tốc độ, điểm rơi và hao thể lực trong sai số mô phỏng đã chốt."
+    ],
+    "tags": [
+      "equipment",
+      "physics"
+    ]
+  },
+  {
+    "id": "B07-01",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Nhận diện ba sân và bảng điểm",
+    "pre": "Có đủ Jerry Outdoor, Training Center và Professional Arena trong danh mục.",
+    "steps": [
+      "Mở từng sân theo thứ tự và so với ảnh chọn sân.",
+      "Ghi hai điểm khác bên ở mỗi sân và quan sát lưới, mặt sân, bảng điểm."
+    ],
+    "expected": [
+      "Jerry Outdoor có bối cảnh công viên, Training Center là nhà tập, Professional Arena có khán đài và ánh sáng thi đấu. Tên và ảnh không tráo.",
+      "Lưới và đường kẻ đúng vị trí, HUD ghi 1–1 và mọi bảng điểm trong cảnh khớp HUD."
+    ],
+    "tags": [
+      "court",
+      "rendering"
+    ]
+  },
+  {
+    "id": "B07-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Phán quyết không phụ thuộc cảnh nền",
+    "pre": "Dùng đánh đơn, tọa độ mét, cầu rơi phía xa z = −4. Mỗi kịch bản bắt đầu ở pha đánh qua lại.",
+    "steps": [
+      "Trên cả ba sân, đặt điểm rơi x = 2,59 rồi 2,70 trong hai pha riêng.",
+      "Chạy lại cùng cú thấp va lưới rồi rơi bên người đánh."
+    ],
+    "expected": [
+      "Điểm trên biên được tính trong, điểm 2,70 tính ngoài, bên được điểm tương ứng giống nhau trên ba sân.",
+      "Cùng va chạm lưới, kết thúc pha và cộng một điểm cho bên đối diện trên cả ba sân."
+    ],
+    "tags": [
+      "court",
+      "physics"
+    ]
+  },
+  {
+    "id": "B07-03",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Giải phóng tài nguyên khi chuyển sân 10 lần",
+    "pre": "Nạp trước ba sân, ghi số lưới, nguồn sáng, bảng điểm, đối tượng và bộ nhớ GPU khi từng sân đứng yên.",
+    "steps": [
+      "Từ Jerry Outdoor chuyển vòng Training Center → Professional Arena → Jerry Outdoor cho đủ 10 lần đổi. Đợi tải xong mỗi lần.",
+      "So từng lần trở lại cùng sân sau khi giải phóng tài nguyên."
+    ],
+    "expected": [
+      "Số lưới, bảng điểm và đèn bằng mốc của sân đến, không hiển thị thành phần của sân cũ.",
+      "Không tích lũy bản sao cảnh, listener hoặc tài nguyên theo số lần đổi. Có số đo trước và sau cho mỗi sân."
+    ],
+    "tags": [
+      "court",
+      "resources"
+    ]
+  },
+  {
+    "id": "B08-01",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Chạy đủ 12 cặp nhân vật và sân trên desktop",
+    "pre": "Lập bảng Jerry, Bona, Kai, Mai × Jerry Outdoor, Training Center, Professional Arena. Xen kẽ bộ đồ A và B theo hàng và cột. Dùng Chrome và Edge.",
+    "steps": [
+      "Với từng ô, chọn người, đồ và sân. Giao, đánh trả, chạy sát biên và đập nhảy. Lưu ảnh có mã tổ hợp.",
+      "Kết thúc từng trận bằng kịch bản ghi điểm rồi bấm Đấu lại."
+    ],
+    "expected": [
+      "Cả 12 ô vào đúng sân, đúng mẫu và trang bị, không xuyên tường, không mất vật liệu hay che cầu ở góc nhìn chuẩn.",
+      "12/12 lần về 0–0, giữ nguyên cấu hình và phân biệt được màu hai bên."
+    ],
+    "tags": [
+      "desktop",
+      "matrix",
+      "character",
+      "court"
+    ]
+  },
+  {
+    "id": "B08-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Phục hồi tải thiếu model nhân vật hoặc sân",
+    "pre": "Lặp riêng với tài nguyên bắt buộc của Bona và của Professional Arena trên bộ nạp thử. Xóa cache thử và trả lỗi không tìm thấy ở lần đầu.",
+    "steps": [
+      "Bắt đầu trận khi tài nguyên đã chọn không tải được.",
+      "Khôi phục tài nguyên rồi chọn Thử lại. Lặp ca lỗi và chọn quay về sảnh."
+    ],
+    "expected": [
+      "Hiện lỗi và đường thử lại hoặc quay về sảnh, không bắt đầu tính điểm khi sân hay người còn thiếu.",
+      "Chỉ một trận hợp lệ bắt đầu sau khi thử lại. Lối quay về sảnh cho phép đổi cấu hình."
+    ],
+    "tags": [
+      "desktop",
+      "recovery",
+      "loading"
+    ]
+  },
+  {
+    "id": "B08-03",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Không mất bộ đã lưu khi đổi nhân vật",
+    "pre": "Kai có bộ A đã lưu, Mai dùng bộ B, cả hai có quyền dùng các món này.",
+    "steps": [
+      "Đổi Kai sang Mai và áp dụng bộ B rồi chơi một pha.",
+      "Về sảnh, đổi lại Kai, chọn bộ A rồi đấu lại."
+    ],
+    "expected": [
+      "Mai vào sân đúng bộ B, bộ A vẫn còn trong kho.",
+      "Hiện đúng bốn món của bộ A. Bộ B vẫn chọn được, không có phụ kiện của Mai gắn nhầm."
+    ],
+    "tags": [
+      "desktop",
+      "equipment",
+      "character"
+    ]
+  },
+  {
+    "id": "C01-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Ngưỡng chạy và ngắm đa điểm",
+    "pre": "Thiết bị cảm ứng, có bộ ghi PlayerIntent. Đọc ngưỡng chạy r của joystick, chọn độ lệch δ nhỏ để cả hai mẫu r ± δ nằm trong vùng kéo.",
+    "steps": [
+      "Chạm ngón 1 ở joystick rồi kéo tới r − δ và r + δ. Dùng ngón 2 đổi hướng ngắm.",
+      "Nhấc ngón 2, giữ ngón 1 thêm một giây rồi thả."
+    ],
+    "expected": [
+      "Mức đầu đi bộ, mức sau chạy, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.",
+      "Tiếp tục di chuyển khi chỉ thả ngắm. Sau khi thả joystick, vector về 0 và không còn lệnh chạy."
+    ],
+    "tags": [
+      "mobile",
+      "touch",
+      "input"
+    ]
+  },
+  {
+    "id": "C01-02",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Giao ngắn và dài bằng hai phương án ngắm",
+    "pre": "Chạy trên Android Chrome và iPhone Safari thật, thử từng phương án ngắm A và B trong bài giao. Không nối bàn phím hay chuột.",
+    "steps": [
+      "Chọn mục tiêu gần trong ô chéo rồi chạm giao, lặp với phía giao còn lại.",
+      "Chọn mục tiêu sâu và giao dài ở hai phía. Ghi số lần chỉnh tâm và số lần giao đúng cho từng phương án."
+    ],
+    "expected": [
+      "Mỗi bên có thể giao ngắn vào ô chéo mà không cuộn trang hoặc yêu cầu khóa chuột.",
+      "Thực hiện được giao dài đúng ô. Lưu kết quả riêng từng thiết bị và phương án, phân biệt được ngắn và dài."
+    ],
+    "tags": [
+      "mobile",
+      "touch",
+      "serve"
+    ]
+  },
+  {
+    "id": "C01-03",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Giữ lực rồi nhảy đập khi đang chạy",
+    "pre": "Bài đập cầu có máy bắn cao, thể lực đầy, màn hình ngang. Thử cả Android và iPhone.",
+    "steps": [
+      "Chạy vào điểm đón, giữ nút đánh và kích hoạt nhảy trước khi cầu tới.",
+      "Nhả nút khi cầu ở tầm đập trên không rồi thả mọi ngón."
+    ],
+    "expected": [
+      "Nhân vật di chuyển, tích lực và rời sàn, lệnh không mất khi thêm ngón.",
+      "Xuất hiện đúng một cú nhảy đập, kết thúc tích lực và trở về trạng thái không di chuyển sau khi hạ đất."
+    ],
+    "tags": [
+      "mobile",
+      "touch",
+      "attack"
+    ]
+  },
+  {
+    "id": "C01-04",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Đỡ thấp và cứu cầu ngoài tầm đứng",
+    "pre": "Cấp lần lượt cầu thấp trong tầm và cầu lệch ngoài tầm đứng nhưng trong tầm nhoài, thể lực đầy.",
+    "steps": [
+      "Chạm đỡ đúng nhịp ở lượt đầu.",
+      "Chạm cứu cầu đúng hướng ở lượt thứ hai rồi chờ hồi phục."
+    ],
+    "expected": [
+      "Cầu được đánh từ dưới lên, trả qua lưới, không kích hoạt đập.",
+      "Nhân vật nhoài để tiếp xúc trước khi cầu chạm đất, thể lực trừ một lần và điều khiển lại được sau hồi phục."
+    ],
+    "tags": [
+      "mobile",
+      "touch",
+      "defense"
+    ]
+  },
+  {
+    "id": "C01-05",
+    "priority": "P1",
+    "type": "integration",
+    "title": "So lệnh bỏ nhỏ trên mobile và PC",
+    "pre": "Hai phiên dùng cùng bản ghi cầu bổng và tâm ngắm gần lưới, cùng nhân vật, cùng mức hỗ trợ và tick.",
+    "steps": [
+      "Ghi ý định và cú bỏ nhỏ bằng chuột trong phiên PC.",
+      "Lặp lại bằng thao tác cảm ứng tương ứng tại cùng tick."
+    ],
+    "expected": [
+      "Kết quả chuẩn là bỏ nhỏ, có vị trí ngắm và tick đánh tham chiếu.",
+      "Ý định đánh tương đương đầu vào PC, đúng loại cú và vùng rơi. Không phát thêm lệnh từ sự kiện chuột giả lập."
+    ],
+    "tags": [
+      "mobile",
+      "desktop",
+      "input"
+    ]
+  },
+  {
+    "id": "C02-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hủy một ngón không làm kẹt giữ lực",
+    "pre": "Giữ joystick bằng ngón 1 và tích lực bằng ngón 2. Ghi các lệnh đánh.",
+    "steps": [
+      "Phát pointercancel cho ngón 2, sau đó phát sự kiện nhấc muộn cho cùng mã.",
+      "Thả ngón 1, chạm và nhả nút đánh bằng mã ngón mới."
+    ],
+    "expected": [
+      "Hủy tích lực, không tự đánh khi có sự kiện nhấc muộn. Joystick vẫn hoạt động.",
+      "Chuyển động về 0, chỉ phát một lệnh đánh cho lần chạm mới."
+    ],
+    "tags": [
+      "mobile",
+      "touch",
+      "recovery"
+    ]
+  },
+  {
+    "id": "C02-02",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Đổi hướng, về nền và trở lại trong lúc đánh",
+    "pre": "Điện thoại có vùng khuyết, đang chơi bot ngang. Thử hai chiều ngang, màn dọc và chuyển ứng dụng.",
+    "steps": [
+      "Giữ chạy và tích lực rồi xoay dọc, sau đó xoay ngang ngược chiều.",
+      "Lặp khi giữ lực, chuyển ứng dụng rồi quay lại và tiếp tục."
+    ],
+    "expected": [
+      "Nút và HUD nằm ngoài vùng khuyết, nếu cần xoay ngang có hướng dẫn. Không còn lệnh chạm cũ.",
+      "Không tự vung hay chạy liên tục. Sau tiếp tục, một chạm mới điều khiển được."
+    ],
+    "tags": [
+      "mobile",
+      "touch",
+      "recovery"
+    ]
+  },
+  {
+    "id": "C02-03",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Lưu bố trí tay trái, kích thước và độ nhạy",
+    "pre": "Hồ sơ mới dùng tay phải. Có trang chỉnh điều khiển và bài tập ngắm.",
+    "steps": [
+      "Đổi tay thuận, di chuyển nút đánh, tăng kích thước, chỉnh độ nhạy từ thấp lên cao rồi thử cùng độ dài vuốt.",
+      "Bật hỗ trợ tập, lưu và tải lại. Vào tập rồi trở về cài đặt và khôi phục mặc định."
+    ],
+    "expected": [
+      "Nút hiện đúng phía, vùng bấm trùng phần nhìn thấy, không che điểm số. Mức cao dịch chuyển tâm nhiều hơn.",
+      "Các giá trị đã chọn được giữ và áp dụng trong buổi tập. Khôi phục trả về bố trí và mức mặc định."
+    ],
+    "tags": [
+      "mobile",
+      "settings",
+      "hud"
+    ]
+  },
+  {
+    "id": "C02-04",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Hoàn tất trận và điều khiển năm bài nhanh chỉ bằng chạm",
+    "pre": "Android và iPhone không có bàn phím. Chọn trận bot 11 điểm.",
+    "steps": [
+      "Giao, chơi tới kết quả hợp lệ rồi trở về sảnh bằng cảm ứng.",
+      "Mở từng bài Đập, Phòng thủ, Bỏ nhỏ, Giao, Tự do. Tắt tự bắn, bắn tay, bật lại và đặt lại ở bài Đập."
+    ],
+    "expected": [
+      "Không thao tác nào đòi chuột hoặc phím. Có màn hình tỷ số cuối và nút về sảnh.",
+      "Chuyển đủ năm bài. Khi tắt không tự cấp cầu, bắn tay cấp đúng một quả, bật lại tiếp tục cấp, đặt lại đưa thống kê về 0."
+    ],
+    "tags": [
+      "mobile",
+      "training",
+      "hud"
+    ]
+  },
+  {
+    "id": "C02-05",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Bảo toàn bàn phím và chuột sau khi thêm cảm ứng",
+    "pre": "Chrome và Edge trên PC, vào tập luyện và khóa con trỏ.",
+    "steps": [
+      "Dùng 1–5 theo thứ tự rồi về 1, dùng B để tắt tự bắn, T để bắn, R để đặt lại.",
+      "Vào trận, thử WASD, rê chuột, đánh trái/phải, Space, E, Q rồi Esc."
+    ],
+    "expected": [
+      "Đổi đúng năm bài theo thứ tự menu, bắn thủ công một quả, số liệu buổi tập về 0.",
+      "Nhận đúng thao tác di chuyển, ngắm, đánh, nhảy, đập, cứu và tạm dừng. Không có nút ảo che HUD trên PC."
+    ],
+    "tags": [
+      "desktop",
+      "training",
+      "regression"
+    ]
+  },
+  {
+    "id": "C03-01",
+    "priority": "P0",
+    "type": "performance",
+    "title": "Đo 10 phút trên sân nặng nhất ở mức thấp",
+    "pre": "Android Chrome tầm trung và iPhone Safari thật. Ghi model, hệ điều hành, trình duyệt, pin, nhiệt độ ban đầu và phiên bản game. Chọn đồ họa thấp.",
+    "steps": [
+      "Chạy cùng đoạn thi đấu trên từng sân, đo thời gian tải GLB, số lần vẽ, thời gian khung hình và bộ nhớ khi thiết bị cho phép.",
+      "Trên sân đó ghi 10 phút chơi liên tục sau tải, không chuyển nền. Tính tỷ lệ khung hình dưới 34 ms trên từng máy."
+    ],
+    "expected": [
+      "Có số liệu theo máy và sân, xác định sân có thời gian khung hình p95 cao nhất. Chỉ số không đo được ghi rõ.",
+      "Ít nhất 95% khung hình dưới 34 ms trên từng thiết bị. Không văng, mất ngữ cảnh đồ họa hoặc mất HUD."
+    ],
+    "tags": [
+      "android",
+      "ios",
+      "mobile",
+      "performance"
+    ]
+  },
+  {
+    "id": "C03-02",
+    "priority": "P1",
+    "type": "performance",
+    "title": "So sánh ba cấu hình và mục tiêu 60 FPS",
+    "pre": "Máy hỗ trợ 60 Hz, bản dựng có chỉ số độ phân giải, bóng và khán giả. Dùng cùng trận mẫu và góc nhìn.",
+    "steps": [
+      "Lần lượt chọn thấp, vừa và cao, đo mật độ điểm ảnh thực tế và số lần vẽ sau khi ổn định.",
+      "Bật 60 FPS và đo 10 phút, sau đó chuyển 30 FPS, phát lại cùng đầu vào."
+    ],
+    "expected": [
+      "Mỗi mức áp dụng đúng thông số đã khai báo và không vượt trần mật độ điểm ảnh. Cầu, lưới và đường biên vẫn rõ.",
+      "Ghi tỷ lệ khung dưới 17 ms và đánh dấu đạt mục tiêu 60 FPS khi từ 95%. Hai lượt có cùng điểm số, thời gian mô phỏng và số lần chạm."
+    ],
+    "tags": [
+      "mobile",
+      "graphics"
+    ]
+  },
+  {
+    "id": "C03-03",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Cài từ web và mở lại sân đã lưu khi mất mạng",
+    "pre": "Bản PWA triển khai ở môi trường thử hỗ trợ cài đặt, trên Android Chrome và iPhone Safari. Xóa dữ liệu thử cũ.",
+    "steps": [
+      "Mở trang, thêm vào màn hình chính, khởi động từ biểu tượng, tải trước sân tập và trận bot với Kai.",
+      "Đóng ứng dụng, bật chế độ máy bay rồi mở từ biểu tượng. Vào sân đã tải, bắn cầu rồi chơi trận bot đã lưu."
+    ],
+    "expected": [
+      "Đúng tên và biểu tượng Jerry Badminton. Tài nguyên cần dùng báo sẵn sàng khi tải xong.",
+      "Hiện đúng nhân vật và sân, bắn và đánh cầu được, trận bot tính được điểm mà không đòi đăng nhập."
+    ],
+    "tags": [
+      "mobile",
+      "pwa",
+      "offline"
+    ]
+  },
+  {
+    "id": "C03-04",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Báo thiếu dữ liệu ngoại tuyến và phục hồi",
+    "pre": "Chỉ tải trước Jerry Outdoor, Professional Arena chưa lưu, thiết bị đang ngoại tuyến.",
+    "steps": [
+      "Mở Professional Arena từ sảnh rồi thử quay lại.",
+      "Khôi phục mạng và tải sân còn thiếu rồi chuyển lại ngoại tuyến."
+    ],
+    "expected": [
+      "Có thông báo cần mạng hoặc sân chưa khả dụng, không chờ vô hạn. Jerry Outdoor vẫn dùng được.",
+      "Professional Arena tải thành công và có thể mở lại sau khi tải trước hoàn tất."
+    ],
+    "tags": [
+      "mobile",
+      "pwa",
+      "offline"
+    ]
+  },
+  {
+    "id": "C03-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Không trộn tài nguyên khi phát hành bản mới",
+    "pre": "Bản A đã lưu, có trận đang diễn ra. Bản B thay manifest và GLB. Có nhật ký mã phiên bản tài nguyên.",
+    "steps": [
+      "Đưa bản B lên môi trường thử giữa trận, lần đầu làm gián đoạn tải GLB mới.",
+      "Cho phép hoàn tất tải B, kết thúc trận và mở lại ứng dụng sau khi áp dụng cập nhật."
+    ],
+    "expected": [
+      "Trận cũ vẫn dùng toàn bộ A, không tải lẫn GLB B, điểm và điều khiển không bị đặt lại.",
+      "Tất cả tài nguyên thuộc B, bộ đồ và tiến độ hợp lệ còn nguyên, không có màn hình trắng do cache cũ."
+    ],
+    "tags": [
+      "pwa",
+      "update",
+      "recovery"
+    ]
+  },
+  {
+    "id": "C04-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tân thủ học đủ bốn thao tác rồi vào trận",
+    "pre": "Hồ sơ khách lần đầu trên PC và điện thoại, không có tiến độ.",
+    "steps": [
+      "Theo hướng dẫn di chuyển, ngắm, giao và trả. Ở mỗi bước thử sai trước rồi làm đúng.",
+      "Kết thúc hướng dẫn, bấm vào trận đầu và giao cầu."
+    ],
+    "expected": [
+      "Chỉ thao tác đúng mới hoàn thành bước, có chỉ dẫn cho đúng thiết bị, không đòi phím trên điện thoại.",
+      "Mở được trận bot, giao hợp lệ và không hiển thị hướng dẫn lặp trên sân."
+    ],
+    "tags": [
+      "academy",
+      "onboarding",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "C04-02",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Bỏ qua, xem mẫu và thử lại không tạo thành tích giả",
+    "pre": "Hồ sơ mới, lần đầu mở hướng dẫn.",
+    "steps": [
+      "Bỏ qua hướng dẫn, về sảnh, mở lại từ Học viện và xem mẫu hai lần.",
+      "Làm thử sai rồi thử lại và bắt đầu bài chính thức."
+    ],
+    "expected": [
+      "Không tự cấp sao hoặc đánh dấu đạt. Xem mẫu không tiêu lượt chính thức.",
+      "Gợi ý lỗi được xóa cho lượt mới, bộ đếm bài chính thức bắt đầu từ 0 lượt đã chấm."
+    ],
+    "tags": [
+      "academy",
+      "onboarding",
+      "replay"
+    ]
+  },
+  {
+    "id": "C04-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Một quả chỉ cho một kết quả dù vung nhiều lần",
+    "pre": "Trong bài đập, cấp một quả có mã lượt L1, vùng đích trái, thời hạn đã cấu hình. Ghi sự kiện theo mã lượt.",
+    "steps": [
+      "Vung hụt, sau đó chạm hợp lệ trước khi cầu rơi đúng đích, cho sự kiện kết thúc của L1 được gửi hai lần.",
+      "Mở L2, gửi kết quả L1 đến muộn và một cú của bot rồi để L2 hết giờ."
+    ],
+    "expected": [
+      "L1 chỉ được chấm một lần theo cú hợp lệ, tổng lượt đã chấm bằng 1, không cộng thêm lỗi hoặc điểm từ sự kiện lặp.",
+      "L2 chỉ ghi một lượt không đạt do bỏ cầu hoặc hết giờ. Tổng hai lượt, một đúng. Lưu được người, vị trí, thời điểm và loại cú của L1."
+    ],
+    "tags": [
+      "academy",
+      "events"
+    ]
+  },
+  {
+    "id": "C04-04",
+    "priority": "P1",
+    "type": "unit",
+    "title": "Phân biệt sớm, muộn và không tiếp xúc",
+    "pre": "Bộ chấm lưu sai lệch có dấu, quy ước thời điểm đánh trừ thời điểm lý tưởng. Dùng hai lượt có tiếp xúc.",
+    "steps": [
+      "Ghi lần lượt độ lệch −80 ms và +80 ms ở hai lượt.",
+      "Chạy hai lượt khác, một ngoài tầm và một bỏ qua hoàn toàn."
+    ],
+    "expected": [
+      "Phản hồi sớm rồi muộn, hiển thị độ lệch tuyệt đối trung bình 80 ms.",
+      "Lý do ngoài tầm và bỏ cầu được phân biệt, không thêm mẫu giả 0 ms vào trung bình cú đã chạm."
+    ],
+    "tags": [
+      "academy",
+      "timing"
+    ]
+  },
+  {
+    "id": "C04-05",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Kiểm tra mốc sao, mở bài và giới hạn lượt",
+    "pre": "Sử dụng cấu hình Alpha 10 lượt, mốc 6/8/10. Tạo hồ sơ riêng cho từng kết quả.",
+    "steps": [
+      "Chấm 10 lượt với số lượt đúng lần lượt 0, 5, 6, 7, 8, 9 và 10.",
+      "Thử chấm lượt 11 và truy cập tập tự do sau kết quả 0/10."
+    ],
+    "expected": [
+      "Số sao tương ứng là 0, 0, 1, 1, 2, 2, 3. Bài tiếp theo mở từ 6 lượt đúng.",
+      "Kết quả đã khóa sau 10 lượt, không vượt 3 sao. Vẫn mở được tập tự do."
+    ],
+    "tags": [
+      "academy",
+      "scoring"
+    ]
+  },
+  {
+    "id": "C05-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đổi bài giữa lượt chưa kết thúc",
+    "pre": "Bài 1–6 đã mở. Trong bài 3, cầu vừa được phông nhưng chưa chạm đất.",
+    "steps": [
+      "Đổi sang bài 4 ngay khi cầu đang bay rồi gửi sự kiện rơi cũ.",
+      "Chơi một lượt hợp lệ bài 4 rồi mở lại bài 3."
+    ],
+    "expected": [
+      "Lượt dang dở của bài 3 bị hủy, bài 4 vẫn chưa có lượt nào, mục tiêu mới không dùng vùng đích bài 3.",
+      "Bài 4 ghi đúng một lượt khi hoàn thành. Dữ liệu lượt bị hủy không cộng vào kết quả hay sao của bài 3."
+    ],
+    "tags": [
+      "academy",
+      "progress"
+    ]
+  },
+  {
+    "id": "C05-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 01 · Di chuyển và ngắm",
+    "pre": "Mở bài 01, dùng bản ghi riêng cho từng lượt. Vùng đứng bên phải, tâm đích bên trái, hạn T.",
+    "steps": [
+      "Đứng trong vòng và ngắm vào đích từ T − 200 ms tới tín hiệu.",
+      "Vào vòng đúng lúc nhưng giữ tâm ngoài đích.",
+      "Đến đúng vòng với tâm hợp lệ lần lượt ở T − 1 tick và T + 1 tick."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 01.",
+      "Lượt không đạt, phản hồi đúng lỗi ngắm sai vùng.",
+      "Lần đầu đạt, lần sau trễ."
+    ],
+    "tags": [
+      "academy",
+      "lesson-01"
+    ]
+  },
+  {
+    "id": "C05-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 02 · Giao ngắn và dài",
+    "pre": "Mở bài 02, dùng bản ghi riêng cho từng lượt. Có 5 lượt giao ngắn, 5 lượt dài, đổi bên. Dùng mốc giữa vùng trước và sau của ô nhận.",
+    "steps": [
+      "Giao ngắn vào nửa trước từ phải và giao dài đúng nửa sau từ trái.",
+      "Giao đúng độ sâu nhưng rơi vào ô cùng phía thay vì ô chéo.",
+      "Ở lượt giao ngắn, giữ cùng loại giao và đặt điểm rơi trước rồi sau mốc giữa 1 cm."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 02.",
+      "Lượt không đạt, phản hồi đúng lỗi sai ô chéo.",
+      "Chỉ điểm trước mốc đạt. Điểm sau mốc sai độ sâu."
+    ],
+    "tags": [
+      "academy",
+      "lesson-02"
+    ]
+  },
+  {
+    "id": "C05-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 03 · Phông và nâng",
+    "pre": "Mở bài 03, dùng bản ghi riêng cho từng lượt. Máy bắn luân phiên cao và thấp tới vùng đón, đích cuối sân.",
+    "steps": [
+      "Phông từ cầu cao và nâng từ cầu thấp về vùng cuối sân.",
+      "Đưa cầu thấp vào đúng vùng bằng cú tạt.",
+      "Giữ cú phông hợp lệ và đặt điểm rơi trong rồi ngoài mép đích 1 cm, vẫn trong sân."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 03.",
+      "Lượt không đạt, phản hồi đúng lỗi sai kỹ thuật nâng cầu.",
+      "Lần đầu đạt, lần sau sai vùng cuối sân."
+    ],
+    "tags": [
+      "academy",
+      "lesson-03"
+    ]
+  },
+  {
+    "id": "C05-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 04 · Bỏ nhỏ và gài lưới",
+    "pre": "Mở bài 04, dùng bản ghi riêng cho từng lượt. Cấp cầu từ cuối sân và sát lưới với vùng đích trước bên phải.",
+    "steps": [
+      "Thực hiện bỏ nhỏ từ sau rồi gài lưới từ trước, đều qua lưới và trúng đích.",
+      "Dùng đúng cú bỏ nhỏ nhưng đưa cầu vào lưới và rơi bên mình.",
+      "Thử gài lưới với điểm rơi cách mép đích 1 cm về phía trong rồi về phía ngoài."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 04.",
+      "Lượt không đạt, phản hồi đúng lỗi cầu không qua lưới.",
+      "Chỉ lượt trong vùng đạt. Lượt còn lại báo sai đích."
+    ],
+    "tags": [
+      "academy",
+      "lesson-04"
+    ]
+  },
+  {
+    "id": "C05-06",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 05 · Tạt và phản tạt",
+    "pre": "Mở bài 05, dùng bản ghi riêng cho từng lượt. Cấp cầu ngang từ cả hai bên, chỉ định hướng chéo.",
+    "steps": [
+      "Tạt chéo và phản tạt chéo vào sân sau hai lần cấp đối xứng.",
+      "Tạt thẳng qua lưới khi mục tiêu yêu cầu chéo.",
+      "Tạt đúng hướng và đặt điểm rơi tại biên đơn x = 2,59 m rồi ngoài biên ở x = 2,70 m."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 05.",
+      "Lượt không đạt, phản hồi đúng lỗi sai hướng.",
+      "Điểm trên vạch đạt, điểm ngoài vạch bị loại."
+    ],
+    "tags": [
+      "academy",
+      "lesson-05"
+    ]
+  },
+  {
+    "id": "C05-07",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 06 · Đập đứng",
+    "pre": "Mở bài 06, dùng bản ghi riêng cho từng lượt. Cầu cao vừa tầm, mục tiêu nửa phải sân đối phương.",
+    "steps": [
+      "Chạm cầu bằng đập đứng khi chân trụ chạm sàn và đưa cầu về nửa phải.",
+      "Nhảy đập vào đúng nửa phải thay vì đập đứng.",
+      "Phát hai cú đập đứng hợp lệ với điểm rơi ở hai bên đường giữa cách đường 1 cm."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 06.",
+      "Lượt không đạt, phản hồi đúng lỗi sai loại đập.",
+      "Chỉ cú đáp nửa phải đạt, cú còn lại báo sai nửa sân."
+    ],
+    "tags": [
+      "academy",
+      "lesson-06"
+    ]
+  },
+  {
+    "id": "C06-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 07 · Nhảy đập",
+    "pre": "Mở bài 07, dùng bản ghi riêng cho từng lượt. Cấp cầu cao sâu, đủ thể lực, xác định tick tiếp đất D.",
+    "steps": [
+      "Đập khi đang trên không và đưa cầu vào trong sân.",
+      "Nhảy rồi vung sau khi tiếp đất, cầu vẫn vào sân.",
+      "Trong dữ liệu chấm, cho cú nhảy đập ở D − 1 tick khi còn trên không và D + 1 tick khi chân đã chạm đất."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 07.",
+      "Lượt không đạt, phản hồi đúng lỗi chạm cầu khi đã tiếp đất.",
+      "Lượt đầu đạt, lượt sau bị loại do trạng thái chân."
+    ],
+    "tags": [
+      "academy",
+      "lesson-07"
+    ]
+  },
+  {
+    "id": "C06-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 08 · Phòng thủ",
+    "pre": "Mở bài 08, dùng bản ghi riêng cho từng lượt. Bot luân phiên đập dọc và tạt chéo.",
+    "steps": [
+      "Đỡ cả hai kiểu tấn công, mỗi quả đều vượt lưới và rơi trong sân.",
+      "Đỡ được nhưng cầu chạm lưới rồi rơi về bên mình.",
+      "Giữ cú đỡ hợp lệ và đặt điểm rơi tại z = −6,70 m rồi z = −6,80 m phía xa."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 08.",
+      "Lượt không đạt, phản hồi đúng lỗi trả cầu không qua lưới.",
+      "Điểm đầu trên biên đạt, điểm sau ngoài sân."
+    ],
+    "tags": [
+      "academy",
+      "lesson-08"
+    ]
+  },
+  {
+    "id": "C06-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 09 · Cứu cầu",
+    "pre": "Mở bài 09, dùng bản ghi riêng cho từng lượt. Cầu ngoài tầm đứng, trong tầm nhoài, chạm sàn ở tick F nếu không được cứu.",
+    "steps": [
+      "Nhoài đúng hướng, tiếp xúc trước F và trả qua lưới vào sân.",
+      "Giữ nguyên tư thế đứng, đưa vào bộ chấm một cú trả hợp lệ nhưng không có động tác cứu.",
+      "So hai bản ghi nhoài và trả cùng hướng với lần chạm ở F − 1 tick và lần thử ở F + 1 tick."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 09.",
+      "Lượt không đạt, phản hồi đúng lỗi thiếu động tác cứu cầu.",
+      "Chỉ lần trước chạm sàn đạt. Lần trễ không được cứu ngược kết quả."
+    ],
+    "tags": [
+      "academy",
+      "lesson-09"
+    ]
+  },
+  {
+    "id": "C06-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 10 · Di chuyển sáu góc",
+    "pre": "Mở bài 10, dùng bản ghi riêng cho từng lượt. Lập 10 cặp góc có đủ sáu vị trí và vùng trung tâm đã định.",
+    "steps": [
+      "Đi góc trước trái, trở về giữa rồi tới góc sau phải đúng thứ tự.",
+      "Đi đủ hai góc đúng thứ tự nhưng bỏ qua vùng giữa.",
+      "Đặt chân ở hai vị trí trong và ngoài mép vùng giữa 1 cm trước khi tới đúng góc thứ hai. Kiểm tra lịch 10 cặp."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 10.",
+      "Lượt không đạt, phản hồi đúng lỗi chưa về giữa.",
+      "Chỉ lần vào vùng giữa đạt, cả lịch cấp đủ sáu góc."
+    ],
+    "tags": [
+      "academy",
+      "lesson-10"
+    ]
+  },
+  {
+    "id": "C06-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 11 · Liên hoàn ba cú",
+    "pre": "Mở bài 11, dùng bản ghi riêng cho từng lượt. Một lượt gồm ba quả có đích riêng theo thứ tự phông, bỏ nhỏ, đập.",
+    "steps": [
+      "Đưa cả ba quả trúng vùng riêng bằng đúng kỹ thuật và thứ tự.",
+      "Đánh trúng ba vùng nhưng đảo bỏ nhỏ và phông.",
+      "Chỉ hoàn tất hai cú đầu, thử cú ba trước và sau hạn lần lượt 1 tick với cùng đích."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 11.",
+      "Lượt không đạt, phản hồi đúng lỗi sai thứ tự kỹ thuật.",
+      "Hai cú chưa tạo kết quả đạt. Cú ba đúng hạn hoàn thành một lượt, quá hạn làm hỏng chuỗi."
+    ],
+    "tags": [
+      "academy",
+      "lesson-11"
+    ]
+  },
+  {
+    "id": "C06-06",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Bài 12 · Chiến thuật với bot",
+    "pre": "Mở bài 12, dùng bản ghi riêng cho từng lượt. Mục tiêu kéo đối thủ lên lưới rồi đánh vào vùng cuối sân bỏ trống. Dùng mốc vùng trước đã khai báo.",
+    "steps": [
+      "Bỏ nhỏ để bot tiến vào vùng trước rồi phông trúng vùng cuối trống trong cùng pha.",
+      "Đưa cầu cuối sân khi bot vẫn ở cuối sân và chưa bị kéo lên.",
+      "Thử hai pha cùng điểm rơi khi bot đứng phía trong rồi phía ngoài mép vùng trước 1 cm ở thời điểm đánh cú cuối."
+    ],
+    "expected": [
+      "Mỗi lượt hợp lệ được tính đúng một lần và lưu dấu hiệu đạt mục tiêu của bài 12.",
+      "Lượt không đạt, phản hồi đúng lỗi chưa kéo đối thủ tới lưới.",
+      "Chỉ pha bot đã vào vùng trước đạt. Không mang điều kiện chiến thuật từ pha cũ sang pha mới."
+    ],
+    "tags": [
+      "academy",
+      "lesson-12"
+    ]
+  },
+  {
+    "id": "C06-07",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Hoàn thành liên tục 12 bài và mở lại giữa lộ trình",
+    "pre": "Khách mới chỉ mở bài 1, cấu hình 10 lượt mỗi bài và mở bài kế tiếp từ một sao.",
+    "steps": [
+      "Chơi đến hết bài 6, mỗi bài đúng 6/10 rồi đóng và mở lại.",
+      "Chơi liên tục bài 7–12 đạt 8/10 từng bài. Đóng và mở lại hồ sơ."
+    ],
+    "expected": [
+      "Sáu bài đầu mỗi bài có 1 sao. Mở được bài 7, bài 8 chưa mở. Không mất kết quả khi tải lại.",
+      "Đủ 12 bài đã đạt, sáu bài sau có 2 sao mỗi bài, tổng 18 sao. Bài cuối kết thúc lộ trình, không trỏ đến bài 13."
+    ],
+    "tags": [
+      "academy",
+      "progress"
+    ]
+  },
+  {
+    "id": "C06-08",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Chơi lại không cộng trùng sao và kỷ lục",
+    "pre": "Bài 7 đã có 2 sao, kỷ lục 8/10, tốc độ đập cao nhất 170 km/h.",
+    "steps": [
+      "Bỏ qua mẫu rồi chơi lại đạt 6/10, nhanh nhất 150 km/h.",
+      "Đạt 10/10 và 180 km/h rồi lặp sự kiện hoàn thành đó hai lần."
+    ],
+    "expected": [
+      "Kết quả buổi mới là 6/10 và 150 km/h. Tiến độ dài hạn giữ 2 sao, 8/10 và 170 km/h.",
+      "Kỷ lục mới 10/10 và 180 km/h. Bài 7 có đúng 3 sao, tổng sao toàn hồ sơ chỉ tăng 1."
+    ],
+    "tags": [
+      "academy",
+      "progress",
+      "scoring"
+    ]
+  },
+  {
+    "id": "C06-09",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Tập lại đúng lỗi của buổi gần nhất",
+    "pre": "Hoàn thành bài 8 với 8 lượt đạt, một lần ngoài tầm bên trái và một lần trả không qua lưới.",
+    "steps": [
+      "Xem tổng kết rồi chọn tập lại lỗi.",
+      "Hoàn thành lượt sửa lỗi rồi về danh sách bài."
+    ],
+    "expected": [
+      "Hiện đúng hai nguyên nhân và cấp lại các tình huống sai, kèm gợi ý vị trí và góc trả phù hợp.",
+      "Có phản hồi mới cho lượt sửa. Không ghi thành bộ 10 lượt mới hoặc cộng sao lặp vào buổi trước."
+    ],
+    "tags": [
+      "academy",
+      "coaching"
+    ]
+  },
+  {
+    "id": "C07-01",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Người mới hoàn thành luồng Alpha trên PC",
+    "pre": "Người thử mới dùng hồ sơ sạch, Chrome hoặc Edge. Có phiếu quan sát và đồng hồ. Người thử tự thao tác, không được chỉ nút.",
+    "steps": [
+      "Mở sảnh, vào bài 1, làm xong rồi thay áo và vợt.",
+      "Vào trận bot 11 điểm, giao và chơi đến kết quả rồi quay về sảnh."
+    ],
+    "expected": [
+      "Hoàn tất bài, mặc đúng hai món. Phiếu ghi thời gian, số lần bấm nhầm và phần hướng dẫn gây khó hiểu.",
+      "Tự hoàn thành được trận, bộ đồ còn nguyên. Có thời gian tới trận và cú giao hợp lệ đầu, đánh giá độ rõ cầu, FPS và lỗi nếu có."
+    ],
+    "tags": [
+      "alpha",
+      "desktop",
+      "onboarding"
+    ]
+  },
+  {
+    "id": "C07-02",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Người mới hoàn thành luồng Alpha trên từng nền tảng di động",
+    "pre": "Hai người thử mới, mỗi người dùng một máy thật Android Chrome hoặc iPhone Safari, hồ sơ sạch, không dùng bàn phím ngoài.",
+    "steps": [
+      "Tự tìm bài 1, hoàn thành, thay giày và áo, xoay mẫu rồi vào trận bot.",
+      "Giao hợp lệ và chơi hết trận 11 điểm rồi kiểm tra lại sảnh."
+    ],
+    "expected": [
+      "Cả hai hoàn thành độc lập bằng chạm, thấy đúng trang bị. Ghi riêng thời gian vào trận và các lần chạm nhầm từng máy.",
+      "Hai máy đều có kết quả hợp lệ, bộ đồ còn nguyên. Báo cáo riêng thời gian tới giao hợp lệ, độ rõ cầu, FPS, lỗi và model máy."
+    ],
+    "tags": [
+      "alpha",
+      "android",
+      "ios",
+      "mobile",
+      "onboarding"
+    ]
+  },
+  {
+    "id": "C07-03",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Đóng lỗi Alpha có bằng chứng kiểm tra lại",
+    "pre": "Có một lỗi tái hiện được hoặc ca diễn tập trên bản thử, chẳng hạn mất chạm làm kẹt nút đánh, cùng phiên bản sửa dự kiến.",
+    "steps": [
+      "Ghi thiết bị, phiên bản, bước lặp, kết quả mong đợi và thực tế, ảnh hoặc video, mức ưu tiên và người phụ trách.",
+      "Lặp lại đúng thao tác trên bản sửa và chạy lại luồng liên quan trên ba nền tảng."
+    ],
+    "expected": [
+      "Phiếu có đủ dữ liệu để người thứ hai tái hiện trên bản cũ. Lỗi ảnh hưởng thi đấu được đánh dấu chặn phát hành.",
+      "Chỉ đóng lỗi khi có phiên bản sửa, bằng chứng kiểm tra lại và kết quả đạt. Nếu không đạt, phiếu mở lại và ghi bước thất bại."
+    ],
+    "tags": [
+      "alpha",
+      "qa",
+      "regression"
+    ]
+  }
+]

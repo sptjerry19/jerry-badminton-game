@@ -1,0 +1,9 @@
+B02-01..05 store boundary pass, not product acceptance
+Windows Node 24.14, temporary stdin assertions with --experimental-transform-types and injected storage.
+01: full An appearance, 40% settings, lesson 1 two stars, 11-7 recent record survived a new store instance.
+02: all four legacy settings migrated; later volume 60% survived two fresh instances.
+03: truncated A reported corrupt; B retained three stars.
+04: both access denied and quota error returned persisted:false and retained the session name.
+05: B isolated from An's recent history; invalid four-star update rejected.
+Typecheck exit 0; Vitest 43 files, 291 tests pass, exit 0.
+No game/UI wiring, no browser reload or arcade play verified; this is storage-layer evidence only.

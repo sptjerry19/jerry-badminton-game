@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+let s=fs.readFileSync('production/qa/evidence/A02/A02-02/experimental-neutral-14-of-15/headless-reference.mjs.txt','utf8');
+s=s.replace("[['baseline',314159],['pressure',314159],['window',314159],['window',271828],['window',314159]]","[['baseline',314159],['geom',314159]]");
+s=s.replace("if(mode==='baseline')return;",'return;');
+s=s.replace('delay+32','delay+34');
+s=s.replace('const intent=k===delay?{...i,aim:i.aim.clone()}:mute(i);','const intent=k>=delay?{...mute(i), ...(k===delay?{softPressed:i.softPressed,powerPressed:i.powerPressed,powerReleased:i.powerReleased}:{}),aim:i.aim.clone(),moveX:0,moveY:0, sprint:false}:moveTo(p,i);');
+const a=s.indexOf('function choose('),b=s.indexOf('match=await',a);
+s=s.slice(0,a)+`
+const moveTo=(p,i)=>{
+ const dx=i.stance.x-p.pos.x,dz=i.stance.z-p.pos.z, yaw=i.facingYaw, len=Math.hypot(dx,dz);
+ const scale=len>0.025?Math.min(1, len/(config.movement.walkSpeed*.1))/len:0;
+ return {...mute(i),lungePressed:false,jumpPressed:false,sprint:false,moveX:(dx*Math.cos(yaw)-dz*Math.sin(yaw))*scale,moveY:(-dx*Math.sin(yaw)-dz*Math.cos(yaw))*scale};
+};
+let planned=null,lastShot=-1,tried=false,holding=null;
+function choose(side,serving,i){
+ if(side!=='near')return i;\n if(mode!=='geom'||serving||match.flow.state!=='rally'||game.shuttle.lastHitter!=='far'){planned=null;holding=null;tried=false;lastShot=-1;return i;}
+ const seen=match.sense[side].known(); if(!seen)return i;
+ const token=match.events.recent.findLast(e=>e.type==='shuttleHit')?.seq??-1;
+ if(token!==lastShot){planned=null;holding=null;tried=false;lastShot=token;}
+ if(holding&&game.time<=holding.until)return {...mute(holding.i),moveX:0,moveY:0,sprint:false,lungePressed:false,jumpPressed:false};
+ holding=null;
+ const live=game.kai,f=match.figures.near;
+ if(planned){
+  if(game.time+tickDt*.25<planned.at)return moveTo(live,planned.i);
+  const j=planned.i;planned=null;
+  const proof=forecast(side,j,0,true);
+  if(!proof||proof.window<=.09){stats.rejected=(stats.rejected??0)+1;return i;}
+  stats.fired=(stats.fired??0)+1;holding={i:j,until:game.time+config.swing.powerDuration*config.swing.activeEnd};
+  return {...j,moveX:0,moveY:0};
+ }
+ if(tried||f.swing.state!=='ready'||live.lungeDive.state!=='none')return i;
+ const st={pos:seen.pos.clone(),vel:seen.vel.clone()}, opt=[],fastDrop=[];
+ for(let n=1;n*tickDt<=.55;n++){
+  integrateShuttle(st,config.shuttle,tickDt);
+  if(st.pos.y<=config.shuttle.corkRadius)break;
+  if(n*tickDt<config.swing.powerDuration*config.swing.idealPhase+2*tickDt||n%5||!inSingles(st.pos.x,st.pos.z,side,.15)||st.vel.y>0||st.pos.y<config.swing.zoneLow*.75||st.pos.y>config.swing.zoneHigh+.15)continue;
+  if(n*tickDt>=.35)opt.push({p:st.pos.clone(), n});
+  else if(seen.vel.y<=-Math.sqrt(2*config.shuttle.gravity*config.swing.zoneHigh))fastDrop.push({p:st.pos.clone(),n});
+ }
+ if(!opt.length&&fastDrop.length){opt.push(...fastDrop);stats.fastDescent=(stats.fastDescent??0)+1;}
+ if(!opt.length)return i;
+ tried=true;stats.attempts++;
+ const aim=i.aim.clone(), yaw=Math.atan2(live.pos.x-aim.x,live.pos.z-aim.z);
+ for(const {p,n} of opt){
+  const delay=n-Math.round(config.swing.powerDuration*config.swing.idealPhase/tickDt);
+  for(const lateral of [.35,.52])for(const forward of [.44,.63]){
+   const stance=p.clone().set(p.x-lateral*Math.cos(yaw)+forward*Math.sin(yaw),0,p.z+lateral*Math.sin(yaw)+forward*Math.cos(yaw));
+   if(stance.distanceTo(live.pos)>config.movement.walkSpeed*tickDt*delay+.1)continue;
+   const j={...mute(i),stance,aim,facingYaw:yaw,jumpPressed:false,lungePressed:false,backHeld:true,sprint:false,powerPressed:true,powerReleased:true};
+   const predicted=forecast(side,j,delay,true);
+   if(predicted&&predicted.window>.09){stats.delayed++;planned={i:j,at:game.time+delay*tickDt};return moveTo(live,j);}
+  }
+ }
+ return i;
+}
+`+s.slice(b);
+s=s.replace("from 'vite'",'from '+JSON.stringify(import.meta.resolve('vite')));
+await import('data:text/javascript,'+encodeURIComponent(s));

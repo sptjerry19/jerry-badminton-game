@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "D01-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Trận thử không cần tài khoản",
+    "pre": "Máy chủ thử nghiệm, hai cửa sổ khách A và B chưa đăng nhập. Cả hai tham gia cùng một trận 11 điểm.",
+    "steps": [
+      "A giao hợp lệ, B đánh trả ra ngoài.",
+      "Cho B thắng pha tiếp theo."
+    ],
+    "expected": [
+      "Máy chủ và hai cửa sổ ghi 1–0, A giao tiếp.",
+      "Cả ba cùng ghi 1–1, B giao, số thứ tự pha tăng đúng một lần."
+    ],
+    "tags": [
+      "online",
+      "simulation"
+    ]
+  },
+  {
+    "id": "D01-02",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Đo chi phí mô phỏng một trận",
+    "pre": "Máy chủ thử nghiệm, hai cửa sổ khách A và B chưa đăng nhập. Bật đo CPU, tick vật lý 120 Hz và gửi trạng thái 20 Hz.",
+    "steps": [
+      "Chạy đầu vào cố định 180 giây, đếm tick và gói gửi định kỳ.",
+      "Ghi CPU/trận, p95 thời gian cho bộ khớp, va chạm, độ trễ lệnh và byte/s hai chiều."
+    ],
+    "expected": [
+      "Đủ 21.600 tick và 3.600 lần gửi định kỳ mỗi khách theo thời gian mô phỏng, không tính gói bắt tay.",
+      "Có số liệu từng mục, cấu hình máy, thời gian thực và cảnh báo nếu p95 vòng cập nhật vượt 8,33 ms."
+    ],
+    "tags": [
+      "online",
+      "simulation"
+    ]
+  },
+  {
+    "id": "D01-03",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Giới hạn nhận phòng theo tải máy chủ",
+    "pre": "Máy chủ thử nghiệm, hai cửa sổ khách A và B chưa đăng nhập. Có công cụ tạo phòng ảo, tick 120 Hz.",
+    "steps": [
+      "Tăng số trận đồng thời lần lượt 1, 5, 10, 20. Giữ mỗi mức 180 giây.",
+      "Cấu hình hạn mức an toàn đã đo rồi yêu cầu thêm một trận khi đủ tải."
+    ],
+    "expected": [
+      "Có p95 thời gian cập nhật tất cả phòng, độ trễ hàng đợi và bộ nhớ tại mỗi mức. Mức trên 8,33 ms được ghi quá tải.",
+      "Trận mới được xếp chờ hoặc báo đầy. Phòng đang chạy vẫn dùng tick 120 Hz và không mất kết quả."
+    ],
+    "tags": [
+      "online",
+      "simulation"
+    ]
+  },
+  {
+    "id": "D02-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Đồng bộ hồ sơ và đăng xuất",
+    "pre": "Môi trường thử cách biệt, có hai thiết bị A và B. Cùng tài khoản có cấp 7 và avatar mặc định.",
+    "steps": [
+      "Trên A đặt avatar Kai, tên LacViet07, ẩn trạng thái, rồi đăng nhập trên B.",
+      "Đăng xuất B, tải lại và mở hồ sơ cá nhân."
+    ],
+    "expected": [
+      "B thấy đúng tên, avatar, cấp 7 và tùy chọn riêng tư.",
+      "B trở về màn khách hoặc đăng nhập, không hiển thị dữ liệu riêng của tài khoản cũ."
+    ],
+    "tags": [
+      "online",
+      "account"
+    ]
+  },
+  {
+    "id": "D02-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đăng ký cùng tên đồng thời",
+    "pre": "Môi trường thử cách biệt, có hai thiết bị A và B. Hai tài khoản riêng, tên JerryQ123 chưa được dùng.",
+    "steps": [
+      "A và B cùng yêu cầu tên JerryQ123 tại một thời điểm.",
+      "Bên bị từ chối thử lại bằng tên JerryQ124 chưa dùng."
+    ],
+    "expected": [
+      "Chỉ một tài khoản sở hữu tên, bên kia được thông báo tên đã tồn tại.",
+      "Tìm từng tên trả về đúng một ID riêng biệt, tên cũ của bên thắng được giữ nguyên."
+    ],
+    "tags": [
+      "online",
+      "account"
+    ]
+  },
+  {
+    "id": "D02-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Xem trước, hủy rồi ghép khách đúng một lần",
+    "pre": "Môi trường thử cách biệt, có hai thiết bị A và B. Khách A có bài 1 hai sao và áo tặng hợp lệ. Tài khoản B chưa có chúng.",
+    "steps": [
+      "Xem trước ghép khách A vào B rồi hủy.",
+      "Xác nhận ghép rồi gửi lại cùng yêu cầu sau giả lập mất phản hồi."
+    ],
+    "expected": [
+      "Bản xem trước liệt kê bài học và áo. Dữ liệu cả hai vẫn nguyên sau hủy.",
+      "B có đúng một áo, bài 1 hai sao, đúng một bản ghi ghép thành công."
+    ],
+    "tags": [
+      "online",
+      "account"
+    ]
+  },
+  {
+    "id": "D02-04",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Duy trì đấu bot khi dịch vụ tài khoản gián đoạn",
+    "pre": "Môi trường thử cách biệt, có hai thiết bị A và B. Đã tải đủ tài nguyên sân mặc định và bot.",
+    "steps": [
+      "Tạm dừng dịch vụ tài khoản, mở game và chọn chơi khách.",
+      "Chơi hết trận 11 điểm, khôi phục dịch vụ và đăng nhập B."
+    ],
+    "expected": [
+      "Sảnh báo online không khả dụng, vẫn cho phép vào đấu bot.",
+      "Có màn kết quả bot, đăng nhập thành công, trận khách không thay đổi điểm xếp hạng."
+    ],
+    "tags": [
+      "online",
+      "account"
+    ]
+  },
+  {
+    "id": "D02-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nâng lược đồ và phục hồi bản sao",
+    "pre": "Môi trường thử cách biệt, có hai thiết bị A và B. Kho dữ liệu thử phiên bản trước có 2 hồ sơ, 3 món đồ sở hữu và 1 trận.",
+    "steps": [
+      "Tạo bản sao, chạy nâng cấp hai lần, so ID và quan hệ.",
+      "Khôi phục bản sao vào kho thử riêng, chạy nâng cấp rồi đăng nhập cả hai hồ sơ."
+    ],
+    "expected": [
+      "Lần hai không nhân đôi. Hai hồ sơ, ba món và trận giữ nguyên chủ sở hữu.",
+      "Đọc đủ dữ liệu đã đối chiếu, không có bản ghi mồ côi hay lẫn tài sản."
+    ],
+    "tags": [
+      "online",
+      "account"
+    ]
+  },
+  {
+    "id": "D03-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đồng bộ ở RTT 40 ms, dao động 0 ms, mất gói 0%",
+    "pre": "Trận thường 1vs1 A gặp B, hai máy có nhật ký tick và số lệnh. Đặt bộ mô phỏng mạng theo ba giá trị trong tiêu đề. Cố định hạt ngẫu nhiên 42.",
+    "steps": [
+      "Chạy một trận 11 điểm có giao, chạm lưới, trả cầu sát biên và đập. Đối chiếu sau mỗi pha khi hai máy nhận trạng thái chốt.",
+      "Sau điểm cuối, trả mạng về bình thường, so kết quả và ghi số lần sửa sai vị trí cùng p95 độ trễ nhập."
+    ],
+    "expected": [
+      "A, B và máy chủ trùng mã pha, điểm, người giao tiếp. Không có pha cộng điểm hai lần.",
+      "Hai máy cùng người thắng, tỷ số và mã trận như máy chủ. Không còn lệnh chờ cho pha đã chốt. Có số liệu độ trễ và số lần hiệu chỉnh."
+    ],
+    "tags": [
+      "online",
+      "network"
+    ]
+  },
+  {
+    "id": "D03-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đồng bộ ở RTT 100 ms, dao động 20 ms, mất gói 1%",
+    "pre": "Trận thường 1vs1 A gặp B, hai máy có nhật ký tick và số lệnh. Đặt bộ mô phỏng mạng theo ba giá trị trong tiêu đề. Cố định hạt ngẫu nhiên 42.",
+    "steps": [
+      "Chạy một trận 11 điểm có giao, chạm lưới, trả cầu sát biên và đập. Đối chiếu sau mỗi pha khi hai máy nhận trạng thái chốt.",
+      "Sau điểm cuối, trả mạng về bình thường, so kết quả và ghi số lần sửa sai vị trí cùng p95 độ trễ nhập."
+    ],
+    "expected": [
+      "A, B và máy chủ trùng mã pha, điểm, người giao tiếp. Không có pha cộng điểm hai lần.",
+      "Hai máy cùng người thắng, tỷ số và mã trận như máy chủ. Không còn lệnh chờ cho pha đã chốt. Có số liệu độ trễ và số lần hiệu chỉnh."
+    ],
+    "tags": [
+      "online",
+      "network"
+    ]
+  },
+  {
+    "id": "D03-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đồng bộ ở RTT 180 ms, dao động 40 ms, mất gói 3%",
+    "pre": "Trận thường 1vs1 A gặp B, hai máy có nhật ký tick và số lệnh. Đặt bộ mô phỏng mạng theo ba giá trị trong tiêu đề. Cố định hạt ngẫu nhiên 42.",
+    "steps": [
+      "Chạy một trận 11 điểm có giao, chạm lưới, trả cầu sát biên và đập. Đối chiếu sau mỗi pha khi hai máy nhận trạng thái chốt.",
+      "Sau điểm cuối, trả mạng về bình thường, so kết quả và ghi số lần sửa sai vị trí cùng p95 độ trễ nhập."
+    ],
+    "expected": [
+      "A, B và máy chủ trùng mã pha, điểm, người giao tiếp. Không có pha cộng điểm hai lần.",
+      "Hai máy cùng người thắng, tỷ số và mã trận như máy chủ. Không còn lệnh chờ cho pha đã chốt. Có số liệu độ trễ và số lần hiệu chỉnh."
+    ],
+    "tags": [
+      "online",
+      "network"
+    ]
+  },
+  {
+    "id": "D03-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Loại lệnh lặp và lệnh cũ",
+    "pre": "Máy chủ mô phỏng và hai máy khách, có thể ghi lệnh từng tick. A trong tầm đánh. Mốc đã xử lý là 40.",
+    "steps": [
+      "Gửi lệnh đánh 41 hợp lệ hai lần rồi phát lại lệnh 39.",
+      "Gửi lệnh di chuyển 42 sau tiếp xúc."
+    ],
+    "expected": [
+      "Chỉ một lần mở cửa sổ đánh và một lần tiếp xúc. Số xác nhận không lùi dưới 41.",
+      "Máy chủ xử lý 42 đúng một lần, hai máy thấy một quỹ đạo cầu."
+    ],
+    "tags": [
+      "online",
+      "simulation"
+    ]
+  },
+  {
+    "id": "D03-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tách hiệu ứng đứng hình và menu khỏi đồng hồ trận",
+    "pre": "Máy chủ mô phỏng và hai máy khách, có thể ghi lệnh từng tick. Tick vật lý 120 Hz, có thể dừng riêng phần hiển thị A.",
+    "steps": [
+      "Tạo đập hoàn hảo rồi mở menu A trong 2 giây mô phỏng.",
+      "Đóng menu A rồi nhận trạng thái mới nhất."
+    ],
+    "expected": [
+      "Máy chủ tiến 240 tick, B vẫn thấy cầu tiếp tục bay hoặc kết thúc pha.",
+      "A khớp trạng thái pha và điểm máy chủ. Không phát lại cú đập. Thoát trận qua menu cần cảnh báo."
+    ],
+    "tags": [
+      "online",
+      "simulation"
+    ]
+  },
+  {
+    "id": "D03-06",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Sửa dự đoán di chuyển bị từ chối",
+    "pre": "Máy chủ mô phỏng và hai máy khách, có thể ghi lệnh từng tick. Đặt A sát giới hạn vùng di chuyển, máy chủ dùng vị trí hợp lệ đã ghi.",
+    "steps": [
+      "Cho A dự đoán vượt giới hạn, trì hoãn một lần gửi trạng thái, quan sát chuyển động trên B.",
+      "Dừng thao tác A rồi áp dụng trạng thái đầy đủ sau khi đã xác nhận hết lệnh."
+    ],
+    "expected": [
+      "Máy chủ giữ A trong vùng, B nội suy giữa các vị trí hợp lệ và không nhận cú đánh từ vị trí vượt giới hạn.",
+      "Tọa độ mô phỏng A khớp máy chủ trong 1 cm, không có thêm sự kiện chạm cầu."
+    ],
+    "tags": [
+      "online",
+      "simulation"
+    ]
+  },
+  {
+    "id": "D04-01",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Kết bạn qua tên và mã, hủy hoặc từ chối",
+    "pre": "Ba tài khoản A, B, C trên ba phiên riêng, chưa chặn nhau. A và B chưa kết bạn, cho phép hiển thị online.",
+    "steps": [
+      "A tìm B bằng tên, gửi lời mời rồi hủy. Gửi lại bằng mã, B từ chối.",
+      "B mời A, A chấp nhận. B đăng xuất rồi kết nối lại.",
+      "A xóa bạn và chặn B, B thử gửi lại lời mời."
+    ],
+    "expected": [
+      "Hai cách tìm ra cùng ID. Sau mỗi lần cả hai không còn lời mời và chưa là bạn.",
+      "Mỗi bên có đúng một quan hệ bạn bè. Trạng thái B chuyển offline rồi online sau cập nhật hiện diện.",
+      "Không còn quan hệ bạn bè, A không nhận lời mời từ B."
+    ],
+    "tags": [
+      "online",
+      "room"
+    ]
+  },
+  {
+    "id": "D04-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Vào phòng bằng mã và lời mời",
+    "pre": "Ba tài khoản A, B, C trên ba phiên riêng, chưa chặn nhau. A tạo phòng riêng đơn sân Outdoor 11 điểm, C tạo phòng khác.",
+    "steps": [
+      "B nhập mã phòng A rồi rời phòng.",
+      "A mời B, B chấp nhận từ sảnh."
+    ],
+    "expected": [
+      "B thấy đúng chủ A, sân và số điểm. Ghế trống trở lại sau khi B rời.",
+      "B vào đúng phòng A, không vào phòng C. Chỉ có hai ghế A và B."
+    ],
+    "tags": [
+      "online",
+      "room"
+    ]
+  },
+  {
+    "id": "D04-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tranh ghế cuối và lời mời hết hạn",
+    "pre": "Ba tài khoản A, B, C trên ba phiên riêng, chưa chặn nhau. Phòng A còn một chỗ. Mời B, đặt hạn thử là 60 giây.",
+    "steps": [
+      "Sau 61 giây B chấp nhận lời mời cũ.",
+      "B và C đồng thời vào bằng mã hợp lệ."
+    ],
+    "expected": [
+      "Thông báo hết hạn, ghế vẫn trống.",
+      "Chỉ một yêu cầu thành công. Người còn lại nhận thông báo đầy, số ghế đã dùng bằng 2."
+    ],
+    "tags": [
+      "online",
+      "room"
+    ]
+  },
+  {
+    "id": "D04-04",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Đổi cấu hình buộc xác nhận lại",
+    "pre": "Ba tài khoản A, B, C trên ba phiên riêng, chưa chặn nhau. A chủ phòng, B sẵn sàng trước A.",
+    "steps": [
+      "A đổi 11 sang 21 điểm và chọn Training Center.",
+      "B xác nhận, hai máy tải xong."
+    ],
+    "expected": [
+      "Hai máy hiển thị cấu hình mới, trạng thái sẵn sàng bị xóa. Không bắt đầu khi mới A xác nhận.",
+      "Chỉ tạo một trận trên Training Center với mục tiêu 21 điểm."
+    ],
+    "tags": [
+      "online",
+      "room"
+    ]
+  },
+  {
+    "id": "D04-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Chuyển chủ và phục hồi sau lỗi tải sân",
+    "pre": "Ba tài khoản A, B, C trên ba phiên riêng, chưa chặn nhau. A và B cùng phòng, chưa bắt đầu trận.",
+    "steps": [
+      "A rời. B dùng quyền chủ mời C rồi cùng xác nhận. Giả lập lỗi tải sân trên C.",
+      "Khôi phục tài nguyên, C thử lại và báo sẵn sàng."
+    ],
+    "expected": [
+      "B là chủ duy nhất. C có nút thử lại hoặc về phòng. Không bắt đầu khi C chưa tải xong.",
+      "B và C bắt đầu cùng mã trận. A không chiếm ghế trong trận mới."
+    ],
+    "tags": [
+      "online",
+      "room"
+    ]
+  },
+  {
+    "id": "D05-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Ghép theo khu vực, độ trễ và trình độ",
+    "pre": "Hàng đợi đánh đơn thường trên môi trường thử độc lập. A và B cùng khu vực, ping 40 ms, chênh 10 điểm. C khác vùng, 180 ms, chênh 800. Chưa mở rộng tìm kiếm.",
+    "steps": [
+      "Cho cả ba tìm trận rồi A và B xác nhận.",
+      "Chơi đến kết quả, cả hai chọn đấu lại rồi về sảnh sau trận thứ hai."
+    ],
+    "expected": [
+      "Ghép A với B, chỉ một trận được tạo. C vẫn chờ và có thể hủy.",
+      "Trận sau có ID mới, bắt đầu 0–0. Hai kết quả tách biệt, không đổi rank."
+    ],
+    "tags": [
+      "online",
+      "matchmaking"
+    ]
+  },
+  {
+    "id": "D05-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hủy đồng thời với tạo đề nghị ghép",
+    "pre": "Hàng đợi đánh đơn thường trên môi trường thử độc lập. A và B đang tìm trận, chưa ai xác nhận.",
+    "steps": [
+      "Tại lúc tạo đề nghị, gửi hủy từ A trước khi hai bên xác nhận.",
+      "Cho A tham gia hàng đợi mới, chuyển tới sau hạn đề nghị cũ."
+    ],
+    "expected": [
+      "Không khởi chạy trận. A được giải phóng, B thoát trạng thái chờ A.",
+      "Chỉ một mục tìm trận của A, không có trận hoặc lịch sử từ đề nghị cũ."
+    ],
+    "tags": [
+      "online",
+      "matchmaking"
+    ]
+  },
+  {
+    "id": "D05-03",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Từ chối và hết thời gian xác nhận",
+    "pre": "Hàng đợi đánh đơn thường trên môi trường thử độc lập. Thời hạn xác nhận thử 15 giây.",
+    "steps": [
+      "A xác nhận, B từ chối. Quan sát hai bên rồi ghép lại.",
+      "Lần sau A xác nhận, B không phản hồi trong 16 giây."
+    ],
+    "expected": [
+      "Không tạo trận, hai người không bị khóa trong đề nghị. Lượt mới có bộ đếm riêng.",
+      "Đề nghị hết hạn, không có kết quả hoặc phạt thua trận, A có thể tìm lại."
+    ],
+    "tags": [
+      "online",
+      "matchmaking"
+    ]
+  },
+  {
+    "id": "D05-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Không ghép người trong phòng riêng và trận đang chạy",
+    "pre": "Hàng đợi đánh đơn thường trên môi trường thử độc lập. A và B ở phòng riêng, C tìm thường một mình.",
+    "steps": [
+      "C chờ qua thời gian mở rộng tìm đối thủ.",
+      "A và B bắt đầu đấu. Thử tìm thường bằng tài khoản A trên máy thứ hai."
+    ],
+    "expected": [
+      "Không lấy A hoặc B khỏi phòng. C không bị đưa vào phòng bot nếu chưa chọn.",
+      "Yêu cầu bị từ chối, A chỉ có một trận đang hoạt động và không có mục tìm thường."
+    ],
+    "tags": [
+      "online",
+      "matchmaking"
+    ]
+  },
+  {
+    "id": "D06-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nối lại sau 5 giây khi đang giữ cầu giao",
+    "pre": "A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và đang giữ cầu giao. Có nhật ký máy chủ.",
+    "steps": [
+      "Ngắt kết nối A, giữ B online.",
+      "Sau 5 giây kết nối lại cùng phiên và đối chiếu trạng thái đầy đủ."
+    ],
+    "expected": [
+      "Máy chủ ghi nhận A mất kết nối và giữ liên kết ghế 1 với A hoặc kết quả đã chốt. B không bị đẩy ra ngoài.",
+      "Đúng trận, ghế, tỷ số, người giao hoặc người thắng trên hai máy. A vẫn giữ ghế giao hợp lệ theo trạng thái mới, không sinh thêm lượt giao."
+    ],
+    "tags": [
+      "online",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "D06-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nối lại sau 25 giây khi đang đánh giữa pha",
+    "pre": "A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và đang đánh giữa pha. Có nhật ký máy chủ.",
+    "steps": [
+      "Ngắt kết nối A, giữ B online.",
+      "Sau 25 giây kết nối lại cùng phiên và đối chiếu trạng thái đầy đủ."
+    ],
+    "expected": [
+      "Máy chủ ghi nhận A mất kết nối và giữ liên kết ghế 1 với A hoặc kết quả đã chốt. B không bị đẩy ra ngoài.",
+      "Đúng trận, ghế, tỷ số, người giao hoặc người thắng trên hai máy. Nếu pha đã kết thúc, máy A nhận pha mới. Không phục hồi cầu đã rơi."
+    ],
+    "tags": [
+      "online",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "D06-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nối lại sau 5 giây khi vừa chốt điểm cuối",
+    "pre": "A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và vừa chốt điểm cuối. Có nhật ký máy chủ.",
+    "steps": [
+      "Ngắt kết nối A, giữ B online.",
+      "Sau 5 giây kết nối lại cùng phiên và đối chiếu trạng thái đầy đủ."
+    ],
+    "expected": [
+      "Máy chủ ghi nhận A mất kết nối và giữ liên kết ghế 1 với A hoặc kết quả đã chốt. B không bị đẩy ra ngoài.",
+      "Đúng trận, ghế, tỷ số, người giao hoặc người thắng trên hai máy. Hiển thị đúng màn kết quả và một bản ghi trận. Không tạo trận hoặc điểm mới."
+    ],
+    "tags": [
+      "online",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "D06-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Quá hạn giữ ghế và bỏ trận chủ động",
+    "pre": "Trận online A gặp B có lịch sử và nhật ký kết quả. Hai trận thử riêng, hạn 30 giây, chưa có điểm cuối.",
+    "steps": [
+      "Trận 1 ngắt A trong 35 giây rồi kết nối lại hai lần.",
+      "Trận 2 A chọn rời, hủy ở cảnh báo rồi chọn lại và xác nhận."
+    ],
+    "expected": [
+      "Đúng một kết quả xử thua A do quá hạn. A không thể tiếp tục trận cũ.",
+      "Hủy không kết thúc trận. Sau xác nhận ghi đúng một lần bỏ trận chủ động, B nhận kết quả."
+    ],
+    "tags": [
+      "online",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "D06-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Sự cố dịch vụ khác với người chơi rời trận",
+    "pre": "Trận online A gặp B có lịch sử và nhật ký kết quả. Không ai chủ động rời, đang hòa 8–8.",
+    "steps": [
+      "Kích hoạt mô phỏng sự cố máy chủ không thể tiếp tục trận, khôi phục dịch vụ.",
+      "Mở lịch sử và kiểm tra quyền tìm trận của cả hai."
+    ],
+    "expected": [
+      "Trận được ghi hủy do dịch vụ, không xử thua A hay B.",
+      "Không bị phạt, không đổi chuỗi thắng hoặc hạng. Cả hai được tìm trận mới."
+    ],
+    "tags": [
+      "online",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "D06-06",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Lịch sử chính xác khi lưu kết quả lặp",
+    "pre": "Trận online A gặp B có lịch sử và nhật ký kết quả. Bản ghi mẫu A thắng 11–7, pha dài nhất 9 chạm, A đập 155 km/h, B 141 km/h, thời lượng 180 giây.",
+    "steps": [
+      "Gửi cùng sự kiện kết thúc hai lần và đăng nhập lại.",
+      "Đối chiếu thành tích từng người với các sự kiện đánh."
+    ],
+    "expected": [
+      "Mỗi người thấy một trận cùng ID, đúng đối thủ, điểm, pha dài và thời lượng.",
+      "A có 155 và B có 141 km/h. Số trận và số thắng chỉ tăng một lần cho người tương ứng."
+    ],
+    "tags": [
+      "online",
+      "reconnect"
+    ]
+  },
+  {
+    "id": "D07-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Cô lập phòng và kết thúc nhận tin khi rời",
+    "pre": "Ba tài khoản A, B, C đã đăng nhập, chat trên máy chủ thử. A, B trong phòng P. C ở sảnh.",
+    "steps": [
+      "A gửi \"P-01\" vào P. C tìm kênh P để đọc và gửi.",
+      "B rời rồi A gửi \"P-02\". Kiểm tra thông báo và danh sách kênh trên B."
+    ],
+    "expected": [
+      "Chỉ thành viên thấy P-01. C không được đọc lịch sử hoặc gửi vào P.",
+      "B không nhận P-02 hoặc thông báo của phòng đã rời."
+    ],
+    "tags": [
+      "online",
+      "chat"
+    ]
+  },
+  {
+    "id": "D07-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tin riêng, tắt tiếng và chặn",
+    "pre": "Ba tài khoản A, B, C đã đăng nhập, chat trên máy chủ thử. A và B cho phép nhắn riêng.",
+    "steps": [
+      "A nhắn B, B tắt âm báo rồi A gửi tiếp.",
+      "B chặn A, A nhắn thêm rồi B mở lại cuộc trò chuyện."
+    ],
+    "expected": [
+      "Tin chỉ đến B và A, C không thấy. B không nghe âm báo sau khi tắt.",
+      "Không có tin mới từ A sau khi bị chặn và không có thông báo."
+    ],
+    "tags": [
+      "online",
+      "chat"
+    ]
+  },
+  {
+    "id": "D07-03",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Gõ tiếng Việt không điều khiển nhân vật",
+    "pre": "Ba tài khoản A, B, C đã đăng nhập, chat trên máy chủ thử. A đang trong trận gặp B, C đang đánh trận khác.",
+    "steps": [
+      "Mở chat trận trên A, gõ \"WASD Q E bỏ nhỏ\" bằng bộ gõ tiếng Việt, bấm Enter.",
+      "Đóng chat, giữ W rồi nhả."
+    ],
+    "expected": [
+      "Không phát sinh lệnh di chuyển, nhảy, đập hoặc nhoài. B nhận đúng nội dung một lần, C không nhận.",
+      "A tiến và dừng đúng một lần, không có lệnh cũ bị phát lại."
+    ],
+    "tags": [
+      "online",
+      "chat"
+    ]
+  },
+  {
+    "id": "D07-04",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Quick Chat trên hai loại thiết bị",
+    "pre": "Ba tài khoản A, B, C đã đăng nhập, chat trên máy chủ thử. A dùng PC, B dùng mobile, đang trong trận đơn.",
+    "steps": [
+      "Dùng lần lượt Hay lắm, Xin lỗi, Cố lên và GG ở kênh trận, chờ hết thời gian giới hạn giữa hai tin.",
+      "B trả lời GG qua nút chạm rồi thực hiện giao cầu."
+    ],
+    "expected": [
+      "B thấy đúng nội dung theo thứ tự, mỗi câu một lần, không cần mở bàn phím.",
+      "A nhận GG, thao tác chạm chat không tự giao cầu, cú giao sau đó vẫn thực hiện được."
+    ],
+    "tags": [
+      "online",
+      "chat"
+    ]
+  },
+  {
+    "id": "D07-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Giới hạn tần suất theo người gửi",
+    "pre": "Ba tài khoản A, B, C đã đăng nhập, chat trên máy chủ thử. Thiết lập tối đa 3 tin mỗi 10 giây, tài khoản A và B có quyền gửi.",
+    "steps": [
+      "A gửi 4 tin trong một giây, B gửi một tin.",
+      "Sau 11 giây A gửi một tin mới."
+    ],
+    "expected": [
+      "Ba tin đầu của A và tin của B được phát. Tin thứ tư của A bị giới hạn và có phản hồi.",
+      "Tin mới hiển thị đúng một lần. Tin từng bị chặn không được phát bù."
+    ],
+    "tags": [
+      "online",
+      "chat"
+    ]
+  },
+  {
+    "id": "D07-06",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Duyệt báo cáo trước khi mở kênh chung",
+    "pre": "Ba tài khoản A, B, C đã đăng nhập, chat trên máy chủ thử. Kênh chung chỉ bật cho nhóm thử A, B và người duyệt. C ngoài nhóm.",
+    "steps": [
+      "A gửi tin đánh dấu thử. B báo cáo tin, người duyệt xử lý trong hàng chờ.",
+      "Bật kênh chung cho A, B, C rồi C gửi tin mới."
+    ],
+    "expected": [
+      "Báo cáo chứa đúng ID tin, tác giả và lý do. Xử lý đổi trạng thái đúng báo cáo, C chưa thấy kênh.",
+      "Cả ba nhận tin mới đúng một lần. C không xem được hàng chờ duyệt."
+    ],
+    "tags": [
+      "online",
+      "chat"
+    ]
+  },
+  {
+    "id": "D08-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Nghiệm thu 20 trận chéo nền tảng",
+    "pre": "Beta thử với PC Chrome, Android Chrome và iPhone Safari. Có hai tài khoản và nhật ký máy chủ.",
+    "steps": [
+      "Chơi 10 trận phòng riêng PC với Android, đổi bên và xen kẽ 11/21 điểm.",
+      "Chơi 10 trận thường PC với iPhone, đổi bên và tái kết nối một lần ở trận thứ 5."
+    ],
+    "expected": [
+      "10/10 trận cùng tỷ số, người thắng và một bản ghi mỗi ID trên hai máy và máy chủ.",
+      "10/10 trận thường có kết quả thống nhất. Tổng 20 ID khác nhau, không sai lịch sử khi vào lại."
+    ],
+    "tags": [
+      "online",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "D08-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Quyền hồ sơ và quyền thao tác từng ghế",
+    "pre": "Beta thử với PC Chrome, Android Chrome và iPhone Safari. B ẩn hồ sơ, A không phải chủ hồ sơ hoặc quản trị viên. Có bộ kiểm thử quyền theo phiên.",
+    "steps": [
+      "Đối chiếu quyền đọc mục riêng và cập nhật avatar của B bằng phiên A, rồi bằng phiên B.",
+      "Trong trận A giao, gửi qua bộ kiểm thử lệnh giao của B và lệnh A ngoài lượt sau khi pha kết thúc."
+    ],
+    "expected": [
+      "A không có quyền, B cập nhật được. Giá trị cuối chỉ phản ánh lựa chọn của B.",
+      "Máy chủ bỏ cả hai lệnh sai trạng thái, ghi nguyên nhân, không phát sinh lượt giao hay điểm mới."
+    ],
+    "tags": [
+      "online",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "D08-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Lỗi lưu và quay lại bản dịch vụ trước",
+    "pre": "Beta thử với PC Chrome, Android Chrome và iPhone Safari. Môi trường thử có bản cũ tương thích, bản mới và kho kết quả sao lưu.",
+    "steps": [
+      "Giả lập mất phản hồi ghi khi chốt 11–9. Khôi phục kết nối rồi thử lưu lại cùng mã trận.",
+      "Chuyển dịch vụ về bản cũ, kiểm tra lịch sử và chơi thêm trận mới."
+    ],
+    "expected": [
+      "Có cảnh báo kèm mã trận, đúng một kết quả 11–9 sau phục hồi.",
+      "Trận 11–9 vẫn đọc được đúng một lần, trận mới lưu được với ID riêng."
+    ],
+    "tags": [
+      "online",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "D08-04",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tắt riêng chat, ghép trận và toàn bộ online",
+    "pre": "Beta thử với PC Chrome, Android Chrome và iPhone Safari. Tính năng ban đầu đều bật, hai người ở sảnh.",
+    "steps": [
+      "Tắt chat rồi thử ghép. Sau đó bật lại chat, tắt ghép và mở phòng riêng.",
+      "Tắt toàn bộ online và mở đấu bot 11 điểm."
+    ],
+    "expected": [
+      "Khi tắt chat vẫn ghép được. Khi tắt ghép, kênh chat và phòng riêng vẫn hoạt động.",
+      "Sảnh báo trạng thái dịch vụ nhưng vẫn chơi bot đến kết quả, không cần đăng nhập."
+    ],
+    "tags": [
+      "online",
+      "desktop",
+      "mobile"
+    ]
+  },
+  {
+    "id": "E01-01",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Giữ quyền giao và đổi ô theo điểm",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 bắt đầu giao.",
+    "steps": [
+      "A1 giao chéo cho B1. Đội A thắng pha.",
+      "Đội A thắng pha tiếp."
+    ],
+    "expected": [
+      "Tỷ số 1–0, A1 tiếp tục giao bên trái cho B2, A2 sang phải. B giữ nguyên ô.",
+      "Tỷ số 2–0, A1 trở về phải giao B1. Không chuyển sang A2."
+    ],
+    "tags": [
+      "doubles",
+      "rules"
+    ]
+  },
+  {
+    "id": "E01-02",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Đổi quyền giao luân phiên đủ bốn người",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 giao bên phải.",
+    "steps": [
+      "Cho B thắng pha thứ nhất và A thắng pha thứ hai.",
+      "Cho B rồi A lần lượt thắng một pha."
+    ],
+    "expected": [
+      "Lần lượt 0–1 do B2 giao bên trái cho A2, rồi 1–1 do A2 giao bên trái cho B2. Không đổi ô khi vừa giành quyền.",
+      "Lần lượt 1–2 B1 giao bên phải cho A1, rồi 2–2 A1 giao bên phải cho B1."
+    ],
+    "tags": [
+      "doubles",
+      "rules"
+    ]
+  },
+  {
+    "id": "E01-03",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Sai người nhận giao và quyền đón trong pha",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 giao hợp lệ cho B1 ở hai trận độc lập.",
+    "steps": [
+      "Trận đầu để B2 đánh trả quả giao trước B1.",
+      "Trận sau B1 trả giao, A2 đánh qua rồi B2 trả."
+    ],
+    "expected": [
+      "Một lỗi sai người nhận, A dẫn 1–0 và không có cú trả hợp lệ từ B2.",
+      "Cả ba cú hợp lệ. Sau lần đỡ giao đúng, B2 có quyền đánh cho đội B."
+    ],
+    "tags": [
+      "doubles",
+      "rules"
+    ]
+  },
+  {
+    "id": "E01-04",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Biên dọc đôi rộng hơn đơn ở hai phía",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Kiểm tra theo tọa độ mét với biên phụ bằng 0.",
+    "steps": [
+      "Trên cả hai nửa sân ở |z| = 4, xét x bằng ±2,80 và ±3,05.",
+      "Kiểm tra ±3,051 rồi ±2,59 và chạy lại các ca biên sân đơn hiện có."
+    ],
+    "expected": [
+      "Mọi điểm trên trong sân đôi, ngoài sân đơn. Điểm ngay trên vạch đôi vẫn hợp lệ.",
+      "±3,051 ngoài cả hai. ±2,59 trong cả hai. Các ca sân đơn giữ nguyên kết quả."
+    ],
+    "tags": [
+      "doubles",
+      "rules"
+    ]
+  },
+  {
+    "id": "E01-05",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Vạch giao dài và biên cuối sân đôi",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Dùng cả hai hướng, |x| = 1 thuộc đúng ô chéo và biên phụ bằng 0.",
+    "steps": [
+      "Kiểm tra giao đôi với |z| lần lượt 1,979 / 1,98 / 5,94 / 5,941 / 6,70.",
+      "Sau khi trả giao, kiểm tra pha đôi với |z| = 5,941 / 6,70 / 6,701."
+    ],
+    "expected": [
+      "Kết quả theo thứ tự ngoài, trong, trong, ngoài, ngoài ô giao.",
+      "Hai điểm đầu trong sân và điểm cuối ngoài sân. Không áp dụng vạch giao dài cho pha đang đánh."
+    ],
+    "tags": [
+      "doubles",
+      "rules"
+    ]
+  },
+  {
+    "id": "E01-06",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Ô giao chéo khi đảo góc nhìn",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cả hai bên lần lượt làm bên giao ở các trạng thái độc lập.",
+    "steps": [
+      "Ở điểm chẵn, A giao từ phải đến (-1, -3), B giao từ phải đến (1, 3). Kiểm tra cả hai đích phản chiếu ngang.",
+      "Ở điểm lẻ, chuyển giao sang trái rồi lặp lại."
+    ],
+    "expected": [
+      "Hai đích ban đầu hợp lệ. Hai đích đảo dấu x sai ô.",
+      "Kết quả đảo ngược, chỉ đích (1, -3) cho A và (-1, 3) cho B hợp lệ."
+    ],
+    "tags": [
+      "doubles",
+      "rules"
+    ]
+  },
+  {
+    "id": "E02-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đồng đội cùng vung trong một tick",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cầu đang hướng về A, cả hai vợt đều trong vùng chạm.",
+    "steps": [
+      "Mô phỏng A2 chạm ở 2 ms, A1 ở 5 ms trong cùng tick 8,33 ms.",
+      "Đảo thứ tự duyệt hai người rồi chạy lại cùng dữ liệu."
+    ],
+    "expected": [
+      "Chỉ ghi A2 là người chạm, một sự kiện đánh và một quỹ đạo trả cầu.",
+      "Vẫn là A2, cùng hướng và tốc độ, không tạo lỗi chạm hai lần do lần vung cạnh tranh."
+    ],
+    "tags": [
+      "doubles",
+      "simulation"
+    ]
+  },
+  {
+    "id": "E02-02",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Hòa thời điểm tiếp xúc",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Hai vợt cùng chạm hợp lệ ở 3 ms. Chốt quy tắc thử ưu tiên slotId nhỏ hơn.",
+    "steps": [
+      "Chạy mô phỏng với thứ tự [A1, A2] rồi [A2, A1].",
+      "Phát lại 20 lần với thứ tự khởi tạo thay đổi."
+    ],
+    "expected": [
+      "Cả hai lần chỉ A1 được chọn.",
+      "20/20 lần cùng người đánh, một sự kiện và cùng trạng thái cầu sau tick."
+    ],
+    "tags": [
+      "doubles",
+      "simulation"
+    ]
+  },
+  {
+    "id": "E02-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hai lần chạm riêng biệt cùng đội",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A1 vừa đánh cầu, chưa chạm lưới hoặc vợt đội B.",
+    "steps": [
+      "Sang tick khác A2 chạm cầu trước khi qua lưới.",
+      "Tiếp tục mô phỏng đến khi cầu rơi và lượt giao mới sẵn sàng."
+    ],
+    "expected": [
+      "Trọng tài ghi lỗi chạm liên tiếp, B có đúng một điểm.",
+      "Không cộng điểm thứ hai. B giao đúng người theo tỷ số 0–1."
+    ],
+    "tags": [
+      "doubles",
+      "simulation"
+    ]
+  },
+  {
+    "id": "E02-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Chạm thân trước vợt và giới hạn di chuyển",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. A2 ở phía trước A1, đường cầu từ B cắt thân A2 trước mặt vợt A1.",
+    "steps": [
+      "Đưa cầu qua vị trí A2 rồi tới vợt A1.",
+      "Trong pha tiếp, cho cả bốn người di chuyển hướng qua lưới."
+    ],
+    "expected": [
+      "Pha kết thúc khi chạm thân A2, không có cú đánh xuyên người của A1. B nhận một điểm.",
+      "Không ai vượt sang nửa sân đối phương. Bóng đổ và vùng va chạm theo từng người."
+    ],
+    "tags": [
+      "doubles",
+      "simulation"
+    ]
+  },
+  {
+    "id": "E02-05",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Kiểm tra camera từ bốn ghế",
+    "pre": "A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cả bốn chọn Kai, hai đội có dấu màu khác nhau.",
+    "steps": [
+      "Mở góc nhìn từng ghế ở pha giao rồi chuyển quyền.",
+      "Cho đồng đội đi qua giữa camera và điểm đón rồi rời khỏi tầm che."
+    ],
+    "expected": [
+      "Mỗi máy theo đúng người cục bộ, phân biệt đồng đội và người giao cả trước và sau chuyển quyền.",
+      "Người che mờ đi, cầu và vị trí đón vẫn rõ. Người đó hiện bình thường sau khi rời."
+    ],
+    "tags": [
+      "doubles",
+      "simulation"
+    ]
+  },
+  {
+    "id": "E03-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Một người và ba bot hoàn tất cả hai thể thức",
+    "pre": "A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Đặt mức Vừa trước trận.",
+    "steps": [
+      "Đánh hết trận 11 điểm rồi đấu lại chọn 21 điểm từ sảnh.",
+      "Đánh hết trận 21, kiểm tra chuỗi đổi quyền giao."
+    ],
+    "expected": [
+      "Trận đầu có người thắng hợp lệ, tối đa 15. Trận thứ hai bắt đầu 0–0 với đủ ba bot.",
+      "Có kết quả hợp lệ, tối đa 30. Không lượt nào thiếu người giao hoặc nhận."
+    ],
+    "tags": [
+      "doubles",
+      "bot"
+    ]
+  },
+  {
+    "id": "E03-02",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Chuyển đội hình tấn công và phòng thủ",
+    "pre": "A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Đặt B1 cuối sân sẵn sàng đập và B2 giữa sân.",
+    "steps": [
+      "Cho B1 đập, A1 đỡ ngắn rồi B2 nâng cầu cao cho A1 tấn công.",
+      "A1 bỏ nhỏ sang vùng gần B2 rồi tạt về phía B1."
+    ],
+    "expected": [
+      "Khi B1 đập, B2 bảo vệ trước lưới. Lúc A1 chuẩn bị đập, hai bot B nhận hai vùng trái và phải riêng.",
+      "Vai đón đổi theo bên tới kịp, bot còn lại di chuyển bọc lót, không đứng chờ cùng điểm."
+    ],
+    "tags": [
+      "doubles",
+      "bot"
+    ]
+  },
+  {
+    "id": "E03-03",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Hai mươi quả giữa sân",
+    "pre": "A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Bật ghi lại, cố định 20 quả trong tầm ít nhất một bot B, gồm 10 quả lệch trái và 10 lệch phải.",
+    "steps": [
+      "Cấp đủ 20 quả, ghi người có thể tới, người được chọn và số lệnh vung mỗi quả.",
+      "Phát lại các quả hai bot đến sát nhau và so nhật ký tiếp xúc."
+    ],
+    "expected": [
+      "Có đủ 20 bản ghi kèm lý do từng lần bỏ cầu hoặc tranh cầu. Mỗi quả có đúng một người chịu trách nhiệm.",
+      "Không có quả nào tạo hai cú trả cho một lần đón. Lỗi đánh hụt tách riêng khỏi lỗi phân công."
+    ],
+    "tags": [
+      "doubles",
+      "bot"
+    ]
+  },
+  {
+    "id": "E03-04",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Bot phản ứng với ba lệnh phối hợp",
+    "pre": "A1 là người chơi, A2, B1 và B2 là bot. Ghi được mục tiêu di chuyển và chủ đích đón cầu. Ba pha độc lập, đủ thời gian để A2 đổi vị trí.",
+    "steps": [
+      "A1 trong tầm với nói Để tôi ở pha một, Tôi thủ ở pha hai.",
+      "Pha ba A1 nói Lên lưới rồi hoàn tất pha."
+    ],
+    "expected": [
+      "Pha một A2 nhường điểm đón và che phần còn lại. Pha hai A2 chuyển sang hỗ trợ phía trước.",
+      "A2 nhận vị trí trước lưới, lượt giao tiếp theo dùng đúng ô giao và không giữ lệnh cũ."
+    ],
+    "tags": [
+      "doubles",
+      "bot"
+    ]
+  },
+  {
+    "id": "E04-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Phòng riêng 1 người thật và 3 bot",
+    "pre": "Phòng đôi riêng 11 điểm, chủ là A1. Ghế người thật gồm A1. Ghế bot dự kiến gồm A2, B1, B2.",
+    "steps": [
+      "Mời đủ người, chọn lấp các ghế trống bằng bot nếu còn chỗ, xác nhận sẵn sàng.",
+      "Chơi đến kết quả, kiểm tra số người và điểm hai đội khi trở về phòng."
+    ],
+    "expected": [
+      "Chính xác bốn ghế, mỗi bên hai người, đúng danh tính và loại điều khiển từng ghế đã định. Không tự thay người thật bằng bot.",
+      "Điểm cuối thống nhất trên mọi máy khách, đúng người thuộc đội thắng, không phát sinh rank. Người thật giữ ghế nếu chưa rời phòng."
+    ],
+    "tags": [
+      "doubles",
+      "room"
+    ]
+  },
+  {
+    "id": "E04-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Phòng riêng 2 người thật và 2 bot",
+    "pre": "Phòng đôi riêng 11 điểm, chủ là A1. Ghế người thật gồm A1, A2. Ghế bot dự kiến gồm B1, B2.",
+    "steps": [
+      "Mời đủ người, chọn lấp các ghế trống bằng bot nếu còn chỗ, xác nhận sẵn sàng.",
+      "Chơi đến kết quả, kiểm tra số người và điểm hai đội khi trở về phòng."
+    ],
+    "expected": [
+      "Chính xác bốn ghế, mỗi bên hai người, đúng danh tính và loại điều khiển từng ghế đã định. Không tự thay người thật bằng bot.",
+      "Điểm cuối thống nhất trên mọi máy khách, đúng người thuộc đội thắng, không phát sinh rank. Người thật giữ ghế nếu chưa rời phòng."
+    ],
+    "tags": [
+      "doubles",
+      "room"
+    ]
+  },
+  {
+    "id": "E04-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Phòng riêng 3 người thật và 1 bot",
+    "pre": "Phòng đôi riêng 11 điểm, chủ là A1. Ghế người thật gồm A1, A2, B1. Ghế bot dự kiến gồm B2.",
+    "steps": [
+      "Mời đủ người, chọn lấp các ghế trống bằng bot nếu còn chỗ, xác nhận sẵn sàng.",
+      "Chơi đến kết quả, kiểm tra số người và điểm hai đội khi trở về phòng."
+    ],
+    "expected": [
+      "Chính xác bốn ghế, mỗi bên hai người, đúng danh tính và loại điều khiển từng ghế đã định. Không tự thay người thật bằng bot.",
+      "Điểm cuối thống nhất trên mọi máy khách, đúng người thuộc đội thắng, không phát sinh rank. Người thật giữ ghế nếu chưa rời phòng."
+    ],
+    "tags": [
+      "doubles",
+      "room"
+    ]
+  },
+  {
+    "id": "E04-04",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Phòng riêng 4 người thật và 0 bot",
+    "pre": "Phòng đôi riêng 11 điểm, chủ là A1. Ghế người thật gồm A1, A2, B1, B2. Ghế bot dự kiến gồm không có.",
+    "steps": [
+      "Mời đủ người, chọn lấp các ghế trống bằng bot nếu còn chỗ, xác nhận sẵn sàng.",
+      "Chơi đến kết quả, kiểm tra số người và điểm hai đội khi trở về phòng."
+    ],
+    "expected": [
+      "Chính xác bốn ghế, mỗi bên hai người, đúng danh tính và loại điều khiển từng ghế đã định. Không tự thay người thật bằng bot.",
+      "Điểm cuối thống nhất trên mọi máy khách, đúng người thuộc đội thắng, không phát sinh rank. Người thật giữ ghế nếu chưa rời phòng."
+    ],
+    "tags": [
+      "doubles",
+      "room"
+    ]
+  },
+  {
+    "id": "E04-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Đổi ghế không làm lộ tin đội",
+    "pre": "A1 và A2 thuộc đội A, B1 và B2 thuộc đội B trong phòng đôi. Bốn người thật đã vào phòng, chủ cho phép đổi đội trước trận.",
+    "steps": [
+      "A1 gửi tin đội \"A-cũ\", B1 gửi \"B-cũ\". Sau đó A2 và B2 đồng ý đổi đội.",
+      "A1 và B1 gửi \"A-mới\" và \"B-mới\" trên kênh đội."
+    ],
+    "expected": [
+      "Tin cũ chỉ tới thành viên đội tương ứng lúc gửi. Hai người vừa đổi không được cấp lịch sử đội mới trước lúc vào. Trạng thái sẵn sàng bị xóa.",
+      "B2 chỉ nhận A-mới, A2 chỉ nhận B-mới. Người ở đội cũ không còn nhận thông báo sai đội."
+    ],
+    "tags": [
+      "doubles",
+      "team",
+      "chat"
+    ]
+  },
+  {
+    "id": "E04-06",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Tin đội trong trận và trở lại đúng ghế",
+    "pre": "A1 và A2 thuộc đội A, B1 và B2 thuộc đội B trong phòng đôi. Bốn máy đang đấu, giữ ghế 30 giây.",
+    "steps": [
+      "Ngắt máy A2 đúng 25 giây, sau đó vào lại bằng cùng tài khoản.",
+      "A2 gửi Quick Chat Tôi thủ qua kênh đội rồi B1 gửi GG qua kênh trận."
+    ],
+    "expected": [
+      "A2 về đúng ghế, đúng đội, tỷ số, người giao và vị trí theo trạng thái hiện tại. Không thêm người thứ năm.",
+      "Chỉ đội A thấy Tôi thủ. Bốn máy nhận GG một lần, không đổi thứ tự giao."
+    ],
+    "tags": [
+      "doubles",
+      "team",
+      "chat"
+    ]
+  },
+  {
+    "id": "E05-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Mười trận ghép lẻ và theo cặp",
+    "pre": "Bốn tài khoản thử, hai máy tính và hai điện thoại, hàng đợi thường đánh đôi. Nhật ký máy chủ có ID trận, đội, người giao từng pha.",
+    "steps": [
+      "Cho bốn người xếp hàng lẻ, chơi 5 trận. Đổi thiết bị theo ghế giữa các trận.",
+      "Mời bạn thành hai tổ đội. Thử từ chối rồi mời lại và xác nhận, ghép thêm 5 trận."
+    ],
+    "expected": [
+      "5/5 trận khởi tạo hai đội đủ ghế, không kẹt giao, tỷ số và người thắng khớp trên bốn máy.",
+      "Từ chối không tạo tổ đội. Sau xác nhận, mỗi cặp luôn cùng đội. Tổng 10 ID trận riêng, 10/10 kết quả và thứ tự người giao ở bốn máy trùng máy chủ."
+    ],
+    "tags": [
+      "doubles",
+      "online",
+      "mobile"
+    ]
+  },
+  {
+    "id": "E05-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tiếp xúc sát nhau trên PC và điện thoại",
+    "pre": "Bốn tài khoản thử, hai máy tính và hai điện thoại, hàng đợi thường đánh đôi. A1 trên PC, A2 trên điện thoại. Giả lập RTT 40 ms và 100 ms, cùng cấu hình hỗ trợ.",
+    "steps": [
+      "Đặt thời điểm tiếp xúc hợp lệ do mô phỏng máy chủ tính cho A2 sớm hơn A1 2 ms dù lệnh A1 đến trước.",
+      "Đảo thiết bị, giữ nguyên thứ tự tiếp xúc và thử lại khi camera bị đồng đội che."
+    ],
+    "expected": [
+      "Chỉ A2 đánh trúng. Bốn máy nhận cùng sự kiện và một quỹ đạo, không đổi người đánh theo tốc độ vẽ.",
+      "A2 vẫn chạm trước. Hỗ trợ hướng ngắm không mở rộng vùng chạm. Camera giữ điểm đón nhìn thấy được."
+    ],
+    "tags": [
+      "doubles",
+      "online",
+      "mobile"
+    ]
+  },
+  {
+    "id": "E05-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Mất mạng giữa pha đôi và sát điểm cuối",
+    "pre": "Bốn tài khoản thử, hai máy tính và hai điện thoại, hàng đợi thường đánh đôi. A1, A2 gặp B1, B2. Thời gian giữ chỗ 30 giây.",
+    "steps": [
+      "Ngắt B2 trong 5 giây giữa pha, kết nối lại rồi so bốn trạng thái.",
+      "Ngắt A1 ngay sau điểm cuối rồi vào lại sau 25 giây."
+    ],
+    "expected": [
+      "B2 giữ ghế, trạng thái hội tụ về cùng người giao và điểm. Không xử thua khi chưa hết hạn.",
+      "Bốn máy xem cùng kết quả trận, không mở lại pha cũ hoặc ghi thêm kết quả."
+    ],
+    "tags": [
+      "doubles",
+      "online",
+      "mobile"
+    ]
+  },
+  {
+    "id": "E05-04",
+    "priority": "P1",
+    "type": "performance",
+    "title": "So tải trận đơn và đôi cùng sân",
+    "pre": "Bốn tài khoản thử, hai máy tính và hai điện thoại, hàng đợi thường đánh đôi. Cùng máy, sân Professional Arena, cấu hình thấp, cùng hạt ngẫu nhiên.",
+    "steps": [
+      "Đo 10 phút mỗi loại 1vs1 và 2vs2. Lưu p95 khung hình, CPU máy chủ, GPU, bộ nhớ và số lượt vẽ.",
+      "Đổi 10 lần giữa hai thể thức, đo p95 vòng cập nhật máy chủ ở tải đã chọn."
+    ],
+    "expected": [
+      "Có bảng so sánh hai lượt, ít nhất 95% khung dưới 34 ms trên từng máy thử. Ghi rõ thiết bị và phiên bản.",
+      "Không tích lũy model nhân vật ngoài trận. p95 vòng mô phỏng không vượt ngân sách 8,33 ms ở 120 Hz."
+    ],
+    "tags": [
+      "doubles",
+      "online",
+      "mobile"
+    ]
+  },
+  {
+    "id": "E05-05",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Hồi quy đánh đơn và đủ 12 bài sau khi đánh đôi",
+    "pre": "Bốn tài khoản thử, hai máy tính và hai điện thoại, hàng đợi thường đánh đôi. Đã hoàn tất một trận 2vs2, giữ ứng dụng mở.",
+    "steps": [
+      "Quay về đấu đơn, thử giao đúng ô và đánh vào biên dọc x = 2,80 m, |z| = 4 m.",
+      "Chạy lại 12 kịch bản mẫu đạt và 12 kịch bản trượt của Academy."
+    ],
+    "expected": [
+      "Chỉ có hai người. Cú sát biên đôi bị gọi ngoài trong trận đơn. Không hiển thị đồng đội hoặc tin đội cũ.",
+      "12/12 bài chấm đúng cả hai mẫu, không có người thứ ba, điểm trận đôi hoặc lệnh AI đồng đội làm thay đổi lượt tập."
+    ],
+    "tags": [
+      "doubles",
+      "online",
+      "mobile"
+    ]
+  }
+]

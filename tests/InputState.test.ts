@@ -2,6 +2,17 @@ import { describe, it, expect } from 'vitest';
 import { InputState } from '../src/core/InputState';
 const frame = (s: InputState) => s.sampleFrame(0, 0);
 describe('InputState', () => {
+  it('E is a one-frame smash edge and may share the jump edge', () => {
+    const s = new InputState(); s.keyDown('Space', false); s.keyDown('KeyE', false);
+    const f = frame(s);
+    expect(f.smashPressed).toBe(true);
+    expect(f.jumpPressed).toBe(true);
+    expect(f.powerPressed).toBe(false);
+    s.keyDown('KeyE', true);
+    expect(frame(s).smashPressed).toBe(false);
+    s.keyUp('KeyE'); s.keyDown('KeyE', false); s.clear();
+    expect(frame(s).smashPressed).toBe(false);
+  });
   it('W+D gives raw (1,1)', () => {
     const s = new InputState(); s.keyDown('KeyW', false); s.keyDown('KeyD', false);
     const f = frame(s); expect([f.moveX, f.moveY]).toEqual([1, 1]);

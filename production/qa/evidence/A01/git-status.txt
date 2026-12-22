@@ -1,0 +1,98 @@
+Evidence capture after baseline (not historical preflight):
+e62413f2eb1b14ae0ab105b6143404642b3dede6
+ M .claude/docs/technical-preferences.md
+ M CLAUDE.md
+ M README.md
+ M package.json
+ M project.yaml
+ M src/camera/AimRing.ts
+ M src/camera/CameraController.ts
+ M src/core/InputState.ts
+ M src/court/CourtTextures.ts
+ M src/court/CourtView.ts
+ M src/court/Environment.ts
+ M src/court/Lighting.ts
+ M src/court/NetView.ts
+ M src/game/DevHooks.ts
+ M src/game/Game.ts
+ M src/game/GameConfig.ts
+ M src/game/GameEvents.ts
+ M src/game/types.ts
+ M src/player/CharacterLoader.ts
+ M src/player/ChibiRig.ts
+ M src/player/LungeDive.ts
+ M src/player/PlayerController.ts
+ M src/player/Pose.ts
+ M src/style.css
+ M tests/AimRing.test.ts
+ M tests/CameraController.test.ts
+ M tests/InputState.test.ts
+ M tests/PlayerController.test.ts
+?? cau-long-co-ban.mp4
+?? chuyen-dong-cau-long-3d.mp4
+?? design/game-brief.md
+?? docs/adoption-plan-2026-12-19.md
+?? docs/dive.png
+?? docs/jerry-court.glb
+?? docs/jerry-court.png
+?? docs/jerry-roadmap.html
+?? docs/jerry-roadmap.md
+?? docs/jerry-testcases.md
+?? docs/naruto-chibi.png
+?? docs/superpowers/plans/2026-12-19-badminton-v1.ledger.md
+?? production/qa/
+?? public/models/athlete.glb
+?? public/models/naruto.glb
+?? scripts/acceptance.mjs
+?? scripts/athlete.mjs
+?? scripts/bake-occlusion.mjs
+?? scripts/benchmark-normal-rally.mjs
+?? scripts/build-naruto.mjs
+?? scripts/export-court.html
+?? src/ai/
+?? src/core/AudioManager.ts
+?? src/court/Park.ts
+?? src/court/Spectators.ts
+?? src/court/Structures.ts
+?? src/court/Tournament.ts
+?? src/fx/
+?? src/game/Feedback.ts
+?? src/game/RallyEventReducer.ts
+?? src/match/
+?? src/player/AnimationController.ts
+?? src/player/Athlete.ts
+?? src/player/BodyHitbox.ts
+?? src/player/SquealDetector.ts
+?? src/player/poses/
+?? src/shots/RacketHitbox.ts
+?? src/shots/ServeSystem.ts
+?? src/shots/ShotOutcome.ts
+?? src/shots/ShotTable.ts
+?? src/shots/SwingSystem.ts
+?? src/training/
+?? src/ui/
+?? tests/AnimationController.test.ts
+?? tests/BotBrain.test.ts
+?? tests/BotPerception.test.ts
+?? tests/CharacterAsset.test.ts
+?? tests/DebugPanel.test.ts
+?? tests/DiveSave.test.ts
+?? tests/Feedback.test.ts
+?? tests/Feeder.test.ts
+?? tests/HUD.test.ts
+?? tests/Locomotion.test.ts
+?? tests/MatchFlow.test.ts
+?? tests/MatchRules.test.ts
+?? tests/RacketHitbox.test.ts
+?? tests/RallyReferee.test.ts
+?? tests/RallyStroke.test.ts
+?? tests/ServeSystem.test.ts
+?? tests/ShotOutcome.test.ts
+?? tests/ShotTable.test.ts
+?? tests/ShuttleIndicator.test.ts
+?? tests/SwingSystem.test.ts
+?? tests/Swings.test.ts
+?? tests/TimingCue.test.ts
+?? tests/TrainingManager.test.ts
+?? tests/TrainingStats.test.ts
+?? tests/acceptance/

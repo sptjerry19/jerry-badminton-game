@@ -1,0 +1,65 @@
+{
+  "seed": 314159,
+  "ticks": 7900,
+  "completedPoints": 10,
+  "legalServes": 10,
+  "returns": 10,
+  "netHits": 1,
+  "firstNetRally": 7,
+  "score": {
+    "near": 0,
+    "far": 10
+  },
+  "frameDiffCounts": {
+    "post": 0,
+    "events": 0,
+    "commands": 0,
+    "raw": 0,
+    "rng": 0
+  },
+  "maxShuttlePositionAxisDeltaM": 0,
+  "initialPlayEqual": true,
+  "archived": {
+    "sha256": "2116eb4c33a27a5e906c107903cb3284d5484b2df13ee50769f2cb063ce593ed",
+    "rngStreams": [
+      314159,
+      83,
+      4581,
+      5461,
+      372,
+      300,
+      301,
+      302,
+      460,
+      773,
+      49,
+      530,
+      49,
+      8252
+    ]
+  },
+  "current": {
+    "sha256": "c68cda719597c9c87a5385736cb973d4764efc5863e7df24b31cfaf59d460abd",
+    "rngStreams": [
+      314159,
+      530,
+      49,
+      83,
+      4581,
+      5461,
+      372,
+      300,
+      301,
+      302,
+      460,
+      773,
+      49,
+      8252
+    ]
+  },
+  "sameSourceControl": {
+    "onlyCorrectionBypassed": true,
+    "sha256": "c68cda719597c9c87a5385736cb973d4764efc5863e7df24b31cfaf59d460abd",
+    "byteIdenticalToActive": true
+  }
+}

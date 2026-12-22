@@ -1,0 +1,27 @@
+import fs from 'node:fs';
+let s=fs.readFileSync('production/qa/evidence/A02/A02-02/experimental-neutral-14-of-15/headless-reference.mjs.txt','utf8');
+s=s.replace("[['baseline',314159],['pressure',314159],['window',314159],['window',271828],['window',314159]]","[['baseline',271828],['geom',271828],['baseline',8675309],['geom',8675309]]");
+s=s.replace("if(mode==='baseline')return;",'return;');
+s=s.replace('delay+32','delay+50');
+s=s.replace('const intent=k===delay?{...i,aim:i.aim.clone()}:mute(i);','const intent=k===delay?{...i,aim:i.aim.clone()}:{...mute(i),lungePressed:false,jumpPressed:false};');
+const a=s.indexOf('function choose('),b=s.indexOf('match=await',a);
+s=s.slice(0,a)+`function choose(side,serving,i){
+ if(mode!=='geom'||side!=='near'||serving||match.flow.state!=='rally'||!i.lungePressed||!i.sprint)return i;
+ stats.attempts++;
+ const orig=forecast(side,i,0,true);
+ if(orig&&orig.window>0)return i;
+ const p=game.kai, st={pos:game.shuttle.state.pos.clone(),vel:game.shuttle.state.vel.clone()};
+ const alts=[{...i,sprint:false}];
+ for(let t=tickDt;t<=config.dive.duration;t+=tickDt){
+  integrateShuttle(st,config.shuttle,tickDt);
+  if(st.pos.y>config.swing.zoneLow||st.pos.y<=config.shuttle.corkRadius||st.pos.z<=0)continue;
+  const yaw=Math.atan2(p.pos.x-st.pos.x,p.pos.z-st.pos.z);
+  alts.push({...i,facingYaw:yaw,moveX:0,moveY:1});
+  break;
+ }
+ for(const next of alts){const r=forecast(side,next,0,true);if(r&&r.window>0){stats.delayed++;return next;}}
+ return i;
+}
+`+s.slice(b);
+s=s.replace("from 'vite'",'from '+JSON.stringify(import.meta.resolve('vite')));
+await import('data:text/javascript,'+encodeURIComponent(s));

@@ -1,0 +1,1341 @@
+{
+  "passed": false,
+  "repeatable": true,
+  "runs": [
+    {
+      "seconds": 180,
+      "seed": 314159,
+      "ticks": 21600,
+      "recordCount": 156,
+      "restarts": 1,
+      "qualified": 2,
+      "completed": 25,
+      "unfinishedHits": 2,
+      "incomplete": false,
+      "scoredPoints": 25,
+      "histogram": {
+        "1": 6,
+        "2": 14,
+        "3": 3,
+        "4": 1,
+        "5": 1
+      },
+      "calls": {
+        "out": 11,
+        "in": 12,
+        "net": 2
+      },
+      "rallies": [
+        {
+          "hits": 5,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "drop"
+            },
+            {
+              "owner": "far",
+              "shot": "lift"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "drop"
+            }
+          ],
+          "call": "net",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "block"
+            }
+          ],
+          "call": "net",
+          "winner": "far"
+        },
+        {
+          "hits": 3,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 3,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 4,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "in",
+          "winner": "near"
+        },
+        {
+          "hits": 3,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "in",
+          "winner": "near"
+        },
+        {
+          "hits": 2,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        }
+      ],
+      "config": {
+        "bot": {
+          "reaction": 0.2,
+          "speedMul": 0.96,
+          "timingSigmaMs": 38,
+          "scatterMul": 1
+        },
+        "hitRadius": 0.2,
+        "reachX": 0.35,
+        "reachY": 0.3
+      }
+    },
+    {
+      "seconds": 180,
+      "seed": 314159,
+      "ticks": 21600,
+      "recordCount": 156,
+      "restarts": 1,
+      "qualified": 2,
+      "completed": 25,
+      "unfinishedHits": 2,
+      "incomplete": false,
+      "scoredPoints": 25,
+      "histogram": {
+        "1": 6,
+        "2": 14,
+        "3": 3,
+        "4": 1,
+        "5": 1
+      },
+      "calls": {
+        "out": 11,
+        "in": 12,
+        "net": 2
+      },
+      "rallies": [
+        {
+          "hits": 5,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "drop"
+            },
+            {
+              "owner": "far",
+              "shot": "lift"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "drop"
+            }
+          ],
+          "call": "net",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "block"
+            }
+          ],
+          "call": "net",
+          "winner": "far"
+        },
+        {
+          "hits": 3,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 3,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 4,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "in",
+          "winner": "near"
+        },
+        {
+          "hits": 3,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "in",
+          "winner": "near"
+        },
+        {
+          "hits": 2,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        }
+      ],
+      "config": {
+        "bot": {
+          "reaction": 0.2,
+          "speedMul": 0.96,
+          "timingSigmaMs": 38,
+          "scatterMul": 1
+        },
+        "hitRadius": 0.2,
+        "reachX": 0.35,
+        "reachY": 0.3
+      }
+    },
+    {
+      "seconds": 180,
+      "seed": 314159,
+      "ticks": 21600,
+      "recordCount": 156,
+      "restarts": 1,
+      "qualified": 2,
+      "completed": 25,
+      "unfinishedHits": 2,
+      "incomplete": false,
+      "scoredPoints": 25,
+      "histogram": {
+        "1": 6,
+        "2": 14,
+        "3": 3,
+        "4": 1,
+        "5": 1
+      },
+      "calls": {
+        "out": 11,
+        "in": 12,
+        "net": 2
+      },
+      "rallies": [
+        {
+          "hits": 5,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "drop"
+            },
+            {
+              "owner": "far",
+              "shot": "lift"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "drop"
+            }
+          ],
+          "call": "net",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 1,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "block"
+            }
+          ],
+          "call": "net",
+          "winner": "far"
+        },
+        {
+          "hits": 3,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 3,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        },
+        {
+          "hits": 4,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "in",
+          "winner": "near"
+        },
+        {
+          "hits": 3,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            },
+            {
+              "owner": "near",
+              "shot": "jumpSmash"
+            }
+          ],
+          "call": "in",
+          "winner": "near"
+        },
+        {
+          "hits": 2,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "near",
+          "strokeSequence": [
+            {
+              "owner": "near",
+              "shot": "serveShort"
+            },
+            {
+              "owner": "far",
+              "shot": "clear"
+            }
+          ],
+          "call": "in",
+          "winner": "far"
+        },
+        {
+          "hits": 2,
+          "server": "far",
+          "strokeSequence": [
+            {
+              "owner": "far",
+              "shot": "serveLong"
+            },
+            {
+              "owner": "near",
+              "shot": "lift"
+            }
+          ],
+          "call": "out",
+          "winner": "far"
+        }
+      ],
+      "config": {
+        "bot": {
+          "reaction": 0.2,
+          "speedMul": 0.96,
+          "timingSigmaMs": 38,
+          "scatterMul": 1
+        },
+        "hitRadius": 0.2,
+        "reachX": 0.35,
+        "reachY": 0.3
+      }
+    }
+  ]
+}

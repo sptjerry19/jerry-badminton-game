@@ -1,0 +1,336 @@
+{
+  "clients": [
+    {
+      "tick": 6,
+      "seq": 0,
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "server": "near",
+      "phase": "serving",
+      "near": [
+        1.295,
+        0,
+        4.34
+      ],
+      "far": [
+        -1.295,
+        0,
+        -4.34
+      ],
+      "cork": [
+        1.135,
+        0.85,
+        4
+      ],
+      "live": false,
+      "calls": [],
+      "hits": []
+    },
+    {
+      "tick": 6,
+      "seq": 0,
+      "score": {
+        "near": 0,
+        "far": 0
+      },
+      "server": "near",
+      "phase": "serving",
+      "near": [
+        1.295,
+        0,
+        4.34
+      ],
+      "far": [
+        -1.295,
+        0,
+        -4.34
+      ],
+      "cork": [
+        1.135,
+        0.85,
+        4
+      ],
+      "live": false,
+      "calls": [],
+      "hits": []
+    }
+  ],
+  "points": [
+    [
+      {
+        "tick": 552,
+        "seq": 1,
+        "score": {
+          "near": 1,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          -1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          -1.4549999999999998,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [
+          "out"
+        ],
+        "hits": [
+          {
+            "tick": 114,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 208,
+            "owner": "far",
+            "shot": "drive"
+          }
+        ]
+      },
+      {
+        "tick": 552,
+        "seq": 1,
+        "score": {
+          "near": 1,
+          "far": 0
+        },
+        "server": "near",
+        "phase": "serving",
+        "near": [
+          -1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          -1.4549999999999998,
+          0.85,
+          4
+        ],
+        "live": false,
+        "calls": [
+          "out"
+        ],
+        "hits": [
+          {
+            "tick": 114,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 208,
+            "owner": "far",
+            "shot": "drive"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "tick": 882,
+        "seq": 2,
+        "score": {
+          "near": 1,
+          "far": 1
+        },
+        "server": "far",
+        "phase": "pointEnd",
+        "near": [
+          -1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          1.295,
+          0,
+          -3.084166666666669
+        ],
+        "cork": [
+          2.0247224337766654,
+          0.0125,
+          3.835812722516461
+        ],
+        "live": false,
+        "calls": [
+          "out",
+          "in"
+        ],
+        "hits": [
+          {
+            "tick": 114,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 208,
+            "owner": "far",
+            "shot": "drive"
+          },
+          {
+            "tick": 660,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 753,
+            "owner": "far",
+            "shot": "block"
+          }
+        ]
+      },
+      {
+        "tick": 882,
+        "seq": 2,
+        "score": {
+          "near": 1,
+          "far": 1
+        },
+        "server": "far",
+        "phase": "pointEnd",
+        "near": [
+          -1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          1.295,
+          0,
+          -3.084166666666669
+        ],
+        "cork": [
+          2.0247224337766654,
+          0.0125,
+          3.835812722516461
+        ],
+        "live": false,
+        "calls": [
+          "out",
+          "in"
+        ],
+        "hits": [
+          {
+            "tick": 114,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 208,
+            "owner": "far",
+            "shot": "drive"
+          },
+          {
+            "tick": 660,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 753,
+            "owner": "far",
+            "shot": "block"
+          }
+        ]
+      }
+    ]
+  ],
+  "measurements": [
+    {
+      "room": "verify-0",
+      "ticks": 21600,
+      "sent": {
+        "near": 3600,
+        "far": 3600
+      },
+      "wallSeconds": 180.8385084,
+      "cpuMs": 4609,
+      "activeAtStart": 1,
+      "appBytesIn": {
+        "near": 599,
+        "far": 11353
+      },
+      "appBytesOut": {
+        "near": 1334775,
+        "far": 1334775
+      },
+      "p95InputQueueMs": 279.2124999999978,
+      "p95StepMs": 0.3354999999937718,
+      "p95AllRoomsMs": 1.0311000000219792,
+      "p95SchedulerQueueMs": 57690.29056667129,
+      "memory": {
+        "rss": 123723776,
+        "heapTotal": 37916672,
+        "heapUsed": 31146160,
+        "external": 27807618,
+        "arrayBuffers": 1018657
+      },
+      "snapshot": {
+        "tick": 21600,
+        "seq": 2,
+        "score": {
+          "near": 1,
+          "far": 1
+        },
+        "server": "far",
+        "phase": "serving",
+        "near": [
+          -1.295,
+          0,
+          4.34
+        ],
+        "far": [
+          1.295,
+          0,
+          -4.34
+        ],
+        "cork": [
+          1.455,
+          0.85,
+          -4
+        ],
+        "live": false,
+        "calls": [
+          "out",
+          "in"
+        ],
+        "hits": [
+          {
+            "tick": 114,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 208,
+            "owner": "far",
+            "shot": "drive"
+          },
+          {
+            "tick": 660,
+            "owner": "near",
+            "shot": "serveShort"
+          },
+          {
+            "tick": 753,
+            "owner": "far",
+            "shot": "block"
+          }
+        ]
+      }
+    }
+  ]
+}

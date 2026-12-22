@@ -1,0 +1,37 @@
+import{createServer}from'vite';import{chromium}from'file:///C:/Users/Admin/lemo-opuscar/node_modules/playwright-core/index.mjs';import{tmpdir}from'node:os';import{join}from'node:path';import{writeFileSync}from'node:fs';
+const s=await createServer({configFile:false,cacheDir:join(tmpdir(),'jerry-b05-chase'),server:{port:5204,strictPort:true,watch:null,ws:false}});await s.listen();
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
+ const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const dir='production/qa/evidence/B05/B05-01', url='http://localhost:5204/__b05_chase.html';
+ await p.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0}</style><canvas></canvas><script type="module">import{Game}from"/src/game/Game.ts";import{config}from"/src/game/GameConfig.ts";import{createPose}from"/src/player/Pose.ts";import{locomotionPose}from"/src/player/poses/Locomotion.ts";import{reactionPose}from"/src/player/poses/Reactions.ts";let d=performance.getEntriesByType("resource").find(e=>new URL(e.name).pathname.endsWith("/three.js"));const T=await import(d.name);let canvas=document.querySelector("canvas");window.g=new Game(canvas,new T.WebGLRenderer({canvas,antialias:true}));window.dt=config.physics.fixedDt;window.V=T.Vector3;window.readyPose=()=>locomotionPose({localVel:new T.Vector3(),time:.1,speed:0,grounded:true,vy:0,landingT:1,lunge:"none"},createPose());window.celebration=()=>reactionPose("celebrate",.32,createPose());</script>'}));
+ const items=[];
+ for(const id of ['bona','mai','kai','jerry']){
+  await p.goto(url,{timeout:15000});
+  await p.getByText('Chọn nhân vật',{exact:true}).click();
+  await p.getByLabel('Đối thủ máy',{exact:true}).selectOption(id);
+  await p.getByRole('button',{name:'Đấu với máy',exact:true}).click();
+  const enter=p.getByRole('button',{name:'Vào sân',exact:true});
+  await p.waitForFunction(()=>window.__dev.state().view==='play'||document.querySelector('.jb-character-load')?.dataset.stage==='ready');
+  if(await enter.isVisible())await enter.click();
+  const read=await p.evaluate(id=>{
+   const g=window.g,d=window.__dev,V=window.V;d.forceRun(true);g.show('play');
+   const own=g.figure.near, foe=g.figure.far;
+   if(foe.root.userData.characterId!==id)throw Error('selected model not loaded in actual Game');
+   g.place(g.kai,-.60,1.08);g.place(g.mai,.46,-2.25);g.kai.facingYaw=0;g.mai.facingYaw=Math.PI-.23;
+   own.prev.copy(g.kai.pos);foe.prev.copy(g.mai.pos);own.yaw=0;foe.yaw=Math.PI-.23;g.cam.applyMouse(0,.52/.0022,-2.875);foe.rig.apply(window.readyPose());
+   // The camera controller still follows the near player under its real defaults.
+   // Hide near model and HUD only for the blind crop, not its position/camera pivot.
+   own.root.visible=false;g.hud.el?.setAttribute('hidden','');
+   document.querySelector('.jb-hud')?.style.setProperty('visibility','hidden');
+   for(let i=0;i<50;i++)g.render(1,1/60);
+   const head=foe.rig.pivots.head.getWorldPosition(new V()).project(g.camera);
+   return {id,distance:g.cam.distance,viewer:g.viewSide(),control:g.controlSide(),yaw:g.cam.yaw,pitch:g.cam.pitch,camera:g.camera.position.toArray(),headNDC:head.toArray(),fov:g.camera.fov,visibleRosterAssets:foe.root.userData.characterId};
+  },id);
+  await p.screenshot({path:dir+'/'+id+'-raised-live-ready.png'});
+  await p.evaluate(()=>{window.g.figure.far.rig.apply(window.celebration()); window.g.render(1,1/60);});
+  await p.screenshot({path:dir+'/'+id+'-raised-live-celebrate.png'});
+  items.push(read);
+ }
+ writeFileSync(dir+'/actual-raised-chase-angle.json',JSON.stringify({browser:browser.version(),errors,items},null,2));
+ if(errors.length)throw Error(errors.join('|'));console.log(JSON.stringify(items));
+}finally{await browser.close();await s.close();}

@@ -1,0 +1,6 @@
+Chrome integration via dev roster and real keyboard D. Browser fixture used ASCII labels Ha/Nam. Only far Nam moved; near Ha was a remote seat with no local input. Point/game-over emitted from deterministic contact and point inputs; rematch staged local control plus viewer on Ha. Dev roster retained the immutable archive and HUD rendered labels.
+Observed summary: {"movement":[-1.295,-1.8450000000000009],"archive":{"winnerTeam":"A","score":{"B":0,"A":21},"seats":[{"id":"s1","teamId":"B","displayName":"Ha","side":"near","fastestSmashKmh":0},{"id":"s2","teamId":"A","displayName":"Nam","side":"far","fastestSmashKmh":90}]}}
+Independent Chrome physical left mouse-down under actual pointer lock:
+{"side":"near","aimed":{"point":[-1.055,0,-4.67],"valid":true},"flow":"rally","shot":"serveLong"}
+{"side":"far","aimed":{"point":[1.055,0,4.67],"valid":true},"flow":"rally","shot":"serveLong"}
+Both entered rally before mouse release. Typecheck exit 0 and existing Vitest 43 files / 291 tests passed. No screenshot retained from these runs. Character IDs are metadata until B04 asset work.

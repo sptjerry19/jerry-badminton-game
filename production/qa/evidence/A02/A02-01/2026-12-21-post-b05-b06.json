@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-21T20:46:00+07:00",
+  "buildBaseline": "after B05 and B06",
+  "benchmark": "scripts/benchmark-normal-rally.mjs",
+  "browser": "installed Google Chrome, new isolated pages on local Vite; no changes to runner, only Chrome launch channel wrapped in memory",
+  "passed": false,
+  "repeatable": true,
+  "repeatCount": 3,
+  "perRun": {
+    "seed": 314159,
+    "seconds": 180,
+    "ticks": 21600,
+    "qualifying": 2,
+    "completed": 25,
+    "histogram": {
+      "1": 6,
+      "2": 14,
+      "3": 3,
+      "4": 1,
+      "5": 1
+    },
+    "calls": {
+      "out": 11,
+      "in": 12,
+      "net": 2
+    },
+    "unfinishedHits": 2,
+    "reach": {
+      "hitRadius": 0.2,
+      "reachX": 0.35,
+      "reachY": 0.3
+    }
+  },
+  "acceptanceMinimumQualifying": 15
+}

@@ -1,0 +1,3 @@
+# B04-02 — pose and landing checks
+
+Gold marker is actual wrist pivot. Evidence sheets show side and rear at the same stance. All 10 sampled pose grips align; six grounded support soles are numerically at floor within floating-point error. The stationary jump drives the same controller and pose blend as the game, with a sampled jump smash overlay. The actual landing crossfade fails floor and plant stability: peak recorded sink 2.39 cm (right, tick 116). Static landing.png by itself does not reveal the transition. A sampled swing phase is not proof that the physical shuttle touched the strings in every shot; keep B04-02 open.

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
-export type RigJoint = 'root' | 'hips' | 'torso' | 'head' | 'armL' | 'armR' | 'legL' | 'legR';
-export const RIG_JOINTS: readonly RigJoint[] = ['root', 'hips', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
+export const RIG_JOINTS = ['root', 'hips', 'torso', 'head', 'armL', 'armR', 'elbowL', 'elbowR',
+  'wrist', 'legL', 'legR', 'kneeL', 'kneeR', 'ankleL', 'ankleR'] as const;
+export type RigJoint = typeof RIG_JOINTS[number];
 
 /**
  * Pure pose data in the game body frame: forward −z, right +x, up +y (so a lunge `rootOffset.z < 0` goes forward).

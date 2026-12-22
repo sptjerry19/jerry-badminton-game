@@ -1,0 +1,253 @@
+{
+  "path": "Production Game/main + read-only in-page reference to instantiated Game, only fixture knobs via DevHooks",
+  "browser": "153.0.8010.12",
+  "slots": [
+    {
+      "racket": "racket-b",
+      "shoes": "shoes-a",
+      "pants": "pants-a",
+      "shirt": "shirt-a"
+    },
+    {
+      "racket": "racket-b",
+      "shoes": "shoes-b",
+      "pants": "pants-a",
+      "shirt": "shirt-a"
+    },
+    {
+      "racket": "racket-b",
+      "shoes": "shoes-b",
+      "pants": "pants-b",
+      "shirt": "shirt-a"
+    },
+    {
+      "racket": "racket-b",
+      "shoes": "shoes-b",
+      "pants": "pants-b",
+      "shirt": "shirt-b"
+    }
+  ],
+  "appliedOwnedAndReload": true,
+  "unownedBlockedAndCancelEquippedA": true,
+  "removalFallbackWithActualRun": {
+    "fallback": {
+      "characterId": "kai",
+      "syncedRoot": true,
+      "bound": [
+        0.32138924882583253,
+        0.3623770492478513,
+        0.0036089888773860324
+      ],
+      "colors": {
+        "shirt": [
+          0.013238268421158928,
+          0.5563199648121483,
+          0.4193509556280488
+        ],
+        "shoes": [
+          [
+            0.005601232405751944,
+            0.01762886345386505,
+            0.05608684569597244
+          ],
+          [
+            0.005601232405751944,
+            0.01762886345386505,
+            0.05608684569597244
+          ]
+        ],
+        "pants": [
+          0.2218588888645172,
+          0.05066562071442604,
+          0.0209149569272995
+        ]
+      }
+    },
+    "walk0": [
+      1.295,
+      0,
+      4.34
+    ],
+    "walk1": [
+      2.811666666666665,
+      0,
+      4.34
+    ],
+    "validReplacementPersisted": true
+  },
+  "actualMatchVisuals": {
+    "A": {
+      "characterId": "kai",
+      "syncedRoot": true,
+      "bound": [
+        0.2819203958304967,
+        0.3178746015573948,
+        0.0031657797284423417
+      ],
+      "colors": {
+        "shirt": [
+          0.013238268421158928,
+          0.29351588635592346,
+          1.2299169457327968
+        ],
+        "shoes": [
+          [
+            0.005601232405751944,
+            0.01762886345386505,
+            0.05608684569597244
+          ],
+          [
+            0.005601232405751944,
+            0.01762886345386505,
+            0.05608684569597244
+          ]
+        ],
+        "pants": [
+          0.005605391692370176,
+          0.017641954123973846,
+          0.05612849071621895
+        ]
+      }
+    },
+    "B": {
+      "characterId": "kai",
+      "syncedRoot": true,
+      "bound": [
+        0.32138924882583253,
+        0.3623770492478513,
+        0.0036089888773860324
+      ],
+      "colors": {
+        "shirt": [
+          0.013238268421158928,
+          0.5563199648121483,
+          0.4193509556280488
+        ],
+        "shoes": [
+          [
+            0.1560497134923935,
+            0.07499218732118607,
+            0.3626454472541809
+          ],
+          [
+            0.1560497134923935,
+            0.07499218732118607,
+            0.3626454472541809
+          ]
+        ],
+        "pants": [
+          0.2218588888645172,
+          0.05066562071442604,
+          0.0209149569272995
+        ]
+      }
+    }
+  },
+  "physics": {
+    "A": {
+      "mark": 2,
+      "inside": true,
+      "outside": false,
+      "threshold": 0.21250000000000002,
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.3,
+          "y": 2.898253402745503,
+          "z": 3.55
+        },
+        "speed": 43.51853635342311,
+        "shot": "jumpSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14
+      },
+      "floor": {
+        "x": 0.03380999597494531,
+        "y": 0.0125,
+        "z": -3.295214766492846
+      },
+      "vel": [
+        -1.4835734086034942,
+        -13.254160902320226,
+        -38.15086385735554
+      ],
+      "tick": 41,
+      "stamina": 75,
+      "events": [
+        [
+          "keydown",
+          "Space",
+          true
+        ],
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "Space",
+          true
+        ]
+      ]
+    },
+    "B": {
+      "mark": 2,
+      "inside": true,
+      "outside": false,
+      "threshold": 0.21250000000000002,
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.3,
+          "y": 2.898253402745503,
+          "z": 3.55
+        },
+        "speed": 43.51853635342311,
+        "shot": "jumpSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14
+      },
+      "floor": {
+        "x": 0.03380999597494531,
+        "y": 0.0125,
+        "z": -3.295214766492846
+      },
+      "vel": [
+        -1.4835734086034942,
+        -13.254160902320226,
+        -38.15086385735554
+      ],
+      "tick": 41,
+      "stamina": 75,
+      "events": [
+        [
+          "keydown",
+          "Space",
+          true
+        ],
+        [
+          "keydown",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "KeyE",
+          true
+        ],
+        [
+          "keyup",
+          "Space",
+          true
+        ]
+      ]
+    }
+  },
+  "pageErrors": []
+}

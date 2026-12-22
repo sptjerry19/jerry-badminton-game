@@ -1,0 +1,2 @@
+Chrome integration via dev setRoster. Observed summary field: {"four":4}.
+Assertions confirmed the previously configured 2-seat case, and a 4-seat lineup. withCharacter('s3','bona') kept s3/team A/remote source and a guest without an account. Duplicate seat, missing team B, and fifth-seat cases each threw. Score belongs to the match team ledger, outside model selection. 4 seats are roster-only, not doubles play.

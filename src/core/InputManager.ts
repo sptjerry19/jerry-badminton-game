@@ -13,6 +13,7 @@ export class InputManager {
 
   constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (e) => {
+      if (!this.pointerLocked && (e.code === 'Tab' || (e.target instanceof Element && e.target.closest('.jb-menu')))) return;
       if (PREVENT.has(e.code)) e.preventDefault();
       this.state.keyDown(e.code, e.repeat);
       if (!e.repeat && UI_KEYS.has(e.code)) this.uiCbs.get(e.code)?.forEach((cb) => cb());
