@@ -116,7 +116,7 @@ export class BotBrain {
  }
  private stand(p:Vector3, self:PlayerController,yaw:number,forwardTrim=0):Vector3 {
   const sign=self.side==='near'?1:-1,c=Math.cos(yaw),s=Math.sin(yaw);
-  const reachX=p.y>=config.swing.zoneHigh?0.38:0.45;
+  const reachX=self.motion.hand*(p.y>=config.swing.zoneHigh?0.38:0.45);
   const reachZ=(p.y>=config.swing.zoneHigh?0.46:0.62)-forwardTrim;
   const x=p.x-(reachX*c-reachZ*s), z=p.z-(-reachX*s-reachZ*c);
   return new Vector3(Math.max(-this.halfWidth,Math.min(this.halfWidth,x)),0,
@@ -157,10 +157,10 @@ export class BotBrain {
    if((!quick&&j%3)||a.vel.y>(quick ? .5 : 0)||y<(quick ? .26 : tune.minContactY)||y>Math.min(tune.maxContactY,normalReturn.maxContactY)||z*m>=0||!this.playable(x,z,self.side))continue;
    // A compact return needs a shallower forward offset than a full overhead swing.
    const stand=this.stand(a.pos,self,yaw,normalReturn.forwardTrim+(quick ? (this.hardRead?.smashPace ? .15 : .20) : 0)),t=j*step;
-   if(quick&&!this.hardRead?.smashPace&&x*m>1.15&&z*m<-2.3){
+   if(quick&&!this.hardRead?.smashPace&&self.motion.hand*x*m>1.15&&z*m<-2.3){
     // In the receiver's own frame this is the wide backhand lane. Put the body closer
     // to the shuttle's original side instead of running past it to set up.
-    const shift=.45;
+    const shift=.45*self.motion.hand;
     stand.x=Math.max(-this.halfWidth,Math.min(this.halfWidth,stand.x+shift*Math.cos(yaw)));
     stand.z=m*Math.max(-COURT.halfLength-1,Math.min(-config.movement.netGap-.06,m*(stand.z-shift*Math.sin(yaw))));
    }
@@ -251,7 +251,7 @@ export class BotBrain {
   if(confirmed&&hit.reachable&&view.racketReady!==false&&self.lungeDive.state==='none'&&this.cool===0&&hit.t<=time){
    if((this.difficulty==='hard'||this.pressure)&&(shot==='halfSmash'||shot==='drive')){
     const dx=hit.pos.x-self.pos.x,dz=hit.pos.z-self.pos.z;
-    const backhand=dx*Math.cos(i.facingYaw)-dz*Math.sin(i.facingYaw)<-.12;
+    const backhand=self.motion.hand*(dx*Math.cos(i.facingYaw)-dz*Math.sin(i.facingYaw))<-.12;
     if(!attackClearsTape(shot,hit.pos,i.aim,0,backhand,self.side)){
      shot=hit.pos.y>=config.swing.zoneHigh?'clear':'lift';
      i.aim.z=m*4.65;

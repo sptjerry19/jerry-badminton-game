@@ -22,6 +22,7 @@ export class AnimationController {
   private readonly landingFootPlant = new LandingFootPlant();
   private readonly travelLandingFootPlant = new TravelLandingFootPlant();
   private mode: LocoMode | null = null;
+  private airStroke = 0;
   private legBlendT = legBlendSeconds;
   private legBlendDuration = legBlendSeconds;
   private readonly previousLeg = createPose().rot;
@@ -41,14 +42,17 @@ export class AnimationController {
   update(dt: number, loco: LocoCtx, upper: UpperPose | null): void {
     const mode = locoMode(loco);
     const changingMode = this.mode !== null && mode !== this.mode;
-    if (changingMode) {
+    if (changingMode && !(this.mode === 'down' && mode === 'getUp')) {
       for (const joint of legs) this.previousLeg[joint].copy(this.displayed.rot[joint]);
       this.previousHeight = this.displayed.rootOffset.y;
       this.legBlendT = 0;
       this.legBlendDuration = mode === 'land' ? landingBlendSeconds : legBlendSeconds;
     }
     this.mode = mode;
-    locomotionPose(loco, this.base);
+    // A short overhead can finish well before touchdown. Keep the switched
+    // legs until the landing solvers pick them up instead of kicking back.
+    this.airStroke = mode === 'air' ? Math.max(this.airStroke, loco.overheadPhase ?? 0) : 0;
+    locomotionPose(this.airStroke ? { ...loco, overheadPhase: this.airStroke } : loco, this.base);
     // The dive owns both arms, including the defensive racket orientation.
     if (mode === 'dive' || mode === 'down' || mode === 'getUp') upper = null;
     const ax = dt > 0 ? (loco.localVel.x - this.lastX) / dt : 0;

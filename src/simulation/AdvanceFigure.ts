@@ -52,6 +52,7 @@ export function advanceSimulationFigure(
   f.root.position.copy(pl.pos);
   f.root.rotation.y = pl.facingYaw;
   pl.localVelocity(f.local);
+  f.local.x *= pl.motion.hand;
   const speed = Math.hypot(f.local.x, f.local.z), action = pl.lungeDive.state;
   const diving = action === 'dive' || action === 'down' || action === 'getUp';
   if (action !== f.action) {
@@ -64,8 +65,11 @@ export function advanceSimulationFigure(
   }
   if (pl.grounded && action === 'none') f.distance += Math.hypot(pl.pos.x - f.prev.x, pl.pos.z - f.prev.z);
   const ctx = {
+    motion: pl.motion,
     localVel: f.local, speed, grounded: pl.grounded, vy: pl.vel.y, landingT: pl.timeSinceLanding, time: frame.time,
     heightAboveCourt: pl.pos.y, hasPlanarInput: i.moveX !== 0 || i.moveY !== 0,
+    receiveT: shuttle.lastHitter === other(pl.side) ? shuttle.flightAge : undefined,
+    jumpLoad: pl.jump.load, overheadPhase: f.swing.overheadPhase,
     courtPosition: pl.pos, courtYaw: pl.facingYaw, courtBounds: pl.bounds,
     lunge: action, distance: f.distance, actionT: dive.elapsed, diveDuration: dive.duration, diveSetback: dive.setback,
   };

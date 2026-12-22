@@ -1,0 +1,212 @@
+[
+  {
+    "trial": {
+      "name": "clear",
+      "idx": 3,
+      "button": "left",
+      "back": true,
+      "z": 2,
+      "y": 2,
+      "aimz": -5.6
+    },
+    "before": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "0",
+      "c05Grades": "[]"
+    },
+    "after": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "1",
+      "c05Grades": "[{\"generation\":2,\"grade\":{\"success\":true}}]"
+    },
+    "delta": [
+      {
+        "seq": 1,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.6897814101990838,
+            "z": 1.72
+          },
+          "speed": 21.948453901822642,
+          "shot": "clear",
+          "grade": "good",
+          "errorMs": -36.666666666666664,
+          "academyAttemptId": 2
+        }
+      },
+      {
+        "seq": 2,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": 1.126638045113639,
+            "y": 0.0125,
+            "z": -5.553165573170482
+          },
+          "lastHitter": "near",
+          "academyAttemptId": 2
+        }
+      }
+    ],
+    "shuttle": {
+      "pos": [
+        1.126638045113639,
+        0.0125,
+        -5.553165573170482
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "inPlay": false,
+      "held": false,
+      "lastHitter": "near"
+    }
+  },
+  {
+    "trial": {
+      "name": "lift",
+      "idx": 5,
+      "button": "right",
+      "back": true,
+      "z": 2,
+      "y": 0.96,
+      "aimz": -5.6
+    },
+    "before": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "1",
+      "c05Grades": "[{\"generation\":2,\"grade\":{\"success\":true}}]"
+    },
+    "after": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "2",
+      "c05Grades": "[{\"generation\":2,\"grade\":{\"success\":true}},{\"generation\":3,\"grade\":{\"success\":true}}]"
+    },
+    "delta": [
+      {
+        "seq": 3,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 0.8598073322721206,
+            "z": 1.72
+          },
+          "speed": 24.93136259775877,
+          "shot": "lift",
+          "grade": "good",
+          "errorMs": -48.333333333333336,
+          "academyAttemptId": 3
+        }
+      },
+      {
+        "seq": 4,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": 0.9624152468914527,
+            "y": 0.0125,
+            "z": -6.046844482695254
+          },
+          "lastHitter": "near",
+          "academyAttemptId": 3
+        }
+      }
+    ],
+    "shuttle": {
+      "pos": [
+        0.9624152468914527,
+        0.0125,
+        -6.046844482695254
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "inPlay": false,
+      "held": false,
+      "lastHitter": "near"
+    }
+  },
+  {
+    "trial": {
+      "name": "drive",
+      "idx": 5,
+      "button": "left",
+      "back": false,
+      "z": 3.2,
+      "y": 1.18,
+      "aimz": -5.6
+    },
+    "before": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "2",
+      "c05Grades": "[{\"generation\":2,\"grade\":{\"success\":true}},{\"generation\":3,\"grade\":{\"success\":true}}]"
+    },
+    "after": {
+      "c05Target": "{\"minX\":-2.59,\"maxX\":2.59,\"minZ\":-6.7,\"maxZ\":-4.6}",
+      "c05Lesson": "3",
+      "c05Count": "3",
+      "c05Grades": "[{\"generation\":2,\"grade\":{\"success\":true}},{\"generation\":3,\"grade\":{\"success\":true}},{\"generation\":4,\"grade\":{\"success\":false,\"reason\":\"wrong-lift-technique\"}}]"
+    },
+    "delta": [
+      {
+        "seq": 5,
+        "type": "shuttleHit",
+        "data": {
+          "owner": "near",
+          "pos": {
+            "x": 0.34,
+            "y": 1.0265376718870167,
+            "z": 2.92
+          },
+          "speed": 25.051992586122612,
+          "shot": "drive",
+          "grade": "good",
+          "errorMs": -61.66666666666667,
+          "academyAttemptId": 4
+        }
+      },
+      {
+        "seq": 6,
+        "type": "shuttleLanded",
+        "data": {
+          "pos": {
+            "x": 0.6775862707089042,
+            "y": 0.0125,
+            "z": -5.635794163091105
+          },
+          "lastHitter": "near",
+          "academyAttemptId": 4
+        }
+      }
+    ],
+    "shuttle": {
+      "pos": [
+        0.6775862707089042,
+        0.0125,
+        -5.635794163091105
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "inPlay": false,
+      "held": false,
+      "lastHitter": "near"
+    }
+  }
+]

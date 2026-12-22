@@ -4,6 +4,7 @@ import type { GameEvents } from '../game/GameEvents';
 import { other, type Side } from '../game/types';
 import type { FlowState } from '../match/MatchFlow';
 import { PlayerController } from '../player/PlayerController';
+import { motionStyles } from '../player/MotionStyle';
 import { ShuttleController } from '../shuttle/ShuttleController';
 import { predictLanding } from '../shuttle/ShuttlePhysics';
 import { netConfig } from './NetConfig';
@@ -84,6 +85,7 @@ export class NetClient {
 
   constructor(private readonly options: NetClientOptions) {
     this.player = new PlayerController(options.side === 'near' ? 'kai' : 'mai', options.side);
+    this.player.motion = motionStyles[this.player.id];
     const yaw = this.player.facingYaw;
     this.input = neutralInput(yaw);
     this.sent = quantize(this.input);

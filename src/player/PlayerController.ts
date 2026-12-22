@@ -7,6 +7,7 @@ import { computeWishDir, stepFacing, stepHorizontalVelocity } from './Movement';
 import { JumpController } from './JumpController';
 import { Stamina } from './Stamina';
 import { LungeDive } from './LungeDive';
+import { neutralMotion } from './MotionStyle';
 
 const SPRINT_RESUME = 10;
 const _wish = new THREE.Vector3();
@@ -14,6 +15,8 @@ const _dir = new THREE.Vector3();
 
 /** One player's body: strafe movement, jump, stamina, lunge/dive. Shared by Kai and the bot. */
 export class PlayerController {
+  /** Bound to the selected avatar when a match figure is installed. */
+  motion = neutralMotion;
   readonly pos = new THREE.Vector3();
   readonly vel = new THREE.Vector3();
   facingYaw = 0;
@@ -77,7 +80,7 @@ export class PlayerController {
         if (diveTarget) _dir.subVectors(diveTarget.pos, this.pos);
         else if (moving) _dir.copy(_wish);
         else _dir.set(-Math.sin(intent.facingYaw), 0, -Math.cos(intent.facingYaw));
-        this.lungeDive.start(kind, _dir, diveTarget?.t);
+        this.lungeDive.start(kind, _dir, diveTarget?.t, this.motion.hand);
         if (kind === 'dive') {
           // Initial vertical speed for a flight ending exactly at the down pose.
           this.vel.y = 0.5 * config.jump.gravity * this.lungeDive.duration;

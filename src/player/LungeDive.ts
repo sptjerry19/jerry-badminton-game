@@ -5,7 +5,7 @@ import { athlete } from './Athlete';
 export type LungeDiveState = 'none' | 'lunge' | 'lungeRecover' | 'dive' | 'down' | 'getUp';
 
 // Model-space racket centre in the fully extended pose relative to the hips.
-// Offset the heading as well as the travel distance, since the racket is on the right.
+// Mirror the lateral offset in the dive heading for the racket side.
 const reachRight = 0.3294;
 const reachForward = 0.8132;
 export const DIVE_PITCH = 1.42;
@@ -19,10 +19,10 @@ export function diveExtension(state: LungeDiveState, elapsed: number, duration: 
 }
 
 export function diveHipHeight(extension: number, gettingUp: boolean): number {
-  const lift = Math.sin(extension * Math.PI);
-  // Settle the hips over the planted foot on the way up.
-  const settle = gettingUp ? 0.06 * extension * lift ** 4 : 0;
-  return THREE.MathUtils.lerp(athlete.hipY, .114, THREE.MathUtils.smoothstep(extension, .55, 1)) + .035 * lift - settle;
+  // Rise progressively from the braced knee into a bent ready stance.
+  if (gettingUp) return THREE.MathUtils.lerp(athlete.hipY-.032, .114, THREE.MathUtils.smoothstep(extension, 0, 1));
+  return THREE.MathUtils.lerp(athlete.hipY, .114, THREE.MathUtils.smoothstep(extension, .55, 1))
+    + .035 * Math.sin(extension * Math.PI);
 }
 
 /** A planted lunge slows to a stop. A dive travels ballistically until impact. */
@@ -39,7 +39,7 @@ export class LungeDive {
 
   get elapsed(): number { return this.t; }
 
-  start(kind: 'lunge' | 'dive', dir: THREE.Vector3, targetTime?: number): void {
+  start(kind: 'lunge' | 'dive', dir: THREE.Vector3, targetTime?: number, hand: 1 | -1 = 1): void {
     this.state = kind; this.t = 0;
     const cfg = config[kind];
     this.duration = cfg.duration;
@@ -57,7 +57,7 @@ export class LungeDive {
       this.distance = THREE.MathUtils.clamp((range - reach) * config.character.scale, 0, cfg.distance * this.duration / cfg.duration);
     }
     if (this.dir.lengthSq() < 1e-8) this.dir.set(0, 0, -1); else this.dir.normalize();
-    this.facingYaw = Math.atan2(-this.dir.x, -this.dir.z) + Math.atan2(reachRight, reachForward - this.setback);
+    this.facingYaw = Math.atan2(-this.dir.x, -this.dir.z) + Math.atan2(hand*reachRight, reachForward - this.setback);
   }
 
   /** `vel` is the average velocity over this step (non-null while dashing); `locked` blocks normal control. */

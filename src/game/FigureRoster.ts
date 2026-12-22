@@ -1,3 +1,4 @@
+import {motionStyles} from '../player/MotionStyle';
 import * as THREE from 'three';
 import type { GameEvents } from './GameEvents';
 import type { Side } from './types';
@@ -68,7 +69,9 @@ export class FigureRoster {
     if(set[side])this.discard(set[side]);
     delete set[side];
    }
-   jobs.forEach((job,i)=>{(job.partner?this.partners:this.figures)[job.side]=made[i]!;this.host.scene.add(made[i]!.root);});
+   jobs.forEach((job,i)=>{
+    (job.partner?this.host.partner(job.side):this.host.player(job.side)).motion=motionStyles[job.id];
+    (job.partner?this.partners:this.figures)[job.side]=made[i]!;this.host.scene.add(made[i]!.root);});
    this.shown=picks;
   }catch(e){
    if(version!==this.version)return;
@@ -80,7 +83,7 @@ export class FigureRoster {
  private setStage(stage:CharacterLoadStage):void{this.currentStage=stage;this.host.onStage(stage);}
  private async make(side:Side,template:THREE.Group,id:CourtPicks[Side],partner:boolean):Promise<SimulationFigure>{
   const {host}=this;
-  const figure=await createSimulationFigure(template,partner?host.partner(side):host.player(side),host.shuttle,host.events,host.rng,rosterTeamPalette(side));
+  const figure=await createSimulationFigure(template,partner?host.partner(side):host.player(side),host.shuttle,host.events,host.rng,rosterTeamPalette(side),motionStyles[id]);
   figure.root.userData.characterId=id;
   figure.root.visible=!partner&&(side==='near'||host.farVisible());
   return figure;

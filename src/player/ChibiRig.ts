@@ -24,7 +24,7 @@ export interface RigDef {
   /** Optional name of the model's root node (pivots are added under it). */
   rootName?: string;
   joints: JointMap<JointDef>;
-  /** The racket group (follows armR). */
+  /** The racket group, attached at the dominant wrist. */
   racket: string;
   /** Parts whose bounding box centre is the racket face. */
   racketFace: RegExp;
@@ -83,6 +83,10 @@ export function faceForward(model: THREE.Object3D): THREE.Group {
 }
 
 const BODY_ORDER = RIG_JOINTS.filter(j => j !== 'root');
+const opposite: Partial<Record<RigJoint, RigJoint>> = {
+  armR: 'armL', armL: 'armR', elbowR: 'elbowL', elbowL: 'elbowR',
+  legR: 'legL', legL: 'legR', kneeR: 'kneeL', kneeL: 'kneeR', ankleR: 'ankleL', ankleL: 'ankleR',
+};
 
 /**
  * Part-pivot rig: the model is a set of rigid parts with no skeleton, so parts are grouped under
@@ -90,7 +94,9 @@ const BODY_ORDER = RIG_JOINTS.filter(j => j !== 'root');
  */
 export class ChibiRig {
   readonly pivots = {} as JointMap<THREE.Object3D> & { root: THREE.Object3D };
-  /** Racket face centre in the `armR` pivot's frame. */
+  /** The anatomical shoulder used for contact and reach fitting. */
+  get racketArm(): THREE.Object3D { return this.hand === 1 ? this.pivots.armR : this.pivots.armL; }
+  /** Racket face centre in the racket shoulder's frame. */
   readonly racketFaceLocal = new THREE.Vector3();
   private readonly faceFromGrip = new THREE.Vector3();
   readonly racket: THREE.Object3D | null;
@@ -98,7 +104,7 @@ export class ChibiRig {
   private readonly baseRootScale: THREE.Vector3;
   private readonly flip: number; // −1 when the model is turned π about Y below the body frame
 
-  constructor(model: THREE.Object3D, def: RigDef) {
+  constructor(model: THREE.Object3D, def: RigDef, readonly hand: 1 | -1 = 1) {
     const root = (def.rootName && model.getObjectByName(def.rootName)) || model;
     this.flip = def.modelFacesPlusZ ? -1 : 1;
     this.pivots.root = root;
@@ -133,9 +139,21 @@ export class ChibiRig {
       const j = BODY_ORDER.find((k) => test(k, n));
       if (j) this.pivots[j]!.attach(n);
     }
-    model.updateMatrixWorld(true);
-
     this.racket = model.getObjectByName(def.racket) ?? null;
+    if (hand === -1) {
+      // Only reflect the racket geometry. Jersey lettering and asymmetric
+      // character details keep their original orientation.
+      const { wrist, elbowL, armL } = this.pivots;
+      (elbowL ?? armL).add(wrist);
+      wrist.position.x *= -1;
+      if (this.racket) {
+        this.racket.position.x *= -1;
+        this.racket.quaternion.y *= -1;
+        this.racket.quaternion.z *= -1;
+        this.racket.scale.x *= -1;
+      }
+    }
+    model.updateMatrixWorld(true);
     this.computeRacketFace(model, def);
   }
 
@@ -148,41 +166,41 @@ export class ChibiRig {
     if (!box.isEmpty()) box.getCenter(c);
     else if (parts.length) { for (const p of parts) c.add(p.getWorldPosition(new THREE.Vector3())); c.divideScalar(parts.length); }
     else if (this.racket) this.racket.getWorldPosition(c);
-    this.pivots.armR.updateMatrixWorld(true);
+    this.racketArm.updateMatrixWorld(true);
     this.faceFromGrip.copy(c);
     this.pivots.wrist.worldToLocal(this.faceFromGrip);
-    this.racketFaceLocal.copy(this.pivots.armR.worldToLocal(c));
+    this.racketFaceLocal.copy(this.racketArm.worldToLocal(c));
   }
 
   /**
-   * Pose rotations are in the game body frame: forward −z, right +x, up +y; positive rotation about +x
-   * swings a hanging limb forward (toward −z).
+   * The authored pose uses R for the racket side and L for the free side.
+   * Convert to anatomical joints here. Positive pitch swings a hanging limb forward (−Z).
    */
   apply(pose: Pose): void {
-    const f = this.flip;
+    const f = this.flip, h = this.hand;
     for (const j of RIG_JOINTS) {
-      const e = pose.rot[j];
-      // Conjugating by a π turn about Y negates the x and z angles (any Euler order).
-      this.pivots[j]?.rotation.set(e.x * f, e.y, e.z * f, e.order);
+      const e = pose.rot[h === 1 ? j : opposite[j] ?? j];
+      // Reflection across X negates yaw and roll, preserving flexion.
+      this.pivots[j]?.rotation.set(e.x * f, e.y * h, e.z * f * h, e.order);
     }
     const wrist = this.pivots.wrist;
     this.racketFaceLocal.copy(this.faceFromGrip).applyQuaternion(wrist.quaternion).add(wrist.position);
-    const elbow = this.pivots.elbowR;
+    const elbow = h === 1 ? this.pivots.elbowR : this.pivots.elbowL;
     if (elbow) this.racketFaceLocal.applyQuaternion(elbow.quaternion).add(elbow.position);
     const root = this.pivots.root;
     const o = pose.rootOffset;
-    root.position.set(this.baseRootPos.x + o.x * f, this.baseRootPos.y + o.y, this.baseRootPos.z + o.z * f);
+    root.position.set(this.baseRootPos.x + o.x * f * h, this.baseRootPos.y + o.y, this.baseRootPos.z + o.z * f);
     const xz = 1 / Math.sqrt(pose.squash);
     root.scale.set(this.baseRootScale.x * xz, this.baseRootScale.y * pose.squash, this.baseRootScale.z * xz);
   }
 
   /**
-   * World position of the racket face. Refreshes the `armR` chain itself, so it is valid right after
+   * World position of the racket face. Refreshes the playing arm itself, so it is valid right after
    * `apply` inside the sim step. The outer character root (and the `faceForward` holder) must already
    * hold the SIM position/yaw (not the interpolated render one) when this is called.
    */
   racketFaceWorld(out: THREE.Vector3): THREE.Vector3 {
-    this.pivots.armR.updateWorldMatrix(true, false);
-    return out.copy(this.racketFaceLocal).applyMatrix4(this.pivots.armR.matrixWorld);
+    this.racketArm.updateWorldMatrix(true, false);
+    return out.copy(this.racketFaceLocal).applyMatrix4(this.racketArm.matrixWorld);
   }
 }

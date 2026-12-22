@@ -47,6 +47,11 @@ export class SwingSystem {
  private buffered:{button:Button;intent:PlayerIntent;charge:number;remaining:number;aimHeight?:-1|0|1;airSmash:boolean;keyboardSmash?:'ground'|'air';startJump?:boolean}|null=null;
  /** Input currently building power, if any. */
  get chargeButton():Button|null{return this.chargingButton;}
+ /** Unwarped stroke phase for the airborne leg switch. */
+ get overheadPhase():number|undefined{
+  if(this.family!=='overhead'||(this.state!=='swinging'&&this.state!=='follow'))return;
+  return Math.min(1,this.elapsed/this.duration);
+ }
  /** Stroke awaiting the cork in the current incoming flight. */
  get bufferedButton():Button|null{return this.buffered?.button??null;}
  /** True while a left release during the jump is pending. */
@@ -57,7 +62,7 @@ export class SwingSystem {
  private guidePoint:Vector3|null=null;
  private predicted=new Vector3(); private assist:Quaternion|null=null; private fitPending=false;
  /** Inject the racket geometry and RNG for deterministic tests. */
- constructor(private owner:PlayerController, private rig:FaceRig & Partial<Pick<ChibiRig,'apply'|'pivots'|'racketFaceLocal'>>, private events:GameEvents, private rng:()=>number){}
+ constructor(private owner:PlayerController, private rig:FaceRig & Partial<Pick<ChibiRig,'apply'|'racketArm'|'racketFaceLocal'>>, private events:GameEvents, private rng:()=>number){}
  /** Clear an unfinished action without emitting a miss at reset or focus loss. */
  reset():void {
   this.state='ready';this.charge=0;this.shot=null;this.serve=false;
@@ -226,6 +231,7 @@ export class SwingSystem {
    if(this.owner.airborne)this.predicted.y-=Math.max(-this.owner.pos.y,v.y*dt-.5*config.jump.gravity*dt*dt);
   }
   const local=this.localContact.copy(this.predicted).sub(this.owner.pos).applyAxisAngle(UP,-this.owner.facingYaw);
+  local.x*=this.owner.motion.hand;
   const auto=this.humanStroke&&intent.autoStroke&&!this.keyboardSmash;
   this.family=forced?'serve':auto?(zone==='high'?'overhead':'under'):this.humanStroke?(button==='power'?'overhead':'under'):
     zone==='high'?'overhead':zone==='low'?'under':'side';
@@ -270,8 +276,8 @@ export class SwingSystem {
  }
  private strokePose(phase:number,out:Pose):Pose{
   return this.humanStroke
-   ?rallyPose(this.family==='overhead',this.hand,this.shot,phase,this.charge,this.localContact,out,this.assist)
-   :swingPose(this.family,this.hand,phase,this.charge,this.reach,out,this.reachBonus,this.shot);
+   ?rallyPose(this.family==='overhead',this.hand,this.shot,phase,this.charge,this.localContact,out,this.assist,this.owner.motion)
+   :swingPose(this.family,this.hand,phase,this.charge,this.reach,out,this.reachBonus,this.shot,this.owner.motion);
  }
  /** Return the layered charge/swing pose; ready has no upper override. */
  upperPose(out:Pose):Pose|null{
@@ -296,7 +302,7 @@ export class SwingSystem {
  }
  /** Compute one bounded alignment at the intended phase, on the actual rigid arm. */
  private fitReach():void{
-  const r=this.rig,arm=r.pivots?.armR,parent=arm?.parent;
+  const r=this.rig,arm=r.racketArm,parent=arm?.parent;
   if(!arm||!parent||!r.apply||!r.racketFaceLocal)return;
   const pose=this.strokePose(config.swing.idealPhase,createPose());
   r.apply(pose);parent.updateWorldMatrix(true,true);
@@ -310,7 +316,8 @@ export class SwingSystem {
   if(desired.lengthSq()<1e-8||current.lengthSq()<1e-8)return;
   const q=new Quaternion().setFromUnitVectors(current.normalize(),desired.normalize()).multiply(arm.quaternion);
   const adjusted=new Euler().setFromQuaternion(q,'XYZ');
-  const corrected=new Quaternion().setFromEuler(new Euler(-adjusted.x,adjusted.y,-adjusted.z,'XYZ'));
+  const h=this.owner.motion.hand;
+  const corrected=new Quaternion().setFromEuler(new Euler(-adjusted.x,h*adjusted.y,-h*adjusted.z,'XYZ'));
   this.assist=corrected.multiply(new Quaternion().setFromEuler(pose.rot.armR).invert());
  }
 
@@ -329,7 +336,7 @@ export class SwingSystem {
   if(compact&&phase<.45)this.guidePoint.lerp(this.hitbox.curr,(.45-phase)/.12);
  }
  private refine(pose:Pose,target:Vector3):void{
-  const rig=this.rig,arm=rig.pivots?.armR,parent=arm?.parent;
+  const rig=this.rig,arm=rig.racketArm,parent=arm?.parent;
   if(!arm||!parent||!rig.apply||!rig.racketFaceLocal)return;
   rig.apply(pose);parent.updateWorldMatrix(true,true);
   const base=rig.racketFaceWorld(new Vector3()),old=pose.rot.armR.clone(),distance=base.distanceToSquared(target);
@@ -344,7 +351,8 @@ export class SwingSystem {
   const fit=new Quaternion().setFromUnitVectors(from.normalize(),desired.normalize()).multiply(initial);
   for(const part of [1,0.65,0.35]){
    const e=new Euler().setFromQuaternion(new Quaternion().slerpQuaternions(initial,fit,part));
-   pose.rot.armR.set(-e.x,e.y,-e.z,'XYZ');rig.apply(pose);
+   const h=this.owner.motion.hand;
+   pose.rot.armR.set(-e.x,h*e.y,-h*e.z,'XYZ');rig.apply(pose);
    const result=rig.racketFaceWorld(new Vector3());
    const moved=result.clone().sub(base).applyAxisAngle(UP,-this.owner.facingYaw);
    if(result.distanceToSquared(target)<distance&&Math.abs(moved.x)<=s.reachX+b&&Math.abs(moved.y)<=s.reachY+b&&Math.abs(moved.z)<=s.reachZ+b)return;

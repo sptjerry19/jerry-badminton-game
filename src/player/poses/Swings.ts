@@ -5,6 +5,7 @@ import { blendPose, type Pose } from '../Pose';
 import { resetPose } from './Locomotion';
 import { bendArms, plantLeg, stance } from './Limbs';
 import { athlete } from '../Athlete';
+import { neutralMotion, type MotionStyle } from '../MotionStyle';
 
 export type SwingFamily='overhead'|'side'|'under'|'serve';
 export type Hand='fore'|'back';
@@ -68,7 +69,7 @@ export function servePose(short: boolean, t: number, out: Pose): Pose {
 
 /** Load each stroke, extend through contact, then fold into recovery.
  * The contact solver sees the complete arm chain for both players. */
-function technique(out: Pose, shot: ShotType | null, hand: Hand, t: number): Pose {
+function technique(out: Pose, shot: ShotType | null, hand: Hand, t: number, motion: MotionStyle): Pose {
  if (shot === 'serveShort' || shot === 'serveLong') return servePose(shot === 'serveShort', t, out);
  if (!shot || shot === 'block') {
   stance(out, 0, .077, .04);
@@ -88,21 +89,28 @@ function technique(out: Pose, shot: ShotType | null, hand: Hand, t: number): Pos
    // Disguise the drop with the same pointing arm and shoulder load.
    const drop = shot === 'drop' || shot === 'fastDrop';
    const smash = shot === 'jumpSmash' || shot === 'halfSmash';
-   const finish = shot === 'jumpSmash' ? 1.2 : smash ? 1 : drop ? .25 : .57;
-   r.armL.x += 1.38*wind - .48*follow;
-   r.armL.z -= .28*wind;
-   r.torso.y += s*(.32*finish*follow - .27*wind);
-   r.torso.x += .13*wind - (smash ? .43 : drop ? .08 : .17)*follow;
-   r.armR.z += s*(.38*wind - .25*finish*follow);
-   r.armR.x += (drop ? .46 : smash ? -.31 : .13)*follow;
-   r.wrist.x -= .22*wind + .45*finish*follow;
-   r.wrist.y += s*(shot === 'fastDrop' ? .62 : .34*finish)*follow;
-   r.head.x += .31*wind + .14*reach - .21*follow;
+   const finish = shot === 'jumpSmash' ? 1.18 : smash ? 1 : drop ? .21 : .6;
+   // Uncoil from the shoulder. Let the forearm catch up after the elbow
+   // straightens. Keep the same wind-up until the last part of the stroke.
+   const after = Math.max(0, (t-.5)*2);
+   const snap = Math.sin(Math.PI * Math.sqrt(after)) ** 2;
+   const carry = Math.sin(Math.PI * after) ** 2;
+   r.armL.x += motion.freeArm*wind - .48*follow;
+   r.armL.z -= .37*wind + .15*reach;
+   r.torso.y += s*(motion.finishTurn*finish*follow - motion.shoulderLoad*wind);
+   r.torso.x += .16*wind - (smash ? .48 : drop ? .08 : .12)*follow;
+   r.torso.z += s*(.13*wind + (smash ? .2 : .07)*carry);
+   r.armR.z += s*(.38*wind - .3*finish*follow);
+   r.armR.x += (drop ? .62 : smash ? -.3 : .23)*carry;
+   r.wrist.x -= .22*wind + .37*finish*follow + (smash ? .39 : drop ? .04 : .12)*snap;
+   r.wrist.y += s*(.28*finish*follow + (shot === 'fastDrop' ? .59 : drop ? .24 : .08)*snap);
+   r.head.x += .31*wind + .14*reach + (smash ? .21 : drop ? -.08 : .13)*follow;
+   r.head.z = -.7*r.torso.z;
    // Transfer weight from back to front over stationary shoes.
    out.rootOffset.z = -.066*turn;
-   out.rootOffset.y = -.031 - .024*wind + .014*reach - .018*follow;
-   plantLeg(out, 'R', .03 + out.rootOffset.z, .064);
-   plantLeg(out, 'L', -.03 + out.rootOffset.z, -.064);
+   out.rootOffset.y = -.031 - .044*wind + .014*reach - .018*follow - .027*finish*carry;
+   plantLeg(out, 'R', -.062 + out.rootOffset.z, .064);
+   plantLeg(out, 'L', .062 + out.rootOffset.z, -.064);
    left = .85 - .63*wind + .21*follow;
    elbowOut = 1.55 * Math.max(0, wind);
    right = sample([.84,1.55,.14,smash ? .52 : drop ? .9 : .65,1],t);
@@ -120,11 +128,14 @@ function technique(out: Pose, shot: ShotType | null, hand: Hand, t: number): Pos
    right = sample([1,1.32,.38,.85,1],t);
    break;
   case 'netShot':
+   // Keep the upper arm quiet and brush across the cork with the wrist.
    r.torso.x -= .19*(wind+follow);
+   r.torso.y -= s*.31*turn;
    r.armL.x -= 1.38*reach;
-   r.armL.z -= .45*reach;
-   r.wrist.y += s*.19*turn;
-   r.head.x -= .12*reach;
+   r.armL.z -= .61*reach;
+   r.armR.y += s*.19*follow;
+   r.wrist.y += s*(.12*turn + motion.netBrush*follow);
+   r.head.x += .1*reach;
    left = .84 - .63*reach;
    right = sample([.94,1.12,.19,.43,.9],t);
    break;
@@ -140,9 +151,12 @@ function technique(out: Pose, shot: ShotType | null, hand: Hand, t: number): Pos
    break;
  }
  if (shot === 'netShot' || shot === 'lift') {
-  const step = reach * lowStep(shot);
+  // The shoe lands before the low contact. Let the knee absorb the approach
+  // while the rear foot remains fixed, then draw the lead leg back.
+  const step = lowStep(shot) * sample([0,.6,1,.84,.16],t);
+  const toe = Math.sin(Math.PI*Math.min(1,t/.42)) + Math.sin(Math.PI*Math.max(0,(t-.69)/.31));
   out.rootOffset.set(0, -.035 - .084*step, -hipTravel*step);
-  plantLeg(out, 'R', .03 + .125*step, .067, .032 * Math.sin(Math.PI * reach));
+  plantLeg(out, 'R', .03 + .16*step, .067, .042*toe, .2*toe);
   plantLeg(out, 'L', -.099 + out.rootOffset.z, -.067);
  }
  r.head.y = -.65*r.torso.y;
@@ -150,7 +164,7 @@ function technique(out: Pose, shot: ShotType | null, hand: Hand, t: number): Pos
 }
 
 /** Sample a C1 swing spline, with bounded body-frame reach assistance. */
-export function swingPose(family:SwingFamily,hand:Hand,phase:number,charge:number,reach:Vector3,out:Pose,bonus=0,shot:ShotType|null=null):Pose {
+export function swingPose(family:SwingFamily,hand:Hand,phase:number,charge:number,reach:Vector3,out:Pose,bonus=0,shot:ShotType|null=null,motion=neutralMotion):Pose {
  if(family==='serve')return servePose(hand==='back',phase,out);
  resetPose(out);
  const k=keys[family], s=hand==='fore'?1:-1, b=config.swing;
@@ -164,14 +178,14 @@ export function swingPose(family:SwingFamily,hand:Hand,phase:number,charge:numbe
    w*(0.29*x+0.18*y));
  out.rot.head.set(-out.rot.torso.x*0.38,-out.rot.torso.y*0.43,0);
  if(phase<0) out.rot.armR.x+=0.25*Math.max(0,Math.min(1,charge));
- return technique(out,shot,hand,u);
+ return technique(out,shot,hand,u,motion);
 }
 
 /**
  * Human rally strokes. The hand carries the grip while the wrist unfolds the
  * racket. The contact height shifts the whole arc, never its direction.
  */
-export function rallyPose(down:boolean,hand:Hand,shot:ShotType|null,phase:number,charge:number,contact:Vector3,out:Pose,alignment:Quaternion|null=null):Pose {
+export function rallyPose(down:boolean,hand:Hand,shot:ShotType|null,phase:number,charge:number,contact:Vector3,out:Pose,alignment:Quaternion|null=null,motion=neutralMotion):Pose {
  resetPose(out);
  const s=hand==='back'?-1:1;
  // A charged forehand already completed its backswing. Blend it into the
@@ -187,7 +201,7 @@ export function rallyPose(down:boolean,hand:Hand,shot:ShotType|null,phase:number
  const angle=Math.atan2(height-shoulderY,.52)+Math.PI/2;
  const arc=brush ? .38 : shot==='drive' ? .6 : .85;
  const winding=sample([-0.35,-1,0,1,.4],t);
- const side=slice ? .64 : brush ? .52 : .33;
+ const side=slice ? .33 + .31*Math.max(0,winding) : brush ? .52 : .33;
  const r=out.rot;
  r.torso.set(-.09+weight*(height>config.swing.zoneHigh ? .15 : -.14),s*side*winding,-s*.10*weight);
  r.head.set(-r.torso.x*.42,-r.torso.y*.62,-r.torso.z*.5);
@@ -224,7 +238,9 @@ export function rallyPose(down:boolean,hand:Hand,shot:ShotType|null,phase:number
  const distance=phase<0 ? .82 : Math.hypot(contact.x-shoulder.x,height-shoulder.y,contact.z-shoulder.z)*(1-held)+.82*held;
  const alpha=Math.acos(clamp(((distance/scale)**2-grip**2-shaft**2-athlete.wristZ**2)/(2*grip*shaft),.995));
  const wrist=Math.min(2.95,Math.atan2(dy,dx)-.4*Math.PI+(hand==='back'?2*Math.PI-alpha:alpha));
- r.wrist.set((slice ? .36 : brush ? .22 : .09)*weight,side*.24*winding,
+ const cut = Math.min(1, Math.max(0, (t-.25)*4));
+ const pitchAtGrip = slice ? .09 + .27*cut*cut*(3-2*cut) : brush ? .22 : .09;
+ r.wrist.set(pitchAtGrip*weight,side*.24*winding,
    wrist*sample([.43,.97,1,.97,.37],t));
- return technique(out,shot??(down?'halfSmash':null),hand,t);
+ return technique(out,shot??(down?'halfSmash':null),hand,t,motion);
 }

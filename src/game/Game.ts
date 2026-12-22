@@ -773,7 +773,7 @@ export class Game {
   const airSmash=Boolean(a?.swing.bufferedAirSmash||charging==='power'&&controlled.jump.jumped);
   const inReceiveZone=Boolean(receiveRadius&&this.landing&&Math.hypot(this.landing.x-controlled.pos.x,this.landing.z-controlled.pos.z)<=receiveRadius);
   const cue=live&&!this.shuttle.held&&this.shuttle.lastHitter===other(local??v)&&a?.action==='none'&&(swing==='ready'||swing==='charging')
-   ?predictTimingCue({shuttle:this.shuttle.state,playerPos:controlled.pos,playerYaw:controlled.facingYaw,side:local??v,button:buffered??charging??'auto',horizontalScale:canGuide?config.swing.receiveHorizontalScale:1,useForwardContact:true,
+   ?predictTimingCue({shuttle:this.shuttle.state,playerPos:controlled.pos,playerYaw:controlled.facingYaw,side:local??v,hand:controlled.motion.hand,button:buffered??charging??'auto',horizontalScale:canGuide?config.swing.receiveHorizontalScale:1,useForwardContact:true,
     receiveFootZone:canGuide,playerVy:controlled.airborne?controlled.vel.y:undefined,airSmash})
    :null;
   const keyQueued=a?.swing.bufferedKeyboardSmash;

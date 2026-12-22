@@ -44,7 +44,7 @@ function recoveryGait(loco: LocoCtx): Gait {
     dx, dz, stride: diagonal ? .67 : side ? .52 : run ? 1.02 : .73, support: .50,
     width: diagonal ? .044 : side ? .076 : .036 + .053 * Math.abs(dx),
     height: side ? .041 : run ? .087 : .067, toe: side ? .13 : run ? .42 : .29,
-    normal: gaitFootwork(side, run, dx),
+    normal: gaitFootwork(side, run, dx, loco.motion),
   };
 }
 
@@ -89,7 +89,8 @@ export class TravelLandingFootPlant {
     if (loco.grounded && !this.travel && (mode !== 'land' || this.lead === undefined)) return;
     const yaw = loco.courtYaw ?? 0, distance = loco.distance ?? 0;
     const c = Math.cos(yaw), sin = Math.sin(yaw), squeeze = Math.sqrt(pose.squash);
-    const world = (x: number, z: number): Pair => [root.x + (c*x+sin*z)*scale, root.z + (-sin*x+c*z)*scale];
+    const h = loco.motion?.hand ?? 1;
+    const world = (x: number, z: number): Pair => [root.x + (c*h*x+sin*z)*scale, root.z + (-sin*h*x+c*z)*scale];
     const gait = loco.speed > .15 ? recoveryGait(loco) : this.travel?.lastGait ?? recoveryGait(loco);
     const lead = Math.abs(gait.dx) > .65 ? Number(gait.dx > 0) : Number(gait.dz >= 0);
 
@@ -129,7 +130,7 @@ export class TravelLandingFootPlant {
       support: gait.support + (normal.support - gait.support)*t, width: gait.width + (normal.width - gait.width)*t,
       height: gait.height + (normal.height - gait.height)*t, toe: gait.toe + (normal.toe - gait.toe)*t };
 
-    const bound = loco.courtBounds, vx = c*loco.localVel.x+sin*loco.localVel.z, vz = -sin*loco.localVel.x+c*loco.localVel.z;
+    const bound = loco.courtBounds, vx = c*h*loco.localVel.x+sin*loco.localVel.z, vz = -sin*h*loco.localVel.x+c*loco.localVel.z;
     const tx = bound && Math.abs(vx) > .1 && Math.abs(vz) < .1 ? ((vx > 0 ? bound.maxX : bound.minX) - root.x)/vx : Infinity;
     const tz = bound && Math.abs(vz) > .1 && Math.abs(vx) < .1 ? ((vz > 0 ? bound.maxZ : bound.minZ) - root.z)/vz : Infinity;
     const untilEdge = Math.min(tx, tz);
@@ -137,7 +138,7 @@ export class TravelLandingFootPlant {
     const earlyToeOff = atEdge && (v.stop?.edge || v.feet.some((foot, i) => {
       if (foot.stage !== 'support' || !foot.actual || foot.actual.lift > .001) return false;
       const dx = foot.actual.point[0] - (root.x + vx*untilEdge), dz = foot.actual.point[1] - (root.z + vz*untilEdge);
-      const localX = (c*dx-sin*dz)/scale - (i === 0 ? -1 : 1)*athlete.hipX;
+      const localX = h*(c*dx-sin*dz)/scale - (i === 0 ? -1 : 1)*athlete.hipX;
       return Math.hypot(localX, athlete.ankleY + .030 - athlete.hipY, (sin*dx+c*dz)/scale) > maxLegReach;
     }));
     const slowing = earlyToeOff || loco.speed < .03 || (v.initial < 0 && Math.abs(distanceStep) < .03 * dt);
@@ -192,7 +193,7 @@ export class TravelLandingFootPlant {
       } else {
         const end = guide(g, i, 1 - i*.5), [endX, endZ] = world(end.x, end.z);
         const remain = (1-next.phase)*g.stride;
-        const x = root.x + (c*gait.dx+sin*gait.dz)*remain, z = root.z + (-sin*gait.dx+c*gait.dz)*remain;
+        const x = root.x + (c*h*gait.dx+sin*gait.dz)*remain, z = root.z + (-sin*h*gait.dx+c*gait.dz)*remain;
         const destX = bound ? Math.max(bound.minX, Math.min(bound.maxX,x)) : x;
         const destZ = bound ? Math.max(bound.minZ, Math.min(bound.maxZ,z)) : z;
         const finish: Pair = [endX-root.x+destX,endZ-root.z+destZ];
@@ -209,7 +210,7 @@ export class TravelLandingFootPlant {
         toe *= Math.min(1, Math.max(0, lift-.008) / Math.max(.001,g.height));
       }
       const dx = point[0]-root.x, dz = point[1]-root.z;
-      const x = (c*dx-sin*dz)/scale*squeeze-pose.rootOffset.x;
+      const x = h*(c*dx-sin*dz)/scale*squeeze-pose.rootOffset.x;
       const z = (sin*dx+c*dz)/scale*squeeze-pose.rootOffset.z;
       plantLeg(pose, side, -z, x - sign*athlete.hipX, lift, toe);
       const [ax,ay,az] = this.ankle(pose, side, sign);

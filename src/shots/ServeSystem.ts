@@ -61,8 +61,9 @@ export class ServeSystem {
   if(this.state==='holding') {
    const yaw=this.server.facingYaw;
    this.hand.copy(this.server.pos);
-   this.hand.x-=0.16*Math.cos(yaw)+0.34*Math.sin(yaw);
-   this.hand.z+=0.16*Math.sin(yaw)-0.34*Math.cos(yaw);
+   const offset=.16*this.server.motion.hand;
+   this.hand.x-=offset*Math.cos(yaw)+.34*Math.sin(yaw);
+   this.hand.z+=offset*Math.sin(yaw)-.34*Math.cos(yaw);
    this.hand.y+=config.serve.tossHandY;
    this.shuttle.hold(this.hand);
    if(!intent.cancel && (intent.powerPressed||!oneClick&&intent.softPressed)) {
