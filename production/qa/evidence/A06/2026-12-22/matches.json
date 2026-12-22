@@ -1,0 +1,324 @@
+{
+ "browser": "158.0.8127.107",
+ "node": "v22.22.1",
+ "results": [
+  {
+   "staminaReset": true,
+   "difficulty": "easy",
+   "points": 11,
+   "tally": {
+    "near": 11,
+    "far": 0
+   },
+   "rallies": "near near near near near near near near near near near",
+   "nearHits": 38,
+   "simSeconds": 141,
+   "summary": "Kai 11 : 0 Mai · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 11 · Tự đánh hỏng: 0 · Lệch trung bình: 23ms",
+   "screenshot": "result-easy-11.png",
+   "start": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "easy",
+    "points": 11,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematch": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "easy",
+    "points": 11,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematchEvents": [
+    "serveReady"
+   ]
+  },
+  {
+   "staminaReset": true,
+   "difficulty": "normal",
+   "points": 21,
+   "tally": {
+    "near": 15,
+    "far": 21
+   },
+   "rallies": "near far near far far far near near far far far far far far far far far far far far near near near far far far far near near near near near near near near far",
+   "nearHits": 91,
+   "simSeconds": 359,
+   "summary": "Kai 15 : 21 Mai · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 15 · Tự đánh hỏng: 0 · Lệch trung bình: 26ms",
+   "screenshot": "result-normal-21.png",
+   "start": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 21,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematch": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 21,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematchEvents": [
+    "serveReady"
+   ]
+  },
+  {
+   "staminaReset": true,
+   "difficulty": "hard",
+   "points": 11,
+   "tally": {
+    "near": 5,
+    "far": 11
+   },
+   "rallies": "far far far far far near near near near far far near far far far far",
+   "nearHits": 33,
+   "simSeconds": 141,
+   "summary": "Kai 5 : 11 Mai · Đập nhanh nhất: 109 km/h · Thắng trực tiếp: 5 · Tự đánh hỏng: 0 · Lệch trung bình: 21ms",
+   "screenshot": "result-hard-11.png",
+   "start": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "hard",
+    "points": 11,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematch": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "hard",
+    "points": 11,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematchEvents": [
+    "serveReady"
+   ]
+  },
+  {
+   "staminaReset": true,
+   "difficulty": "hard",
+   "points": 21,
+   "tally": {
+    "near": 13,
+    "far": 21
+   },
+   "rallies": "far near near near far far far near near far near near near near far far far far near far far far far far far near far far near near far far far far",
+   "nearHits": 91,
+   "simSeconds": 341,
+   "summary": "Kai 13 : 21 Mai · Đập nhanh nhất: 111 km/h · Thắng trực tiếp: 11 · Tự đánh hỏng: 0 · Lệch trung bình: 21ms",
+   "screenshot": "result-hard-21.png",
+   "start": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "hard",
+    "points": 21,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematch": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "hard",
+    "points": 21,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematchEvents": [
+    "serveReady"
+   ]
+  },
+  {
+   "staminaReset": true,
+   "difficulty": "normal",
+   "points": 11,
+   "tally": {
+    "near": 3,
+    "far": 11
+   },
+   "rallies": "near far far far far far far far near far near far far far",
+   "nearHits": 34,
+   "simSeconds": 138,
+   "summary": "Kai 3 : 11 Mai · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 3 · Tự đánh hỏng: 0 · Lệch trung bình: 25ms",
+   "screenshot": "result-normal-11.png",
+   "start": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematch": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematchEvents": [
+    "serveReady"
+   ]
+  },
+  {
+   "staminaReset": true,
+   "difficulty": "easy",
+   "points": 21,
+   "tally": {
+    "near": 21,
+    "far": 0
+   },
+   "rallies": "near near near near near near near near near near near near near near near near near near near near near",
+   "nearHits": 66,
+   "simSeconds": 241,
+   "summary": "Kai 21 : 0 Mai · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 21 · Tự đánh hỏng: 0 · Lệch trung bình: 31ms",
+   "screenshot": "result-easy-21.png",
+   "start": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "easy",
+    "points": 21,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematch": {
+    "nodes": 260,
+    "rootsInScene": 2,
+    "characterRoots": 2,
+    "kind": "match",
+    "difficulty": "easy",
+    "points": 21,
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "action": "none",
+    "stamina": [
+     100,
+     100
+    ],
+    "stats": null
+   },
+   "rematchEvents": [
+    "serveReady"
+   ]
+  }
+ ]
+}

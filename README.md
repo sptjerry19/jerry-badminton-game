@@ -8,6 +8,8 @@ Game cầu lông 3D chibi trên web. Tài liệu gốc của Claude Code Game St
 
 ## Chạy và kiểm thử
 
+Cần Node 22.12 trở lên (`.nvmrc` ghi bản 22, dùng `nvm use`).
+
 ```powershell
 npm ci
 npm run dev
@@ -25,6 +27,7 @@ Vite dev mặc định ở http://localhost:5181/. Bấm vào sân để khóa c
 | Shift | Chạy nhanh |
 | Space | Nhảy |
 | Space + giữ chuột trái | Nhả trong lúc nhảy để đập xuống khi cầu cao và trong tầm. Giữ lâu hơn để tích lực. |
+| E / Space + E | Vào vòng đón rồi bấm E để đập đứng, Space + E để đập nhảy. Bấm sớm để giữ lệnh; không đập cầu ngang vai hoặc thấp hơn. |
 | Q | Nhoài về điểm rơi để tự cứu cầu trong tầm với. Không cần Shift. Khi không có điểm rơi, nhoài theo hướng di chuyển hoặc hướng nhìn. |
 | Chuột trái | Vung từ trên xuống. Bấm để đập cầu cao hoặc tạt thuận tay. Giữ rồi nhả để tăng lực. Ngắm ngắn để bỏ nhỏ, ngắm ngắn chéo để chém, áp sát lưới để xoa cầu. |
 | Chuột phải | Vung từ dưới lên. Bấm nhanh để thủ, hoặc giữ rồi nhả để tăng lực. |
@@ -32,11 +35,15 @@ Vite dev mặc định ở http://localhost:5181/. Bấm vào sân để khóa c
 | Giao cầu | Chọn điểm rơi trong ô giao chéo, rồi bấm chuột trái một lần. |
 | Page Up / Page Down | Nâng/hạ góc nhìn và chọn Bổng / Tự động / Thấp, không dời điểm ngắm. |
 | Đỡ cầu | Tiến vào vòng đứt nét dự báo điểm rơi. Có thể nhả nút sớm tối đa 2 giây; cú đỡ chỉ xảy ra khi cầu còn trong tầm và chưa chạm sàn. |
+| T / R / B | Khi tập luyện: bắn cầu / đặt lại / bật tắt tự bắn |
+| 1–5 | Khi tập luyện: đổi bài Đập, Phòng thủ, Bỏ nhỏ, Giao cầu, Tự do |
+| 1 / 2 / 3 | Khi đánh đôi: gọi đồng đội Để tôi, Tôi thủ, Lên lưới |
+| Esc | Tạm dừng |
 | F3 | Lớp debug trong bản dev |
 
 ## Chế độ và phạm vi luật
 
-Kế hoạch gồm **Thi đấu** (11 hoặc 21 điểm, ba mức khó) và **Tập luyện** (đập, phòng thủ, sát lưới, giao và tự do). Luật đánh đơn trong mã tính điểm từng pha, yêu cầu cách biệt 2 điểm, chạm giới hạn 15/30 và chuyển quyền giao theo người thắng pha. Không mô phỏng đầy đủ luật BWF: không có đánh đôi, video challenge hay trọng tài chuyên nghiệp. Xem `docs/superpowers/plans/` để đối chiếu kế hoạch và bằng chứng kiểm thử; một mục có trong kế hoạch không đồng nghĩa đã được kiểm thử đầu-cuối.
+Kế hoạch gồm **Thi đấu** (đơn hoặc đôi với bot, 11 hoặc 21 điểm, ba mức khó) và **Tập luyện** (đập, phòng thủ, sát lưới, giao và tự do). Luật đánh đơn trong mã tính điểm từng pha, yêu cầu cách biệt 2 điểm, chạm giới hạn 15/30 và chuyển quyền giao theo người thắng pha. Đánh đôi thêm luật đổi ô giao, người đỡ giao và sân rộng hơn; bạn chơi cùng một đồng đội máy. Không mô phỏng đầy đủ luật BWF: không có video challenge hay trọng tài chuyên nghiệp. Xem `docs/superpowers/plans/` để đối chiếu kế hoạch và bằng chứng kiểm thử; một mục có trong kế hoạch không đồng nghĩa đã được kiểm thử đầu-cuối.
 
 ## Sân ngoài trời
 
@@ -46,13 +53,13 @@ Game dựng sân bằng Three.js trong `src/court` và cập nhật bảng đi�
 
 ## Nhân vật 3D
 
-Hai bên dùng chung [Naruto chibi](public/models/naruto.glb). Người chơi mặc áo cam, đối thủ mặc áo xanh. Mỗi bên có bộ khớp riêng để chạy, nhảy và đánh cầu. [Xem các góc và tư thế](docs/naruto-chibi.png).
+Có bốn nhân vật: Kai, Mai, Jerry và Bona. Kai dùng [athlete.glb](public/models/athlete.glb), ba nhân vật còn lại nằm trong `public/models/roster/`. Danh mục ở `src/player/CharacterCatalog.ts`. Mỗi bên có bộ khớp riêng để chạy, nhảy và đánh cầu. Đối thủ đổi màu vật liệu `Jacket` theo đội, nên hai bên vẫn phân biệt được khi chọn trùng nhân vật.
 
-Chạy `npm run build:character` để dựng lại GLB từ `scripts/build-naruto.mjs`. Màu áo mặc định nằm trong asset. Đối thủ đổi màu vật liệu `Jacket` trong `Game.loadFigure`.
+Chạy `npm run build:character` để dựng lại `athlete.glb` từ `scripts/build-naruto.mjs`.
 
-### Model Blender cũ
+### Model tham khảo
 
-Đường dẫn script nguồn theo kế hoạch: `../scripts/build_kai_chibi.py` và `../scripts/build_mai_chibi.py`. Sau khi xuất `Kai-Chibi.glb` và `Mai-Chibi.glb`, chạy `npm run sync-models` để chép vào `public/models/`. Đặt biến môi trường `MODELS_SRC` nếu thư mục xuất khác mặc định trong `scripts/sync-models.mjs`.
+`assets/reference-models/` giữ `naruto.glb`, `kai.glb` và `mai.glb` từ các bản trước để kiểm thử và đối chiếu. Game không tải và bản dựng không đóng gói các tệp này. `npm run sync-models` chép `Kai-Chibi.glb` và `Mai-Chibi.glb` xuất từ Blender vào thư mục này. Đặt biến môi trường `MODELS_SRC` nếu thư mục xuất khác mặc định trong `scripts/sync-models.mjs`.
 
 ---
 

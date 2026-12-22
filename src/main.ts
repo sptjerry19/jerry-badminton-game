@@ -2,12 +2,16 @@ import './style.css';
 import './ui/match.css';
 import * as THREE from 'three';
 import { Game } from './game/Game';
+import { applyWaitingUpdate, keepOffline } from './pwa/offline';
+
+// Before the game exists there is no match to disturb, so this is the only place a new version may take over.
+if (import.meta.env.PROD) await applyWaitingUpdate();
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap removed in three r187 (falls back to PCF)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 new Game(canvas, renderer).start();
+if (import.meta.env.PROD) keepOffline();

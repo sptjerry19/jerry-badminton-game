@@ -13,6 +13,7 @@
 .jb-menu :focus-visible{outline:3px solid #ffe041;outline-offset:2px}
 .jb-menu option{background:#092347;color:white;font:600 16px system-ui}
 .jb-menu option:disabled{color:#8ea6c1}
+.jb-menu button:disabled small{display:block;font-size:.68em;line-height:1.1;white-space:nowrap}
 .jb-menu [hidden]{display:none!important}
 .jb-menu .jb-primary{font-weight:950;text-transform:uppercase;background:linear-gradient(170deg,#ffdf00,#ff7b04 70%,#ffad00);border:2px solid #fff876;text-shadow:0 2px 3px #b83f0660;box-shadow:inset 0 0 .45em #ffe600,0 .08em 0 #ff5600,0 0 .5em #ff7a0055}
 .jb-menu .jb-primary:disabled{filter:saturate(.35)}
@@ -21,7 +22,7 @@
 .jb-sprite{display:inline-block;height:1.6em;aspect-ratio:1;flex:none;background:url('/ui/items.png') no-repeat;background-size:400% 400%;filter:drop-shadow(0 .1em .12em #03132b88)}
 .jb-menu:is(.jb-home,.jb-config,.jb-wardrobe){background:#218ab0 url('/ui/court.png') center/cover;backdrop-filter:none}
 .jb-menu:is(.jb-home,.jb-config,.jb-wardrobe)::before{content:'';position:absolute;inset:0;backdrop-filter:blur(2px);background:linear-gradient(#001d370d,#001d3700 70%,#00284842)}
-.jb-menu:is(.jb-home,.jb-config,.jb-wardrobe) .jb-card{position:relative;width:min(100vw,212dvh);height:100dvh;max-height:none;display:block;overflow:visible;background:none;padding:0;border:none;box-shadow:none;font-size:calc(1.93 * var(--u));font-weight:900;text-shadow:0 .08em .12em #01142c}
+.jb-menu:is(.jb-home,.jb-config,.jb-wardrobe) .jb-card{position:relative;--safe-w:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));--safe-h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(var(--safe-w),212dvh);height:var(--safe-h);max-height:none;display:block;overflow:visible;background:none;padding:0;border:none;box-shadow:none;font-size:calc(1.93 * var(--u));font-weight:900;text-shadow:0 .08em .12em #01142c}
 .jb-menu .jb-header{position:absolute;inset:2% 2.3% auto;display:flex;align-items:center;height:8%;gap:.4em;z-index:2}
 .jb-menu .jb-header :is(h1,button,.jb-account),.jb-dock button,.jb-social button,.jb-switch button{
  display:flex;align-items:center;justify-content:center;height:100%;margin:0;gap:.5em;padding:.1em .83em;border:1.5px solid #58ddff;background:var(--ink);border-radius:.42em;transform:skew(-11deg);box-shadow:0 .12em .36em #00275085,inset 0 -2px 3px #35e4ff55}
@@ -66,11 +67,11 @@
 .jb-home dialog select{width:100%}
 .jb-home dialog fieldset{border:0}
 @media(max-aspect-ratio: 4/3){
- .jb-menu:is(.jb-home,.jb-config,.jb-wardrobe) .jb-card{height:min(100dvh,80vw)}
+ .jb-menu:is(.jb-home,.jb-config,.jb-wardrobe) .jb-card{height:min(var(--safe-h),80vw)}
  .jb-dock .jb-sprite{height:auto;width:31%}
 }
 @media(orientation:portrait){
- .jb-menu:is(.jb-home,.jb-config,.jb-wardrobe) .jb-card{height:100dvh;font-size:min(3.8vw,2dvh)}
+ .jb-menu:is(.jb-home,.jb-config,.jb-wardrobe) .jb-card{height:var(--safe-h);font-size:min(3.8vw,2dvh)}
  .jb-header .jb-profile img,.jb-brand .jb-symbol,.jb-tools button:disabled,.jb-header .jb-profile span,.jb-social{display:none}
  .jb-header .jb-profile img{display:block;height:70%}
  .jb-menu .jb-header{height:6%;left:4%;right:4%}

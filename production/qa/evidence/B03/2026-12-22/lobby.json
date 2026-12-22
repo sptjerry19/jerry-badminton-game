@@ -1,0 +1,103 @@
+{
+ "browser": "158.0.8127.107",
+ "results": [
+  {
+   "input": "mouse",
+   "name": "kai",
+   "shown": {
+    "canvasHidden": true,
+    "imageHidden": false,
+    "image": "/ui/kai.png",
+    "name": "Kai"
+   },
+   "shot": "lobby-mouse-kai.png",
+   "idle": {
+    "seconds": 5,
+    "samples": 11,
+    "distinctFrames": 1
+   },
+   "heroPixelsChangedByDrag": 0,
+   "otherPixelsChangedByDrag": 0,
+   "dragShot": "lobby-mouse-kai-dragged.png"
+  },
+  {
+   "input": "mouse",
+   "name": "mai",
+   "shown": {
+    "canvasHidden": false,
+    "imageHidden": true,
+    "image": "/models/roster/mai.webp",
+    "name": "Mai"
+   },
+   "shot": "lobby-mouse-mai.png",
+   "idle": {
+    "seconds": 5,
+    "samples": 11,
+    "distinctFrames": 1
+   },
+   "heroPixelsChangedByDrag": 60303,
+   "otherPixelsChangedByDrag": 0,
+   "dragShot": "lobby-mouse-mai-dragged.png",
+   "releaseOutside": {
+    "heroPixelsChangedAfterRelease": 0,
+    "selectionsUnchanged": true,
+    "view": "main",
+    "nextButtonWorks": true,
+    "shot": "lobby-mouse-after-release.png"
+   }
+  },
+  {
+   "input": "mouse",
+   "errors": []
+  },
+  {
+   "input": "touch",
+   "name": "kai",
+   "shown": {
+    "canvasHidden": true,
+    "imageHidden": false,
+    "image": "/ui/kai.png",
+    "name": "Kai"
+   },
+   "shot": "lobby-touch-kai.png",
+   "idle": {
+    "seconds": 5,
+    "samples": 11,
+    "distinctFrames": 1
+   },
+   "heroPixelsChangedByDrag": 0,
+   "otherPixelsChangedByDrag": 0,
+   "dragShot": "lobby-touch-kai-dragged.png"
+  },
+  {
+   "input": "touch",
+   "name": "mai",
+   "shown": {
+    "canvasHidden": false,
+    "imageHidden": true,
+    "image": "/models/roster/mai.webp",
+    "name": "Mai"
+   },
+   "shot": "lobby-touch-mai.png",
+   "idle": {
+    "seconds": 5,
+    "samples": 11,
+    "distinctFrames": 1
+   },
+   "heroPixelsChangedByDrag": 71444,
+   "otherPixelsChangedByDrag": 0,
+   "dragShot": "lobby-touch-mai-dragged.png",
+   "releaseOutside": {
+    "heroPixelsChangedAfterRelease": 0,
+    "selectionsUnchanged": true,
+    "view": "main",
+    "nextButtonWorks": true,
+    "shot": "lobby-touch-after-release.png"
+   }
+  },
+  {
+   "input": "touch",
+   "errors": []
+  }
+ ]
+}

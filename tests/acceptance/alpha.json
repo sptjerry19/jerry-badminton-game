@@ -185,7 +185,7 @@
       "Chọn Đấu lại, kiểm tra rồi quay về sảnh."
     ],
     "expected": [
-      "Tóm tắt và sân khớp lựa chọn. Kết quả ghi Mai, đúng hai phía và tỷ số 11–9.",
+      "Trước khi xác nhận, thẻ tên và bảng chọn ở sảnh hiện đúng Mai, đối thủ, Khó, 11 điểm và Professional Arena. Trận mở đúng các lựa chọn đó. Kết quả ghi Mai, đúng hai phía và tỷ số 11–9.",
       "Bắt đầu từ 0–0 trên cùng sân, cùng chọn người, điểm và độ khó. Sảnh nhận thao tác sau khi thoát."
     ],
     "tags": [
@@ -199,14 +199,14 @@
     "priority": "P0",
     "type": "e2e",
     "title": "Hủy tải và bỏ qua phản hồi về muộn",
-    "pre": "Bộ nạp tài nguyên thử giữ phản hồi của Training Center trong 5 giây.",
+    "pre": "Sân dựng sẵn trong gói game nên không có bước tải. Công cụ thử giữ phản hồi mẫu 3D của Bona ít nhất 5 giây, tới khi trận mới đã mở.",
     "steps": [
-      "Bắt đầu tải Training Center, bấm Hủy trước khi nhận phản hồi rồi mở trận ở Jerry Outdoor.",
-      "Trả tài nguyên Training Center sau khi đã vào trận mới."
+      "Chọn Bona và Training Center, vào trận, bấm Về menu khi mẫu chưa tải xong. Đổi sang nhân vật đã tải rồi mở trận ở Jerry Outdoor.",
+      "Trả mẫu Bona sau khi đã vào trận mới."
     ],
     "expected": [
       "Sảnh mở lại, chỉ một trận Jerry Outdoor bắt đầu.",
-      "Sân vẫn là Jerry Outdoor, không bật thêm HUD, âm thanh hoặc trận nền."
+      "Sân vẫn là Jerry Outdoor, hai nhân vật không đổi, không bật thêm HUD, âm thanh hoặc trận nền."
     ],
     "tags": [
       "lobby",

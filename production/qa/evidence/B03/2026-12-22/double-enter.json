@@ -1,0 +1,124 @@
+{
+ "browser": "158.0.8127.107",
+ "rows": [
+  {
+   "gap": 120,
+   "sessions": 2,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msBetweenClicks": 1507,
+   "msFocusStayed": 2249,
+   "clicks": [
+    {
+     "t": 844,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    },
+    {
+     "t": 2351,
+     "trusted": true,
+     "viewBefore": "play",
+     "buttonVisible": false
+    }
+   ]
+  },
+  {
+   "gap": 120,
+   "sessions": 2,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msBetweenClicks": 123,
+   "msFocusStayed": 925,
+   "clicks": [
+    {
+     "t": 7854,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    },
+    {
+     "t": 7977,
+     "trusted": true,
+     "viewBefore": "play",
+     "buttonVisible": false
+    }
+   ]
+  },
+  {
+   "gap": 60,
+   "sessions": 2,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msBetweenClicks": 62,
+   "msFocusStayed": 813,
+   "clicks": [
+    {
+     "t": 13445,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    },
+    {
+     "t": 13507,
+     "trusted": true,
+     "viewBefore": "play",
+     "buttonVisible": false
+    }
+   ]
+  },
+  {
+   "gap": 200,
+   "sessions": 2,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msBetweenClicks": 202,
+   "msFocusStayed": 800,
+   "clicks": [
+    {
+     "t": 19023,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    },
+    {
+     "t": 19225,
+     "trusted": true,
+     "viewBefore": "play",
+     "buttonVisible": false
+    }
+   ]
+  },
+  {
+   "gap": 400,
+   "sessions": 1,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msFocusStayed": 322,
+   "clicks": [
+    {
+     "t": 24598,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    }
+   ]
+  }
+ ],
+ "errors": []
+}

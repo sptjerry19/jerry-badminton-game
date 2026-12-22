@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import {loadCharacter} from '../player/CharacterLoader';
-import {ATHLETE_RIG_DEF} from '../player/ChibiRig';
+import {ATHLETE_RIG_DEF,type ChibiRig} from '../player/ChibiRig';
 import {createPose} from '../player/Pose';
+
+/** One slow breath every 3.3 seconds. */
+const BREATH_RATE=Math.PI*2/3300;
 import {WardrobeLook} from '../wardrobe/WardrobeLook';
 import type {Outfit} from '../wardrobe/WardrobeCatalog';
 
@@ -13,6 +16,11 @@ export class FittingViewer{
  private readonly resize:ResizeObserver;
  private disposed=false;
  private look:WardrobeLook|null=null;
+ private rig:ChibiRig|null=null;
+ private readonly pose=createPose();
+ private frame=0;
+ private readonly size=new THREE.Vector2();
+ private readonly still=matchMedia('(prefers-reduced-motion: reduce)');
  private hold:number|undefined;
  private request=0;
  private lastX=0;
@@ -33,19 +41,20 @@ export class FittingViewer{
    rotate.value=String(((angle+180)%360+360)%360-180);this.lastX=e.clientX;this.draw();
   });
   canvas.addEventListener('lostpointercapture',()=>{this.hold=undefined;});
-  this.resize=new ResizeObserver(()=>this.draw());this.resize.observe(canvas);
+  // Hiding the canvas reports size 0 and ends the idle loop; showing it again restarts it.
+  this.resize=new ResizeObserver(()=>{cancelAnimationFrame(this.frame);this.breathe();});this.resize.observe(canvas);
  }
  async load(template:THREE.Group,canonical=true):Promise<void>{
   const request=++this.request;
   const {root,rig}=await loadCharacter(template,ATHLETE_RIG_DEF);
   if(this.disposed||this.request!==request){this.disposeMaterials(root);return;}
   this.look?.dispose();this.look=null;this.disposeMaterials(this.parent);this.parent.clear();
-  const pose=createPose();
+  const {pose}=this;
   pose.rot.legR.z=.16;pose.rot.legL.z=-.16;
   pose.rot.armL.z=-.36;pose.rot.elbowL.x=.4;
   pose.rot.armR.z=.25;pose.rot.elbowR.x=.33;
   pose.rot.torso.y=.14;pose.rot.head.y=-.14;
-  rig.apply(pose);
+  rig.apply(pose);this.rig=rig;
   if(!canonical){this.parent.add(root);this.draw();return;}
   const look=new WardrobeLook(root);
   if(!look.ready){look.dispose();this.disposeMaterials(root);throw new Error('Missing canonical wardrobe render parts');}
@@ -53,7 +62,7 @@ export class FittingViewer{
  }
  fit(outfit:Outfit):void{this.look?.apply(outfit);this.draw();}
  dispose():void{
-  if(this.disposed)return;this.disposed=true;this.resize.disconnect();
+  if(this.disposed)return;this.disposed=true;this.resize.disconnect();cancelAnimationFrame(this.frame);
   this.look?.dispose();this.disposeMaterials(this.scene);this.renderer.dispose();
  }
  private disposeMaterials(root:THREE.Object3D):void{
@@ -61,10 +70,22 @@ export class FittingViewer{
   root.traverse(node=>{if(node instanceof THREE.Mesh){if(Array.isArray(node.material))node.material.forEach(m=>materials.add(m));else materials.add(node.material);}});
   for(const material of materials)material.dispose();
  }
+ /** Idle motion: the upper body breathes while the feet stay planted. */
+ private readonly breathe=(now=performance.now()):void=>{
+  if(this.disposed||!this.canvas.clientWidth)return;
+  if(this.rig&&!this.still.matches){
+   const breath=Math.sin(now*BREATH_RATE),{rot}=this.pose;
+   rot.torso.x=.03*breath;rot.head.x=-.02*breath;rot.armL.z=-.36-.04*breath;rot.armR.z=.25+.04*breath;
+   this.rig.apply(this.pose);
+  }
+  this.draw();
+  this.frame=requestAnimationFrame(this.breathe);
+ };
  private draw():void{
   if(this.disposed)return;
   const w=this.canvas.clientWidth,h=this.canvas.clientHeight;if(w<=0||h<=0)return;
-  this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+  const size=this.renderer.getSize(this.size);
+  if(size.x!==w||size.y!==h){this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
   this.parent.rotation.y=Number(this.rotate.value)*Math.PI/180;
   this.renderer.render(this.scene,this.camera);
  }

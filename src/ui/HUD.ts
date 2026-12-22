@@ -1,7 +1,7 @@
 import type {Grade,Side} from '../game/types';
 import type {TrainingStats} from '../training/TrainingStats';
 import {Vector3,type Camera} from 'three';
-type Call='in'|'out'|'net'|'body'|'serveFault'|'outOfHall';
+type Call='in'|'out'|'net'|'body'|'serveFault'|'outOfHall'|'wrongReceiver'|'doubleTouch';
 /** Format player timing for the HUD. */
 export function formatGrade(grade:Grade,ms:number):string{
  return grade==='perfect'?'HOÀN HẢO':grade==='good'?'TỐT':`${ms<0?'SỚM':'MUỘN'} ${Math.round(Math.abs(ms))}ms`;
@@ -9,9 +9,11 @@ export function formatGrade(grade:Grade,ms:number):string{
 /** Format a missed swing. */
 export function formatMiss():string{return 'TRƯỢT';}
 /** Format the referee call. */
-export function formatCall(call:Call):string{return {in:'TRONG!',out:'NGOÀI',net:'CHẠM LƯỚI',body:'CHẠM NGƯỜI',serveFault:'GIAO HỎNG',outOfHall:'NGOÀI'}[call];}
+export function formatCall(call:Call):string{return {in:'TRONG!',out:'NGOÀI',net:'CHẠM LƯỚI',body:'CHẠM NGƯỜI',serveFault:'GIAO HỎNG',outOfHall:'NGOÀI',wrongReceiver:'SAI NGƯỜI ĐỠ GIAO',doubleTouch:'HAI LẦN CHẠM'}[call];}
 /** Convert meters per second for display. */
 export function formatSpeed(mps:number):string{return `${Math.round(mps*3.6)} km/h`;}
+/** Browsers only click for the first finger; let a second one press too while the joystick is held. */
+export function clickAnyFinger(b:HTMLButtonElement):void{b.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!e.isPrimary)b.click();});}
 type TimingAction='soft'|'power'|'leftClick'|'rightRelease'|'smash';
 export function timingPrompt(seconds:number,button:TimingAction):string{
  return button==='smash'&&seconds>=-.05?'Bấm E để đập':seconds>0.04?'Chuẩn bị':seconds< -0.05?'Muộn':button==='soft'?'Bấm chuột phải':button==='leftClick'?'Bấm chuột trái':button==='rightRelease'?'Nhả chuột phải':'Nhả chuột trái';
@@ -43,7 +45,7 @@ export class HUD{
   energy.className='jb-energy';label.textContent='Thể lực';
   this.stamina.setAttribute('aria-label','Thể lực');
   energy.append(label,this.staminaValue,this.stamina);
-  this.pause.className='jb-pause';this.pause.setAttribute('aria-label','Tạm dừng');this.pause.title='Tạm dừng (Esc)';
+  this.pause.className='jb-pause';this.pause.setAttribute('aria-label','Tạm dừng');this.pause.title='Tạm dừng (Esc)';clickAnyFinger(this.pause);
   this.prompts.className='jb-shortcuts';
   this.prompts.innerHTML='<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Q</kbd> Cứu cầu</span><span><kbd>Space</kbd> Nhảy</span><span><kbd>E</kbd> Đập</span><strong><svg><use href="/ui/controls.svg#mouse"/></svg> Đánh</strong>';
   this.guide.className='jb-guide';this.guide.hidden=true;

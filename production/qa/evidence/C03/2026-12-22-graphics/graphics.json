@@ -1,0 +1,109 @@
+{
+ "presets": {
+  "low": {
+   "screenDpr": 3,
+   "pixelRatio": 1,
+   "canvas": [
+    844,
+    390
+   ],
+   "calls": 113,
+   "triangles": 75212,
+   "shadows": false,
+   "spectators": false,
+   "panel": "low · 60 FPS · 1x · jerry-outdoor\n27 khung · p95 83.5 ms\n<34 ms 0.0% · <17 ms 0.0%\n113 lần vẽ · 75212 tam giác\nGLB 3 tệp · lâu nhất 6 ms\nBộ nhớ JS 27 MB"
+  },
+  "medium": {
+   "screenDpr": 3,
+   "pixelRatio": 1.5,
+   "canvas": [
+    1266,
+    585
+   ],
+   "calls": 147,
+   "triangles": 120468,
+   "shadows": true,
+   "spectators": false,
+   "panel": "medium · 60 FPS · 1.5x · jerry-outdoor\n16 khung · p95 200.0 ms\n<34 ms 0.0% · <17 ms 0.0%\n147 lần vẽ · 120468 tam giác\nGLB 3 tệp · lâu nhất 6 ms\nBộ nhớ JS 34 MB"
+  },
+  "high": {
+   "screenDpr": 3,
+   "pixelRatio": 2,
+   "canvas": [
+    1688,
+    780
+   ],
+   "calls": 151,
+   "triangles": 274458,
+   "shadows": true,
+   "spectators": true,
+   "panel": "high · 60 FPS · 2x · jerry-outdoor\n7 khung · p95 200.0 ms\n<34 ms 0.0% · <17 ms 0.0%\n151 lần vẽ · 274458 tam giác\nGLB 3 tệp · lâu nhất 6 ms\nBộ nhớ JS 25 MB"
+  }
+ },
+ "replay": {
+  "don": {
+   "fps60": {
+    "score": {
+     "near": 2,
+     "far": 8
+    },
+    "simulated": 120,
+    "hits": 66,
+    "view": "play",
+    "shuttle": [
+     1.135,
+     0.85,
+     4
+    ]
+   },
+   "fps30": {
+    "score": {
+     "near": 2,
+     "far": 8
+    },
+    "simulated": 120,
+    "hits": 66,
+    "view": "play",
+    "shuttle": [
+     1.135,
+     0.85,
+     4
+    ]
+   },
+   "same": true
+  },
+  "doi": {
+   "fps60": {
+    "score": {
+     "near": 4,
+     "far": 4
+    },
+    "simulated": 120,
+    "hits": 78,
+    "view": "play",
+    "shuttle": [
+     1.142094773236373,
+     5.741165800230835,
+     3.4207462336914056
+    ]
+   },
+   "fps30": {
+    "score": {
+     "near": 4,
+     "far": 4
+    },
+    "simulated": 120,
+    "hits": 78,
+    "view": "play",
+    "shuttle": [
+     1.142094773236373,
+     5.741165800230835,
+     3.4207462336914056
+    ]
+   },
+   "same": true
+  }
+ },
+ "errors": [],
+ "browser": "158.0.8127.107"
+}

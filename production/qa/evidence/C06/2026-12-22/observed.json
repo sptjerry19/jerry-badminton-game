@@ -1,0 +1,516 @@
+{
+ "browser": "158.0.8127.107",
+ "before": [
+  "Bài 01 · Di chuyển và ngắm · 1 sao",
+  "Bài 02 · Giao ngắn và dài · 1 sao",
+  "Bài 03 · Phông và nâng · 1 sao",
+  "Bài 04 · Bỏ nhỏ và gài lưới · 1 sao",
+  "Bài 05 · Tạt và phản tạt · 1 sao",
+  "Bài 06 · Đập đứng · 1 sao",
+  "Bài 07 · Nhảy đập · Đã mở",
+  "Bài 08 · Phòng thủ · Đang khóa",
+  "Bài 09 · Cứu cầu · Đang khóa",
+  "Bài 10 · Di chuyển sáu góc · Đang khóa",
+  "Bài 11 · Liên hoàn ba cú · Đang khóa",
+  "Bài 12 · Chiến thuật với bot · Đang khóa"
+ ],
+ "lesson7": [
+  {
+   "mid": {
+    "hint": "Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.",
+    "hits": [
+     "near jumpSmash 186km/h bot -3.00"
+    ],
+    "far": false
+   },
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 1/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 2/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 3/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 4/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 5/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 6/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 7/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 8/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near jumpSmash 186km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 9/10 · Lệch TB: 0 ms · Tổng: 6/36 sao"
+  },
+  {
+   "hits": [
+    "near halfSmash 92km/h bot -3.00"
+   ],
+   "panel": "Hoàn thành bài 7 · Đã mở bài 8 · Chưa đạt · Chạm cầu khi đã tiếp đất · Chính thức: 10/10 · Lệch TB: 1 ms · Kết quả: 9/10 · 2 sao · đập nhanh nhất 186 km/h · Kỷ lục: 9/10 · 2 sao · 186 km/h · Tổng: 8/36 sao"
+  }
+ ],
+ "lesson8": [
+  {
+   "mid": {
+    "hint": "Đỡ đập dọc: đứng thấp trong vòng vàng, bấm chuột phải trả sâu.",
+    "hits": [
+     "near lift 95km/h bot -3.00"
+    ],
+    "far": false
+   },
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 21 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near block 67km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 2/10 · Lệch TB: 13 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Chưa đạt · Ngoài tầm bên trái · Chính thức: 3/10 · Lệch TB: 13 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near block 69km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 4/10 · Lệch TB: 13 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 97km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 5/10 · Lệch TB: 15 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Chưa đạt · Ngoài tầm bên trái · Chính thức: 6/10 · Lệch TB: 15 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 7/10 · Lệch TB: 16 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near block 66km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 8/10 · Lệch TB: 16 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 9/10 · Lệch TB: 16 ms · Tổng: 8/36 sao"
+  },
+  {
+   "hits": [
+    "near block 67km/h bot -3.00"
+   ],
+   "panel": "Hoàn thành bài 8 · Đã mở bài 9 · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 15 ms · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 10/36 sao"
+  }
+ ],
+ "faults": [
+  "Lượt 3 · Ngoài tầm bên trái. Vị trí: dịch sang trái sớm hơn để cầu nằm trong tầm vợt. Góc trả: trả sâu giữa sân.",
+  "Lượt 6 · Ngoài tầm bên trái. Vị trí: dịch sang trái sớm hơn để cầu nằm trong tầm vợt. Góc trả: trả sâu giữa sân."
+ ],
+ "fixes": [
+  {
+   "mid": {
+    "hint": "Vị trí: dịch sang trái sớm hơn để cầu nằm trong tầm vợt. Góc trả: trả sâu giữa sân. Đỡ đập dọc: đứng thấp trong vòng vàng, bấm chuột phải trả sâu.",
+    "hits": [
+     "near lift 94km/h bot -3.00"
+    ],
+    "far": false
+   },
+   "panel": "Sửa lỗi 1/2, không tính lượt. · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 15 ms · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 10/36 sao"
+  },
+  {
+   "mid": {
+    "hint": "Vị trí: dịch sang trái sớm hơn để cầu nằm trong tầm vợt. Góc trả: trả sâu giữa sân. Đỡ tạt chéo: sang vòng vàng, bấm chuột phải khi cầu ngang người.",
+    "hits": [
+     "near block 67km/h bot -3.00"
+    ],
+    "far": false
+   },
+   "panel": "Sửa lỗi 2/2, không tính lượt. · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 15 ms · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 10/36 sao"
+  }
+ ],
+ "faultsAfter": [
+  "Lượt 3 · Ngoài tầm bên trái. Vị trí: dịch sang trái sớm hơn để cầu nằm trong tầm vợt. Góc trả: trả sâu giữa sân. → Tập lại: đạt",
+  "Lượt 6 · Ngoài tầm bên trái. Vị trí: dịch sang trái sớm hơn để cầu nằm trong tầm vợt. Góc trả: trả sâu giữa sân. → Tập lại: đạt"
+ ],
+ "lesson9": [
+  {
+   "mid": {
+    "hint": "Cứu cầu: chờ trong vòng vàng, bấm Q ngay khi cầu qua lưới, ngắm sâu.",
+    "hits": [
+     "near lift 95km/h bot -3.00"
+    ],
+    "far": false
+   },
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 1/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 2/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 94km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 3/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 93km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 4/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 94km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 5/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 6/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 95km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 7/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 94km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 8/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 96km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn · Chính thức: 9/10 · Lệch TB: 19 ms · Tổng: 10/36 sao"
+  },
+  {
+   "hits": [
+    "near lift 96km/h bot -3.00"
+   ],
+   "panel": "Hoàn thành bài 9 · Đã mở bài 10 · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 19 ms · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 13/36 sao"
+  }
+ ],
+ "lesson10": [
+  {
+   "mid": {
+    "hint": "Về vòng giữa · Sáu góc · góc trước trái → giữa → góc sau phải: dùng W/A/S/D, giữ Shift để chạy."
+   },
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 1/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 2/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 3/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 4/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 5/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 6/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 7/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 8/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 9/10 · Tổng: 13/36 sao"
+  },
+  {
+   "hits": [],
+   "panel": "Hoàn thành bài 10 · Đã mở bài 11 · Đạt · Đúng nhịp · Chính thức: 10/10 · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 16/36 sao"
+  }
+ ],
+ "lesson11": [
+  {
+   "mid": {
+    "hint": "Cú 2/3 · Bỏ nhỏ: ngắm sát lưới bên phải rồi bấm chuột trái.",
+    "hits": [
+     "near clear 101km/h bot -3.00",
+     "near drop 52km/h bot -3.00"
+    ],
+    "far": false
+   },
+   "hits": [
+    "near clear 101km/h bot -3.00",
+    "near drop 52km/h bot -3.00",
+    "near halfSmash 65km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 1/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 100km/h bot -3.00",
+    "near fastDrop 59km/h bot -3.00",
+    "near halfSmash 66km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 2/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 110km/h bot -3.00",
+    "near drop 53km/h bot -3.00",
+    "near halfSmash 65km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 3/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 104km/h bot -3.00",
+    "near fastDrop 58km/h bot -3.00",
+    "near halfSmash 67km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 4/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 104km/h bot -3.00",
+    "near drop 52km/h bot -3.00",
+    "near halfSmash 65km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 5/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 104km/h bot -3.00",
+    "near fastDrop 60km/h bot -3.00",
+    "near halfSmash 69km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 6/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 109km/h bot -3.00",
+    "near drop 51km/h bot -3.00",
+    "near halfSmash 65km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 7/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 107km/h bot -3.00",
+    "near fastDrop 61km/h bot -3.00",
+    "near halfSmash 68km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 8/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 102km/h bot -3.00",
+    "near drop 53km/h bot -3.00",
+    "near halfSmash 66km/h bot -3.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Đúng nhịp · Chính thức: 9/10 · Lệch TB: 0 ms · Tổng: 16/36 sao"
+  },
+  {
+   "hits": [
+    "near clear 109km/h bot -3.00",
+    "near fastDrop 60km/h bot -3.00",
+    "near halfSmash 67km/h bot -3.00"
+   ],
+   "panel": "Hoàn thành bài 11 · Đã mở bài 12 · Đạt · Đúng nhịp · Chính thức: 10/10 · Lệch TB: 0 ms · Kết quả: 10/10 · 3 sao · đập nhanh nhất 69 km/h · Kỷ lục: 10/10 · 3 sao · 69 km/h · Tổng: 19/36 sao"
+  }
+ ],
+ "lesson12": [
+  {
+   "mid": {
+    "hint": "Bot còn ở gần lưới: phông ngay xuống vùng cuối sáng, giữ S khi nhả chuột trái.",
+    "hits": [
+     "near drop 52km/h bot -3.00",
+     "far lift 70km/h bot -1.50"
+    ],
+    "far": true
+   },
+   "hits": [
+    "near drop 52km/h bot -3.00",
+    "far lift 70km/h bot -1.50",
+    "near clear 112km/h bot -2.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 1/10 · Lệch TB: 32 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 54km/h bot -3.00",
+    "far lift 66km/h bot -1.45",
+    "near clear 98km/h bot -2.07"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 2/10 · Lệch TB: 32 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 51km/h bot -3.00",
+    "far lift 72km/h bot -1.53",
+    "near clear 119km/h bot -1.99"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 3/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 51km/h bot -3.00",
+    "far lift 66km/h bot -1.34",
+    "near clear 108km/h bot -1.96"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 4/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 53km/h bot -3.00",
+    "far lift 70km/h bot -1.53",
+    "near clear 113km/h bot -2.03"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 5/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 51km/h bot -3.00",
+    "far lift 66km/h bot -1.35",
+    "near clear 108km/h bot -1.98"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 6/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 51km/h bot -3.00",
+    "far lift 72km/h bot -1.54",
+    "near clear 119km/h bot -2.00"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 7/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 53km/h bot -3.00",
+    "far lift 67km/h bot -1.41",
+    "near clear 111km/h bot -2.03"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 8/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 51km/h bot -3.00",
+    "far lift 70km/h bot -1.47",
+    "near clear 102km/h bot -1.97"
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm · Chính thức: 9/10 · Lệch TB: 33 ms · Tổng: 19/36 sao"
+  },
+  {
+   "hits": [
+    "near drop 54km/h bot -3.00",
+    "far lift 67km/h bot -1.45",
+    "near clear 114km/h bot -2.07"
+   ],
+   "panel": "Hoàn thành bài 12 · Đã hết lộ trình 12 bài · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 33 ms · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 22/36 sao"
+  }
+ ],
+ "afterReload": [
+  "Bài 01 · Di chuyển và ngắm · 1 sao",
+  "Bài 02 · Giao ngắn và dài · 1 sao",
+  "Bài 03 · Phông và nâng · 1 sao",
+  "Bài 04 · Bỏ nhỏ và gài lưới · 1 sao",
+  "Bài 05 · Tạt và phản tạt · 1 sao",
+  "Bài 06 · Đập đứng · 1 sao",
+  "Bài 07 · Nhảy đập · 2 sao",
+  "Bài 08 · Phòng thủ · 2 sao",
+  "Bài 09 · Cứu cầu · 3 sao",
+  "Bài 10 · Di chuyển sáu góc · 3 sao",
+  "Bài 11 · Liên hoàn ba cú · 3 sao",
+  "Bài 12 · Chiến thuật với bot · 3 sao"
+ ],
+ "saved": {
+  "7": {
+   "correct": 9,
+   "smashKmh": 186
+  },
+  "8": {
+   "correct": 8,
+   "smashKmh": 0
+  },
+  "9": {
+   "correct": 10,
+   "smashKmh": 0
+  },
+  "10": {
+   "correct": 10,
+   "smashKmh": 0
+  },
+  "11": {
+   "correct": 10,
+   "smashKmh": 69
+  },
+  "12": {
+   "correct": 10,
+   "smashKmh": 0
+  }
+ },
+ "errors": []
+}

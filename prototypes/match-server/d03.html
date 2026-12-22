@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><title>D03 • Trận 1vs1</title>
+<style>
+body{background:#121e28;color:#edf8fb;font:16px system-ui;margin:16px;display:flex;gap:20px;flex-wrap:wrap}
+canvas{background:#25543f;border:2px solid #cfdee1;cursor:crosshair;touch-action:none}
+h1{font-size:20px;margin:0 0 8px} #score{font-size:28px;font-weight:700} aside{max-width:340px} pre{color:#95d4fa;white-space:pre-wrap}
+dialog{background:#1d2f3d;color:inherit;border:1px solid #cfdee1;border-radius:8px} button,select{font:inherit;padding:6px 12px;margin:4px 4px 4px 0}
+</style></head><body>
+<canvas width="460" height="720" aria-label="Sân nhìn từ trên, phía bạn ở dưới"></canvas>
+<aside><h1>Trận 1vs1 qua máy chủ</h1><div id="score" aria-live="polite">–</div><p id="status" role="status">Đang vào phòng…</p>
+<p>WASD di chuyển · Shift chạy · Space nhảy · Q cứu cầu<br>Chuột trái: đánh cao hoặc giao · Chuột phải: đánh thấp<br>E: đập (chỉ phía A) · Esc: menu</p>
+<p>Vòng vàng là chỗ cầu sẽ rơi. Bấm chuột khi cầu đang bay sang, vợt tự vung đúng lúc.</p>
+<label>Mạng giả lập <select id="network"><option value="0/0/0">Bình thường</option><option value="40/0/0">40 ms</option>
+<option value="100/20/1">100 ms ±20, mất 1%</option><option value="180/40/3">180 ms ±40, mất 3%</option></select></label>
+<pre id="debug"></pre></aside>
+<dialog id="menu"><p id="menuText">Trận vẫn đang chạy trên máy chủ.</p><button id="resume">Tiếp tục</button><button id="leave">Rời trận</button></dialog>
+<script type="module" src="./d03.ts"></script></body></html>

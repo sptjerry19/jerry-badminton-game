@@ -5,7 +5,7 @@ import {COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
 import { CHARACTERS, ROSTER, rosterCharacterId, type RosterPicks } from '../player/CharacterCatalog';
 import type { CharacterId } from '../game/types';
 import {FittingViewer} from './FittingViewer';
-import {wardrobeSlots,defaultOutfit,type Outfit} from '../wardrobe/WardrobeCatalog';
+import type {Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
 /** Build a button with a typed click callback. */
 export function menuButton(label:string,action:()=>void):HTMLButtonElement{
@@ -21,12 +21,19 @@ export class MenuPanel{
   this.content.append(h);this.el.append(this.content);parent.append(this.el);
  }
  /** Show panel. */ show():void{this.el.hidden=false;}
- /** Hide panel. */ hide():void{this.el.hidden=true;}
+ /** Hide panel. */ hide():void{
+  // A hidden button keeps focus until the next frame, so a second Enter would press it again.
+  const focused=document.activeElement;
+  if(focused instanceof HTMLElement&&this.el.contains(focused))focused.blur();
+  this.el.hidden=true;
+ }
 }
 import {icon,sprite,coins} from './Visuals';
 import './arena.css';
+/** Label of a feature that is visible but not playable yet. */
+const soon=(label:string)=>`<span>${label}<small>Chưa mở</small></span>`;
 export interface MainActions {
- match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks)=>void;
+ match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
  settings():void; controls():void; profiles():void; academy():void;
  wardrobe(shop:boolean):void; account():{name:string;balance:number;equipped:Outfit};
@@ -41,12 +48,13 @@ export class MainMenu extends MenuPanel{
  private readonly model=document.createElement('canvas');
  private viewer?:FittingViewer;
  private generation=0;
+ private modelled?:CharacterId;
  dispose(){this.generation++;this.viewer?.dispose();}
  private async preview(near:CharacterId){
   const generation=++this.generation;
-  const {equipped}=this.a.account(),defaults=defaultOutfit();
-  this.model.hidden=true;this.hero.hidden=false;
-  if(near==='kai'&&wardrobeSlots.every(slot=>equipped[slot]===defaults[slot]))return;
+  const {equipped}=this.a.account();
+  // Reopening the lobby with the same character keeps the model instead of flashing the portrait.
+  if(near!==this.modelled){this.model.hidden=true;this.hero.hidden=false;}
   try{
    const template=await this.a.template(CHARACTERS[near].model);
    if(generation!==this.generation)return;
@@ -55,7 +63,7 @@ export class MainMenu extends MenuPanel{
    this.viewer??=new FittingViewer(this.model,angle);
    await this.viewer.load(template,near==='kai');
    if(generation!==this.generation)return;
-   this.model.hidden=false;this.hero.hidden=true;
+   this.model.hidden=false;this.hero.hidden=true;this.modelled=near;
    this.viewer.fit(equipped);
   }catch{/* The roster portrait remains available when a model fails to load. */}
  }
@@ -95,21 +103,25 @@ export class MainMenu extends MenuPanel{
   this.content.innerHTML=`<header class="jb-header">
     <h1 class="jb-brand">${icon('shuttle')}<span>JERRY<br>BADMINTON</span></h1>
     <button class="jb-profile" aria-label="Hồ sơ khách"><img alt="" src="/models/roster/kai.webp"><span></span></button>
-    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button disabled aria-label="Hộp thư chưa mở">${icon('mail')}</button>
+    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button disabled aria-label="Hộp thư chưa mở">${icon('mail')}<small>Chưa mở</small></button>
     <button class="jb-settings-link">${icon('gear')} Cài đặt</button></div>
    </header>
    <nav class="jb-dock"></nav>
    <div class="jb-hero"></div><div class="jb-switch"></div>
-   <footer class="jb-social"><button disabled>${icon('users')} Bạn bè</button><button disabled>${icon('chat')} Tin nhắn</button></footer>
+   <footer class="jb-social"><button disabled>${icon('users')} ${soon('Bạn bè')}</button><button disabled>${icon('chat')} ${soon('Tin nhắn')}</button></footer>
    <section class="jb-match">
-    <div class="jb-team"><strong>${icon('shuttle')} Đánh đơn</strong><button disabled>${icon('lock')} Đánh đôi</button></div>
-    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option>Đấu máy</option><option disabled>Phòng bạn bè</option><option disabled>Đấu thường</option><option disabled>Xếp hạng</option></select></label>
+    <div class="jb-team"><button type="button" aria-pressed="true">${icon('shuttle')} Đánh đơn</button><button type="button" aria-pressed="false">${icon('users')} Đánh đôi</button></div>
+    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option>Đấu máy</option><option disabled>Phòng bạn bè · chưa mở</option><option disabled>Đấu thường · chưa mở</option><option disabled>Xếp hạng · chưa mở</option></select></label>
    </section>`;
   const find=(selector:string)=>this.content.querySelector<HTMLElement>(selector)!;
   find('.jb-settings-link').onclick=a.settings;
   find('.jb-profile').onclick=a.profiles;
   find('.jb-money').onclick=()=>a.wardrobe(true);
   const panel=find('.jb-match');
+  const [single,double]=find('.jb-team').querySelectorAll('button');
+  const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);};
+  single.onclick=()=>setDoubles(false);double.onclick=()=>setDoubles(true);
+  double.title='Bạn và một bot đấu hai bot';
   const row=(name:string,art:string,s:HTMLSelectElement,items:string[][])=>{
    const label=document.createElement('label');label.innerHTML=art;
    s.setAttribute('aria-label',name);
@@ -128,7 +140,7 @@ export class MainMenu extends MenuPanel{
   this.court.onclick=()=>this.open('Sân thi đấu',this.picker.el);
   this.picker.el.onchange=()=>{this.setCourtDefault(this.picker.value);this.dialog.close();};
   this.setCourtDefault(this.picker.value);
-  const play=menuButton('Chơi ngay  »',()=>a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,this.picks()));
+  const play=menuButton('Chơi ngay  »',()=>a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,this.picks(),double.ariaPressed==='true'));
   play.className='jb-primary';panel.append(this.court,play);
   this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
   const cycle=(dir:number)=>{
@@ -146,7 +158,7 @@ export class MainMenu extends MenuPanel{
    menuButton('Điều khiển',()=>{this.dialog.close();a.controls();}));
   const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true)];
   ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
-   const btn=document.createElement('button');btn.innerHTML=sprite(i)+label;
+   const btn=document.createElement('button');btn.innerHTML=sprite(i)+(actions[i]?label:soon(label));
    if(actions[i])btn.onclick=actions[i];else btn.disabled=true;
    find('.jb-dock').append(btn);
   });

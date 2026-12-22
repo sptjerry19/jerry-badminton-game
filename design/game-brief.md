@@ -2,7 +2,8 @@
 
 <!-- Written by /adopt on 2026-12-19 from the adopted game's design spec, which stays the
      detailed source: docs/superpowers/specs/2026-12-19-badminton-design.md. Where the two
-     differ, the spec wins. *(guessed)* = not stated in the spec, or marked there as Claude's choice. -->
+     differ, the spec wins. *(guessed)* = not stated in the spec, or marked there as Claude's choice.
+     Updated 2026-12-22 to match the built game; docs/jerry-roadmap.md sets the current scope. -->
 
 ## In your words
 
@@ -10,7 +11,7 @@
 
 **Genre:** 3D arcade sports (badminton)
 
-**Controls:** WASD move, mouse aims (ring on the court), left click hard shot (hold to charge), right click soft shot, hold S for a high deep shot, Shift sprint, Space jump, Q lunge or dive, Esc pause.
+**Controls:** WASD move, mouse aims (ring on the court), left click hard shot (hold to charge), right click soft shot, hold S for a high deep shot, Shift sprint, Space jump, E smash (Space + E jump smash), Q dive, Esc pause.
 
 **Question:** Does hitting the shuttle with good timing feel satisfying, rally after rally? *(guessed)*
 
@@ -19,9 +20,9 @@
 **Intent:**
 
 ## Look and references
-- Look: chibi toon characters with black outlines, a bright indoor hall with a green court, white lines and low-poly spectators; yellow shuttle trail, red-orange on a smash.
+- Look: chibi toon characters with black outlines, three courts (outdoor park, training hall, professional arena) with white lines and low-poly spectators; yellow shuttle trail, red-orange on a smash.
 - References: just volleyball (low third-person camera, ground aim marker, feel). Its names, characters, court, colours and UI are not copied.
-- View: 3D · Camera: low third person behind the player, free mouse rotation.
+- View: 3D · Camera: low third person behind the player; the mouse moves the aim point and the camera turns slightly with it.
 
 ## First minute
 Click to start, move behind the baseline, aim the ring into the other court, serve, and return Mai's replies until the first point is called. A timing grade appears after every hit. *(guessed)*
@@ -40,11 +41,15 @@ Easy, Medium and Hard bots differ in reaction time, speed and timing error. Losi
 ## Features
 - [x] Court, net, hall and shuttle flight with air drag and collisions
 - [x] Chibi players, movement, jump, lunge and dive, stamina, camera and aim ring
-- [ ] Movement and reaction poses, swings with a timing window, and the shot table
-- [ ] Serving, singles scoring, rally calls and the full match flow
-- [ ] Bot opponent with three difficulty levels
-- [ ] Vietnamese menus, HUD, result screen and shuttle indicator, plus synthesized sound and hit effects
-- [ ] Training mode with a shuttle feeder
+- [x] Movement and reaction poses, swings with a timing window, and the shot table
+- [x] Serving, singles scoring, rally calls and the full match flow
+- [x] Bot opponent with three difficulty levels
+- [x] Vietnamese menus, HUD, result screen and shuttle indicator, plus synthesized sound and hit effects
+- [x] Training mode with a shuttle feeder
+- [x] Four characters, three courts, guest profiles and a cosmetic-only wardrobe (added by the roadmap)
+- [ ] Academy: beginner tutorial and all 12 graded lessons built, not yet tried by players
+- [ ] Doubles with a bot partner: built, not yet tried by players
+- [ ] Touch controls: built, not yet tried on real phones
 
 ## Keep
 -
@@ -57,9 +62,11 @@ Easy, Medium and Hard bots differ in reaction time, speed and timing error. Losi
 - Looking like a copy of just volleyball
 
 ## Out of scope
-- Online play, two players on one machine, doubles
-- Character customisation, currency, unlocks, ranking, replays
-- Phones, touch and gamepads
+Not in the current build. Items marked *(roadmap)* are planned in docs/jerry-roadmap.md.
+- Online play *(roadmap; a local two-window prototype is in prototypes/match-server)*
+- Online doubles, ranking and replays *(roadmap)*
+- Two players on one machine, gamepads
+- Real-money purchases, or gear that changes how a player hits
 - Background music
 
 ## Build order

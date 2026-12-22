@@ -1,5 +1,6 @@
 import { COURT } from '../court/CourtGeometry';
 import { clamp } from './math';
+import { config } from '../game/GameConfig';
 import { emptyIntent, type PlayerIntent, type Side } from '../game/types';
 
 export type TouchAimMode = 'relative' | 'map';
@@ -34,6 +35,8 @@ interface Contact {
   aiming?: boolean;
   map?: TouchBounds;
 }
+/** The profile's aim sensitivity as a multiplier; mouse and touch share the slider. */
+const sensitivity = () => config.camera.sensitivity / .0022;
 const heldStroke = (role: TouchRole) => role === 'attack' || role === 'defend' || role === 'hit';
 const exclusiveStroke = (role: TouchRole) => heldStroke(role) || role === 'drop' || role === 'smash' || role === 'serve';
 
@@ -112,7 +115,7 @@ export class TouchInput {
       if (Math.hypot(dx, dy) > this.tuning.deadZone || c.aiming) {
         c.aiming = true;
         const sign = this.side === 'near' ? 1 : -1;
-        const radius = c.map ? clamp(c.map.height * .16, 44, 95) : 64;
+        const radius = (c.map ? clamp(c.map.height * .16, 44, 95) : 64) / sensitivity();
         this.aimX = sign * clamp(dx / radius, -1, 1) * COURT.singlesHalfWidth;
         const depth = Math.round((3.4 - 3.3 * dy / radius) * 10) / 10;
         this.aimZ = -sign * clamp(depth, this.tuning.netMargin, COURT.halfLength);
@@ -210,8 +213,8 @@ export class TouchInput {
       u = (clamp((x - c.map.left) / c.map.width, 0, 1) * 2 - 1) * halfWidth;
       v = -back + clamp((y - c.map.top) / c.map.height, 0, 1) * (back - net);
     } else {
-      u += (x - c.x) * this.tuning.lateralPerPixel;
-      v += (y - c.y) * this.tuning.depthPerPixel;
+      u += (x - c.x) * this.tuning.lateralPerPixel * sensitivity();
+      v += (y - c.y) * this.tuning.depthPerPixel * sensitivity();
     }
     this.aimX = sign * clamp(u, -halfWidth, halfWidth);
     this.aimZ = sign * clamp(v, -back, -net);

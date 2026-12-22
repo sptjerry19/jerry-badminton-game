@@ -1,5 +1,5 @@
 .jb-menu[hidden],.jb-hud[hidden]{display:none!important}
-.jb-menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1b1834b8;font:700 1rem system-ui,sans-serif;color:#281b42}
+.jb-menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1b1834b8;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font:700 1rem system-ui,sans-serif;color:#281b42}
 .jb-card{width:min(34rem,88vw);max-height:85vh;overflow:auto;display:grid;gap:.7rem;padding:1.6rem;background:#fff9ec;border:4px solid #322450;border-radius:1.5rem;box-shadow:0 7px #302449}.jb-card h1{margin:0;color:#45256c}
 .jb-card button,.jb-card select{font:inherit;color:#2c2145;padding:.48rem .8rem;border:2px solid #42325e;border-radius:.7rem;background:#fff}
 .jb-card label{display:flex;justify-content:space-between;align-items:center}.jb-card dl{display:grid;grid-template-columns:1fr 2fr;gap:.3rem}.jb-card dd{margin:0;font-weight:500}

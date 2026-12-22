@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { computeOutcome, type OutcomeInput } from '../src/shots/ShotOutcome';
 import { config } from '../src/game/GameConfig';
-import { predictLanding, integrateShuttle } from '../src/shuttle/ShuttlePhysics';
+import { predictLanding, integrateShuttle, simulateUntil } from '../src/shuttle/ShuttlePhysics';
 import { inSingles, netTopY } from '../src/court/CourtGeometry';
 import { sweptShuttleNet } from '../src/shuttle/ShuttleCollision';
 const base: OutcomeInput = {shot:'clear',from:new Vector3(0,1.6,4),aim:new Vector3(0,0,-5.5),
@@ -157,3 +157,11 @@ it('still fits a physically reachable human smash after an early edge contact wi
  expect(inSingles(flight.landing.x,flight.landing.z,'far')).toBe(true);
 });
 
+
+it('assisted bot half smash clears the tape from a low standing contact', () => {
+  const from = new Vector3(-0.25, 1.38, -3.61);
+  const { vel } = computeOutcome({ shot: 'halfSmash', from, aim: new Vector3(1.32, 0, 3.6), errorS: 0.025,
+    centering: 0.95, charge: 1, backhand: false, side: 'far', rng: () => 0.5, assist: true });
+  const atNet = simulateUntil({ pos: from, vel }, config.shuttle, pos => pos.z >= 0)!;
+  expect(atNet.pos.y).toBeGreaterThan(netTopY(atNet.pos.x) + config.shuttle.radius);
+});

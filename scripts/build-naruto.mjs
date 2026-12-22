@@ -345,5 +345,6 @@ globalThis.FileReader = class {
 };
 const glb=await new GLTFExporter().parseAsync(scene,{binary:true});
 const asset = athletic ? 'athlete' : 'naruto';
-writeFileSync(new URL('../public/models/'+asset+'.glb',import.meta.url),new Uint8Array(glb));
+const folder = athletic ? 'public/models' : 'assets/reference-models';
+writeFileSync(new URL('../'+folder+'/'+asset+'.glb',import.meta.url),new Uint8Array(glb));
 console.log(scene.name, tris, 'triangles,',glb.byteLength,'bytes');

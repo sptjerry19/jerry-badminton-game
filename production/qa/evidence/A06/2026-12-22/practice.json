@@ -1,0 +1,91 @@
+{
+ "browser": "158.0.8127.107",
+ "node": "v22.22.1",
+ "drills": [
+  {
+   "mode": "smash",
+   "before": 0,
+   "due": 1,
+   "afterT": 2,
+   "feeds": [
+    "lift",
+    "lift"
+   ]
+  },
+  {
+   "mode": "defense",
+   "before": 0,
+   "due": 1,
+   "afterT": 2,
+   "feeds": [
+    "drive",
+    "smash"
+   ]
+  },
+  {
+   "mode": "net",
+   "before": 0,
+   "due": 1,
+   "afterT": 2,
+   "feeds": [
+    "short",
+    "short"
+   ]
+  },
+  {
+   "mode": "serve",
+   "auto": 0,
+   "manual": 0
+  },
+  {
+   "mode": "free",
+   "auto": 0,
+   "manual": 1
+  },
+  {
+   "cleared": {
+    "hits": 0,
+    "misses": 0,
+    "fastestSmashKmh": 0,
+    "avgTimingMs": 0,
+    "targetHits": 0
+   },
+   "off": 0,
+   "one": 1,
+   "two": 2
+  }
+ ],
+ "stats": {
+  "first": {
+   "hits": 1,
+   "misses": 1,
+   "fastestSmashKmh": 144,
+   "avgTimingMs": 20,
+   "targetHits": 1
+  },
+  "inactive": {
+   "hits": 1,
+   "misses": 1,
+   "fastestSmashKmh": 144,
+   "avgTimingMs": 20,
+   "targetHits": 1
+  }
+ },
+ "hud": "Trúng 1　Trượt 1　Đích 1　144 km/h　20 ms ",
+ "reset": {
+  "now": {
+   "hits": 0,
+   "misses": 0,
+   "fastestSmashKmh": 0,
+   "avgTimingMs": 0,
+   "targetHits": 0
+  },
+  "kept": {
+   "hits": 1,
+   "misses": 1,
+   "fastestSmashKmh": 144,
+   "avgTimingMs": 20,
+   "targetHits": 1
+  }
+ }
+}

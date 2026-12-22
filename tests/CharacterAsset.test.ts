@@ -1,4 +1,4 @@
-import modelUrl from '../public/models/naruto.glb?url&inline';
+import modelUrl from '../assets/reference-models/naruto.glb?url&inline';
 import athleteUrl from '../public/models/athlete.glb?url&inline';
 import { expect, it } from 'vitest';
 import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';

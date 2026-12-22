@@ -1,5 +1,11 @@
 import {TouchInput,type TouchFrame,type TouchRole} from '../core/TouchInput';
 import {config} from '../game/GameConfig';
+import {menuButton} from './MainMenu';
+import {clickAnyFinger} from './HUD';
+
+/** Practice buttons and the keyboard command each one stands for. */
+export const practiceCommands=[['Digit1','Đập','smash'],['Digit2','Phòng thủ','defense'],['Digit3','Bỏ nhỏ','net'],['Digit4','Giao','serve'],['Digit5','Tự do','free'],
+ ['KeyT','Bắn cầu'],['KeyB','Tự bắn'],['KeyR','Đặt lại']] as const;
 
 /** Mobile controls use the same fixed-tick intent and court aim as the touch lab. */
 export class TouchPad{
@@ -10,7 +16,10 @@ export class TouchPad{
  private readonly contacts=new Map<number,{x:number;y:number;role:TouchRole}>();
  private readonly events=new AbortController();
  private phase='';
- constructor(parent:HTMLElement,frame:()=>TouchFrame,pause:()=>void){
+ private readonly drills=document.createElement('nav');
+ private readonly rotate=document.createElement('p');
+ private drillKey='';
+ constructor(parent:HTMLElement,frame:()=>TouchFrame,pause:()=>void,practice:(code:string)=>void){
   document.body.classList.add('jb-touch');
   this.root.className='jb-pad';
   parent.append(this.root);
@@ -24,7 +33,8 @@ export class TouchPad{
    el.onpointerdown=e=>{
     this.input.sync(frame());
     if(!this.input.pointerDown(e.pointerId,role,e.clientX,e.clientY,{left:0,top:0,width:innerWidth,height:innerHeight}))return;
-    el.setPointerCapture(e.pointerId);
+    // The finger can already be gone; an untracked contact would hold the button down for good.
+    try{el.setPointerCapture(e.pointerId);}catch{this.input.pointerCancel(e.pointerId);return;}
     this.contacts.set(e.pointerId,{x:e.clientX,y:e.clientY,role});
     e.preventDefault();
    };
@@ -48,12 +58,31 @@ export class TouchPad{
    el.onpointercancel=el.onlostpointercapture=end;
   }
   this.root.append(this.hint);
+  this.drills.className='jb-drills';this.drills.setAttribute('aria-label','Bài tập');this.drills.hidden=true;
+  for(const [code,label] of practiceCommands){
+   const b=menuButton(label,()=>practice(code));clickAnyFinger(b);this.drills.append(b);
+  }
+  this.rotate.className='jb-rotate';this.rotate.textContent='⟳ Xoay ngang điện thoại để chơi';
+  parent.append(this.drills);parent.parentElement!.append(this.rotate);
   const interrupt=()=>{this.reset();pause();};
   window.addEventListener('blur',interrupt,{signal:this.events.signal});
+  // Turning from one landscape side to the other never passes through portrait.
+  window.addEventListener('orientationchange',interrupt,{signal:this.events.signal});
   matchMedia('(orientation: portrait)').addEventListener('change',interrupt,{signal:this.events.signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();},{signal:this.events.signal});
  }
- update(frame:TouchFrame){
+ /** Refresh once per rendered frame; `practice` shows the drill buttons. */
+ update(frame:TouchFrame,practice=false){
+  const {mode,autoFeed}=config.training,drillKey=[practice,mode,autoFeed].join();
+  if(drillKey!==this.drillKey){
+   this.drillKey=drillKey;this.drills.hidden=!practice;
+   practiceCommands.forEach(([code,label,drill],i)=>{
+    const b=this.drills.children[i] as HTMLButtonElement;
+    if(drill)b.setAttribute('aria-pressed',String(drill===mode));
+    if(code==='KeyT')b.disabled=mode==='serve';
+    if(code==='KeyB'){b.textContent=label+(autoFeed?': Bật':': Tắt');b.setAttribute('aria-pressed',String(autoFeed));}
+   });
+  }
   if(frame.phase!==this.phase){
    this.root.dataset.phase=this.phase=frame.phase;
    if(this.phase==='inactive')this.reset();
@@ -67,5 +96,5 @@ export class TouchPad{
   }
  }
  reset(){this.contacts.clear();this.nub.style.transform='';this.input.clear();}
- dispose(){this.events.abort();this.root.remove();document.body.classList.remove('jb-touch');}
+ dispose(){this.events.abort();this.root.remove();this.drills.remove();this.rotate.remove();document.body.classList.remove('jb-touch');}
 }

@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { COURT, inSingles, netTopY } from '../court/CourtGeometry';
+import { COURT, inDoubles, inSingles, netTopY } from '../court/CourtGeometry';
 import { config,type Difficulty } from '../game/GameConfig';
 import { emptyIntent,other,type PlayerIntent,type ShotType,type Side } from '../game/types';
 import type { PlayerController } from '../player/PlayerController';
@@ -8,13 +8,19 @@ import { computeOutcome } from '../shots/ShotOutcome';
 import type { BotPerception } from './BotPerception';
 import { difficultyParams } from './Difficulty';
 /** World data the AI can act upon. Actual rally shots come from perception. */
-export interface BotView {self:PlayerController;opponentPos:Vector3;shuttle:ShuttleState|null;shuttleInPlay:boolean;lastHitter:Side|null;serving:boolean;serveKind?:'long'|'short';racketReady?:boolean}
+export interface BotView {self:PlayerController;opponentPos:Vector3;shuttle:ShuttleState|null;shuttleInPlay:boolean;lastHitter:Side|null;serving:boolean;serveKind?:'long'|'short';racketReady?:boolean;
+ /** Doubles: where to wait when not playing the shuttle; the default is the middle of the half. */
+ home?:Vector3;
+ /** Doubles: a partner is responsible for this shuttle, so cover and never swing. */
+ yields?:boolean}
 export interface BotBrainOptions {
- /** Enable predictable, ground-based safety returns for Normal Mai only. */
+ /** Enable planned, ground-based returns for a Normal bot on either side. */
  rallyAssist?:boolean;
+ /** Play shuttles out to the doubles sidelines. */
+ doubles?:boolean;
 }
 type Choice={shot:ShotType;power:boolean;back:boolean;jump:boolean};
-/** Normal return stance calibrated against Mai's real racket, not a larger hitbox. */
+/** Normal return stance calibrated against the real racket, not a larger hitbox. */
 const normalReturn={maxContactY:1.5,forwardTrim:.15,windupReserve:.14,targetZ:3.2,targetLateralTrack:.15};
 
 /** Pick a playable stroke and an open lane; the real swing still decides contact. */
@@ -35,21 +41,29 @@ export function competitiveReturn(contact:Vector3,opponent:Vector3):{shot:ShotTy
  return {shot,target:new Vector3(lane,0,depth)};
 }
 /** Screen flat attacks with normal flight physics; never change the actual stroke. */
-function attackClearsTape(shot:ShotType,contact:Vector3,target:Vector3,charge:number,backhand:boolean):boolean{
+function attackClearsTape(shot:ShotType,contact:Vector3,target:Vector3,charge:number,backhand:boolean,side:Side):boolean{
  const {shuttle,physics}=config;
  const vel=computeOutcome({shot,from:contact,aim:target,errorS:0,centering:.6,charge,backhand,
-  side:'far',rng:()=>0,assist:true}).vel;
+  side,rng:()=>0,assist:true}).vel;
  const flight={pos:contact.clone(),vel};
  for(let t=0;t<1.5;t+=physics.fixedDt){
   const {x,y,z}=flight.pos;
   integrateShuttle(flight,shuttle,physics.fixedDt);
-  if(z<0&&flight.pos.z>=0){
+  if(z*contact.z>0&&flight.pos.z*contact.z<=0){
    const f=-z/(flight.pos.z-z);
    return y+(flight.pos.y-y)*f>=netTopY(x+(flight.pos.x-x)*f)+shuttle.radius+.055;
   }
   if(flight.pos.y<shuttle.corkRadius)return false;
  }
  return false;
+}
+/** Far-side planning coordinates keep the opponent at positive z; near is a half turn. */
+const courtSign=(side:Side):1|-1=>side==='far'?1:-1;
+/** Evaluate the return table in the hitter's own frame, then turn its target back. */
+function mirroredReturn(contact:Vector3,opponent:Vector3,m:1|-1):{shot:ShotType;target:Vector3} {
+ if(m===1)return competitiveReturn(contact,opponent);
+ const turn=(p:Vector3)=>new Vector3(-p.x,p.y,-p.z),pick=competitiveReturn(turn(contact),turn(opponent));
+ return {shot:pick.shot,target:turn(pick.target)};
 }
 const aimYaw=(a:Vector3,b:Vector3)=>Math.atan2(a.x-b.x,a.z-b.z);
 /** Plans movement, interception and input edges without directly mutating players. */
@@ -64,6 +78,10 @@ export class BotBrain {
  private resultTarget:Vector3|null=null;
  private rallyTiming:number|null=null;
  private rallyAim:Vector3|null=null;
+ /** Rally strokes this bot has played since the last service. */
+ private strokes=0;
+ private pressure:ShotType|null=null;
+ private pressureDecided=false;
  private hardRead:{fast:boolean;smashPace:boolean;age:number}|null=null;
  constructor(private difficulty:Difficulty, private rng:()=>number, private options:BotBrainOptions={}) {
   this.params=difficultyParams(difficulty);
@@ -88,12 +106,20 @@ export class BotBrain {
     h>=config.swing.zoneLow?(r<.6?'drive':'block'):(r<.55||Math.abs(z)>config.swing.netShotMaxDist?'lift':'netShot');
   return {shot,power:!['drop','block','netShot'].includes(shot),back:shot==='clear',jump:shot==='jumpSmash'};
  }
+ private get halfWidth():number{return this.options.doubles?COURT.doublesHalfWidth:COURT.singlesHalfWidth;}
+ /** Inside this format's court, or close enough outside it to be worth playing. */
+ private playable(x:number,z:number,side:Side):boolean{return (this.options.doubles?inDoubles:inSingles)(x,z,side,.4);}
+ /** Where this player would meet the shuttle, how soon, and how far they must run; null if it never comes down in court. */
+ reach(shuttle:ShuttleState,self:PlayerController):{pos:Vector3;t:number;run:number;reachable:boolean}|null{
+  const hit=this.assistIntercept(shuttle,self,aimYaw(self.pos,new Vector3(0,0,courtSign(self.side)*normalReturn.targetZ)));
+  return hit&&{pos:hit.pos,t:hit.t,run:Math.hypot(hit.stand.x-self.pos.x,hit.stand.z-self.pos.z),reachable:hit.reachable};
+ }
  private stand(p:Vector3, self:PlayerController,yaw:number,forwardTrim=0):Vector3 {
   const sign=self.side==='near'?1:-1,c=Math.cos(yaw),s=Math.sin(yaw);
   const reachX=p.y>=config.swing.zoneHigh?0.38:0.45;
   const reachZ=(p.y>=config.swing.zoneHigh?0.46:0.62)-forwardTrim;
   const x=p.x-(reachX*c-reachZ*s), z=p.z-(-reachX*s-reachZ*c);
-  return new Vector3(Math.max(-COURT.singlesHalfWidth,Math.min(COURT.singlesHalfWidth,x)),0,
+  return new Vector3(Math.max(-this.halfWidth,Math.min(this.halfWidth,x)),0,
    sign*Math.max(config.movement.netGap+0.06,Math.min(COURT.halfLength+1,sign*z)));
  }
  private intercept(s:ShuttleState,self:PlayerController):{pos:Vector3;stand:Vector3;t:number}|null {
@@ -102,7 +128,7 @@ export class BotBrain {
   for(let j=1;j<=300;j++){
    integrateShuttle(a,config.shuttle,step);
    if(a.pos.y<config.shuttle.corkRadius)break;
-   if(j%3 || a.pos.y<.22 || a.pos.y>2.6 || a.pos.z*(self.side==='near'?1:-1)<=0 || !inSingles(a.pos.x,a.pos.z,self.side,0.4))continue;
+   if(j%3 || a.pos.y<.22 || a.pos.y>2.6 || a.pos.z*(self.side==='near'?1:-1)<=0 || !this.playable(a.pos.x,a.pos.z,self.side))continue;
    const stand=this.stand(a.pos,self,aimYaw(self.pos,this.resultTarget??new Vector3(0,0,self.side==='near'?-4:4))), t=j*step;
    const d=Math.hypot(stand.x-self.pos.x,stand.z-self.pos.z);
    const v=(self.stamina.value>config.stamina.lunge?config.movement.sprintSpeed:config.movement.walkSpeed)*this.params.speedMul;
@@ -121,22 +147,22 @@ export class BotBrain {
  private assistIntercept(s:ShuttleState,self:PlayerController,yaw:number):{pos:Vector3;stand:Vector3;t:number;reachable:boolean}|null {
   const a={pos:s.pos.clone(),vel:s.vel.clone()},step=config.physics.fixedDt,tune=config.bot.rallyAssist;
   const hard=this.difficulty==='hard', quick=hard&&this.hardRead?.fast===true;
-  const maxY=hard?1.65:normalReturn.maxContactY;
   const speed=(self.stamina.value>config.stamina.lunge?config.movement.sprintSpeed:config.movement.walkSpeed)*this.params.speedMul;
+  const m=courtSign(self.side);
   let fallback:null|{pos:Vector3;stand:Vector3;t:number;reachable:boolean}=null,fallbackShortfall=Infinity;
   for(let j=1;j<=Math.ceil(tune.maxPlanSeconds/step);j++){
    integrateShuttle(a,config.shuttle,step);
    const {x,y,z}=a.pos;
    if(y<=config.shuttle.corkRadius)break;
-   if((!quick&&j%3)||a.vel.y>(quick ? .5 : 0)||y<(quick ? .26 : tune.minContactY)||y>Math.min(tune.maxContactY,maxY)||z>=0||!inSingles(x,z,'far',.4))continue;
+   if((!quick&&j%3)||a.vel.y>(quick ? .5 : 0)||y<(quick ? .26 : tune.minContactY)||y>Math.min(tune.maxContactY,normalReturn.maxContactY)||z*m>=0||!this.playable(x,z,self.side))continue;
    // A compact return needs a shallower forward offset than a full overhead swing.
    const stand=this.stand(a.pos,self,yaw,normalReturn.forwardTrim+(quick ? (this.hardRead?.smashPace ? .15 : .20) : 0)),t=j*step;
-   if(quick&&!this.hardRead?.smashPace&&x>1.15&&z<-2.3){
-    // On the far side this is the wide backhand lane. Put the body closer
+   if(quick&&!this.hardRead?.smashPace&&x*m>1.15&&z*m<-2.3){
+    // In the receiver's own frame this is the wide backhand lane. Put the body closer
     // to the shuttle's original side instead of running past it to set up.
     const shift=.45;
-    stand.x=Math.max(-COURT.singlesHalfWidth,Math.min(COURT.singlesHalfWidth,stand.x+shift*Math.cos(yaw)));
-    stand.z=Math.max(-COURT.halfLength-1,Math.min(-config.movement.netGap-.06,stand.z-shift*Math.sin(yaw)));
+    stand.x=Math.max(-this.halfWidth,Math.min(this.halfWidth,stand.x+shift*Math.cos(yaw)));
+    stand.z=m*Math.max(-COURT.halfLength-1,Math.min(-config.movement.netGap-.06,m*(stand.z-shift*Math.sin(yaw))));
    }
    const d=Math.hypot(stand.x-self.pos.x,stand.z-self.pos.z);
    let travel=speed*Math.max(0,t-Math.max(tune.windupMoveReserve,normalReturn.windupReserve));
@@ -154,19 +180,28 @@ export class BotBrain {
   }
   return fallback;
  }
+ /** After a building stroke, Normal attacks the open lane with a drive or a short ball. */
+ private planPressure(contact:Vector3,opponent:Vector3,m:1|-1):{shot:ShotType;target:Vector3}|null {
+  const tune=config.bot.rallyAssist.pressure;
+  if(contact.y<config.swing.zoneLow)return null;
+  const drive=this.rng()<tune.driveShare;
+  const shot:ShotType=drive?'drive':contact.y>=config.swing.zoneHigh?'drop':'block';
+  const lane=opponent.x*m>=0?-1:1,lateral=tune.lateralMin+(tune.lateralMax-tune.lateralMin)*this.rng();
+  return {shot,target:new Vector3(m*lane*lateral,0,m*(drive?tune.driveDepth:tune.shortDepth))};
+ }
  private safetyReturn(i:PlayerIntent,view:BotView,shuttle:ShuttleState,confirmed:boolean):PlayerIntent {
-  const self=view.self,tune=config.bot.rallyAssist;
+  const self=view.self,tune=config.bot.rallyAssist,m=courtSign(self.side);
   if(!this.rallyAim){
    const clamp=(n:number,max:number)=>Math.max(-max,Math.min(max,n));
    this.rallyAim=new Vector3(clamp(view.opponentPos.x*Math.min(tune.targetLateralTrack,normalReturn.targetLateralTrack),tune.targetLateralMax),0,
-    normalReturn.targetZ+clamp((view.opponentPos.z-normalReturn.targetZ)*tune.targetDepthTrack,tune.targetDepthWindow));
+    m*(normalReturn.targetZ+clamp((view.opponentPos.z*m-normalReturn.targetZ)*tune.targetDepthTrack,tune.targetDepthWindow)));
   }
   i.aim.copy(this.rallyAim);
   i.facingYaw=aimYaw(self.pos,i.aim);
   let hit=this.assistIntercept(shuttle,self,i.facingYaw);
   // Aim and stance are locked together once an early reachable plan is available.
   if(this.difficulty==='hard'&&hit&&this.planned===null&&hit.reachable){
-   const pick=competitiveReturn(hit.pos,view.opponentPos);
+   const pick=mirroredReturn(hit.pos,view.opponentPos,m);
    if(hit.t>.21){
     this.rallyAim=pick.target;
     i.aim.copy(this.rallyAim);i.facingYaw=aimYaw(self.pos,i.aim);
@@ -174,7 +209,16 @@ export class BotBrain {
     this.planned={shot:pick.shot,power:true,jump:false,back:false};
    }
   }
-  if(!hit){this.debug={};this.move(i,self,new Vector3(0,0,-config.bot.baseZ));return i;}
+  if(this.difficulty==='normal'&&hit?.reachable&&!this.pressureDecided&&this.strokes>=tune.pressure.afterStrokes&&hit.t>tune.pressure.minLeadSeconds){
+   this.pressureDecided=true;
+   const pick=this.planPressure(hit.pos,view.opponentPos,m);
+   if(pick){
+    const yaw=aimYaw(self.pos,pick.target),attack=this.assistIntercept(shuttle,self,yaw);
+    // Keep the safe return whenever the attacking stance cannot be reached.
+    if(attack?.reachable){this.pressure=pick.shot;this.rallyAim=pick.target;i.aim.copy(pick.target);i.facingYaw=yaw;hit=attack;}
+   }
+  }
+  if(!hit){this.debug={};this.move(i,self,view.home??new Vector3(0,0,-m*config.bot.baseZ));return i;}
   if(this.rallyTiming===null){
    const sigma=this.difficulty==='easy'?30:this.difficulty==='hard'?(this.hardRead?.fast?6:12):tune.settledTimingSigmaMs;
    this.rallyTiming=this.sampleTiming()*sigma/Math.max(1,this.params.timingSigmaMs);
@@ -183,8 +227,11 @@ export class BotBrain {
   i.sprint=distance>config.movement.walkSpeed*hit.t&&self.stamina.value>config.stamina.lunge;
   i.backHeld=true; // Legacy bot selector: clear from high, lift from mid/low.
   let shot:ShotType=hit.pos.y>=config.swing.zoneHigh?'clear':'lift';
+  // Normal keeps the exchange moving with a flatter clear, then plays its chosen attack.
+  if(this.pressure)shot=this.pressure;
+  else if(this.difficulty==='normal'&&shot==='clear')shot='attackClear';
   if(this.difficulty==='hard'){
-   const pick=competitiveReturn(hit.pos,view.opponentPos);
+   const pick=mirroredReturn(hit.pos,view.opponentPos,m);
    // Reconfirm the stroke family against the current contact window.
    // Keep the movement target stable; only adjust depth to match the stroke.
    shot=pick.shot;
@@ -192,7 +239,7 @@ export class BotBrain {
    // Keep the swing compact when the cork is already dropping into a low window.
    if(this.hardRead?.fast&&hit.t<.19&&hit.pos.y<1.26&&shuttle.vel.y<-.5){
     shot=Math.abs(hit.pos.z)<2.75?'block':'lift';
-    i.aim.z=shot==='block'?1.65:4.65;
+    i.aim.z=m*(shot==='block'?1.65:4.65);
    }
   }
   const soft=shot==='block'||shot==='netShot'||shot==='drop'||this.hardRead?.fast===true&&shot==='lift'&&hit.pos.y<1.12;
@@ -202,30 +249,32 @@ export class BotBrain {
   const steepLob=this.hardRead?.fast===false&&shuttle.vel.y<-5.6&&Math.abs(shuttle.vel.z)<2;
   const time=duration*config.swing.idealPhase+this.rallyTiming-(steepLob ? .035 : 0);
   if(confirmed&&hit.reachable&&view.racketReady!==false&&self.lungeDive.state==='none'&&this.cool===0&&hit.t<=time){
-   if(this.difficulty==='hard'&&(shot==='halfSmash'||shot==='drive')){
+   if((this.difficulty==='hard'||this.pressure)&&(shot==='halfSmash'||shot==='drive')){
     const dx=hit.pos.x-self.pos.x,dz=hit.pos.z-self.pos.z;
     const backhand=dx*Math.cos(i.facingYaw)-dz*Math.sin(i.facingYaw)<-.12;
-    if(!attackClearsTape(shot,hit.pos,i.aim,0,backhand)){
+    if(!attackClearsTape(shot,hit.pos,i.aim,0,backhand,self.side)){
      shot=hit.pos.y>=config.swing.zoneHigh?'clear':'lift';
-     i.aim.z=4.65;
+     i.aim.z=m*4.65;
     }
    }
    i.preferredShot=shot;
    if(soft)i.softPressed=true;else{i.powerPressed=true;i.powerReleased=true;}
-   this.cool=duration;
+   this.cool=duration;this.strokes++;
   }
   this.debug={intercept:hit.pos,plannedShot:shot,target:i.aim.clone()};
   return i;
  }
+ /** Drop every decision tied to the previous incoming shuttle. */
+ private resetReturn():void{this.rallyTiming=null;this.rallyAim=null;this.hardRead=null;this.pressure=null;this.pressureDecided=false;}
  /** Produce one frame of the same input type as a local player. */
  think(dt:number,view:BotView,perception:BotPerception):PlayerIntent {
   const i=emptyIntent(), self=view.self, enemy=other(self.side);
-  const rallyAssist=self.side==='far'&&(this.difficulty!=='normal'||this.options.rallyAssist);
-  if(rallyAssist&&!view.serving)i.aim.copy(this.rallyAim??i.aim.set(0,0,normalReturn.targetZ));
+  const rallyAssist=this.difficulty!=='normal'||this.options.rallyAssist,m=courtSign(self.side);
+  if(rallyAssist&&!view.serving)i.aim.copy(this.rallyAim??i.aim.set(0,0,m*normalReturn.targetZ));
   else i.aim.copy(this.resultTarget??this.targetFor(enemy,view.opponentPos));
   i.facingYaw=aimYaw(self.pos,i.aim);
   if(view.serving){
-   this.rallyTiming=null;this.rallyAim=null;this.hardRead=null;
+   this.resetReturn();this.strokes=0;
    if(!this.serve){
     const short=view.serveKind?view.serveKind==='short':this.rng()<(this.difficulty==='hard'?.8:this.difficulty==='easy'?.2:.5);
     const {tossHandY,tossApexY,idealContactY}=config.serve;
@@ -248,17 +297,17 @@ export class BotBrain {
   this.serve=null;this.cool=Math.max(0,this.cool-dt);
   const confirmed=perception.known();
   const shuttle=confirmed??(rallyAssist?perception.knownForMovement():null);
-  if(!view.shuttleInPlay || view.lastHitter===self.side || !shuttle){
-   if(this.charging)i.cancel=true;this.charging=false;this.planned=null;this.resultTarget=null;this.rallyTiming=null;this.rallyAim=null;this.hardRead=null;this.debug={};
-   const recoveryX=self.side==='far'&&this.difficulty==='hard'&&view.lastHitter==='far'?
+  if(!view.shuttleInPlay || view.yields || view.lastHitter===self.side || !shuttle){
+   if(this.charging)i.cancel=true;this.charging=false;this.planned=null;this.resultTarget=null;this.resetReturn();this.debug={};
+   const recoveryX=this.difficulty==='hard'&&view.lastHitter===self.side?
     Math.max(-.5,Math.min(.5,view.opponentPos.x*.22)):0;
-   this.move(i,self,new Vector3(recoveryX,0,(self.side==='near'?1:-1)*config.bot.baseZ));return i;
+   this.move(i,self,view.home??new Vector3(recoveryX,0,(self.side==='near'?1:-1)*config.bot.baseZ));return i;
   }
   if(rallyAssist){
    if(this.difficulty==='hard'){
     const read=this.hardRead??={fast:shuttle.vel.y<3&&shuttle.pos.y<3.1,smashPace:shuttle.vel.lengthSq()>26**2,age:0};
     // Do not repeatedly commit to a steep-lob stance from its earliest noisy reading.
-    if(!read.fast&&read.age<.039){read.age+=dt;this.move(i,self,new Vector3(0,0,-config.bot.baseZ));return i;}
+    if(!read.fast&&read.age<.039){read.age+=dt;this.move(i,self,view.home??new Vector3(0,0,-m*config.bot.baseZ));return i;}
    }
    return this.safetyReturn(i,view,shuttle,confirmed!==null);
   }
