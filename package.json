@@ -10,6 +10,8 @@
     "test:plan": "node scripts/acceptance.mjs --check",
     "plan:sync": "node scripts/acceptance.mjs --write",
     "plan:case": "node scripts/acceptance.mjs --show",
+    "build:server": "vite build -c vite.server.config.ts",
+    "server": "npm run build:server && node build/server/main.js",
     "preview": "vite preview",
     "sync-models": "node scripts/sync-models.mjs",
     "build:character": "node scripts/build-naruto.mjs --athlete"
@@ -21,10 +23,13 @@
   "private": true,
   "dependencies": {
     "lil-gui": "^0.21.0",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

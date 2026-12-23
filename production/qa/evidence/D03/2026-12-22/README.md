@@ -32,5 +32,5 @@ D03-02 và 03 còn thêm lặp gói và đảo thứ tự, cùng tỷ lệ với
 ## Giới hạn
 
 - Chưa đoán cú vung vợt ở máy khách: người chơi bị chỉnh vị trí khi vung lúc đang chạy, và cầu chỉ đổi hướng khi máy chủ báo.
-- Phím E và vòng hỗ trợ đỡ cầu chỉ có ở phía A, vì `SwingSystem` giới hạn cho phía gần. Trận chưa công bằng cho đến khi sửa chỗ đó.
+- Phím E và vòng hỗ trợ đỡ cầu chỉ có ở phía A, vì `SwingSystem` giới hạn cho phía gần. Trận chưa công bằng cho đến khi sửa chỗ đó. **Đã sửa ngày 2026-12-23**, xem `../2026-12-23/README.md`.
 - Mạng giả lập nằm trên WebSocket cục bộ, chưa thử mạng thật. Trang thử vẽ 2D, chỉ dùng khách, chưa nối tài khoản, chưa kết nối lại (D06).

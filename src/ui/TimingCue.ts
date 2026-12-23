@@ -40,10 +40,10 @@ const MAX_HORIZON = 0.9;
 export const smashShoulderY=athlete.shoulderY*config.character.scale;
 
 /** The E shortcut only attacks a high cork on the player's side of the net. */
-export function keyboardSmashContact(point:Vector3,player:Vector3,feetY:number,mode:'ground'|'air'):boolean{
+export function keyboardSmashContact(point:Vector3,player:Vector3,feetY:number,mode:'ground'|'air',side:Side):boolean{
   const {swing}=config, y=point.y-feetY;
   const maxY=mode==='ground'?Math.max(swing.airSmashContactMaxY,athlete.neckY*config.character.scale+.84):swing.airSmashContactMaxY;
-  return point.z>0&&y>smashShoulderY&&y<=maxY
+  return (side==='near'?point.z>0:point.z<0)&&y>smashShoulderY&&y<=maxY
     &&Math.hypot(point.x-player.x,point.z-player.z)<=swing.receiveLandingRadius+.36
     &&(mode==='ground'||feetY>=swing.airSmashMinFootY&&point.y>=swing.airSmashMinWorldY);
 }
@@ -71,7 +71,7 @@ export function predictTimingCue(input: TimingCueInput): TimingCue | null {
           const airTime=Math.max(0,contactSeconds-input.jumpStartsAfter);
           feetY=Math.max(0,playerPos.y+Math.sqrt(2*config.jump.gravity*config.jump.height)*airTime-.5*config.jump.gravity*airTime**2);
         }
-        if(keyboardSmashContact(p,playerPos,feetY,input.keyboardSmash)){
+        if(keyboardSmashContact(p,playerPos,feetY,input.keyboardSmash,side)){
           const windup=swing.powerDuration*swing.idealPhase,countdownSeconds=contactSeconds-windup;
           const cue:TimingCue={button:'power',contactSeconds,countdownSeconds,
             progress:Math.max(0,Math.min(1,1-countdownSeconds/Math.max(dt,horizon-windup))),contactPos:p.clone()};

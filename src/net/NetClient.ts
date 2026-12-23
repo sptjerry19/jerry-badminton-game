@@ -187,7 +187,8 @@ export class NetClient {
   private accept(e: MatchEvent): void {
     this.lastEvent = e.id;
     if (e.type === 'rally') this.rallies.push(e);
-    if (this.menuOpen || this.tick - e.tick > netConfig.client.effectMaxAgeTicks) return;
+    // After a reconnect the whole match arrives at once, before this client's own clock is set.
+    if (this.menuOpen || Math.max(this.tick, this.latest!.tick) - e.tick > netConfig.client.effectMaxAgeTicks) return;
     this.effects.push(e);
     if (e.type === 'hit' && e.owner === this.options.side && e.grade === 'perfect') {
       const { hitStopPerfect, hitStopPerfectSmash } = config.fx;

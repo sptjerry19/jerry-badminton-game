@@ -1535,7 +1535,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-01"></a>
 ### D06-01 · Nối lại sau 5 giây khi đang giữ cầu giao
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
 
 **Chuẩn bị** — A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và đang giữ cầu giao. Có nhật ký máy chủ.
 
@@ -1547,7 +1547,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-02"></a>
 ### D06-02 · Nối lại sau 25 giây khi đang đánh giữa pha
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
 
 **Chuẩn bị** — A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và đang đánh giữa pha. Có nhật ký máy chủ.
 
@@ -1559,7 +1559,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-03"></a>
 ### D06-03 · Nối lại sau 5 giây khi vừa chốt điểm cuối
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
 
 **Chuẩn bị** — A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và vừa chốt điểm cuối. Có nhật ký máy chủ.
 
@@ -1571,7 +1571,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-04"></a>
 ### D06-04 · Quá hạn giữ ghế và bỏ trận chủ động
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
 
 **Chuẩn bị** — Trận online A gặp B có lịch sử và nhật ký kết quả. Hai trận thử riêng, hạn 30 giây, chưa có điểm cuối.
 
@@ -1583,7 +1583,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-05"></a>
 ### D06-05 · Sự cố dịch vụ khác với người chơi rời trận
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
 
 **Chuẩn bị** — Trận online A gặp B có lịch sử và nhật ký kết quả. Không ai chủ động rời, đang hòa 8–8.
 

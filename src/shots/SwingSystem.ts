@@ -136,22 +136,23 @@ export class SwingSystem {
  }
  /** Whether the player is in the assisted landing footprint of this live incoming flight. */
  canAssistReceive(shuttle:ShuttleController):boolean{
-  if(this.owner.side!=='near'||!this.canBuffer(shuttle)||shuttle.state.pos.z<=0||shuttle.state.vel.y>0)return false;
-  const landing=predictLanding(shuttle.state,config.shuttle)?.pos;
-  return !!landing&&landing.z*(this.owner.side==='near'?1:-1)>0&&Math.hypot(landing.x-this.owner.pos.x,landing.z-this.owner.pos.z)<=config.swing.receiveLandingRadius;
+  return this.canBuffer(shuttle)&&this.onOwnSide(shuttle.state.pos)&&shuttle.state.vel.y<=0&&this.landsInCircle(shuttle);
  }
  /** The visible receive circle also authorizes early E while the cork is still across the net. */
  canKeyboardSmash(shuttle:ShuttleController):boolean{
-  if(this.owner.side!=='near'||!this.canBuffer(shuttle)||shuttle.state.pos.y<=smashShoulderY)return false;
+  return this.canBuffer(shuttle)&&shuttle.state.pos.y>smashShoulderY&&this.landsInCircle(shuttle);
+ }
+ private onOwnSide(p:Vector3):boolean{return this.owner.side==='near'?p.z>0:p.z<0;}
+ private landsInCircle(shuttle:ShuttleController):boolean{
   const p=predictLanding(shuttle.state,config.shuttle)?.pos;
-  return Boolean(p&&p.z*(this.owner.side==='near'?1:-1)>0&&Math.hypot(p.x-this.owner.pos.x,p.z-this.owner.pos.z)<=config.swing.receiveLandingRadius);
+  return Boolean(p&&this.onOwnSide(p)&&Math.hypot(p.x-this.owner.pos.x,p.z-this.owner.pos.z)<=config.swing.receiveLandingRadius);
  }
  private advanceKeyboardStroke(shuttle:ShuttleController,opts:SwingOptions,frame:PlayerIntent):void{
   const pending=this.buffered,mode=pending?.keyboardSmash;
   if(!pending||!mode)return;
   if(!this.canKeyboardSmash(shuttle)){this.clearBufferedStroke();return;}
   const params={shuttle:shuttle.state,playerPos:this.owner.pos,playerYaw:frame.facingYaw,
-   side:'near' as const,keyboardSmash:mode,playerVy:this.owner.airborne?this.owner.vel.y:undefined};
+   side:this.owner.side,keyboardSmash:mode,playerVy:this.owner.airborne?this.owner.vel.y:undefined};
   if(mode==='air'&&this.owner.grounded){
    if(pending.startJump&&this.owner.jump.phase==='grounded'){
     // Time the combo for the top of the jump, not a marginal contact just
@@ -382,7 +383,7 @@ export class SwingSystem {
    let hit=this.hitbox.sweep(before,after.pos,lo,hi);
    if(!hit&&this.receiveAssist&&this.canAssistReceive(shuttle)){
     const assisted=this.hitbox.sweep(before,after.pos,lo,hi,cfg.receiveHorizontalScale);
-    if(assisted&&assisted.point.z*(this.owner.side==='near'?1:-1)>0&&assisted.point.y>config.shuttle.corkRadius){
+    if(assisted&&this.onOwnSide(assisted.point)&&assisted.point.y>config.shuttle.corkRadius){
      const net=sweptShuttleNet(before,after.pos,config.shuttle.radius);
      if(!net||assisted.t<net.t)hit=assisted;
     }
@@ -391,13 +392,13 @@ export class SwingSystem {
     const mode=this.keyboardSmash;
     const covered=this.canKeyboardSmash(shuttle)&&(mode==='ground'?this.owner.grounded:this.owner.airborne);
     const net=sweptShuttleNet(before,after.pos,config.shuttle.radius);
-    if(!covered||hit&&(!keyboardSmashContact(hit.point,this.owner.pos,this.owner.pos.y,mode)||net&&hit.t>=net.t))hit=null;
+    if(!covered||hit&&(!keyboardSmashContact(hit.point,this.owner.pos,this.owner.pos.y,mode,this.owner.side)||net&&hit.t>=net.t))hit=null;
     if(!hit&&covered&&this.elapsed>=this.contactIdeal){
      // Arcade guidance for the explicit E action only: use the same high-cork
      // window as the cue. No larger hitbox for a mouse stroke or for the bot.
      const t=Math.max(lo,Math.min(hi,(this.contactIdeal-this.prior)/this.dt));
      const point=before.clone().lerp(after.pos,t);
-     if(keyboardSmashContact(point,this.owner.pos,this.owner.pos.y,mode)&&(!net||t<net.t)){
+     if(keyboardSmashContact(point,this.owner.pos,this.owner.pos.y,mode,this.owner.side)&&(!net||t<net.t)){
       hit={t,point,centering:.95};
      }
     }

@@ -8,11 +8,14 @@ import { BUTTON, PROTOCOL_VERSION, type ClientPacket, type Snapshot } from '../.
 import type { Side } from '../../src/game/types';
 import { predictLanding } from '../../src/shuttle/ShuttlePhysics';
 import { AutoPlayer } from './AutoPlayer';
+import { online } from './online';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = document.querySelector('canvas')!, ctx = canvas.getContext('2d')!;
 const status = $('status'), scoreText = $('score'), debug = $('debug'), menu = $<HTMLDialogElement>('menu'), network = $<HTMLSelectElement>('network');
-const hot = import.meta.hot!, query = new URLSearchParams(location.search);
+const query = new URLSearchParams(location.search);
+// A token means d03-server.mjs; without one the page plays through the real service (npm run server).
+const hot = query.has('token') ? import.meta.hot! : online(query.get('room'));
 const SCALE = 48, TICK_MS = 1000 / netConfig.tickRate, MAX_CATCH_UP_TICKS = 1200;
 
 if (query.has('net')) network.value = query.get('net')!;

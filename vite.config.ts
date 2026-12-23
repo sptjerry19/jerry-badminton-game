@@ -27,5 +27,7 @@ function offlineBuild(): Plugin {
 
 export default defineConfig({
   plugins: [offlineBuild()],
+  // The online service from `npm run server`.
+  server: { proxy: { '/api': 'http://127.0.0.1:8080', '/match/': { target: 'ws://127.0.0.1:8080', ws: true } } },
   test: { environment: 'node', include: ['tests/**/*.test.ts'], pool: 'forks' },
 } as never);

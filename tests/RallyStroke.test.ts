@@ -7,7 +7,7 @@ import { ShuttleController } from '../src/shuttle/ShuttleController';
 import { PlayerController } from '../src/player/PlayerController';
 import { BodyHitbox } from '../src/player/BodyHitbox';
 import { GameEvents } from '../src/game/GameEvents';
-import { emptyIntent } from '../src/game/types';
+import { emptyIntent,other } from '../src/game/types';
 import { config } from '../src/game/GameConfig';
 import { AnimationController } from '../src/player/AnimationController';
 import { loadCharacter } from '../src/player/CharacterLoader';
@@ -71,14 +71,15 @@ for(const c of [
  {label:'unreachable cork beyond the outer ring',z:3.97,y:2,tapTick:0,event:'shuttleLanded'},
  {label:'cork already inside the torso before the windup',z:3,y:.65,tapTick:0,event:'shuttleBody'},
  {label:'tap after the cork has already landed',z:3.25,y:.20,tapTick:30,event:'shuttleLanded'},
-] as const){
- it('handles a real descending cork: '+c.label,async()=>{
+] as const)for(const side of ['near','far'] as const){
+ it(`handles a real descending cork on the ${side} side: `+c.label,async()=>{
+  const sign=side==='near'?1:-1;
   const {root,rig}=await loadCharacter(scene,ATHLETE_RIG_DEF);
-  const events=new GameEvents(), owner=new PlayerController('kai','near'), shuttle=new ShuttleController(events);
-  const swing=new SwingSystem(owner,rig,events,()=>.5), anim=new AnimationController(rig), body=new BodyHitbox('near');
-  const intent=emptyIntent(); intent.aim.set(0,0,-3);
-  owner.pos.set(0,0,3); root.position.copy(owner.pos);
-  shuttle.launch(new Vector3(0,c.y,c.z),new Vector3(0,-1,0),'far');
+  const events=new GameEvents(), owner=new PlayerController('kai',side), shuttle=new ShuttleController(events);
+  const swing=new SwingSystem(owner,rig,events,()=>.5), anim=new AnimationController(rig), body=new BodyHitbox(side);
+  const intent=emptyIntent(); intent.aim.set(0,0,-3*sign);intent.facingYaw=owner.facingYaw;
+  owner.pos.set(0,0,3*sign); root.position.copy(owner.pos);root.rotation.y=owner.facingYaw;
+  shuttle.launch(new Vector3(0,c.y,c.z*sign),new Vector3(0,-1,0),other(side));
   const witnessed:(typeof events.recent)[number][]=[];
   for(let k=0;k<100;k++){
    intent.powerPressed=intent.powerReleased=k===c.tapTick;
@@ -90,7 +91,7 @@ for(const c of [
    body.capsules(owner,bodies);
    const before=shuttle.state.pos.clone(), lastHitter=shuttle.lastHitter;
    swing.resolveContact(shuttle);
-   if(lastHitter==='far'&&shuttle.lastHitter==='near'){
+   if(lastHitter!==side&&shuttle.lastHitter===side){
     expect(swing.hitbox.curr.y-swing.hitbox.prev.y).toBeLessThanOrEqual(0);
     expect(shuttle.state.pos.x).toBeCloseTo(before.x,8);
     expect(shuttle.state.pos.z).toBeCloseTo(before.z,8);
