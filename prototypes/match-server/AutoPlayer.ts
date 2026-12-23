@@ -44,7 +44,7 @@ export class AutoPlayer {
     c.set({ moveX: sign * dx * go, moveY: -sign * dz * go, yaw: sign > 0 ? 0 : Math.PI, buttons: far > 1 ? 1 : 0, ...this.aim });
     if (!incoming || far > 0.5 || c.tick - this.struckAt < 60) return;
     this.struckAt = c.tick;
-    if (this.smash && this.side === 'near' && shuttle.state.pos.y > 2.2) { c.press('jumpPressed'); c.press('smashPressed'); return; }
+    if (this.smash && shuttle.state.pos.y > 2.2) { c.press('jumpPressed'); c.press('smashPressed'); return; }
     const high = shuttle.state.pos.y > 1.6;
     c.press(high ? 'powerPressed' : 'softPressed'); c.press(high ? 'powerReleased' : 'softReleased');
   }

@@ -1,18 +1,20 @@
-import { expect,it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 import { Vector3 } from 'three';
 import { SwingSystem } from '../src/shots/SwingSystem';
 import { ShuttleController } from '../src/shuttle/ShuttleController';
 import { PlayerController } from '../src/player/PlayerController';
 import { GameEvents } from '../src/game/GameEvents';
-import { emptyIntent } from '../src/game/types';
+import { emptyIntent,other,type Side } from '../src/game/types';
 import { config } from '../src/game/GameConfig';
 
-function fixture() {
- const events=new GameEvents(), owner=new PlayerController('kai','near'), shuttle=new ShuttleController(events);
- owner.pos.set(0,0,3);
- const face=new Vector3(0,1.8,2.25), swing=new SwingSystem(owner,{racketFaceWorld:(out)=>out.copy(face)},events,()=>0.5);
- const intent=emptyIntent(); intent.aim.set(0,0,-3);
- return {events,owner,shuttle,swing,intent};
+/** The far side is the near side turned half a circle around the net. */
+function fixture(side:Side='near') {
+ const events=new GameEvents(), owner=new PlayerController('kai',side), shuttle=new ShuttleController(events);
+ const sign=side==='near'?1:-1, at=(x:number,y:number,z:number)=>new Vector3(x*sign,y,z*sign);
+ owner.pos.set(0,0,3*sign);
+ const face=at(0,1.8,2.25), swing=new SwingSystem(owner,{racketFaceWorld:(out)=>out.copy(face)},events,()=>0.5);
+ const intent=emptyIntent(); intent.aim.set(0,0,-3*sign);intent.facingYaw=owner.facingYaw;
+ return {events,owner,shuttle,swing,intent,at,rival:other(side)};
 }
 it('keeps a charged airborne left release a smash despite shallow aim or Bổng',()=>{
  const {owner,shuttle,swing,intent}=fixture();
@@ -163,6 +165,7 @@ it.each(['focus loss','dead flight','floor contact'] as const)('does not return 
  expect(events.recent.filter(e=>e.type==='shuttleHit')).toHaveLength(0);
  expect(events.recent.filter(e=>e.type==='swingMissed')).toHaveLength(0);
 });
+describe.each(['near','far'] as const)('receive help on the %s side',side=>{
 it.each([
  ['nearby incoming',true,3,1.8,-1,true],
  ['radius assist disabled',false,3,1.8,-1,false],
@@ -170,11 +173,11 @@ it.each([
  ['above the racket vertical reach',true,3,2.1,-1,false],
  ['not descending yet',true,3,1.8,1,false],
 ] as const)('limits receive assistance to valid physical contacts: %s',(_label,receiveAssist,ownerZ,corkY,corkVy,willHit)=>{
- const {events,owner,shuttle,swing,intent}=fixture(),dt=config.physics.fixedDt;
- owner.pos.z=ownerZ;
+ const {events,owner,shuttle,swing,intent,at,rival}=fixture(side),dt=config.physics.fixedDt;
+ owner.pos.copy(at(0,0,ownerZ));
  const opts={receiveAssist};
  // Horizontal separation is beyond the unaided face radius (0.20 + 0.0125 m).
- shuttle.launch(new Vector3(.24,corkY,2.25),new Vector3(0,corkVy,0),'far');
+ shuttle.launch(at(.24,corkY,2.25),new Vector3(0,corkVy,0),rival);
  intent.powerPressed=true;intent.powerHeld=true;swing.update(dt,intent,shuttle,opts);
  intent.powerPressed=false;intent.powerHeld=false;intent.powerReleased=true;
  for(let k=0;k<40;k++){
@@ -185,8 +188,8 @@ it.each([
  expect(events.recent.filter(e=>e.type==='shuttleHit')).toHaveLength(willHit?1:0);
 });
 it('queues E inside the landing circle and returns a descending overhead cork once',()=>{
- const {shuttle,swing,intent,events}=fixture(),dt=config.physics.fixedDt;
- shuttle.launch(new Vector3(0,2.65,3),new Vector3(0,-1,0),'far');
+ const {shuttle,swing,intent,events,at,rival}=fixture(side),dt=config.physics.fixedDt;
+ shuttle.launch(at(0,2.65,3),new Vector3(0,-1,0),rival);
  intent.smashPressed=true;
  swing.update(dt,intent,shuttle,{inputBuffer:true,receiveAssist:true});intent.smashPressed=false;
  expect(swing.bufferedKeyboardSmash).toBe('ground');
@@ -199,8 +202,8 @@ it('queues E inside the landing circle and returns a descending overhead cork on
 });
 it('does not queue E below the shoulder, outside the circle or during a serve',()=>{
  for(const [x,y,active] of [[0,1.02,true],[1.3,2.5,true],[0,2.5,false]] as const){
-  const {shuttle,swing,intent}=fixture();
-  shuttle.launch(new Vector3(x,y,3),new Vector3(0,-1,0),'far');intent.smashPressed=true;
+  const {shuttle,swing,intent,at,rival}=fixture(side);
+  shuttle.launch(at(x,y,3),new Vector3(0,-1,0),rival);intent.smashPressed=true;
   swing.update(config.physics.fixedDt,intent,shuttle,{inputBuffer:active,receiveAssist:active});
   expect(swing.bufferedKeyboardSmash).toBeNull();
   expect(swing.shot).toBeNull();
@@ -208,8 +211,8 @@ it('does not queue E below the shoulder, outside the circle or during a serve',(
 });
 
 it('Space + E holds the jump until a high contact is available, then hits in the air',()=>{
- const {owner,shuttle,swing,intent,events}=fixture(),dt=config.physics.fixedDt;
- shuttle.launch(new Vector3(0,5.3,2.7),new Vector3(0,-.25,0),'far');
+ const {owner,shuttle,swing,intent,events,at,rival}=fixture(side),dt=config.physics.fixedDt;
+ shuttle.launch(at(0,5.3,2.7),new Vector3(0,-.25,0),rival);
  intent.smashPressed=true;intent.jumpPressed=true;
  let hitFromAir=false;
  for(let n=0;n<200&&shuttle.inPlay;n++){
@@ -217,20 +220,28 @@ it('Space + E holds the jump until a high contact is available, then hits in the
   if(n===0){expect(swing.bufferedKeyboardSmash).toBe('air');expect(intent.jumpPressed).toBe(false);}
   owner.step(dt,intent);intent.smashPressed=false;intent.jumpPressed=false;
   swing.resolveContact(shuttle);
-  if(shuttle.lastHitter==='near'){hitFromAir=owner.airborne&&shuttle.state.vel.y<0;events.flush();break;}
+  if(shuttle.lastHitter===side){hitFromAir=owner.airborne&&shuttle.state.vel.y<0;events.flush();break;}
   shuttle.step(dt,[]);events.flush();
  }
  expect(hitFromAir).toBe(true);
  expect(events.recent.filter(e=>e.type==='shuttleHit').map(e=>(e.data as {shot:string}).shot)).toEqual(['jumpSmash']);
 });
 it('clears a queued keyboard smash when Kai leaves the receive circle',()=>{
- const {owner,shuttle,swing,intent}=fixture(),dt=config.physics.fixedDt;
- shuttle.launch(new Vector3(0,3,3),new Vector3(0,-1,0),'far');
+ const {owner,shuttle,swing,intent,at,rival}=fixture(side),dt=config.physics.fixedDt;
+ shuttle.launch(at(0,3,3),new Vector3(0,-1,0),rival);
  intent.smashPressed=true;swing.update(dt,intent,shuttle,{inputBuffer:true,receiveAssist:true});
  expect(swing.bufferedKeyboardSmash).toBe('ground');
  intent.smashPressed=false;owner.pos.x=1.2;
  swing.update(dt,intent,shuttle,{inputBuffer:true,receiveAssist:true});
  expect(swing.bufferedKeyboardSmash).toBeNull();
+});
+it('gives no help for a cork that will land on the other side of the net',()=>{
+ const {shuttle,swing,intent,at,rival}=fixture(side);
+ shuttle.launch(at(0,2.65,-.3),new Vector3(0,-1,0),rival);intent.smashPressed=true;
+ expect(swing.canAssistReceive(shuttle)).toBe(false);
+ swing.update(config.physics.fixedDt,intent,shuttle,{inputBuffer:true,receiveAssist:true});
+ expect(swing.bufferedKeyboardSmash).toBeNull();
+});
 });
 it('a standing smash costs stamina and a tired one is softer, never refused',()=>{
  const smash=(stamina:number)=>{

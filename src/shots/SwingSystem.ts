@@ -179,15 +179,16 @@ export class SwingSystem {
  }
  /** Whether the player is in the assisted landing footprint of this live incoming flight. */
  canAssistReceive(shuttle:ShuttleController):boolean{
-  if(!this.canBuffer(shuttle)||shuttle.state.pos.z*(this.owner.side==='near'?1:-1)<=0||shuttle.state.vel.y>0)return false;
-  const landing=predictLanding(shuttle.state,config.shuttle)?.pos;
-  return !!landing&&landing.z*(this.owner.side==='near'?1:-1)>0&&Math.hypot(landing.x-this.owner.pos.x,landing.z-this.owner.pos.z)<=config.swing.receiveLandingRadius;
+  return this.canBuffer(shuttle)&&this.onOwnSide(shuttle.state.pos)&&shuttle.state.vel.y<=0&&this.landsInCircle(shuttle);
  }
  /** The visible receive circle also authorizes early E while the cork is still across the net. */
  canKeyboardSmash(shuttle:ShuttleController):boolean{
-  if(!this.canBuffer(shuttle)||shuttle.state.pos.y<=smashShoulderY)return false;
+  return this.canBuffer(shuttle)&&shuttle.state.pos.y>smashShoulderY&&this.landsInCircle(shuttle);
+ }
+ private onOwnSide(p:Vector3):boolean{return this.owner.side==='near'?p.z>0:p.z<0;}
+ private landsInCircle(shuttle:ShuttleController):boolean{
   const p=predictLanding(shuttle.state,config.shuttle)?.pos;
-  return Boolean(p&&p.z*(this.owner.side==='near'?1:-1)>0&&Math.hypot(p.x-this.owner.pos.x,p.z-this.owner.pos.z)<=config.swing.receiveLandingRadius);
+  return Boolean(p&&this.onOwnSide(p)&&Math.hypot(p.x-this.owner.pos.x,p.z-this.owner.pos.z)<=config.swing.receiveLandingRadius);
  }
  private advanceKeyboardStroke(shuttle:ShuttleController,opts:SwingOptions,frame:PlayerIntent):void{
   const pending=this.buffered,mode=pending?.keyboardSmash;
@@ -430,7 +431,7 @@ export class SwingSystem {
    let hit=this.hitbox.sweep(before,after.pos,lo,hi);
    if(!hit&&this.receiveAssist&&this.canAssistReceive(shuttle)){
     const assisted=this.hitbox.sweep(before,after.pos,lo,hi,cfg.receiveHorizontalScale);
-    if(assisted&&assisted.point.z*(this.owner.side==='near'?1:-1)>0&&assisted.point.y>config.shuttle.corkRadius){
+    if(assisted&&this.onOwnSide(assisted.point)&&assisted.point.y>config.shuttle.corkRadius){
      const net=sweptShuttleNet(before,after.pos,config.shuttle.radius);
      if(!net||assisted.t<net.t)hit=assisted;
     }

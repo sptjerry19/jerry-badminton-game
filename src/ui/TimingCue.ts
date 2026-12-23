@@ -41,7 +41,7 @@ const MAX_HORIZON = 0.9;
 export const smashShoulderY=athlete.shoulderY*config.character.scale;
 
 /** The E shortcut only attacks a high cork on the player's side of the net. */
-export function keyboardSmashContact(point:Vector3,player:Vector3,feetY:number,mode:'ground'|'air',side:Side='near'):boolean{
+export function keyboardSmashContact(point:Vector3,player:Vector3,feetY:number,mode:'ground'|'air',side:Side):boolean{
   const {swing}=config, y=point.y-feetY;
   const maxY=mode==='ground'?Math.max(swing.airSmashContactMaxY,athlete.neckY*config.character.scale+.84):swing.airSmashContactMaxY;
   return (side==='near'?point.z>0:point.z<0)&&y>smashShoulderY&&y<=maxY
