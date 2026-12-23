@@ -1,12 +1,13 @@
 import type { FlowState } from '../match/MatchFlow';
-import type { CallKind } from '../match/RallyReferee';
+import type { CallKind, RallyResult } from '../match/RallyReferee';
 import { emptyIntent, type Grade, type PlayerIntent, type ShotType, type Side } from '../game/types';
 import { PlayerController } from '../player/PlayerController';
 import type { Box } from '../court/CourtGeometry';
 import { netConfig } from './NetConfig';
+import type { MotionWire, StrokeWire } from './FigureWire';
 
 /** Bump on any wire change; both ends refuse a different version. */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 /** Held buttons first, then edges that act on exactly one tick. */
 export const BUTTON = {
@@ -49,9 +50,11 @@ export interface ClientPacket {
 }
 
 export type MatchEvent = { id: number; tick: number } & (
-  | { type: 'hit'; owner: Side; shot: ShotType; grade: Grade }
+  /** Where the racket met the cork, how fast it left (m/s) and how early or late the stroke was (ms). */
+  | { type: 'hit'; owner: Side; shot: ShotType; grade: Grade; pos: number[]; speed: number; ms: number }
   | { type: 'net' }
-  | { type: 'rally'; rally: number; winner: Side; call: CallKind; score: Record<Side, number>; server: Side }
+  | { type: 'rally'; rally: number; winner: Side; call: CallKind; score: Record<Side, number>; server: Side;
+      fault?: RallyResult['fault']; /** Where the cork landed, x and z. */ at?: [number, number] }
   | { type: 'over'; winner: Side; score: Record<Side, number> }
 );
 
@@ -72,6 +75,11 @@ export interface Snapshot {
   own: PlayerWire;
   /** Opponent x, y, z, yaw. */
   foe: [number, number, number, number];
+  /** How the opponent's body moves, for the animation only. */
+  foeMove?: MotionWire;
+  /** Current strokes; absent when there is none. The opponent's never tells more than the pose shows. */
+  ownStroke?: StrokeWire;
+  foeStroke?: StrokeWire;
   shuttle: { pos: number[]; vel: number[]; hitter: Side | null; live: boolean; held: boolean };
   events: MatchEvent[];
   /** Packet numbers received since the last snapshot, with their arrival tick. */
@@ -179,4 +187,9 @@ export function applyPlayer(p: PlayerController, [box, ...fields]: PlayerWire): 
   if (fields.length !== PATHS.length) throw new Error('Player state layout mismatch');
   p.restrictTo(box && { minX: box[0], maxX: box[1], minZ: box[2], maxZ: box[3] });
   PATHS.forEach((path, n) => { owner(p, path)[path.at(-1)!] = fields[n] ?? Infinity; });
+}
+/** Give one controller the exact movement state of another. */
+export function copyPlayer(from: PlayerController, to: PlayerController): void {
+  to.restrictTo((from as unknown as { restricted: Box | null }).restricted);
+  for (const path of PATHS) owner(to, path)[path.at(-1)!] = owner(from, path)[path.at(-1)!];
 }

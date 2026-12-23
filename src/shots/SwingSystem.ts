@@ -21,6 +21,18 @@ interface SwingOptions {
  allowedShots?:readonly ShotType[]; scatterMul?:number; assist?:boolean; bot?:boolean;
  inputBuffer?:boolean; receiveAssist?:boolean; aimHeight?:-1|0|1; airSmash?:boolean; keyboardSmash?:'ground'|'air';
 }
+/** What a stroke looks like, enough to pose it on another screen. It holds no aim. */
+export interface StrokeView {
+ state:'charging'|'swinging';
+ /** Seconds since the charge or the swing began. */
+ elapsed:number;charge:number;button:Button;
+ family:SwingFamily;hand:Hand;shot:ShotType|null;duration:number;
+ /** Predicted cork in the player's frame. */
+ contact:readonly [number,number,number];
+ human:boolean;
+ /** Phase of the contact, 1 while there was none. */
+ finish:number;
+}
 const UP=new Vector3(0,1,0);
 /** Charge and swing state; contact is evaluated after the animation has applied. */
 export class SwingSystem {
@@ -61,6 +73,32 @@ export class SwingSystem {
  clearBufferedStroke():void{if(this.buffered){this.buffered=null;this.charge=0;}}
  private guidePoint:Vector3|null=null;
  private predicted=new Vector3(); private assist:Quaternion|null=null; private fitPending=false;
+ /** The stroke in progress; null when ready or while a dive owns the arms. */
+ get view():StrokeView|null{
+  if(this.dive||this.state==='ready')return null;
+  const charging=this.state==='charging';
+  return {state:charging?'charging':'swinging',elapsed:charging?this.charge*config.swing.chargeTime:this.elapsed,charge:this.charge,
+   button:this.chargingButton??(this.duration===config.swing.softDuration?'soft':'power'),family:this.family,hand:this.hand,shot:this.shot,
+   duration:this.duration,contact:this.localContact.toArray(),human:this.humanStroke,finish:this.finishStart};
+ }
+ /** Take over a stroke decided elsewhere, at its present moment. Call after placing the player; null drops the stroke. */
+ showStroke(v:StrokeView|null,dt:number):void{
+  if(!v){if(this.state!=='ready'||this.dive)this.reset();return;}
+  const swinging=v.state==='swinging',fresh=swinging&&(this.state==='ready'||this.state==='charging'||v.elapsed<this.elapsed);
+  if(this.dive||fresh)this.reset();
+  this.dt=dt;this.charge=v.charge;this.family=v.family;this.hand=v.hand;this.shot=v.shot;this.humanStroke=v.human;
+  if(!swinging){this.state='charging';this.chargingButton=v.button;return;}
+  this.state=v.elapsed>v.duration*config.swing.activeEnd?'follow':'swinging';
+  this.prior=this.elapsed;this.elapsed=v.elapsed;this.duration=v.duration;this.contactIdeal=v.duration*config.swing.idealPhase;
+  this.serve=v.family==='serve';this.receiveAssist=v.human;
+  this.finishStart=v.finish;this.resolved=v.finish<1;
+  if(!fresh)return;
+  this.fitPending=true;this.localContact.fromArray(v.contact);
+  this.predicted.copy(this.localContact);this.predicted.x*=this.owner.motion.hand;
+  this.predicted.applyAxisAngle(UP,this.owner.facingYaw).add(this.owner.pos);
+ }
+ /** Where a stroke taken over with `showStroke` is meant to go, for predicting its contact. */
+ aimAt(point:Vector3):void{this.aim.copy(point);}
  /** Inject the racket geometry and RNG for deterministic tests. */
  constructor(private owner:PlayerController, private rig:FaceRig & Partial<Pick<ChibiRig,'apply'|'racketArm'|'racketFaceLocal'>>, private events:GameEvents, private rng:()=>number){}
  /** Clear an unfinished action without emitting a miss at reset or focus loss. */
@@ -141,13 +179,13 @@ export class SwingSystem {
  }
  /** Whether the player is in the assisted landing footprint of this live incoming flight. */
  canAssistReceive(shuttle:ShuttleController):boolean{
-  if(this.owner.side!=='near'||!this.canBuffer(shuttle)||shuttle.state.pos.z<=0||shuttle.state.vel.y>0)return false;
+  if(!this.canBuffer(shuttle)||shuttle.state.pos.z*(this.owner.side==='near'?1:-1)<=0||shuttle.state.vel.y>0)return false;
   const landing=predictLanding(shuttle.state,config.shuttle)?.pos;
   return !!landing&&landing.z*(this.owner.side==='near'?1:-1)>0&&Math.hypot(landing.x-this.owner.pos.x,landing.z-this.owner.pos.z)<=config.swing.receiveLandingRadius;
  }
  /** The visible receive circle also authorizes early E while the cork is still across the net. */
  canKeyboardSmash(shuttle:ShuttleController):boolean{
-  if(this.owner.side!=='near'||!this.canBuffer(shuttle)||shuttle.state.pos.y<=smashShoulderY)return false;
+  if(!this.canBuffer(shuttle)||shuttle.state.pos.y<=smashShoulderY)return false;
   const p=predictLanding(shuttle.state,config.shuttle)?.pos;
   return Boolean(p&&p.z*(this.owner.side==='near'?1:-1)>0&&Math.hypot(p.x-this.owner.pos.x,p.z-this.owner.pos.z)<=config.swing.receiveLandingRadius);
  }
@@ -156,7 +194,7 @@ export class SwingSystem {
   if(!pending||!mode)return;
   if(!this.canKeyboardSmash(shuttle)){this.clearBufferedStroke();return;}
   const params={shuttle:shuttle.state,playerPos:this.owner.pos,playerYaw:frame.facingYaw,
-   side:'near' as const,keyboardSmash:mode,playerVy:this.owner.airborne?this.owner.vel.y:undefined};
+   side:this.owner.side,keyboardSmash:mode,playerVy:this.owner.airborne?this.owner.vel.y:undefined};
   if(mode==='air'&&this.owner.grounded){
    if(pending.startJump&&this.owner.jump.phase==='grounded'){
     // Time the combo for the top of the jump, not a marginal contact just
@@ -401,13 +439,13 @@ export class SwingSystem {
     const mode=this.keyboardSmash;
     const covered=this.canKeyboardSmash(shuttle)&&(mode==='ground'?this.owner.grounded:this.owner.airborne);
     const net=sweptShuttleNet(before,after.pos,config.shuttle.radius);
-    if(!covered||hit&&(!keyboardSmashContact(hit.point,this.owner.pos,this.owner.pos.y,mode)||net&&hit.t>=net.t))hit=null;
+    if(!covered||hit&&(!keyboardSmashContact(hit.point,this.owner.pos,this.owner.pos.y,mode,this.owner.side)||net&&hit.t>=net.t))hit=null;
     if(!hit&&covered&&this.elapsed>=this.contactIdeal){
      // Arcade guidance for the explicit E action only: use the same high-cork
      // window as the cue. No larger hitbox for a mouse stroke or for the bot.
      const t=Math.max(lo,Math.min(hi,(this.contactIdeal-this.prior)/this.dt));
      const point=before.clone().lerp(after.pos,t);
-     if(keyboardSmashContact(point,this.owner.pos,this.owner.pos.y,mode)&&(!net||t<net.t)){
+     if(keyboardSmashContact(point,this.owner.pos,this.owner.pos.y,mode,this.owner.side)&&(!net||t<net.t)){
       hit={t,point,centering:.95};
      }
     }

@@ -18,6 +18,8 @@ export interface FigureStep {
   aimHeight?: -1 | 0 | 1;
   shuttle: ShuttleController;
   bodies: BodyCapsule[];
+  /** Seconds since the last strike when `shuttle` cannot tell. */
+  flightAge?: number;
   /** Presentation observer after the action and its swing transition are committed. */
   onGroundAction?(): void;
 }
@@ -48,6 +50,12 @@ export function advanceSimulationFigure(
     receiveAssist: !bot && server === null && !waiting, aimHeight: bot ? undefined : frame.aimHeight,
   });
   pl.step(dt, i, target && target.pos.z * (pl.side === 'near' ? 1 : -1) > 0 ? target : null, bot);
+  poseSimulationFigure(pl, f, i, frame);
+}
+
+/** The second half of a tick: pose an already moved player. Online play moves the players by other means. */
+export function poseSimulationFigure(pl: PlayerController, f: SimulationFigure, i: PlayerIntent, frame: FigureStep): void {
+  const { dt, server, waiting, shuttle } = frame, dive = pl.lungeDive;
   // Racket sampling must see the fixed-tick transform, never a rendered interpolation.
   f.root.position.copy(pl.pos);
   f.root.rotation.y = pl.facingYaw;
@@ -68,7 +76,7 @@ export function advanceSimulationFigure(
     motion: pl.motion,
     localVel: f.local, speed, grounded: pl.grounded, vy: pl.vel.y, landingT: pl.timeSinceLanding, time: frame.time,
     heightAboveCourt: pl.pos.y, hasPlanarInput: i.moveX !== 0 || i.moveY !== 0,
-    receiveT: shuttle.lastHitter === other(pl.side) ? shuttle.flightAge : undefined,
+    receiveT: shuttle.lastHitter === other(pl.side) ? frame.flightAge ?? shuttle.flightAge : undefined,
     jumpLoad: pl.jump.load, overheadPhase: f.swing.overheadPhase,
     courtPosition: pl.pos, courtYaw: pl.facingYaw, courtBounds: pl.bounds,
     lunge: action, distance: f.distance, actionT: dive.elapsed, diveDuration: dive.duration, diveSetback: dive.setback,

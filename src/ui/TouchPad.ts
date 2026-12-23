@@ -27,7 +27,7 @@ export class TouchPad{
   for(const [role,label,art] of controls){
    const el=document.createElement('button');el.dataset.role=role;
    el.setAttribute('aria-label',label);
-   if(art)el.innerHTML='<svg><use href="/ui/controls.svg#'+art+'"/></svg>'+label;
+   if(art)el.innerHTML='<svg><use href="'+import.meta.env.BASE_URL+'ui/controls.svg#'+art+'"/></svg>'+label;
    if(role==='move'){this.stick.append(this.nub);el.append(this.stick);}
    this.root.append(el);
    el.onpointerdown=e=>{

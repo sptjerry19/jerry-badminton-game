@@ -51,6 +51,9 @@ import { PauseMenu } from '../ui/PauseMenu';
 import { SettingsMenu } from '../ui/SettingsMenu';
 import { GuestProfileMenu, type ProfileInventory } from '../ui/GuestProfileMenu';
 import { GuestProfileSession } from '../profile/GuestProfileSession';
+import { GuestProfileStore } from '../profile/GuestProfileStore';
+import { accountProfileId, createSocial } from '../social';
+import { localProgress } from '../social/localProgress';
 import { balanceFor, WardrobeStore } from '../wardrobe/WardrobeStore';
 import { WardrobeLook } from '../wardrobe/WardrobeLook';
 import { WardrobeMenu } from '../ui/WardrobeMenu';
@@ -71,11 +74,15 @@ import { ShuttleTrail } from '../fx/ShuttleTrail';
 import { RacketSwoosh } from '../fx/RacketSwoosh';
 import { Particles } from '../fx/Particles';
 import { cameraImpulse } from '../fx/CameraImpulse';
-import { Feedback } from './Feedback';
+import { Feedback, type FeedbackHooks } from './Feedback';
+import { OnlinePlay } from '../online/OnlinePlay';
+import type { OnlineMatchStage } from '../online/OnlineMatch';
+import { feedIntent, onlineRoster, turnPair, turnSide } from '../online/seatView';
+import type { RoomState } from '../net/LobbyProtocol';
 
 type StartMode={kind:'match';difficulty:Difficulty;points:21|11;doubles?:boolean}|{kind:'training';mode:TrainingMode;movementLesson?:boolean;academy?:AcademyKind};
 type DoublesGame=DoublesContext&{readonly localId:SeatId|null};
-type View='main'|'play'|'pause'|'settings'|'controls'|'result'|'modelLoad'|'profiles'|'academy'|'wardrobe';
+type View='main'|'play'|'pause'|'settings'|'controls'|'result'|'modelLoad'|'profiles'|'academy'|'wardrobe'|'online';
 const profileInventory:ProfileInventory={
  avatar:ROSTER,character:ROSTER,
  outfit:[{id:'default',label:'Bộ mặc định'}],
@@ -142,9 +149,14 @@ export class Game {
  private readonly pauseMenu:PauseMenu;
  private readonly characterLoadMenu:CharacterLoadMenu;
  private pendingStart:{mode:StartMode;lock:boolean;picks:CourtPicks;court?:CourtVisualId}|null=null;
- private readonly profiles=new GuestProfileSession();
+ private readonly profileStore=new GuestProfileStore();
+ private readonly profiles=new GuestProfileSession(this.profileStore);
  private readonly profileMenu:GuestProfileMenu;
- private readonly wardrobeStore=new WardrobeStore();
+ private readonly wardrobeStore=new WardrobeStore(undefined,()=>this.progressSaved());
+ /** Jbam account, friends, messages and progress sync. The game never waits for it. */
+ private readonly social=createSocial(localProgress(this.profileStore,this.wardrobeStore),()=>this.profiles.guestId);
+ /** Progress last shown, to tell news from the account apart from changes made here. */
+ private progressSeen='';
  private sectionBack:'main'|'profiles'='main';
  private readonly wardrobeMenu:WardrobeMenu;
  private wardrobeLook:{root:THREE.Object3D;look:WardrobeLook}|null=null;
@@ -161,7 +173,9 @@ export class Game {
    this.aiFar=new BotBrain('normal',this.rng,{rallyAssist:true});
    this.senseFar=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
   },
-  recordLesson:(owner,lesson,run)=>Boolean(this.profiles.recordLesson(owner,lesson,run).warning),
+  recordLesson:(owner,lesson,run)=>{
+   const {warning}=this.profiles.recordLesson(owner,lesson,run);this.progressSaved();return Boolean(warning);
+  },
   showAcademy:()=>{this.show('academy');if(this.input.pointerLocked)document.exitPointerLock();}});
  private matchRecord:{profileId:string;id:string}|null=null;
  private readonly settingsMenu:SettingsMenu;
@@ -171,6 +185,9 @@ export class Game {
  private readonly tuning=new TuningPanel(this.ui);
  private readonly perf=new PerfPanel(this.ui);
  private readonly feedback:Feedback;
+ private readonly effects:FeedbackHooks;
+ /** Rooms, connection and the running online match; offline play never touches it. */
+ private readonly online:OnlinePlay;
  private readonly loop:GameLoop;
  private view:View='main';
  private backView:View='main';
@@ -214,13 +231,15 @@ export class Game {
    this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch(),code=>this.practiceCommand(code));
    this.setTouchInput(this.pad.input);
   }
-  this.menu=new MainMenu(this.ui,{match:(difficulty,points,court,picks,doubles)=>{this.nextRoster=null;this.enter({kind:'match',difficulty,points,doubles},true,court,picks);},
+  this.menu=new MainMenu(this.ui,{social:this.social,joinRoom:code=>this.online.join(code),roomFor:()=>this.online.roomFor(),
+   online:mode=>{if(mode==='quick')this.online.quick();else this.online.open();},
+   match:(difficulty,points,court,picks,doubles)=>{this.nextRoster=null;this.enter({kind:'match',difficulty,points,doubles},true,court,picks);},
    training:(mode,court,picks)=>this.enter({kind:'training',mode},true,court,picks),settings:()=>this.openSettings(),controls:()=>this.show('controls'),profiles:()=>this.show('profiles'),
    template:model=>this.roster.template(model),
    account:()=>{const p=this.profiles.current().profile,wardrobe=this.wardrobeStore.open(p.id);return {name:p.name,balance:balanceFor(wardrobe),equipped:wardrobe.equipped};},
    academy:()=>{this.sectionBack='main';this.show('academy');},
    wardrobe:shop=>{this.sectionBack='main';this.wardrobeMenu.shop=shop;this.show('wardrobe');}});
-  this.pauseMenu=new PauseMenu(this.ui,{resume:()=>this.resume(),settings:()=>this.openSettings(),menu:()=>this.show('main')});
+  this.pauseMenu=new PauseMenu(this.ui,{resume:()=>this.resume(),settings:()=>this.openSettings(),menu:()=>{if(this.online.match)this.online.leave();else this.show('main');}});
   this.characterLoadMenu=new CharacterLoadMenu(this.ui,{retry:()=>{
    if(this.roster.stage==='failed'&&this.pendingStart)void this.roster.load(this.pendingStart.picks);
   },enter:()=>this.finishCharacterLoad(),back:()=>this.backFromCharacterLoad()});
@@ -242,12 +261,18 @@ export class Game {
   this.ui.append(this.lessons.status);
   this.controls=new ControlsScreen(this.ui,()=>this.show('main'));
   this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.roster.picks??undefined),menu:()=>this.show('main')});
-  this.feedback=new Feedback(this.events,{audio:this.audio,hitStop:sec=>{this.hitStop=Math.max(this.hitStop,sec);},
-   shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust')});
+  this.effects={audio:this.audio,hitStop:sec=>{this.hitStop=Math.max(this.hitStop,sec);},
+   shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust')};
+  this.feedback=new Feedback(this.events,this.effects);
   this.kai.pos.set(0,0,3);this.mai.pos.set(0,0,-3);this.mai.facingYaw=Math.PI;
   this.cam.yaw=0;
   this.bindEvents();
-  this.input.onPointerLockChange(locked=>{if(!this.touchInput&&!locked&&this.view==='play'&&!this.runtime.forceRun)this.doPause();});
+  this.hud.lock.onclick=()=>this.lock();
+  this.online=this.createOnline();
+  this.input.onPointerLockChange(locked=>{
+   // Granted only after the match had gone or a notice had covered it.
+   if(locked&&(this.view==='online'||this.view==='main'||this.online.covered)){document.exitPointerLock();return;}
+   if(this.online.match&&this.online.covered)return;if(!this.touchInput&&!locked&&this.view==='play'&&!this.runtime.forceRun)this.doPause();});
   window.addEventListener('keydown',this.onKey);window.addEventListener('resize',this.resize);
   this.resize();
   this.loop=new GameLoop({fixedDt:()=>config.physics.fixedDt,maxFrameDt:()=>config.physics.maxFrameDt,
@@ -278,14 +303,23 @@ export class Game {
       far:{state:this.figure.far?.swing.state,shot:this.figure.far?.swing.shot,face:this.figure.far?.swing.hitbox.curr.toArray(),plan:this.aiFar.debug.intercept?.toArray()} }}),
    drop:()=>{if(this.mode.kind==='match'&&this.flow.state==='serving'){this.flow.onServeOutcome('served');this.flow.referee.onHit(other(this.flow.rules.server));this.kai.restrictTo(null);this.mai.restrictTo(null);}},
   });
+  this.social.session.subscribe(()=>this.followAccount());
+  this.social.sync.subscribe(()=>this.followProgress());
+  this.social.realtime.onCounts(({messages})=>this.pauseMenu.setUnread(messages));
+  // A stored sign-in is read at once, so the lobby opens on the member's profile; requests answer later.
+  void this.social.start();
+  // Staying signed out is no change, so nothing was told about it.
+  this.followAccount();
   void this.roster.load({near:this.profileCharacter(),far:'mai'});
-  if(initial)this.enter(initial,false);else this.show('main');
+  if(initial)this.enter(initial,false);
+  // A room link may have opened its own menu already.
+  else if(this.view!=='online')this.show('main');
  }
  /** Begin the render/simulation loop. */
  start():void{this.loop.start();}
  /** Stop frame processing and remove this instance's UI and top-level listeners. */
  dispose():void{this.loop.stop();window.removeEventListener('keydown',this.onKey);window.removeEventListener('resize',this.resize);
-  this.menu.dispose();this.pad?.dispose();this.courtScene.dispose();this.wardrobeLook?.look.dispose();this.wardrobeMenu.dispose();this.ui.remove();this.debug.dispose();this.tuning.dispose();this.hitDebug.dispose();}
+  this.online.dispose();this.social.dispose();this.menu.dispose();this.pad?.dispose();this.courtScene.dispose();this.wardrobeLook?.look.dispose();this.wardrobeMenu.dispose();this.ui.remove();this.debug.dispose();this.tuning.dispose();this.hitDebug.dispose();}
  /** Place Kai in dev mode without sweeping a capsule across the court. */
  teleportKai(x:number,z:number):void{this.place(this.kai,x,z);}
 
@@ -332,26 +366,108 @@ export class Game {
    if(this.mode.kind==='match'&&this.flow.state==='gameOver'&&this.matchRecord){
     const {profileId,id}=this.matchRecord;this.matchRecord=null;
     this.profiles.recordMatch(profileId,{id,for:this.flow.rules.score[local],against:this.flow.rules.score[other(local)]});
+    this.progressSaved();
    }
    this.result.update({score:{...this.flow.rules.score},labels:this.rosterLabels(),fastestSmashKmh:Math.round(e.stats.fastestSmashKmh),
     winners:e.stats.winners[local],unforcedErrors:e.stats.errors[local],avgTimingMs:e.stats.avgTimingMs});
    this.show('result');if(this.input.pointerLocked)document.exitPointerLock();
   });
  }
+ /** A match or drill is on court, perhaps paused. */
+ private get onCourt():boolean{return this.view==='play'||this.view==='pause'||(this.view==='settings'&&this.backView==='pause');}
+ private followAccount():void{
+  const {status,user}=this.social.session.state;
+  if(status==='checking')return;
+  this.profiles.setAccount(user&&{id:accountProfileId(user.id),name:user.name});
+  this.online.account(user?.id??null,false);
+  if(this.settleAccount())this.refreshView();
+ }
+ /** Select the signed-in member's profile, or the guest's. A match keeps its figure, settings and owner, so this waits until it is left. */
+ private settleAccount():boolean{
+  if(this.onCourt||this.online.busy||!this.profiles.settle())return false;
+  this.applyProfile();this.progressSeen=this.progressKey();
+  return true;
+ }
+ private progressKey():string{
+  const {id,academy,academyBest,recent}=this.profiles.current().profile,{purchased,equipped}=this.wardrobeStore.open(id);
+  return JSON.stringify([id,academy,academyBest,recent,purchased,equipped]);
+ }
+ /** Progress was saved by play on this device; the account gets it in the background. */
+ private progressSaved():void{this.progressSeen=this.progressKey();this.social.sync.changed();}
+ private followProgress():void{
+  const key=this.progressKey();
+  if(key===this.progressSeen)return;
+  this.progressSeen=key;this.refreshView();
+ }
+ /** Redraw the open screen after its profile or progress changed underneath. */
+ private refreshView():void{
+  const shown=this.ui.dataset.view;
+  if(shown==='main')this.menu.show();
+  else if(shown==='profiles')this.profileMenu.show();
+  else if(shown==='wardrobe')this.wardrobeMenu.show();
+  else if(shown==='academy')this.show('academy');
+ }
+ private createOnline():OnlinePlay{
+  return new OnlinePlay({ui:this.ui,social:this.social,choice:()=>this.menu.choice(),
+   load:async picks=>{if(!this.roster.isReady(picks))await this.roster.load(picks);return this.roster.isReady(picks);},
+   stage:(room,side)=>this.stageOnline(room,side),show:view=>this.showOnline(view),
+   lock:()=>{if(this.view==='play')this.lock();},
+   unlock:()=>{this.input.state.clear();if(this.input.pointerLocked)document.exitPointerLock();},
+   profileId:()=>this.profiles.current().profile.id,
+   record:(id,match)=>{this.profiles.recordMatch(id,match);this.progressSaved();},
+   openAccount:()=>this.menu.social.openAccount(),openFriends:()=>this.menu.social.toggle('friends'),
+   closeDrawers:()=>this.menu.social.close(),drawerOpen:()=>this.menu.social.isOpen,
+   notice:(title,text)=>this.menu.notice(title,text)});
+ }
+ private showOnline(view:'play'|'main'|'online'):void{
+  if(view!=='play'&&this.input.pointerLocked)document.exitPointerLock();
+  if(view==='online'){this.menu.social.moveTo(this.online.menu.el);this.show('online');return;}
+  this.menu.social.close();this.menu.social.moveTo(null);
+  if(view==='main'){this.activeRoster=null;this.viewerSeatId=null;}
+  this.show(view);
+ }
+ /** Set the court up for an online match. The server decides it: nothing here moves, scores or reports by itself. */
+ private stageOnline(room:RoomState,side:Side):OnlineMatchStage{
+  const roster=new MatchRoster(onlineRoster(room,side));
+  this.resetCourt({kind:'match',difficulty:'normal',points:room.points},roster,room.court,side==='far');
+  this.matchRecord=null;
+  this.flow=new MatchFlow(new MatchRules(room.points),new RallyReferee(),{emit(){}},roster);
+  return {player:s=>this.player(s),figure:s=>this.figure[s]!,shuttle:this.shuttle,effects:this.effects,
+   placed:server=>{if(server===side)this.centerServeAim();this.impact.update(null);},
+   struck:({own,grade,ms,speed})=>{
+    this.landing=null;this.predictionT=0;this.impact.update(null);
+    if(own){this.hud.notifyHit(grade,ms,speed);this.lastTiming=ms;}
+   },
+   missed:()=>this.hud.notifyMiss(),
+   landed:pos=>{this.landing=null;this.predictionT=0;this.impact.update(pos);},
+   called:call=>this.hud.notifyCall(call)};
+ }
+ /** Show what the online match has reached; returns the share of a tick to draw between. */
+ private followOnline(dt:number):number|null{
+  const alpha=this.online.frame(dt),match=this.online.match;
+  if(!match)return null;
+  const {rules}=this.flow,{score,server,phase}=match.scene;
+  this.flow.state=phase;rules.server=server;rules.score.near=score.near;rules.score.far=score.far;
+  return alpha??1;
+ }
  private show(view:View):void{
+  this.online?.session.setMenuOpen(view!=='play');
   if(view==='main'||view==='profiles'||view==='result')this.lessons.abandon();
   this.lessons.setCourtVisible(view==='play');
   if(this.touchInput&&view!=='play'&&this.view==='play'){this.touchInput.clear();this.touchSession++;}
   this.view=this.ui.dataset.view=view;this.flow.paused=view!=='play';
   // Keys pressed on a menu stay latched, so drop them before the court reads input.
   if(view!=='play')this.pad?.reset();else this.input.state.clear();
-  this.menu.hide();this.pauseMenu.hide();this.settingsMenu.hide();this.controls.hide();this.result.hide();this.hud.hide();
+  this.settleAccount();
+  if(this.onCourt)this.social.realtime.pause();else this.social.realtime.resume();
+  if(view==='pause')this.social.realtime.refreshCounts();
+  this.menu.hide(view==='online');this.pauseMenu.hide();this.settingsMenu.hide();this.controls.hide();this.result.hide();this.hud.hide();
   this.characterLoadMenu.hide();this.profileMenu.hide();this.academyMenu.hide();this.wardrobeMenu.hide();
   if(view==='academy'){
    this.lessons.syncOwner();
    this.academyMenu.update(this.lessons.snapshot(),this.lessons.note,this.lessons.lesson,this.profiles.current().profile);this.academyMenu.show();}
   if(view==='wardrobe')this.wardrobeMenu.show();
-  if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause')this.pauseMenu.show();if(view==='settings')this.settingsMenu.show();
+  if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause'){this.pauseMenu.setOnline(Boolean(this.online.match));this.pauseMenu.show();}if(view==='settings')this.settingsMenu.show();
   if(view==='controls')this.controls.show();if(view==='result')this.result.show();if(view==='play'){this.syncWardrobe();this.hud.show();}
   if(view==='modelLoad'){this.characterLoadMenu.update(this.roster.stage);this.characterLoadMenu.show();}
  }
@@ -422,22 +538,8 @@ export class Game {
    this.roster.request(picks);
    return;
   }
-  this.lessons.reset();
-  this.kai.stamina.reset();this.mai.stamina.reset();
-  if(court)this.courtScene.switchTo(court);
-  this.applyGraphics();
-  if(this.touchInput){this.touchInput.clear();this.touchSession++;}
-  this.activeRoster=roster??null;
-  this.viewerSeatId=this.activeRoster?.viewerSeatId??null;
+  this.resetCourt(mode,roster??null,court);
   this.matchRecord=mode.kind==='match'?{profileId:this.profiles.current().profile.id,id:createLocalRecordId()}:null;
-  this.practiceServeCourt='right';this.practiceServeCall=null;
-  this.mode=mode;this.hitStop=0;this.lastTiming=null;this.testAim=null;this.virtual=null;
-  this.courtAim.set(0,0,this.controlSide()==='far'?3:-3);this.cam.yaw=this.viewSide()==='far'?Math.PI:0;this.cam.pitch=-0.08;this.cam.resetAimHeight();this.runtime.freeCam=false;this.impact.update(null);this.feedback.reset();
-  const t=mode.kind==='training';
-  this.training.active=t;this.training.stats.reset();
-  this.feeder.visible=t&&!mode.movementLesson;this.zones.visible=t&&!mode.movementLesson;
-  if(this.figure.far)this.figure.far.root.visible=!t;
-  this.leaveDoubles();
   if(mode.kind==='match'&&doubles&&roster)this.setupDoubles(roster,mode);
   else this.flow=new MatchFlow(new MatchRules(mode.kind==='match'?mode.points:21),new RallyReferee(),this.events,this.activeRoster??undefined);
   this.show('play');
@@ -459,6 +561,25 @@ export class Game {
   }
   if(mode.kind==='training'&&mode.movementLesson)this.lessons.startMovement();
   if(lock)this.lock();
+ }
+ /** Put everything on court back to the start of a session of this kind, before its flow begins. `farCamera`: seen from the end with the scoreboard. */
+ private resetCourt(mode:StartMode,roster:MatchRoster|null,court?:CourtVisualId,farCamera=false):void{
+  this.lessons.reset();
+  this.kai.stamina.reset();this.mai.stamina.reset();
+  if(court)this.courtScene.switchTo(court);
+  this.renderer.localClippingEnabled=farCamera;this.courtScene.openFarEnd(farCamera);
+  this.applyGraphics();
+  if(this.touchInput){this.touchInput.clear();this.touchSession++;}
+  this.activeRoster=roster;
+  this.viewerSeatId=roster?.viewerSeatId??null;
+  this.practiceServeCourt='right';this.practiceServeCall=null;
+  this.mode=mode;this.hitStop=0;this.lastTiming=null;this.testAim=null;this.virtual=null;
+  this.courtAim.set(0,0,this.controlSide()==='far'?3:-3);this.cam.yaw=this.viewSide()==='far'?Math.PI:0;this.cam.pitch=-0.08;this.cam.resetAimHeight();this.runtime.freeCam=false;this.impact.update(null);this.feedback.reset();
+  const t=mode.kind==='training';
+  this.training.active=t;this.training.stats.reset();
+  this.feeder.visible=t&&!mode.movementLesson;this.zones.visible=t&&!mode.movementLesson;
+  if(this.figure.far)this.figure.far.root.visible=!t;
+  this.leaveDoubles();
  }
  private enterAcademy(kind:AcademyKind):void{
   this.enter({kind:'training',mode:'free',academy:kind},true,this.profileCourt());
@@ -603,7 +724,7 @@ export class Game {
   this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();
  };
  private readonly onKey=(e:KeyboardEvent):void=>{
-  if(this.view==='play'&&(this.input.pointerLocked||this.runtime.forceRun)&&(e.code==='PageUp'||e.code==='PageDown')){
+  if(this.view==='play'&&!this.online.match&&(this.input.pointerLocked||this.runtime.forceRun)&&(e.code==='PageUp'||e.code==='PageDown')){
    e.preventDefault();if(!e.repeat&&!this.runtime.freeCam)this.cam.adjustAimHeight(e.code==='PageUp'?1:-1);return;
   }
   if(e.repeat)return;
@@ -614,7 +735,7 @@ export class Game {
   }
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
   if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
-  if(this.view!=='play')return;
+  if(this.view!=='play'||this.online.match)return;
   if(this.flow.state==='interval')this.flow.skipInterval();
   if(this.doubles&&this.teamCalls.key(e.code))return;
   this.practiceCommand(e.code);
@@ -670,6 +791,7 @@ export class Game {
   if(this.view!=='play')return;
   const near=this.figure.near,far=this.figure.far;
   if(!near||(!far&&this.mode.kind==='match'))return;
+  if(this.online.match){this.stepOnline(dt);return;}
   this.time+=dt;
   if(this.doubles){this.stepDoubles(dt,this.doubles);return;}
   stepMatchTick(dt,{
@@ -688,6 +810,14 @@ export class Game {
    },
   });
   this.lessons.stepAcademy();
+ }
+ /** Online, a step only samples the controls; the match itself follows the server's clock. */
+ private stepOnline(dt:number):void{
+  const {client}=this.online.session,local=this.controlSide()!;
+  if(this.localServes())this.constrainServeAim(this.courtAim);
+  const i=this.buildIntent(dt);
+  if(client&&!this.online.covered)feedIntent(client,i);
+  this.aimPoint.copy(i.aim);this.aimValid=aimIsValid(i.aim,local);
  }
  private stepDoubles(dt:number,d:DoublesGame):void{
   let local:PlayerIntent|null=null,sampled=false;
@@ -722,12 +852,14 @@ export class Game {
   }
  }
  private render(alpha:number,dt:number):void{
+  const online=this.followOnline(dt),match=this.online.match;
+  if(online!==null)alpha=online;
   // The full-screen menus have their own backdrop and fitting renderer.
-  if(this.view==='main'||this.view==='wardrobe'||this.view==='settings'){
+  if(this.view==='online'||this.view==='main'||this.view==='wardrobe'||this.view==='settings'){
    this.loop.timeScale=0;this.indicator.hide();return;
   }
   this.hitStop=Math.max(0,this.hitStop-dt);
-  this.loop.timeScale=this.view==='play'?(this.hitStop>0?0:this.flow.requestTimeScale()):0;
+  this.loop.timeScale=this.view==='play'?(match?1:this.hitStop>0?0:this.flow.requestTimeScale()):0;
   if(!this.touchInput&&this.view==='play'&&!this.runtime.freeCam){
    const m=this.input.consumeMouseDelta();
    if(m.dx||m.dy){
@@ -740,10 +872,14 @@ export class Game {
    }
    this.cam.applyMouse(0,0,m.wheel);
   }
+  // The match cannot stop for a hard hit, so the picture does.
+  if(match&&this.hitStop>0)return;
   for(const [pl,f] of this.doubles?this.doubles.seats.map(s=>[s.player,s.figure] as const)
    :(['near','far'] as const).map(side=>[this.player(side),this.figure[side]] as const)){
    if(f){f.root.position.lerpVectors(f.prev,pl.pos,alpha);f.root.rotation.y=f.yaw+wrapAngle(pl.facingYaw-f.yaw)*alpha;}
   }
+  const seat=match&&this.controlSide();
+  if(seat)this.figure[seat]?.root.position.add(match.ownDrift);
   this.shuttleView.sync(alpha);
   const local=this.controlSide(),v=this.viewSide(),d=this.doubles,seen=d?.seats.find(s=>s.id===this.viewerSeatId),viewed=seen?.player??this.player(v);
   const controlled=this.player(local??v),a=local?this.figure[local]:undefined;
@@ -767,18 +903,20 @@ export class Game {
   const receiveRadius=live&&this.shuttle.lastHitter===other(local??v)&&this.landing&&this.landing.z*((local??v)==='near'?1:-1)>0?config.swing.receiveLandingRadius:undefined;
   this.prediction.update(live?this.landing:null,receiveRadius);
   if(live)this.indicator.update(this.shuttleRender,this.camera);else this.indicator.hide();
+  // Timing help needs the own clock; the drawn shuttle may still be catching up with it.
+  const timed=match?.ownShuttle??this.shuttle;
   const swing=a?.swing.state, charging=a?.swing.chargeButton, buffered=a?.swing.bufferedButton;
-  const canGuide=live&&Boolean(a?.swing.canAssistReceive(this.shuttle));
+  const canGuide=live&&Boolean(a?.swing.canAssistReceive(timed));
   const airSmash=Boolean(a?.swing.bufferedAirSmash||charging==='power'&&controlled.jump.jumped);
   const inReceiveZone=Boolean(receiveRadius&&this.landing&&Math.hypot(this.landing.x-controlled.pos.x,this.landing.z-controlled.pos.z)<=receiveRadius);
   const cue=live&&!this.shuttle.held&&this.shuttle.lastHitter===other(local??v)&&a?.action==='none'&&(swing==='ready'||swing==='charging')
-   ?predictTimingCue({shuttle:this.shuttle.state,playerPos:controlled.pos,playerYaw:controlled.facingYaw,side:local??v,hand:controlled.motion.hand,button:buffered??charging??'auto',horizontalScale:canGuide?config.swing.receiveHorizontalScale:1,useForwardContact:true,
+   ?predictTimingCue({shuttle:timed.state,playerPos:controlled.pos,playerYaw:controlled.facingYaw,side:local??v,hand:controlled.motion.hand,button:buffered??charging??'auto',horizontalScale:canGuide?config.swing.receiveHorizontalScale:1,useForwardContact:true,
     receiveFootZone:canGuide,playerVy:controlled.airborne?controlled.vel.y:undefined,airSmash})
    :null;
   const keyQueued=a?.swing.bufferedKeyboardSmash;
   const keyMode=keyQueued??(controlled.airborne?'air':'ground');
-  const keyCue=live&&!charging&&a?.action==='none'&&swing==='ready'&&a.swing.canKeyboardSmash(this.shuttle)
-   ?predictTimingCue({shuttle:this.shuttle.state,playerPos:controlled.pos,playerYaw:controlled.facingYaw,side:local??v,
+  const keyCue=live&&!charging&&a?.action==='none'&&swing==='ready'&&a.swing.canKeyboardSmash(timed)
+   ?predictTimingCue({shuttle:timed.state,playerPos:controlled.pos,playerYaw:controlled.facingYaw,side:local??v,
     keyboardSmash:keyMode,playerVy:controlled.airborne?controlled.vel.y:undefined,
     jumpStartsAfter:keyQueued==='air'&&controlled.grounded?config.jump.startup:undefined})
    :null;
@@ -790,8 +928,10 @@ export class Game {
    const taker=live?d.tactics.responsible():null;
    this.teamCalls.update(play&&d.localId!==null,taker===null||d.seats.find(s=>s.id===taker)!.side!==local?null:taker===d.localId?'self':'partner');
   }
-  if(play)this.hud.update({points:this.mode.kind==='match'?this.mode.points:undefined,score:this.flow.rules.score,labels,server:this.flow.rules.server,stamina:controlled.stamina.value,
-   flashT:controlled.stamina.flashT,aimHeight:this.cam.aimHeight,training:practice?this.training.stats.snapshot():undefined,
+  this.hud.lock.hidden=!match||Boolean(this.touchInput)||this.input.pointerLocked||this.online.covered;
+  if(play)this.hud.update({points:this.mode.kind==='match'?this.mode.points:undefined,...(match&&local?{score:turnPair(local,this.flow.rules.score),labels:labels&&turnPair(local,labels),server:turnSide(local,this.flow.rules.server),pingMs:this.online.pingMs}
+    :{score:this.flow.rules.score,labels,server:this.flow.rules.server}),stamina:controlled.stamina.value,
+   flashT:controlled.stamina.flashT,aimHeight:match?undefined:this.cam.aimHeight,training:practice?this.training.stats.snapshot():undefined,
    interval:!practice&&this.flow.state==='interval',
    serveReady:!this.autopilot&&a?.serve.state==='holding'&&(practice?this.training.mode==='serve'
     :this.localServes()),

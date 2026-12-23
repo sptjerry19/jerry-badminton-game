@@ -27,6 +27,6 @@ export function topbar(title:string,art:string){
  return '<header class="jb-header"><button aria-label="Quay lại" class="jb-return">❮</button><h1>'+art+title+'</h1><div class="jb-account"></div></header>';
 }
 export function account(node:HTMLElement,name:string,amount?:number){
- node.innerHTML=(amount===undefined?'':coins(amount))+'<img alt="" src="/models/roster/kai.webp"><span></span>';
+ node.innerHTML=(amount===undefined?'':coins(amount))+'<img alt="" src="'+import.meta.env.BASE_URL+'models/roster/kai.webp"><span></span>';
  node.querySelector('span')!.textContent=name;
 }

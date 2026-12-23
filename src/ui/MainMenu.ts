@@ -9,6 +9,8 @@ import {createFullscreenButton} from './Fullscreen';
 import {motionStyles} from '../player/MotionStyle';
 import {type Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
+import type { Social } from '../social';
+import { LobbySocial, type LobbySocialActions } from './LobbySocial';
 /** Build a button with a typed click callback. */
 export function menuButton(label:string,action:()=>void):HTMLButtonElement{
  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;
@@ -32,7 +34,12 @@ export class MenuPanel{
 }
 import {icon,sprite,coins} from './Visuals';
 import './arena.css';
-export interface MainActions {
+/** Ways to play from the lobby's mode list. */
+type PlayMode='bot'|'room'|'quick';
+export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor'> {
+ /** Open the friends' rooms, or look for any opponent. */
+ online(mode:'room'|'quick'):void;
+ social:Social;
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
  settings():void; controls():void; profiles():void; academy():void;
@@ -44,15 +51,15 @@ export class MainMenu extends MenuPanel{
  private readonly local=document.createElement('select');
  private readonly bot=document.createElement('select');
  private readonly dialog=document.createElement('dialog');
- private readonly communityDrawer=document.createElement('aside');
- private communityKind?:'friends'|'messages';
+ /** Jbam account, friends and messages. */
+ readonly social:LobbySocial;
  private readonly hero=document.createElement('img');
  private readonly model=document.createElement('canvas');
  private viewer?:FittingViewer;
  private generation=0;
  private readonly events=new AbortController();
  private modelled?:CharacterId;
- dispose(){this.events.abort();this.generation++;this.viewer?.dispose();}
+ dispose(){this.events.abort();this.social.dispose();this.generation++;this.viewer?.dispose();}
  private async preview(near:CharacterId){
   const generation=++this.generation;
   const {equipped}=this.a.account();
@@ -77,7 +84,7 @@ export class MainMenu extends MenuPanel{
  private picks():RosterPicks{return{near:rosterCharacterId(this.local.value,'kai'),far:rosterCharacterId(this.bot.value,'mai')};}
  private updatePortraits():void{
   const {near,far}=this.picks();
-  this.hero.src=near==='kai'?'/ui/kai.png':CHARACTERS[near].avatar;
+  this.hero.src=near==='kai'?import.meta.env.BASE_URL+'ui/kai.png':CHARACTERS[near].avatar;
   this.hero.classList.toggle('portrait',near!=='kai');
   this.hero.alt=this.character.textContent=CHARACTERS[near].label;
   this.rival.src=CHARACTERS[far].avatar;
@@ -86,44 +93,35 @@ export class MainMenu extends MenuPanel{
  setCourtDefault(id:CourtVisualId):void{
   this.picker.value=id;this.viewer?.setCourt(id);
   this.el.style.setProperty('--jb-lobby-court', 'url(' + import.meta.env.BASE_URL + (id==='jerry-outdoor'?'ui/court.png':'ui/'+id+'-lobby.webp') + ')');
-  this.court.innerHTML='<img src="/courts/'+id+'.webp" alt=""><span>Chọn map<small>'+COURT_VISUALS[id].name+'</small></span>';
+  this.court.innerHTML='<img src="'+import.meta.env.BASE_URL+'courts/'+id+'.webp" alt=""><span>Chọn map<small>'+COURT_VISUALS[id].name+'</small></span>';
  }
  override show(){
   const profile=this.a.account();
-  this.content.querySelector('.jb-profile span')!.textContent=profile.name;
   this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance);
   super.show();
+  this.social.show({name:profile.name,picture:CHARACTERS.kai.avatar});
   void this.preview(this.picks().near);
  }
- private openCommunity(kind:'friends'|'messages'|'events'){
-  const data={
-   friends:{title:'Bạn bè',art:icon('users'),tabs:['Bạn bè','Lời mời','Tìm bạn'],empty:['Chưa có bạn bè','Chưa có lời mời kết bạn','Chưa có kết quả tìm kiếm'],detail:'Danh sách sẽ xuất hiện khi hệ thống bạn bè được kết nối.'},
-   messages:{title:'Tin nhắn',art:icon('chat'),tabs:['Tất cả','Chưa đọc'],empty:['Chưa có cuộc trò chuyện','Không có tin nhắn chưa đọc'],detail:'Tin nhắn và cuộc trò chuyện sẽ hiển thị ở đây.'},
-   events:{title:'Sự kiện',art:sprite(4),tabs:['Đang diễn ra','Sắp diễn ra','Đã kết thúc'],empty:['Chưa có sự kiện đang diễn ra','Chưa có sự kiện sắp tới','Chưa có sự kiện đã kết thúc'],detail:'Thông tin sự kiện và giải đấu sẽ xuất hiện tại đây.'}
-  }[kind];
+ /** `keepDrawer`: another menu takes over the open account or friends drawer. */
+ override hide(keepDrawer=false){if(!keepDrawer)this.social.close();this.dialog.close();super.hide();}
+ /** Character and court picked now. */
+ choice():{character:CharacterId;court:CourtVisualId}{return{character:this.picks().near,court:this.picker.value};}
+ private openEvents(){
+  const names=['Đang diễn ra','Sắp diễn ra','Đã kết thúc'],empties=['Chưa có sự kiện đang diễn ra','Chưa có sự kiện sắp tới','Chưa có sự kiện đã kết thúc'];
   const panel=document.createElement('div');panel.className='jb-community';
   const tabs=document.createElement('div');tabs.className='jb-community-tabs';
   const empty=document.createElement('div');empty.className='jb-community-empty';
-  const art=document.createElement('div');art.innerHTML=data.art;art.className='jb-community-art';
-  const title=document.createElement('strong');const detail=document.createElement('p');detail.textContent=data.detail;
+  const art=document.createElement('div');art.innerHTML=sprite(4);art.className='jb-community-art';
+  const title=document.createElement('strong');const detail=document.createElement('p');detail.textContent='Thông tin sự kiện và giải đấu sẽ xuất hiện tại đây.';
   const tag=document.createElement('span');tag.className='jb-community-tag';tag.textContent='Giao diện xem trước · Chưa kết nối dữ liệu';
   empty.append(art,title,detail,tag);
-  const search=document.createElement('input');search.type='search';search.placeholder=kind==='friends'?'Tìm tên hoặc ID người chơi':'Tìm cuộc trò chuyện';search.setAttribute('aria-label',search.placeholder);
-  search.hidden=kind==='events';
-  const buttons=data.tabs.map((label,i)=>menuButton(label,()=>select(i)));
-  const select=(i:number)=>{buttons.forEach((b,index)=>b.setAttribute('aria-pressed',String(i===index)));title.textContent=data.empty[i]!;search.hidden=kind==='events'||kind==='friends'&&i===1;};
-  tabs.append(...buttons);panel.append(tabs,search,empty);select(0);
-  if(kind==='events'){this.open(data.title,panel);return;}
-  const drawer=this.communityDrawer;
-  if(!drawer.hidden&&this.communityKind===kind){drawer.hidden=true;this.communityKind=undefined;return;}
-  this.communityKind=kind;
-  const heading=document.createElement('header');heading.className='jb-community-heading';
-  const h=document.createElement('h2');h.textContent=data.title;
-  const close=menuButton('×',()=>{drawer.hidden=true;this.communityKind=undefined;});
-  close.setAttribute('aria-label','Đóng bảng '+data.title);
-  heading.append(h,close);drawer.replaceChildren(heading,panel);
-  drawer.setAttribute('aria-label',data.title);drawer.hidden=false;
+  const buttons=names.map((label,i)=>menuButton(label,()=>select(i)));
+  const select=(i:number)=>{buttons.forEach((b,index)=>b.setAttribute('aria-pressed',String(i===index)));title.textContent=empties[i]!;};
+  tabs.append(...buttons);panel.append(tabs,empty);select(0);
+  this.open('Sự kiện',panel);
  }
+ /** Tell the player something over the lobby. */
+ notice(title:string,text:string){const p=document.createElement('p');p.textContent=text;this.open(title,p);}
  private open(title:string,...children:HTMLElement[]){
   const h=document.createElement('h2');h.textContent=title;
   const close=menuButton('Đóng',()=>this.dialog.close());
@@ -135,27 +133,27 @@ export class MainMenu extends MenuPanel{
   this.el.classList.add('jb-home');
   this.content.innerHTML=`<header class="jb-header">
     <h1 class="jb-brand">${icon('shuttle')}<span>JERRY<br>BADMINTON</span></h1>
-    <button class="jb-profile" aria-label="Hồ sơ khách"><img alt="" src="/models/roster/kai.webp"><span></span></button>
+    <button class="jb-profile" aria-label="Hồ sơ khách"><i class="jb-face"></i><span></span><b class="jb-count" hidden>!</b></button>
+    <button class="jb-login">Đăng nhập Jbam</button>
     <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button disabled aria-label="Hộp thư chưa mở">${icon('mail')}</button>
     <button class="jb-settings-link jb-header-icon" aria-label="Cài đặt" title="Cài đặt">${icon('gear')}</button></div>
    </header>
    <nav class="jb-dock"></nav>
    <div class="jb-hero"></div><div class="jb-switch"></div>
-   <footer class="jb-social"><button class="jb-friends">${icon('users')} Bạn bè</button><button class="jb-messages">${icon('chat')} Tin nhắn</button></footer>
+   <footer class="jb-social"><button class="jb-friends">${icon('users')}<span>Bạn bè</span><b class="jb-count" hidden></b></button><button class="jb-messages">${icon('chat')}<span>Tin nhắn</span><b class="jb-count" hidden></b></button></footer>
    <section class="jb-match">
     <div class="jb-team"><button type="button" aria-pressed="true">${icon('shuttle')} Đánh đơn</button><button type="button" aria-pressed="false">${icon('users')} Đánh đôi</button></div>
-    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option>Đấu máy</option><option disabled>Phòng bạn bè · chưa mở</option><option disabled>Đấu thường · chưa mở</option><option disabled>Xếp hạng · chưa mở</option></select></label>
+    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option value="bot">Đấu máy</option><option value="room">Phòng bạn bè</option><option value="quick">Đấu thường</option><option disabled>Xếp hạng · chưa mở</option></select></label>
    </section>`;
   const find=(selector:string)=>this.content.querySelector<HTMLElement>(selector)!;
   find('.jb-settings-link').onclick=a.settings;
   if(matchMedia('(pointer: coarse)').matches){
-   const full=createFullscreenButton(text=>{const p=document.createElement('p');p.textContent=text;this.open('Toàn màn hình',p);},this.events.signal);
+   const full=createFullscreenButton(text=>this.notice('Toàn màn hình',text),this.events.signal);
    full.classList.add('jb-header-icon');find('.jb-tools').append(full);
   }
-  find('.jb-profile').onclick=a.profiles;
   find('.jb-money').onclick=()=>a.wardrobe(true);
-  find('.jb-friends').onclick=()=>this.openCommunity('friends');
-  find('.jb-messages').onclick=()=>this.openCommunity('messages');
+  this.social=new LobbySocial(this.content,a.social,{profile:find('.jb-profile'),login:find('.jb-login'),friends:find('.jb-friends'),messages:find('.jb-messages')},
+   {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
   const panel=find('.jb-match');
   const [single,double]=find('.jb-team').querySelectorAll('button');
   const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);};
@@ -179,8 +177,21 @@ export class MainMenu extends MenuPanel{
   this.court.onclick=()=>this.open('Sân thi đấu',this.picker.el);
   this.picker.el.onchange=()=>{this.setCourtDefault(this.picker.value);this.dialog.close();};
   this.setCourtDefault(this.picker.value);
-  const play=menuButton('Vào sân',()=>{this.dialog.close();a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,this.picks(),double.ariaPressed==='true');});
+  const mode=find('.jb-mode select') as HTMLSelectElement;
+  const play=menuButton('Vào sân',()=>{this.dialog.close();
+   if(mode.value!=='bot'){a.online(mode.value as Exclude<PlayMode,'bot'>);return;}
+   a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,this.picks(),double.ariaPressed==='true');});
   play.className='jb-primary';panel.append(play);panel.remove();
+  const about=document.createElement('p');about.className='jb-online-about';panel.insertBefore(about,play);
+  const local=[this.bot,d,points].map(s=>s.parentElement!);
+  const follow=()=>{
+   const online=mode.value!=='bot';
+   for(const row of local)row.hidden=online;
+   about.hidden=!online;double.disabled=online;if(online)setDoubles(false);
+   about.textContent=mode.value==='quick'?'Gặp một thành viên Jbam bất kỳ, trận 11 điểm.':'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.';
+   play.textContent=mode.value==='quick'?'Tìm trận':mode.value==='room'?'Mở phòng':'Vào sân';
+  };
+  mode.onchange=follow;follow();
   this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
   const demo=document.createElement('div');demo.className='jb-preview-controls';
   const hint=document.createElement('span');hint.textContent='WASD · Space · E/Q/F/R';demo.append(hint);
@@ -201,7 +212,7 @@ export class MainMenu extends MenuPanel{
    menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());}),
    menuButton('Bài học và thử thách',()=>{this.dialog.close();a.academy();}),
    menuButton('Điều khiển',()=>{this.dialog.close();a.controls();}));
-  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openCommunity('events')];
+  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openEvents()];
   ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
    const btn=document.createElement('button');btn.innerHTML=sprite(i)+(i===0?'Tập luyện':label);
    if(actions[i])btn.onclick=actions[i];else btn.disabled=true;
@@ -211,7 +222,6 @@ export class MainMenu extends MenuPanel{
   const playEntry=menuButton('Chơi ngay',()=>this.open('Chơi ngay',panel));
   playEntry.className='jb-primary jb-play-entry';playEntry.innerHTML=icon('shuttle')+' Chơi ngay';
   find('.jb-dock').prepend(playEntry);find('.jb-dock').append(this.court);
-  this.communityDrawer.className="jb-community-drawer";this.communityDrawer.hidden=true;this.content.append(this.communityDrawer);
   this.el.append(this.dialog);
  }
 }

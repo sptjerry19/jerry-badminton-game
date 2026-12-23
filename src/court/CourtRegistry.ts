@@ -47,6 +47,11 @@ function scenery(id: CourtVisualId): Scenery {
   }
 }
 
+/** Everything behind this line can stand between the far player's camera and the court: hoardings, canopy, scoreboard. */
+const FAR_END = new T.Plane(new T.Vector3(0, 0, 1), 9.2);
+/** Ground stays, however far back the camera goes. */
+const isGround = (mesh: T.Mesh) => new T.Box3().setFromObject(mesh).max.y < .06;
+
 /** Owns the graphics only. No simulation, model, canvas or event listeners. */
 export class CourtScene {
   readonly root = new T.Group();
@@ -90,6 +95,19 @@ export class CourtScene {
     this.active = next;
     this.visualId = id;
     if (previous) releaseCourtResources(previous.root);
+  }
+
+  /** Leave out what stands behind the far baseline, for a camera on that side. Lasts until the court changes or it is turned off. */
+  openFarEnd(open: boolean): void {
+    this.active?.root.traverse(object => {
+      if (!(object instanceof T.Mesh)) return;
+      const planes = open && !isGround(object) ? [FAR_END] : null;
+      for (const material of [object.material].flat() as T.Material[]) {
+        if (Boolean(material.clippingPlanes) === Boolean(planes)) continue;
+        material.clippingPlanes = planes;
+        material.needsUpdate = true;
+      }
+    });
   }
 
   updateScore(score: Readonly<Record<Side, number>>, practice = false, labels?: Readonly<Record<Side, string>>): void {

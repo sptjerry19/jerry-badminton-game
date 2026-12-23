@@ -1,0 +1,30 @@
+# Runs beside Jbam on its network. No published ports: Jbam's nginx proxies /badminton/ to badminton-web.
+name: badminton
+
+services:
+  badminton-web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-}
+        VITE_REVERB_PORT: ${VITE_REVERB_PORT:-}
+        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-}
+    restart: unless-stopped
+    networks: [jb_net]
+
+  badminton-match:
+    build:
+      context: .
+      target: match
+    init: true
+    restart: unless-stopped
+    environment:
+      JBAM_API_URL: http://api:80/api
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://jbam.id.vn,https://www.jbam.id.vn}
+    networks: [jb_net]
+
+networks:
+  jb_net:
+    external: true

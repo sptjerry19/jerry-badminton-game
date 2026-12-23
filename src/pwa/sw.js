@@ -1,6 +1,8 @@
 // Service worker. The build step in vite.config.ts prepends VERSION and ASSETS (path -> sha256 integrity).
 const PREFIX = 'jerry-badminton-';
 const CACHE = PREFIX + VERSION;
+// The start page's path, which is the folder the game is served from.
+const BASE = Object.keys(ASSETS).find(path => path.endsWith('/'));
 
 /** The integrity check rejects a file from another release, so versions can never mix in one cache. */
 async function download(cache, path, timeoutMs) {
@@ -46,7 +48,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const path = url.pathname === '/index.html' ? '/' : url.pathname;
+  const path = url.pathname === BASE + 'index.html' ? BASE : url.pathname;
   if (Object.hasOwn(ASSETS, path)) event.respondWith(serve(event, path));
 });
 
@@ -59,8 +61,9 @@ self.addEventListener('message', event => {
     reply(await save().then(() => true, () => false));
   })());
   if (type === 'apply') event.waitUntil((async () => {
-    // Another open page may be in a match on the old version.
-    const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Another open page may be in a match on the old version. Jbam's own tabs share the origin but not the folder.
+    const pages = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+      .filter(page => !page.url || new URL(page.url).pathname.startsWith(BASE));
     if (pages.length === 1 && Date.now() < until) await self.skipWaiting();
     else reply(false);
   })());

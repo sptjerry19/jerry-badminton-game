@@ -81,7 +81,7 @@ export function keepOffline(): void {
     running = true;
     try {
       if (!quiet) show(SAVING);
-      const registration = await sw.register('/sw.js', { updateViaCache: 'none' });
+      const registration = await sw.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' });
       registration.onupdatefound = () => {
         const next = registration.installing;
         if (registration.active) next?.addEventListener('statechange', () => { if (next.state === 'installed') show(UPDATED); });

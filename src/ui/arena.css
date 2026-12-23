@@ -185,3 +185,18 @@
 .jb-community-drawer .jb-community{flex:1;align-content:start}
 .jb-community-drawer .jb-community-empty{min-height:clamp(120px,27dvh,340px)}
 @media(orientation:portrait){.jb-home .jb-community-drawer{right:3%;top:14%;bottom:9%;width:min(70%,360px);font-size:.8em}}
+/* Jbam account and badges in the lobby. Drawer styles load with the drawers. */
+.jb-home .jb-header .jb-face{position:relative;height:95%;aspect-ratio:1;flex:none;transform:skew(11deg)}
+.jb-home .jb-header .jb-face>*{position:absolute;inset:0;width:100%;height:100%;transform:none}
+.jb-home .jb-header .jb-avatar{display:grid;place-items:center;overflow:hidden;border-radius:50%;border:1px solid #58ddff;background:#1c5b92;font-size:1em}
+.jb-home .jb-header .jb-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-view-box:none;border-radius:0;box-shadow:none;transform:none;background:none}
+.jb-home .jb-header .jb-login{flex:none;font-size:.86em;white-space:nowrap}
+.jb-count{flex:none;min-width:1.5em;padding:0 .4em;border-radius:1em;background:#ffd21f;color:#1c2438;font-size:.85em;font-style:normal;line-height:1.5;text-align:center;text-shadow:none}
+@media(orientation:portrait){
+ .jb-home .jb-header .jb-face{height:auto;width:1.35em}
+ .jb-home .jb-header .jb-profile{position:relative;flex:none;padding-inline:.2em}
+ .jb-home .jb-header .jb-profile .jb-count{position:absolute;top:-.4em;right:-.2em}
+ /* No room in the row: just below it. */
+ .jb-home .jb-header .jb-login{position:absolute;top:118%;right:0;height:80%;padding-inline:1em}
+}
+.jb-menu .jb-pause-unread{margin:.2em 0 0;text-align:center;font-weight:600;color:#ffe27a}

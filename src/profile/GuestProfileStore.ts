@@ -24,6 +24,12 @@ const LEGACY='badminton.settings';
 /** Handedness lived outside the profile before the touch layout settings. */
 const LEGACY_HAND='badminton.hand.';
 const DEFAULT='default';
+/** Profiles of Jbam members; see `accountProfileId`. */
+const ACCOUNT_PREFIX='jbam-';
+/** Whether a local profile belongs to a Jbam member, not to a guest. */
+export const isAccountProfile=(id:string):boolean=>id.startsWith(ACCOUNT_PREFIX);
+/** Longest profile name. */
+export const NAME_MAX=48;
 const MAX_RECENT=20;
 const token=(v:unknown):v is string=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(v);
 const within=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
@@ -51,7 +57,7 @@ function addedSettings(s:Record<string,unknown>){
 const lessonKey=(k:string)=>whole(Number(k),1,12)&&String(Number(k))===k;
 function decode(v:unknown,id:string):GuestProfile{
  const p=object(v),a=object(p.appearance),s=object(p.settings),academy=object(p.academy);
- if(p.version!==1||p.id!==id||typeof p.name!=='string'||!p.name.trim()||p.name.length>48||
+ if(p.version!==1||p.id!==id||typeof p.name!=='string'||!p.name.trim()||p.name.length>NAME_MAX||
   !token(a.avatar)||!token(a.character)||!token(a.outfit)||!token(a.court)||
   !within(s.sensitivity,.0005,.008)||typeof s.invertY!=='boolean'||!within(s.volume,0,1)||
   (s.showLanding!==null&&typeof s.showLanding!=='boolean')||

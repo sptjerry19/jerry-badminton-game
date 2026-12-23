@@ -7,13 +7,14 @@ type Appearance=GuestProfile['appearance'];
 export type ProfileInventory=Readonly<Record<keyof Appearance,readonly {id:string;label:string}[]>>;
 const APPEARANCE_FIELDS={avatar:'Ảnh đại diện',character:'Nhân vật',outfit:'Trang phục',court:'Sân mặc định'} as const;
 const fields=Object.keys(APPEARANCE_FIELDS) as (keyof Appearance)[];
-/** Local guest management and completed-match history. */
+/** Local guest management, appearance and completed-match history; for a signed-in member, whose name comes from Jbam, only the last two. */
 export class GuestProfileMenu extends MenuPanel{
  private readonly list=document.createElement('select');
  private readonly name=document.createElement('input');
  private readonly status=document.createElement('p');
  private readonly history=document.createElement('ul');
  private readonly academy=document.createElement('p');
+ private readonly guestControls:HTMLElement[];
  private readonly appearanceControls:Partial<Record<keyof Appearance,HTMLSelectElement>>={};
  constructor(parent:HTMLElement,private readonly profiles:GuestProfileSession,private readonly changed:()=>void,back:()=>void,startMovement:()=>void,private readonly inventory:ProfileInventory,openAcademy?:()=>void,openWardrobe?:()=>void){
   super(parent,'Hồ sơ khách');
@@ -37,8 +38,9 @@ export class GuestProfileMenu extends MenuPanel{
    this.appearanceControls[field]=select;label.append(select);appearancePanel.append(label);
   }
   appearancePanel.append(menuButton('Lưu diện mạo và sân',()=>this.saveAppearance()));
-  this.content.append(selectLabel,menuButton('Chọn hồ sơ',choose),nameLabel,
-   menuButton('Tạo khách',()=>this.save(true)),menuButton('Đổi tên',()=>this.save(false)),
+  this.guestControls=[selectLabel,menuButton('Chọn hồ sơ',choose),nameLabel,
+   menuButton('Tạo khách',()=>this.save(true)),menuButton('Đổi tên',()=>this.save(false))];
+  this.content.append(...this.guestControls,
    appearancePanel,this.status,menuButton('Bài 01 · Di chuyển và ngắm',startMovement),this.academy,historyTitle,this.history,menuButton('Quay lại',back));
  }
  override show():void{this.refresh();super.show();}
@@ -59,7 +61,9 @@ export class GuestProfileMenu extends MenuPanel{
   this.profiles.appearance(appearance);this.changed();this.refresh();
  }
  private refresh():void{
-  const current=this.profiles.current(),list=this.profiles.guests(),profile=current.profile;
+  const current=this.profiles.current(),list=this.profiles.guests(),profile=current.profile,member=this.profiles.onAccount;
+  this.content.querySelector('h1')!.textContent=member?'Hồ sơ · '+profile.name:'Hồ sơ khách';
+  for(const node of this.guestControls)node.hidden=member;
   this.list.replaceChildren(...list.profiles.map(p=>new Option(p.name,p.id)));
   this.list.value=profile.id;this.name.value=profile.name;
   for(const field of fields){
