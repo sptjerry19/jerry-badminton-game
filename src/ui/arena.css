@@ -156,12 +156,21 @@
 .jb-home .jb-dock .jb-court img{width:34%;height:85%;object-fit:cover;border-radius:.4em;flex:none}
 .jb-home .jb-dock .jb-court span{display:grid;gap:.22em;text-align:left}
 .jb-home .jb-dock .jb-court small{font-size:.72em;color:#b9defa;line-height:1.05}
+/* Beside the title, so it costs no height. */
+.jb-home dialog .jb-match-summary{margin-left:1em;color:#bfe3ff;font-size:.62em;font-weight:700}
 .jb-home dialog .jb-match{position:static;width:100%;height:auto;min-height:0;transform:none;padding:.7em;display:grid;grid-template-rows:repeat(5,minmax(44px,auto)) 52px;gap:.55em;background:transparent;border:0;box-shadow:none}
 .jb-home dialog .jb-match label{height:44px;padding:0 .65em}
 .jb-home dialog .jb-match label img{width:44px;max-width:44px;height:100%;transform:none}
 .jb-home dialog .jb-match .jb-primary{margin:0;font-size:1.4em}
 .jb-home dialog .jb-match .jb-team{height:44px}
 .jb-home dialog .jb-match label select{width:auto}
+/* Phones on their side: pair the rows, so the start button stays in view. */
+@media(orientation:landscape) and (max-height:480px){
+ .jb-home dialog .jb-match{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(44px,auto)) 52px;padding-block:.2em}
+ .jb-home dialog .jb-match>:is(.jb-team,.jb-partners,.jb-online-about,.jb-primary){grid-column:1/-1}
+ .jb-home dialog .jb-match:has(.jb-online-about:not([hidden]))>.jb-mode{grid-column:1/-1}
+ .jb-home dialog .jb-match>label{min-width:0}
+}
 @media(orientation:portrait){.jb-home .jb-dock{height:38%;top:12%;bottom:auto}}
 .jb-home .jb-social{left:auto;right:2.3%}
 

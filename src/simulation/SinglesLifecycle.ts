@@ -58,7 +58,7 @@ export function singlesBotIntent(x: SinglesContext, brain: BotBrain, sense: BotP
   const pl = x.player(side), opp = x.player(other(side));
   const shuttle = x.shuttle; sense.update(dt, shuttle.state, pl.pos);
   const i = brain.think(dt, { self: pl, opponentPos: opp.pos, shuttle: shuttle.state,
-    shuttleInPlay: shuttle.inPlay, lastHitter: shuttle.lastHitter, serving, racketReady: x.figure(side)?.swing.state === 'ready' }, sense);
+    shuttleInPlay: shuttle.inPlay, lastHitter: shuttle.lastHitter, serving, racketReady: x.figure(side)?.swing.idle }, sense);
   if (serving) {
     const b = x.flow.rules.receiverBox(), z = side === 'near' ? -1 : 1;
     i.aim.set(mid(b.minX, b.maxX), 0, z * (i.softHeld || i.softPressed || i.softReleased ? COURT.shortService + 0.7 : COURT.halfLength - 0.55));

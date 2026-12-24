@@ -6,6 +6,7 @@ import type { PlayerController } from '../player/PlayerController';
 import { integrateShuttle,type ShuttleState } from '../shuttle/ShuttlePhysics';
 import { computeOutcome } from '../shots/ShotOutcome';
 import type { BotPerception } from './BotPerception';
+import { diveSpot,smashSpot,smashTarget,type SmashSpot } from './BotSkills';
 import { difficultyParams } from './Difficulty';
 /** World data the AI can act upon. Actual rally shots come from perception. */
 export interface BotView {self:PlayerController;opponentPos:Vector3;shuttle:ShuttleState|null;shuttleInPlay:boolean;lastHitter:Side|null;serving:boolean;serveKind?:'long'|'short';racketReady?:boolean;
@@ -82,6 +83,10 @@ export class BotBrain {
  private strokes=0;
  private pressure:ShotType|null=null;
  private pressureDecided=false;
+ /** Smash chosen for this incoming shuttle; `pressed` once the stroke has been asked for. */
+ private attack:{mode:SmashSpot['mode'];aim:Vector3;pressed:boolean}|null=null;
+ private attackDecided=false;
+ private diveDecided=false;
  private hardRead:{fast:boolean;smashPace:boolean;age:number}|null=null;
  constructor(private difficulty:Difficulty, private rng:()=>number, private options:BotBrainOptions={}) {
   this.params=difficultyParams(difficulty);
@@ -109,9 +114,9 @@ export class BotBrain {
  private get halfWidth():number{return this.options.doubles?COURT.doublesHalfWidth:COURT.singlesHalfWidth;}
  /** Inside this format's court, or close enough outside it to be worth playing. */
  private playable(x:number,z:number,side:Side):boolean{return (this.options.doubles?inDoubles:inSingles)(x,z,side,.4);}
- /** Where this player would meet the shuttle, how soon, and how far they must run; null if it never comes down in court. */
- reach(shuttle:ShuttleState,self:PlayerController):{pos:Vector3;t:number;run:number;reachable:boolean}|null{
-  const hit=this.assistIntercept(shuttle,self,aimYaw(self.pos,new Vector3(0,0,courtSign(self.side)*normalReturn.targetZ)));
+ /** Where this player would meet the shuttle if they set off after `delay` seconds, how soon, and how far they must run; null if it never comes down in court. */
+ reach(shuttle:ShuttleState,self:PlayerController,delay=0):{pos:Vector3;t:number;run:number;reachable:boolean}|null{
+  const hit=this.assistIntercept(shuttle,self,aimYaw(self.pos,new Vector3(0,0,courtSign(self.side)*normalReturn.targetZ)),delay);
   return hit&&{pos:hit.pos,t:hit.t,run:Math.hypot(hit.stand.x-self.pos.x,hit.stand.z-self.pos.z),reachable:hit.reachable};
  }
  private stand(p:Vector3, self:PlayerController,yaw:number,forwardTrim=0):Vector3 {
@@ -144,7 +149,7 @@ export class BotBrain {
   if(n>0.09){const f=Math.min(1,n*5)*this.params.speedMul/n; i.moveX=(x*c-z*s)*f;i.moveY=(-x*s-z*c)*f;}
   return n;
  }
- private assistIntercept(s:ShuttleState,self:PlayerController,yaw:number):{pos:Vector3;stand:Vector3;t:number;reachable:boolean}|null {
+ private assistIntercept(s:ShuttleState,self:PlayerController,yaw:number,delay=0):{pos:Vector3;stand:Vector3;t:number;reachable:boolean}|null {
   const a={pos:s.pos.clone(),vel:s.vel.clone()},step=config.physics.fixedDt,tune=config.bot.rallyAssist;
   const hard=this.difficulty==='hard', quick=hard&&this.hardRead?.fast===true;
   const speed=(self.stamina.value>config.stamina.lunge?config.movement.sprintSpeed:config.movement.walkSpeed)*this.params.speedMul;
@@ -165,7 +170,7 @@ export class BotBrain {
     stand.z=m*Math.max(-COURT.halfLength-1,Math.min(-config.movement.netGap-.06,m*(stand.z-shift*Math.sin(yaw))));
    }
    const d=Math.hypot(stand.x-self.pos.x,stand.z-self.pos.z);
-   let travel=speed*Math.max(0,t-Math.max(tune.windupMoveReserve,normalReturn.windupReserve));
+   let travel=speed*Math.max(0,t-delay-Math.max(tune.windupMoveReserve,normalReturn.windupReserve));
    if(quick){
     // Estimate ground travel with current momentum and acceleration, not instant top speed.
     const driveTime=Math.max(0,t-.072);
@@ -189,8 +194,58 @@ export class BotBrain {
   const lane=opponent.x*m>=0?-1:1,lateral=tune.lateralMin+(tune.lateralMax-tune.lateralMin)*this.rng();
   return {shot,target:new Vector3(m*lane*lateral,0,m*(drive?tune.driveDepth:tune.shortDepth))};
  }
+ /** Smash a high shuttle with the player's own E stroke, jumping when chosen. Null leaves the shuttle to the ordinary return. */
+ private smashReturn(i:PlayerIntent,view:BotView,shuttle:ShuttleState):PlayerIntent|null {
+  const self=view.self,{skills}=this.params,tune=config.bot.attack;
+  const speed=(self.stamina.value>config.stamina.lunge?config.movement.sprintSpeed:config.movement.walkSpeed)*this.params.speedMul;
+  const find=(mode:SmashSpot['mode'],aim:Vector3)=>smashSpot(shuttle,self,mode,speed,p=>this.stand(p,self,aimYaw(self.pos,aim)));
+  if(!this.attackDecided){
+   this.attackDecided=true;
+   const roll=this.rng(),mode=roll<skills.jumpSmash?'air':roll<skills.jumpSmash+skills.smash?'ground':null;
+   const cost=mode==='air'?config.stamina.jumpSmash:config.stamina.smash;
+   if(mode&&this.strokes>=skills.buildUp&&self.grounded&&self.stamina.value>=cost){
+    const aim=smashTarget(view.opponentPos,self.side,this.rng);
+    if(find(mode,aim))this.attack={mode,aim,pressed:false};
+   }
+  }
+  const attack=this.attack;
+  if(!attack)return null;
+  i.aim.copy(attack.aim);i.facingYaw=aimYaw(self.pos,i.aim);
+  const spot=find(attack.mode,attack.aim);
+  if(attack.pressed){
+   // The queue lets go of a stroke it cannot play any more; return the shuttle the ordinary way then.
+   if(view.racketReady!==false){this.attack=null;this.charging=false;return null;}
+  }else if(!spot){this.attack=null;return null;}
+  if(spot){
+   const distance=this.move(i,self,spot.stand);
+   i.sprint=distance>config.movement.walkSpeed*spot.t*.8&&self.stamina.value>config.stamina.lunge;
+   if(!attack.pressed&&view.racketReady!==false&&distance<=tune.pressRadius&&spot.t<=tune.pressSeconds){
+    attack.pressed=this.charging=true;this.strokes++;
+    i.smashPressed=true;i.jumpPressed=attack.mode==='air';
+   }
+   this.debug={intercept:spot.pos,plannedShot:attack.mode==='air'?'jumpSmash':'halfSmash',target:i.aim.clone()};
+  }
+  return i;
+ }
+ /** Dive with the player's own Q save when running can no longer reach the shuttle. */
+ private rescue(i:PlayerIntent,view:BotView,shuttle:ShuttleState):boolean {
+  const self=view.self;
+  if(this.diveDecided||view.racketReady===false||!self.grounded||self.lungeDive.state!=='none'||self.stamina.value<config.stamina.dive)return false;
+  const spot=diveSpot(shuttle,self,self.side,Boolean(this.options.doubles));
+  if(!spot)return false;
+  this.diveDecided=true;
+  if(this.rng()>=this.params.skills.dive)return false;
+  // A high ball down the middle buys the time to get up again.
+  i.aim.set(0,0,courtSign(self.side)*config.bot.rescue.returnDepth);
+  i.facingYaw=aimYaw(self.pos,i.aim);
+  this.move(i,self,spot.pos);
+  i.sprint=i.lungePressed=true;
+  this.debug={intercept:spot.pos,plannedShot:'lift',target:i.aim.clone()};
+  return true;
+ }
  private safetyReturn(i:PlayerIntent,view:BotView,shuttle:ShuttleState,confirmed:boolean):PlayerIntent {
   const self=view.self,tune=config.bot.rallyAssist,m=courtSign(self.side);
+  if(confirmed){const smash=this.smashReturn(i,view,shuttle);if(smash)return smash;}
   if(!this.rallyAim){
    const clamp=(n:number,max:number)=>Math.max(-max,Math.min(max,n));
    this.rallyAim=new Vector3(clamp(view.opponentPos.x*Math.min(tune.targetLateralTrack,normalReturn.targetLateralTrack),tune.targetLateralMax),0,
@@ -218,6 +273,7 @@ export class BotBrain {
     if(attack?.reachable){this.pressure=pick.shot;this.rallyAim=pick.target;i.aim.copy(pick.target);i.facingYaw=yaw;hit=attack;}
    }
   }
+  if(confirmed&&!hit?.reachable&&this.rescue(i,view,shuttle))return i;
   if(!hit){this.debug={};this.move(i,self,view.home??new Vector3(0,0,-m*config.bot.baseZ));return i;}
   if(this.rallyTiming===null){
    const sigma=this.difficulty==='easy'?30:this.difficulty==='hard'?(this.hardRead?.fast?6:12):tune.settledTimingSigmaMs;
@@ -265,7 +321,7 @@ export class BotBrain {
   return i;
  }
  /** Drop every decision tied to the previous incoming shuttle. */
- private resetReturn():void{this.rallyTiming=null;this.rallyAim=null;this.hardRead=null;this.pressure=null;this.pressureDecided=false;}
+ private resetReturn():void{this.rallyTiming=null;this.rallyAim=null;this.hardRead=null;this.pressure=null;this.pressureDecided=false;this.attack=null;this.attackDecided=false;this.diveDecided=false;}
  /** Produce one frame of the same input type as a local player. */
  think(dt:number,view:BotView,perception:BotPerception):PlayerIntent {
   const i=emptyIntent(), self=view.self, enemy=other(self.side);

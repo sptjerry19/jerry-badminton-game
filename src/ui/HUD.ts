@@ -102,5 +102,6 @@ export class HUD{
  /** Announce one miss. */ notifyMiss():void{this.showNotice(formatMiss());}
  /** Set visibility. */ show():void{this.el.hidden=false;}
  /** Hide overlay. */ hide():void{this.el.hidden=true;}
+ /** Drop the last stroke's message, so a new match opens without the previous one's. */ clearNotice():void{this.toast.textContent='';this.timer=0;}
  private showNotice(s:string):void{this.toast.textContent=s;this.timer=1.2;}
 }

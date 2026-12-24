@@ -14,6 +14,8 @@ export interface TouchFrame {
   facingYaw: number;
   /** The authoritative aim, including any correction from the serve rules. */
   courtAim: { x: number; z: number };
+  /** How far to either side the aim may go; the singles sideline unless doubles passes its own. */
+  halfWidth?: number;
 }
 export interface TouchTuning {
   radius: number;
@@ -55,6 +57,7 @@ export class TouchInput {
   private facingYaw = 0;
   private aimX = 0;
   private aimZ = -3;
+  private halfWidth: number = COURT.singlesHalfWidth;
   private cancelActions = false;
   private aimDirty = false;
 
@@ -83,6 +86,7 @@ export class TouchInput {
     this.phase = frame.phase;
     this.side = frame.side;
     this.facingYaw = frame.facingYaw;
+    this.halfWidth = frame.halfWidth ?? COURT.singlesHalfWidth;
     if (!this.aimDirty) {
       this.aimX = frame.courtAim.x;
       this.aimZ = frame.courtAim.z;
@@ -121,7 +125,7 @@ export class TouchInput {
         c.aiming = true;
         const sign = this.side === 'near' ? 1 : -1;
         const radius = (c.map ? clamp(c.map.height * .16, 44, 95) : 64) / sensitivity();
-        this.aimX = clamp(c.aimX + sign * dx / radius * COURT.singlesHalfWidth, -COURT.singlesHalfWidth, COURT.singlesHalfWidth);
+        this.aimX = clamp(c.aimX + sign * dx / radius * this.halfWidth, -this.halfWidth, this.halfWidth);
         const depth = Math.round((Math.abs(c.aimZ) - 3.3 * dy / radius) * 10) / 10;
         this.aimZ = -sign * clamp(depth, this.tuning.netMargin, COURT.halfLength);
         this.aimDirty = true;
@@ -211,7 +215,7 @@ export class TouchInput {
 
   private updateAim(c: Contact, x: number, y: number): void {
     const sign = this.side === 'near' ? 1 : -1;
-    const halfWidth = COURT.singlesHalfWidth, back = COURT.halfLength, net = this.tuning.netMargin;
+    const { halfWidth } = this, back = COURT.halfLength, net = this.tuning.netMargin;
     let u = sign * this.aimX, v = sign * this.aimZ;
     if (this.aimMode === 'map' && c.map) {
       u = (clamp((x - c.map.left) / c.map.width, 0, 1) * 2 - 1) * halfWidth;

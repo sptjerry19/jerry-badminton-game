@@ -918,7 +918,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-01"></a>
 ### C04-01 · Tân thủ học đủ bốn thao tác rồi vào trận
 
-**P0** · Đầu cuối
+**P0** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyTouchHints.test.ts)
 
 **Chuẩn bị** — Hồ sơ khách lần đầu trên PC và điện thoại, không có tiến độ.
 
@@ -930,7 +930,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-02"></a>
 ### C04-02 · Bỏ qua, xem mẫu và thử lại không tạo thành tích giả
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Hồ sơ mới, lần đầu mở hướng dẫn.
 
@@ -942,7 +942,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-03"></a>
 ### C04-03 · Một quả chỉ cho một kết quả dù vung nhiều lần
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Trong bài đập, cấp một quả có mã lượt L1, vùng đích trái, thời hạn đã cấu hình. Ghi sự kiện theo mã lượt.
 
@@ -954,7 +954,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-04"></a>
 ### C04-04 · Phân biệt sớm, muộn và không tiếp xúc
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Bộ chấm lưu sai lệch có dấu, quy ước thời điểm đánh trừ thời điểm lý tưởng. Dùng hai lượt có tiếp xúc.
 
@@ -966,7 +966,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-05"></a>
 ### C04-05 · Kiểm tra mốc sao, mở bài và giới hạn lượt
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Sử dụng cấu hình Alpha 10 lượt, mốc 6/8/10. Tạo hồ sơ riêng cho từng kết quả.
 
@@ -1859,7 +1859,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-05"></a>
 ### E02-05 · Kiểm tra camera từ bốn ghế
 
-**P1** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesLineup.test.ts)
+**P1** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesSeatMarkers.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cả bốn chọn Kai, hai đội có dấu màu khác nhau.
 

@@ -41,12 +41,12 @@ export function advanceSimulationFigure(
   f.yaw = pl.facingYaw;
   const dive = pl.lungeDive;
   // Sample the live trajectory on the Q edge, independent of the optional HUD marker.
-  const target = !bot && i.lungePressed && dive.state === 'none' && shuttle.inPlay &&
+  const target = (!bot || i.sprint) && i.lungePressed && dive.state === 'none' && shuttle.inPlay &&
     !shuttle.held && shuttle.lastHitter === other(pl.side) ? predictLanding(shuttle.state, config.shuttle) : null;
   // Keep the toss and service stroke together. Before the toss Q can still be practised.
   if (server === pl.side && f.serve.state !== 'holding') i.lungePressed = false;
   f.swing.update(dt, server !== null || waiting ? zeroSwing(i) : i, shuttle, {
-    bot, assist: frame.assist, inputBuffer: !bot && server === null && !waiting,
+    bot, assist: frame.assist, inputBuffer: server === null && !waiting,
     receiveAssist: !bot && server === null && !waiting, aimHeight: bot ? undefined : frame.aimHeight,
   });
   pl.step(dt, i, target && target.pos.z * (pl.side === 'near' ? 1 : -1) > 0 ? target : null, bot);

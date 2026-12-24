@@ -81,27 +81,27 @@ function serve(index:number):LessonStep{
   zone:short?{...box,minZ:SERVE_MID}:{...box,maxZ:SERVE_MID},missX:'wrong-box',missZ:'wrong-depth',
   stand:{x:-x,z:-SERVE_MID},aim:{x,z:short?-2.7:-5.6},stroke:{button:'power'},
   pc:short?'Giao ngắn: ngắm trong 1 m đầu ô sáng rồi bấm chuột trái.':'Giao dài: ngắm sâu vào ô sáng rồi bấm chuột trái.',
-  touch:short?'Giao ngắn: kéo vùng ngắm về 1 m đầu ô sáng rồi chạm Giao cầu.':'Giao dài: kéo vùng ngắm sâu vào ô sáng rồi chạm Giao cầu.'};
+  touch:short?'Giao ngắn: vuốt nửa phải màn hình để ngắm 1 m đầu ô sáng rồi chạm Giao cầu.':'Giao dài: vuốt nửa phải màn hình để ngắm sâu vào ô sáng rồi chạm Giao cầu.'};
 }
 function clearOrLift(index:number):LessonStep{
  const x=index%4<2?.8:-.8,goal={zone:REAR,missX:'off-target',missZ:'off-target',aim:{x:0,z:-5.7}} as const;
  return index%2===0?{...goal,technique:'phông',shots:['clear','attackClear'],
   stand:{x,z:4},feed:{kind:'lift',x:x+.35,z:3.55,from:FAR},stroke:{button:'power',back:true},
-  pc:'Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.',touch:'Phông cầu cao: kéo nút Đánh lên để ngắm cuối sân rồi thả.'}
+  pc:'Phông cầu cao: ngắm cuối sân, giữ S khi nhả chuột trái.',touch:'Phông cầu cao: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả.'}
  :{...goal,technique:'nâng',shots:['lift'],
   // Fast and flat: the shuttle is already below net height when it comes into reach.
   stand:{x,z:3.95},feed:{kind:'smash',x:x+.25,z:3,from:{x,y:2.6,z:-5}},stroke:{button:'soft',back:true},
-  pc:'Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.',touch:'Nâng cầu thấp: kéo nút Đánh lên để ngắm cuối sân rồi thả.'};
+  pc:'Nâng cầu thấp: ngắm cuối sân, bấm chuột phải.',touch:'Nâng cầu thấp: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả.'};
 }
 function dropOrNet(index:number):LessonStep{
  const x=index%4<2?.8:-.8,goal={zone:FRONT_RIGHT,missX:'off-target',missZ:'off-target',stroke:{button:'power'}} as const;
  return index%2===0?{...goal,technique:'bỏ nhỏ',shots:['drop','fastDrop'],aim:{x:1.3,z:-1.8},
   stand:{x,z:5},feed:{kind:'lift',x:x+.35,z:4.55,from:FAR},
-  pc:'Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.',touch:'Bỏ nhỏ: lùi cuối sân, kéo nút Đánh xuống để ngắm sát lưới bên phải rồi thả.'}
+  pc:'Bỏ nhỏ: lùi cuối sân, ngắm sát lưới bên phải rồi bấm chuột trái.',touch:'Bỏ nhỏ: lùi về vòng vàng, kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vùng sáng rồi thả.'}
  // The single touch stroke button names every shallow stroke a drop, so both names count beside the net.
  :{...goal,technique:'gài lưới',shots:['netShot','drop'],aim:{x:1.3,z:-1.3},
   stand:{x,z:1.9},feed:{kind:'short',x:x+.4,z:1.1,from:FAR},
-  pc:'Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.',touch:'Gài lưới: lên sát lưới, kéo nút Đánh xuống để ngắm gần lưới bên phải rồi thả.'};
+  pc:'Gài lưới: lên sát lưới, ngắm gần lưới bên phải rồi bấm chuột trái.',touch:'Gài lưới: lên vòng vàng, kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vùng sáng rồi thả.'};
 }
 function drive(index:number):LessonStep{
  const right=index%2===0,side=right?1:-1;
@@ -114,17 +114,17 @@ function drive(index:number):LessonStep{
 }
 const SMASH:LessonStep={technique:'đập đứng',shots:['halfSmash'],grounded:true,zone:RIGHT_HALF,missX:'wrong-half',missZ:'out',
  stand:{x:0,z:3},aim:{x:1.3,z:-4.5},feed:{kind:'lift',x:.35,z:2.55,from:FAR},stroke:{button:'smash'},
- pc:'Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.',touch:'Đập đứng: vào vòng đón, ngắm nửa phải rồi chạm Đập, không chạm Nhảy.'};
+ pc:'Đập đứng: vào vòng đón, ngắm nửa phải rồi bấm E, không nhảy.',touch:'Đập đứng: vào vòng vàng, kéo nút Đập sang phải để ngắm nửa phải rồi thả, không chạm Nhảy.'};
 const JUMP_SMASH:LessonStep={technique:'nhảy đập',shots:['jumpSmash'],airborne:true,zone:COURT_FAR,missX:'out',missZ:'out',
  stand:{x:0,z:4.2},aim:{x:1,z:-4.8},feed:{kind:'lift',x:.35,z:3.75,from:FAR},stroke:{button:'smash',jump:true},
- pc:'Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.',touch:'Nhảy đập: vào vòng đón, chạm Nhảy khi cầu rơi gần tới đầu rồi chạm Đập ngay.'};
+ pc:'Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.',touch:'Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay.'};
 function defend(index:number):LessonStep{
  const straight=index%2===0,side=index%4<2?1:-1;
  return {technique:straight?'đỡ đập dọc':'đỡ tạt chéo',zone:COURT_FAR,missX:'out',missZ:'out',aim:{x:0,z:-4.8},
   ...straight?{stand:{x:side*.8,z:3.95},feed:{kind:'smash',x:side*.8+.25,z:3,from:{x:side*.8,y:2.6,z:-5}},stroke:{button:'soft',back:true}} as const
    :{stand:{x:side*.8,z:4.4},feed:{kind:'drive',x:side*1.3,z:4,from:{x:-side*1.3,y:1.7,z:-3.5}},stroke:{button:'soft'}} as const,
   pc:straight?'Đỡ đập dọc: đứng thấp trong vòng vàng, bấm chuột phải trả sâu.':'Đỡ tạt chéo: sang vòng vàng, bấm chuột phải khi cầu ngang người.',
-  touch:straight?'Đỡ đập dọc: đứng trong vòng vàng, kéo nút Đánh lên trả sâu rồi thả.':'Đỡ tạt chéo: sang vòng vàng, kéo nút Đánh lên rồi thả.'};
+  touch:straight?'Đỡ đập dọc: đứng trong vòng vàng, kéo nút Đánh lên trả sâu rồi thả.':'Đỡ tạt chéo: sang vòng vàng, kéo nút Đánh lên trả sâu rồi thả.'};
 }
 function save(index:number):LessonStep{
  const side=index%2===0?1:-1;
@@ -140,26 +140,26 @@ function sixCorners(index:number):LessonStep{
  const corner=([,side,z]:typeof CORNERS[number]):Circle=>({x:side*cornerX,z,radius:cornerRadius});
  const order='góc '+from[0]+' → giữa → góc '+to[0],centre={x:0,z:3.35,radius:centreRadius};
  return {technique:order,route:[corner(from),centre,corner(to)],zone:COURT_FAR,missX:'out',missZ:'out',stand:centre,aim:{x:0,z:-3},
-  stroke:{button:'power'},pc:'Sáu góc · '+order+': dùng W/A/S/D, giữ Shift để chạy.',touch:'Sáu góc · '+order+': kéo cần trái theo vòng vàng.'};
+  stroke:{button:'power'},pc:'Sáu góc · '+order+': dùng W/A/S/D, giữ Shift để chạy.',touch:'Sáu góc · '+order+': kéo cần di chuyển theo vòng vàng.'};
 }
 function combo(index:number):LessonStep{
  const side=index%2===0?1:-1,front:Box=side>0?FRONT_RIGHT:{minX:-W,maxX:0,minZ:-2.8,maxZ:0},where=side>0?'phải':'trái';
  return {...clearOrLift(0),
-  pc:'Cú 1/3 · Phông: ngắm cuối sân, giữ S khi nhả chuột trái.',touch:'Cú 1/3 · Phông: kéo nút Đánh lên để ngắm cuối sân rồi thả.',
+  pc:'Cú 1/3 · Phông: ngắm cuối sân, giữ S khi nhả chuột trái.',touch:'Cú 1/3 · Phông: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả.',
   chain:[{...dropOrNet(0),zone:front,aim:{x:side*1.3,z:-1.8},
-   pc:'Cú 2/3 · Bỏ nhỏ: ngắm sát lưới bên '+where+' rồi bấm chuột trái.',touch:'Cú 2/3 · Bỏ nhỏ: kéo nút Đánh xuống bên '+where+' rồi thả.'},
+   pc:'Cú 2/3 · Bỏ nhỏ: ngắm sát lưới bên '+where+' rồi bấm chuột trái.',touch:'Cú 2/3 · Bỏ nhỏ: kéo nút Đánh xuống bên '+where+' tới khi vòng ngắm vào vùng sáng rồi thả.'},
   {...SMASH,technique:'đập',shots:['halfSmash','jumpSmash'],grounded:false,
    zone:side>0?RIGHT_HALF:{minX:-W,maxX:0,minZ:BACK,maxZ:0},aim:{x:side*1.3,z:-4.5},
-   pc:'Cú 3/3 · Đập: ngắm nửa '+where+' rồi bấm E.',touch:'Cú 3/3 · Đập: ngắm nửa '+where+' rồi chạm Đập.'}]};
+   pc:'Cú 3/3 · Đập: ngắm nửa '+where+' rồi bấm E.',touch:'Cú 3/3 · Đập: kéo nút Đập lên để ngắm nửa '+where+' rồi thả.'}]};
 }
 function tactics(index:number):LessonStep{
  const side=index%2===0?1:-1,where=side>0?'phải':'trái';
  return {technique:'kéo lên lưới rồi đánh cuối sân',zone:REAR,missX:'rally-over',missZ:'rally-over',pullDepth:config.academy.frontDepth,
   stand:{x:side*.8,z:5},aim:{x:side*.9,z:-1.8},feed:{kind:'lift',x:side*.8+.35,z:4.55,from:FAR},stroke:{button:'power'},rival:{x:0,z:-3.4},
-  pc:'Kéo bot lên: bỏ nhỏ sát lưới bên '+where+' bằng chuột trái.',touch:'Kéo bot lên: kéo nút Đánh xuống bên '+where+' rồi thả.',
+  pc:'Kéo bot lên: bỏ nhỏ sát lưới bên '+where+' bằng chuột trái.',touch:'Kéo bot lên: kéo nút Đánh xuống bên '+where+' tới khi vòng ngắm vào vòng xanh rồi thả.',
   finish:{aim:{x:-side*1.2,z:-5.7},stroke:{button:'power',back:true},
    pc:'Bot còn ở gần lưới: phông ngay xuống vùng cuối sáng, giữ S khi nhả chuột trái.',
-   touch:'Bot còn ở gần lưới: kéo nút Đánh lên để ngắm vùng cuối sáng rồi thả.'}};
+   touch:'Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả.'}};
 }
 
 /** Attempt `index` of lessons 2–12; the script repeats beyond ten practice tries. */
@@ -179,6 +179,9 @@ export function lessonStep(lesson:number,index:number):LessonStep{
   default:throw new RangeError('Lesson '+lesson+' has no shuttle script');
  }
 }
+
+/** A touch hint for the player's button layout: the left-handed one swipes on the other half of the screen. */
+export const forHand=(hint:string,left:boolean):string=>left?hint.replace('nửa phải màn hình','nửa trái màn hình'):hint;
 
 /** Where to stand and where to send the shuttle when a failed situation is replayed. */
 export function correction(step:LessonStep,{feedback,missSide,technique}:AttemptResult):string{

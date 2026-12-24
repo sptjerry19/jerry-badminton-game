@@ -22,6 +22,8 @@ const server = await startMatchServer({
   origins,
   authenticate: jbamAuth(process.env.JBAM_API_URL || 'http://localhost:8080/api'),
   createMatch: setup => MatchRoom.create(template, setup),
+  // The only place results go for now; production/qa/evidence/D06/2026-12-24/README.md has what storing them would take.
+  record: result => log('result', { ...result }),
   limits: { roomCap: count('ROOM_CAP', lobbyConfig.roomCap) },
   log,
 });

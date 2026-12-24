@@ -449,7 +449,7 @@ export class CommunityPanel extends Drawer {
   private messageText(body: string): HTMLElement {
     return h('p', '', ...linkParts(body, location.origin).map(part => {
       if (part.type === 'text') return part.text;
-      if (part.type === 'invite') return button(`Vào phòng ${part.code}`, () => this.actions.joinRoom(part.code), 'jb-social-accent jb-invite');
+      if (part.type === 'invite') return button(part.code.length > 6 ? 'Vào phòng' : `Vào phòng ${part.code}`, () => this.actions.joinRoom(part.code), 'jb-social-accent jb-invite');
       const link = h('a', '', part.text);
       link.href = part.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       return link;

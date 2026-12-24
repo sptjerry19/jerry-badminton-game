@@ -76,7 +76,7 @@ describe('getting into a room', () => {
     h.session.create({ points: 21, court: COURT, character: 'mai' });
     expect(h.session.state).toMatchObject({ status: 'connecting', busy: true });
     await h.flush(); h.socket.open();
-    expect(h.socket.sent).toEqual([{ type: 'hello', v: LOBBY_VERSION, token: 'tok' }]);
+    expect(h.socket.sent).toEqual([{ type: 'hello', v: LOBBY_VERSION, token: 'tok', fresh: true }]);
     h.socket.say({ type: 'welcome', user: me, seated: false });
     expect(h.socket.sent.at(-1)).toEqual({ type: 'create', points: 21, court: COURT, character: 'mai' });
     h.socket.say({ type: 'room', room: room('waiting') });

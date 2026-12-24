@@ -96,7 +96,7 @@ export function doublesBotIntent(x: DoublesContext, seat: DoublesSeat, dt: numbe
   const [a, b] = x.seats.filter(s => s.side !== side);
   sense.update(dt, shuttle.state, player.pos);
   const i = seat.brain.think(dt, { self: player, opponentPos: a!.player.pos.clone().lerp(b!.player.pos, 0.5), shuttle: shuttle.state,
-    shuttleInPlay: shuttle.inPlay, lastHitter: shuttle.lastHitter, serving, racketReady: seat.figure.swing.state === 'ready',
+    shuttleInPlay: shuttle.inPlay, lastHitter: shuttle.lastHitter, serving, racketReady: seat.figure.swing.idle,
     home: tactics.home(seat.id), yields: tactics.responsible() !== seat.id }, sense);
   if (serving) {
     const box = x.rules.receiverBox(), short = i.softHeld || i.softPressed || i.softReleased;

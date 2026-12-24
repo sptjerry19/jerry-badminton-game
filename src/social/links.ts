@@ -1,17 +1,20 @@
-import { ROOM_CODE } from '../net/LobbyProtocol';
+import { INVITE_CODE, ROOM_CODE } from '../net/LobbyProtocol';
 
 export type MessagePart = { type: 'text'; text: string } | { type: 'link'; text: string; url: string } | { type: 'invite'; code: string };
 /** The game's address on Jbam's origin. */
 const GAME_PATH = '/badminton/';
-/** Link that opens a match room. */
+/** Link that opens a match room, by its code or by an invite. */
 export const inviteUrl = (origin: string, code: string): string => `${origin}${GAME_PATH}?room=${code}`;
 /** Body of the Jbam message that invites a friend. */
-export const inviteText = (origin: string, code: string): string => `Vào sân cầu lông với mình nhé! Mã phòng ${code}: ${inviteUrl(origin, code)}`;
+export const inviteText = (origin: string, code: string): string => INVITE_CODE.test(code)
+  // Without the room's own code: that one does not run out.
+  ? `Vào sân cầu lông với mình nhé! Lời mời này sớm hết hạn: ${inviteUrl(origin, code)}`
+  : `Vào sân cầu lông với mình nhé! Mã phòng ${code}: ${inviteUrl(origin, code)}`;
 
-/** Room code of an exact invite link of this origin, else null. */
+/** Room code or invite of an exact room link of this origin, else null. */
 function inviteCode(url: URL, origin: string): string | null {
   const code = url.searchParams.get('room') ?? '';
-  return ROOM_CODE.test(code) && url.href === inviteUrl(origin, code) ? code : null;
+  return (ROOM_CODE.test(code) || INVITE_CODE.test(code)) && url.href === inviteUrl(origin, code) ? code : null;
 }
 /** Split a message into text, web links and match invites. Nothing but http(s) becomes a link. */
 export function linkParts(body: string, origin: string): MessagePart[] {

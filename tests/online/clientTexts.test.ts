@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import type { OnlineEnd, OnlineProblem } from '../../src/online/OnlineSession';
 import { clockText, endText, problemText, roomCode } from '../../src/online/texts';
-import { inviteText, inviteUrl } from '../../src/social/links';
+import { inviteText, inviteUrl, linkParts } from '../../src/social/links';
+import type { MatchResult } from '../../src/net/MatchResult';
 
 it.each([
   ['ABC234', 'ABC234'], ['abc234', 'ABC234'], [' abc-234 ', 'ABC234'], ['A B C 2 3 4', 'ABC234'],
@@ -19,3 +20,22 @@ it('has a text for every problem and every ending', () => {
 });
 
 it('shows waiting time as minutes and seconds', () => { expect([0, 9999, 65_000, 600_000].map(clockText)).toEqual(['0:00', '0:09', '1:05', '10:00']); });
+
+
+it('reads an invite like a code, and its message does not give the room code away', () => {
+  const invite = 'ABCD2345EFGH', text = inviteText('https://jbam.test', invite);
+  expect(roomCode(inviteUrl('https://jbam.test', invite))).toBe(invite);
+  expect(text).toContain('hết hạn'); expect(text).not.toContain('Mã phòng');
+  expect(linkParts(text, 'https://jbam.test').at(-1)).toEqual({ type: 'invite', code: invite });
+  expect(roomCode('ABCD2345EFG')).toBeNull();
+});
+
+it('tells apart how a match ended, and never calls a server fault a loss', () => {
+  const player = (id: number, side: 'near' | 'far', score: number) => ({ id, side, character: 'kai' as const, score, smashKmh: 0 });
+  const end = (change: Partial<MatchResult>): OnlineEnd => ({ reason: 'forfeit', mine: false, room: null, result: { v: 1, match: 'm', kind: 'private', points: 11, court: 'jerry-outdoor',
+    end: 'left', winner: 1, gone: 2, players: [player(1, 'near', 3), player(2, 'far', 5)], longestRally: 4, seconds: 60, startedAt: '', endedAt: '', ...change } });
+  expect(endText(end({}), 1)).toContain('Bạn thắng'); expect(endText(end({}), 2)).toContain('xử thua');
+  expect(endText(end({ end: 'timeout' }), 2)).toContain('mất kết nối quá lâu');
+  for (const id of [1, 2]) expect(endText(end({ end: 'service', winner: null, gone: null }), id)).toContain('Không ai bị xử thua');
+  expect(endText({ ...end({ end: 'score', gone: null }), reason: 'gone' }, 2)).toContain('thua 5–3');
+});

@@ -54,9 +54,11 @@ export class SwingSystem {
  private receiveAssist=false;
  private airSmash=false;
  private keyboardSmash:'ground'|'air'|null=null;
+ /** A bot's smash: the same stroke as E, but the strings must reach the cork without the arcade guidance. */
+ private unguided=false;
  private sampledOwnerY:number|null=null;
  private chargingButton:Button|null=null;
- private buffered:{button:Button;intent:PlayerIntent;charge:number;remaining:number;aimHeight?:-1|0|1;airSmash:boolean;keyboardSmash?:'ground'|'air';startJump?:boolean}|null=null;
+ private buffered:{button:Button;intent:PlayerIntent;charge:number;remaining:number;aimHeight?:-1|0|1;airSmash:boolean;keyboardSmash?:'ground'|'air';startJump?:boolean;settle?:number}|null=null;
  /** Input currently building power, if any. */
  get chargeButton():Button|null{return this.chargingButton;}
  /** Unwarped stroke phase for the airborne leg switch. */
@@ -68,6 +70,8 @@ export class SwingSystem {
  get bufferedButton():Button|null{return this.buffered?.button??null;}
  /** True while a left release during the jump is pending. */
  get bufferedAirSmash():boolean{return this.buffered?.airSmash??false;}
+ /** Nothing in progress and no stroke waiting. */
+ get idle():boolean{return this.state==='ready'&&!this.buffered;}
  get bufferedKeyboardSmash():'ground'|'air'|null{return this.buffered?.keyboardSmash??null;}
  /** Drop a queued stroke when a flight or phase is replaced. */
  clearBufferedStroke():void{if(this.buffered){this.buffered=null;this.charge=0;}}
@@ -105,7 +109,7 @@ export class SwingSystem {
  reset():void {
   this.state='ready';this.charge=0;this.shot=null;this.serve=false;
   this.elapsed=0;this.prior=0;this.resolved=false;this.owner.swingSpeedMul=1;
-  this.chargingButton=null;this.buffered=null;this.receiveAssist=false;this.airSmash=false;this.keyboardSmash=null;
+  this.chargingButton=null;this.buffered=null;this.receiveAssist=false;this.airSmash=false;this.keyboardSmash=null;this.unguided=false;
   this.dive=false;this.humanStroke=false;this.assist=null;this.fitPending=false;this.guidePoint=null;
  }
  /** The dive animation supplies the racket path. Only physical contact returns the shuttle. */
@@ -131,7 +135,7 @@ export class SwingSystem {
   if(action==='dive'||action==='down'||action==='getUp')return;
   if(intent.cancel&&this.state==='charging'){this.reset();return;}
   let justQueued=false;
-  if(intent.smashPressed&&!intent.cancel&&!opts.bot&&opts.inputBuffer&&opts.receiveAssist&&action==='none'
+  if(intent.smashPressed&&!intent.cancel&&opts.inputBuffer&&(opts.bot||opts.receiveAssist)&&action==='none'
    &&(this.state==='ready'||this.state==='charging')&&this.canKeyboardSmash(shuttle)){
    const startJump=intent.jumpPressed&&this.owner.grounded&&this.owner.jump.phase==='grounded';
    const airSmash=startJump||this.owner.airborne||this.owner.jump.phase==='startup';
@@ -211,10 +215,15 @@ export class SwingSystem {
   const windup=config.swing.powerDuration*config.swing.idealPhase;
   const cue=predictTimingCue({...params,horizonSeconds:windup+this.dt});
   if(!cue)return;
+  const bot=opts.bot===true;
+  // The cue opens at the very top of the smash window. Without the arcade guidance a contact there
+  // is lost by a centimetre, so a bot lets the cork drop into the window first.
+  if(bot&&(pending.settle??=config.bot.attack.contactDelay)>1e-9){pending.settle-=this.dt;return;}
   // Keep aiming through the hold; an early E should not freeze the target.
   const current={...pending.intent,facingYaw:frame.facingYaw,aim:frame.aim};
   this.clearBufferedStroke();this.charge=pending.charge;
-  this.begin('power',current,shuttle,{...opts,airSmash:mode==='air',keyboardSmash:mode,assist:true},undefined,cue.contactSeconds);
+  this.begin('power',current,shuttle,{...opts,bot:false,receiveAssist:!bot&&opts.receiveAssist,airSmash:mode==='air',keyboardSmash:mode,assist:true},undefined,cue.contactSeconds);
+  this.unguided=bot;
  }
  private advanceBufferedStroke(dt:number,shuttle:ShuttleController,opts:SwingOptions,justQueued:boolean,frame:PlayerIntent):void{
   const pending=this.buffered;
@@ -255,7 +264,7 @@ export class SwingSystem {
   const predictAt=delay!==undefined&&delay>=0?Math.min(delay,this.duration*cfg.activeEnd):this.contactIdeal;
   const future=simulateUntil(shuttle.state,config.shuttle,(_p,_v,t)=>t>=predictAt-1e-8,
     predictAt,config.physics.fixedDt)?.pos??shuttle.state.pos;
-  this.humanStroke=!opts.bot&&!forced;
+  this.humanStroke=!opts.bot&&!forced;this.unguided=false;
   this.airSmash=Boolean(this.humanStroke&&opts.airSmash);
   this.keyboardSmash=this.humanStroke?(opts.keyboardSmash??null):null;
   if(this.keyboardSmash)this.contactIdeal=predictAt;
@@ -351,7 +360,7 @@ export class SwingSystem {
   const delta=this.predicted.clone().sub(face).applyAxisAngle(UP,-this.owner.facingYaw);
   const s=config.swing,b=this.reachBonus;
   const limit=(x:number,n:number)=>Math.max(-n,Math.min(n,x));
-  if(!this.humanStroke)delta.set(limit(delta.x,s.reachX+b),limit(delta.y,s.reachY+b),limit(delta.z,s.reachZ+b));
+  if(!this.humanStroke||this.unguided)delta.set(limit(delta.x,s.reachX+b),limit(delta.y,s.reachY+b),limit(delta.z,s.reachZ+b));
   const desired=parent.worldToLocal(face.add(delta.applyAxisAngle(UP,this.owner.facingYaw))).sub(arm.position);
   const current=r.racketFaceLocal.clone().applyQuaternion(arm.quaternion);
   if(desired.lengthSq()<1e-8||current.lengthSq()<1e-8)return;
@@ -366,7 +375,7 @@ export class SwingSystem {
  guide(shuttle:ShuttleController):void{
   this.guidePoint=null;
   if(this.dive||this.serve||this.state!=='swinging'||!shuttle.inPlay||shuttle.lastHitter===this.owner.side)return;
-  if(this.humanStroke&&(!this.receiveAssist||!this.canAssistReceive(shuttle)))return;
+  if(this.humanStroke&&!this.unguided&&(!this.receiveAssist||!this.canAssistReceive(shuttle)))return;
   const phase=this.elapsed/this.duration;
   if(phase<config.swing.activeStart||phase>config.swing.activeEnd)return;
   // Don't steer the longer arm into a chest-height cork during the take-back.
@@ -441,7 +450,7 @@ export class SwingSystem {
     const covered=this.canKeyboardSmash(shuttle)&&(mode==='ground'?this.owner.grounded:this.owner.airborne);
     const net=sweptShuttleNet(before,after.pos,config.shuttle.radius);
     if(!covered||hit&&(!keyboardSmashContact(hit.point,this.owner.pos,this.owner.pos.y,mode,this.owner.side)||net&&hit.t>=net.t))hit=null;
-    if(!hit&&covered&&this.elapsed>=this.contactIdeal){
+    if(!hit&&covered&&!this.unguided&&this.elapsed>=this.contactIdeal){
      // Arcade guidance for the explicit E action only: use the same high-cork
      // window as the cue. No larger hitbox for a mouse stroke or for the bot.
      const t=Math.max(lo,Math.min(hi,(this.contactIdeal-this.prior)/this.dt));

@@ -162,7 +162,7 @@ export class Game {
  private wardrobeLook:{root:THREE.Object3D;look:WardrobeLook}|null=null;
  private readonly academyMenu:AcademyPanel;
  private readonly lessons=new LessonDirector({scene:this.scene,shuttle:this.shuttle,events:this.events,
-  learner:this.kai.pos,aim:this.aimPoint,usesTouch:()=>Boolean(this.touchInput),
+  learner:this.kai.pos,aim:this.aimPoint,usesTouch:()=>Boolean(this.touchInput),leftHanded:()=>this.profiles.current().profile.settings.leftHanded,
   profileId:()=>this.profiles.current().profile.id,receiverBox:()=>this.flow.rules.receiverBox(),
   setTrainingMode:mode=>this.training.setMode(mode),resetPracticeServe:()=>this.resetPracticeServe(),
   prepareServe:court=>{this.training.setMode('serve');this.practiceServeCourt=court;this.placePracticeServer();this.resetPracticeServe();},
@@ -408,8 +408,12 @@ export class Game {
   else if(shown==='academy')this.show('academy');
  }
  private createOnline():OnlinePlay{
-  return new OnlinePlay({ui:this.ui,social:this.social,choice:()=>this.menu.choice(),
-   load:async picks=>{if(!this.roster.isReady(picks))await this.roster.load(picks);return this.roster.isReady(picks);},
+  return new OnlinePlay({ui:this.ui,hud:this.hud.el,pause:this.pauseMenu.el.querySelector<HTMLElement>('.jb-card')!,social:this.social,choice:()=>this.menu.choice(),
+   load:async(picks,court)=>{
+    if(!this.roster.isReady(picks))await this.roster.load(picks);
+    if(!this.roster.isReady(picks))return false;
+    try{this.courtScene.switchTo(court);return true;}catch{return false;}
+   },
    stage:(room,side)=>this.stageOnline(room,side),show:view=>this.showOnline(view),
    lock:()=>{if(this.view==='play')this.lock();},
    unlock:()=>{this.input.state.clear();if(this.input.pointerLocked)document.exitPointerLock();},
@@ -488,7 +492,8 @@ export class Game {
    else phase=this.flow.state==='rally'?'rally':'waiting';
   }
   return {phase,session:this.touchSession,side,
-   facingYaw:side===this.viewSide()?this.cam.yaw:side==='far'?Math.PI:0,courtAim:this.courtAim};
+   facingYaw:side===this.viewSide()?this.cam.yaw:side==='far'?Math.PI:0,courtAim:this.courtAim,
+   halfWidth:this.doubles?COURT.doublesHalfWidth:undefined};
  }
 
  /** State of direct touch serve practice, independent of competitive service parity. */
@@ -564,7 +569,7 @@ export class Game {
  }
  /** Put everything on court back to the start of a session of this kind, before its flow begins. `farCamera`: seen from the end with the scoreboard. */
  private resetCourt(mode:StartMode,roster:MatchRoster|null,court?:CourtVisualId,farCamera=false):void{
-  this.lessons.reset();
+  this.lessons.reset();this.hud.clearNotice();
   this.kai.stamina.reset();this.mai.stamina.reset();
   if(court)this.courtScene.switchTo(court);
   this.renderer.localClippingEnabled=farCamera;this.courtScene.openFarEnd(farCamera);
@@ -735,6 +740,7 @@ export class Game {
   }
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
   if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
+  if(this.view==='play'&&this.online.chatKey(e.code))return;
   if(this.view!=='play'||this.online.match)return;
   if(this.flow.state==='interval')this.flow.skipInterval();
   if(this.doubles&&this.teamCalls.key(e.code))return;

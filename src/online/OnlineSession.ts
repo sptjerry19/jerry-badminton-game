@@ -1,6 +1,7 @@
 import type { CharacterId, Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
-import { LOBBY_VERSION, type LobbyErrorCode, type LobbyMessage, type LobbyRequest, type RoomState } from '../net/LobbyProtocol';
+import { INVITE_CODE, LOBBY_VERSION, type LobbyErrorCode, type LobbyMessage, type LobbyRequest, type MatchOffer, type QuickPhrase, type RoomState } from '../net/LobbyProtocol';
+import type { MatchResult } from '../net/MatchResult';
 import { NetClient, type NetView } from '../net/NetClient';
 import { netConfig } from '../net/NetConfig';
 import type { ClientPacket } from '../net/Protocol';
@@ -12,7 +13,7 @@ export const onlineConfig = {
   /** How long a first connection keeps trying. */
   connectMs: 12_000,
   /** How long a lost seat is worth returning to; the server's own times for each room state. */
-  graceMs: { playing: 30_000, waiting: 10 * 60_000, over: 2 * 60_000 },
+  graceMs: { playing: 30_000, loading: 30_000, waiting: 10 * 60_000, over: 2 * 60_000 },
   /** First wait before reconnecting; doubles up to the longest one. */
   retryMs: 500,
   maxRetryMs: 5_000,
@@ -32,18 +33,24 @@ export const onlineConfig = {
 const TICK_MS = 1000 / netConfig.tickRate;
 const SEAT_KEY = 'jb-online-seat';
 
-export type OnlineStatus = 'idle' | 'connecting' | 'lobby' | 'queued' | 'room' | 'reconnecting' | 'failed';
+export type OnlineStatus = 'idle' | 'connecting' | 'lobby' | 'queued' | 'offered' | 'room' | 'reconnecting' | 'failed';
 /** `lost`: no connection. `signed-out`: there is no token. `policy`: the server refused this client's messages. */
 export type OnlineProblem = LobbyErrorCode | 'lost' | 'signed-out' | 'policy';
 type Closed = Extract<LobbyMessage, { type: 'closed' }>;
 export interface OnlineEnd {
-  /** `gone`: the seat no longer existed when this player came back. */
-  readonly reason: Closed['reason'] | 'gone';
+  /** `gone`: the seat no longer existed when this player came back. `declined`, `unanswered`: a found opponent, but no match. */
+  readonly reason: Closed['reason'] | 'gone' | 'declined' | 'unanswered';
   /** Whether this player's side is the one that left; null when nobody did. */
   readonly mine: boolean | null;
   /** The room as it last was. */
   readonly room: RoomState | null;
+  /** How the match counted, when there was one. */
+  readonly result?: MatchResult;
 }
+/** What the quick chat shows. `refused`: the own phrase was not passed on for this many milliseconds more. */
+export type ChatEvent = { readonly phrase: QuickPhrase; readonly name: string; readonly mine: boolean } | { readonly refused: number };
+/** Getting the court ready on this device. */
+export type LoadState = 'idle' | 'busy' | 'failed';
 export interface OnlineState {
   readonly status: OnlineStatus;
   readonly user: { readonly id: number; readonly name: string; readonly avatar: string | null } | null;
@@ -53,6 +60,9 @@ export interface OnlineState {
   readonly side: Side | null;
   /** The side a stopped match is waiting for; own connection loss shows as `reconnecting` instead. */
   readonly away: Side | null;
+  /** The match on offer; `offerMs` counts down. */
+  readonly offer: MatchOffer | null;
+  readonly load: LoadState;
   /** A request is on its way. */
   readonly busy: boolean;
   /** Why `failed`, or why the last request was refused. */
@@ -84,8 +94,8 @@ export interface OnlineSessionOptions {
    */
   token(refused: string | null): Promise<string | null>;
   open?(url: string): SocketLike;
-  /** Get the court ready before the server hears that this player is; it waits a few seconds for both. */
-  prepare?(room: RoomState, side: Side): Promise<void>;
+  /** Get court and characters ready before the server hears that this player is. False when that failed; `reload()` tries again. */
+  prepare?(room: RoomState, side: Side): Promise<boolean | void>;
   /** Milliseconds that never go backwards. */
   now?(): number;
   /** Run once after a delay; returns how to cancel it. */
@@ -101,7 +111,7 @@ type Wish = Extract<LobbyRequest, { type: 'create' | 'join' | 'quick' }>;
 export const matchUrl = (page: { protocol: string; host: string }): string =>
   `${page.protocol === 'https:' ? 'wss' : 'ws'}://${page.host}/badminton/ws`;
 
-const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, away: null, busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
+const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, away: null, offer: null, load: 'idle', busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
 const startTimer = (ms: number, run: () => void) => { const id = setTimeout(run, ms); return () => clearTimeout(id); };
 
 /**
@@ -123,6 +133,17 @@ export class OnlineSession {
   /** Changes with every connection, so answers meant for an older one are dropped. */
   private turn = 0;
   private wish: Wish | null = null;
+  /** The wish went out and was not answered: a seat found on reconnecting may well be its result. */
+  private asked = false;
+  /** Invites that lead to the current room. */
+  private readonly codes = new Set<string>();
+  private inviting: ((code: string | null) => void)[] = [];
+  private readonly chatters = new Set<(event: ChatEvent) => void>();
+  /** Changes with every loading, so a slow one cannot answer for a later one. */
+  private loadNo = 0;
+  private offerUntil = 0;
+  /** Result of a match whose end this player has not been shown yet. */
+  private result: MatchResult | null = null;
   /** `leave` was sent; everything before its `closed` belongs to the room just left. */
   private leaving = false;
   private renewed = false;
@@ -169,6 +190,13 @@ export class OnlineSession {
     if (status === 'reconnecting' && room) return Math.max(0, this.deadline - this.now());
     return away ? Math.max(0, this.awayUntil - this.now()) : null;
   }
+  /** Called for every phrase said in the room, also the own ones, and when an own one was refused. */
+  onChat(listener: (event: ChatEvent) => void): () => void {
+    this.chatters.add(listener);
+    return () => { this.chatters.delete(listener); };
+  }
+  /** Milliseconds left to accept the match on offer. */
+  get offerMs(): number { return this.state.offer ? Math.max(0, this.offerUntil - this.now()) : 0; }
   /** Milliseconds spent waiting for an opponent. */
   get queuedMs(): number { return this.state.status === 'queued' ? this.now() - this.queuedAt : 0; }
 
@@ -188,16 +216,54 @@ export class OnlineSession {
     return true;
   }
   /** Try again after `failed`, with the request that failed. */
-  retry(): void { if (this.state.status === 'failed') { this.connect(); this.patch({ busy: this.wish !== null }); } }
+  retry(): void {
+    // The player chose to go on here instead of on the other device.
+    if (this.state.problem === 'busy') this.wish = null;
+    if (this.state.status === 'failed') { this.connect(); this.patch({ busy: this.wish !== null }); }
+  }
   /** Open a private room and wait in it. */
   create(room: { points: 11 | 21; court: CourtVisualId; character: CharacterId }): void { this.ask({ type: 'create', ...room }); }
   /** Enter a room by its code (upper case, see `roomCode`). */
   join(code: string, character: CharacterId): void { this.ask({ type: 'join', code, character }); }
   /** Wait for any opponent. */
   quick(choice: { court: CourtVisualId; character: CharacterId }): void { this.ask({ type: 'quick', ...choice }); }
+  /** Whether this code, or invite, leads to the room this player is in. */
+  leadsHere(code: string): boolean { return this.state.room?.code === code || this.codes.has(code); }
+  /** A new invite to the waiting room for one friend; null when there is none to be had. */
+  invite(): Promise<string | null> {
+    if (!this.ready || this.state.room?.state !== 'waiting') return Promise.resolve(null);
+    return new Promise(resolve => {
+      const stop = this.later(onlineConfig.answerMs, () => this.invited(null));
+      this.inviting.push(code => { stop(); resolve(code); });
+      this.send({ type: 'invite' });
+    });
+  }
+  /** Agree to the match on offer; `leave()` declines it. */
+  accept(): void {
+    const { offer } = this.state;
+    if (!offer || offer.accepted) return;
+    // From here on a lost connection may have left a seat behind, never a place in the queue.
+    this.wish = null;
+    this.send({ type: 'accept', offer: offer.id });
+    this.patch({ offer: { ...offer, accepted: true } });
+  }
+  /** Host only: change the rules of the waiting room. Both players have to be ready again. */
+  configure(rules: { points: 11 | 21; court: CourtVisualId }): void { if (this.state.room?.state === 'waiting') this.send({ type: 'configure', ...rules }); }
+  /** Agree to the room as it is shown now, or take that back; false also calls off the loading. */
+  setReady(ready: boolean): void {
+    const { room } = this.state;
+    if (room?.rev !== undefined) this.send({ type: 'ready', ready, rev: room.rev });
+  }
+  /** Try again after `load` failed. */
+  reload(): void {
+    const { room, side, load } = this.state;
+    if (load === 'failed' && room && side) this.prepare(room, side);
+  }
+  /** Say one of the phrases to the others in the room. */
+  chat(phrase: QuickPhrase): void { if (this.state.room) this.send({ type: 'chat', phrase }); }
   /** Leave the queue or the room, or drop a request. During a match this concedes. */
   leave(): void {
-    const asked = this.state.room || this.state.busy || this.state.status === 'queued';
+    const asked = this.state.room || this.state.busy || this.state.status === 'queued' || this.state.offer;
     this.wish = null;
     if (this.ready) {
       if (asked) { this.leaving = true; this.send({ type: 'leave' }); }
@@ -273,9 +339,22 @@ export class OnlineSession {
       this.begun -= this.ticks * TICK_MS;
       this.beat();
     };
-    const { room } = this.state, { prepare } = this.options;
-    if (prepare && room) void prepare(room, side).then(go, go); else go();
     this.patch({ status: 'room', side, away: null, startNo: this.state.startNo + 1 });
+    const { room } = this.state;
+    if (this.options.prepare && room) this.prepare(room, side); else go();
+  }
+  /** Get the court ready, then tell the server or start the clock of the waiting client. */
+  private prepare(room: RoomState, side: Side): void {
+    const no = ++this.loadNo, { prepare } = this.options;
+    const done = (ok: boolean) => {
+      if (no !== this.loadNo) return;
+      this.patch({ load: ok ? 'idle' : 'failed' });
+      if (room.state === 'loading') this.send({ type: 'loaded', ok, rev: room.rev! });
+      else if (ok) this.go?.();
+    };
+    if (!prepare) return done(true);
+    this.patch({ load: 'busy' });
+    prepare(room, side).then(ok => done(ok !== false), () => done(false));
   }
   private beat(): void {
     this.stopPump();
@@ -286,12 +365,12 @@ export class OnlineSession {
   // --- connection ---
 
   private ask(wish: Wish): void {
-    if (this.state.room || this.state.busy || this.state.status === 'queued') return;
-    this.wish = wish;
+    if (this.state.room || this.state.busy || this.state.offer || this.state.status === 'queued') return;
+    this.wish = wish; this.asked = false; this.result = null;
     this.patch({ busy: true, problem: null, ended: null });
     if (this.ready) this.askNow(wish); else this.connect();
   }
-  private askNow(wish: Wish): void { this.send(wish); this.expect(); }
+  private askNow(wish: Wish): void { this.asked = true; this.send(wish); this.expect(); }
   /** Drop the connection unless an answer comes in time. */
   private expect(): void { this.stopGuard(); this.stopGuard = this.later(onlineConfig.answerMs, () => this.lost()); }
 
@@ -308,7 +387,7 @@ export class OnlineSession {
     let socket: SocketLike;
     try { socket = (this.options.open ?? (url => new WebSocket(url) as SocketLike))(this.options.url); } catch { return this.lost(); }
     this.socket = socket;
-    socket.onopen = () => { if (current()) this.send({ type: 'hello', v: LOBBY_VERSION, token }); };
+    socket.onopen = () => { if (current()) this.send({ type: 'hello', v: LOBBY_VERSION, token, ...(this.wish && !this.asked && { fresh: true }) }); };
     socket.onmessage = ({ data }: { data: unknown }) => { if (current()) this.read(data); };
     socket.onclose = ({ code }: { code: number }) => { if (current()) this.closed(code, token); };
     // An error is always followed by a close.
@@ -317,7 +396,7 @@ export class OnlineSession {
   /** Forget the current connection; nothing it still says will be heard. */
   private hangUp(code?: number): void {
     this.turn++;
-    this.stopRetry?.(); this.stopRetry = null; this.stopGuard(); this.halt();
+    this.stopRetry?.(); this.stopRetry = null; this.stopGuard(); this.halt(); this.invited(null);
     const { socket } = this;
     this.socket = null; this.ready = false; this.leaving = false;
     try { socket?.close(code); } catch { /* It never opened. */ }
@@ -327,6 +406,7 @@ export class OnlineSession {
     switch (code) {
       case 4000: return this.fail('version');
       case 4003: return this.fail('replaced');
+      case 4005: return this.fail('busy');
       case 1003: case 1008: case 1009: return this.fail('policy');
       case 4001:
         if (this.renewed) return this.fail('auth');
@@ -346,7 +426,8 @@ export class OnlineSession {
     if (status !== 'connecting' && status !== 'reconnecting') {
       this.attempt = 0; this.renewed = false;
       this.deadline = now + (room ? onlineConfig.graceMs[room.state] : onlineConfig.connectMs);
-      this.patch({ status: 'reconnecting', away: null });
+      this.loadNo++;
+      this.patch({ status: 'reconnecting', away: null, offer: null, load: 'idle' });
     }
     if (now >= this.deadline) return this.fail('lost');
     const wait = Math.min(onlineConfig.retryMs * 2 ** this.attempt++, onlineConfig.maxRetryMs, this.deadline - now);
@@ -378,7 +459,22 @@ export class OnlineSession {
     if (this.leaving && m.type !== 'closed' && m.type !== 'error') return;
     switch (m.type) {
       case 'welcome': return this.welcome(m);
-      case 'queued': this.stopGuard(); this.queuedAt = this.now(); return this.patch({ status: 'queued', busy: false });
+      case 'queued': this.stopGuard(); this.asked = false; this.queuedAt = this.now(); return this.patch({ status: 'queued', busy: false });
+      case 'offer':
+        this.stopGuard();
+        this.offerUntil = this.now() + m.offer.ms;
+        return this.patch({ status: 'offered', offer: m.offer, busy: false, problem: null });
+      case 'offer-closed':
+        if (!this.state.offer) return;
+        this.wish = null;
+        return this.empty({ status: 'lobby', ended: { reason: m.reason === 'declined' ? 'declined' : 'unanswered', mine: m.mine, room: null } });
+      case 'invite': this.codes.add(m.code); return this.invited(m.code);
+      case 'result': return this.concluded(m.result);
+      case 'chat': {
+        const from = this.state.room?.players.find(p => p.id === m.from);
+        return from && this.tell({ phrase: m.phrase, name: from.name, mine: from.id === this.state.user?.id });
+      }
+      case 'chat-refused': return this.tell({ refused: m.waitMs });
       case 'room': return this.room(m.room);
       case 'start': return this.begin(m);
       case 'snapshot':
@@ -407,35 +503,55 @@ export class OnlineSession {
     const { room: before, user, matchNo } = this.state;
     const side = room.players.find(p => p.id === user?.id)?.side ?? null, away = room.state === 'playing' ? room.players.find(p => !p.connected) : undefined;
     const next = room.state === 'playing' && (before?.state !== 'playing' || before.code !== room.code);
-    const { wish, reseated } = this;
+    const { wish, reseated } = this, load = room.state === 'loading' && (before?.state !== 'loading' || before.rev !== room.rev || reseated);
     this.stopGuard();
     this.reseated = false;
-    if (reseated && wish && room.state !== 'playing' && !(wish.type === 'join' && wish.code === room.code)) {
+    if (reseated && wish && !this.asked && room.state !== 'playing' && !(wish.type === 'join' && wish.code === room.code)) {
       // A room forgotten elsewhere must not swallow a new invite; only a running match may.
       this.leaving = true; this.send({ type: 'leave' });
       this.empty({ status: 'lobby', busy: true, problem: null });
       return this.askNow(wish);
     }
+    if (before?.code !== room.code) this.codes.clear();
+    if (wish?.type === 'join' && INVITE_CODE.test(wish.code)) this.codes.add(wish.code);
     this.wish = null;
+    if (room.state !== 'waiting') this.invited(null);
+    if (room.state !== 'loading' && before?.state === 'loading') this.loadNo++;
     if (next) { this.client = null; this.last = null; }
     if (room.state !== 'playing' || away) this.halt();
     if (away) this.awayUntil = this.now() + (away.graceMs ?? 0);
     this.remember(true);
-    this.patch({ status: 'room', room, side, away: away?.side ?? null, busy: false, problem: null, ended: null, matchNo: matchNo + (next ? 1 : 0) });
+    this.patch({ status: 'room', room, side, away: away?.side ?? null, offer: null, busy: false, problem: null, ended: null, matchNo: matchNo + (next ? 1 : 0),
+      ...((room.state === 'waiting' || room.state === 'over') && { load: 'idle' }) });
+    if (load && side) this.prepare(room, side);
   }
   private end({ reason, side }: Closed): void {
     if (this.leaving) { this.leaving = false; return; }
     const { room, side: own, status } = this.state;
     // Also the answer to a `leave` that crossed the end of the room.
-    if (!room && status !== 'queued') return;
+    if (!room && status !== 'queued' && status !== 'offered') return;
     this.wish = null;
-    this.empty({ status: 'lobby', ended: { reason, mine: side ? side === own : null, room } });
+    this.empty({ status: 'lobby', ended: { reason, mine: side ? side === own : null, room, ...(this.result && { result: this.result }) } });
+    this.result = null;
+  }
+  /** Comes before the `closed` of a match that stopped, and right after the welcome for one that ended meanwhile. */
+  private concluded(result: MatchResult): void {
+    const { ended, room } = this.state;
+    if (ended?.reason === 'gone') this.patch({ ended: { ...ended, result } }); else if (room) this.result = result;
+  }
+  private invited(code: string | null): void {
+    const waiting = this.inviting;
+    this.inviting = [];
+    for (const answer of waiting) answer(code);
+  }
+  private tell(event: ChatEvent): void {
+    for (const listener of [...this.chatters]) listener(event);
   }
   private refused(code: LobbyErrorCode): void {
     this.refusal = code;
     // Before the welcome the close code that follows decides.
     if (!this.ready || this.leaving || code === 'replaced') return;
-    this.stopGuard();
+    this.stopGuard(); this.invited(null);
     this.wish = null;
     this.patch({ status: this.state.room ? 'room' : 'lobby', busy: false, problem: code });
   }
@@ -446,8 +562,9 @@ export class OnlineSession {
   private empty(change: Partial<OnlineState>): void {
     this.halt();
     this.client = null; this.last = null; this.menuOpen = false;
+    this.loadNo++; this.codes.clear(); this.invited(null);
     this.remember(false);
-    this.patch({ room: null, side: null, away: null, busy: false, ...change });
+    this.patch({ room: null, side: null, away: null, offer: null, load: 'idle', busy: false, ...change });
   }
   private patch(change: Partial<OnlineState>): void {
     this.state = { ...this.state, ...change };

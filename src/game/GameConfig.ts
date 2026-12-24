@@ -47,17 +47,29 @@ export const config = {
     difficulty: 'normal' as Difficulty,
   },
   bot: {
-    easy: { reaction: 0.235, speedMul: 0.90, timingSigmaMs: 60, scatterMul: 1.6 },
-    normal: { reaction: 0.20, speedMul: 0.96, timingSigmaMs: 38, scatterMul: 1.0 },
-    hard: { reaction: 0.065, speedMul: 1.0, timingSigmaMs: 22, scatterMul: 0.6 },
+    easy: { reaction: 0.235, speedMul: 0.90, timingSigmaMs: 60, scatterMul: 1.6, skills: { smash: 0.25, jumpSmash: 0, dive: 0, buildUp: 1 } },
+    normal: { reaction: 0.20, speedMul: 0.96, timingSigmaMs: 38, scatterMul: 1.0, skills: { smash: 0.3, jumpSmash: 0.5, dive: 0.35, buildUp: 1 } },
+    hard: { reaction: 0.065, speedMul: 1.0, timingSigmaMs: 22, scatterMul: 0.6, skills: { smash: 0.2, jumpSmash: 0.6, dive: 0.9, buildUp: 0 } },
+    /**
+     * `skills` là xác suất chọn kỹ năng cho mỗi quả cầu tới, khi vị trí và thể lực cho phép. Bot dùng đúng cú E và Q của người chơi.
+     * buildUp: số cú phải đánh trong pha trước khi được đập.
+     * contactDelay: giây chờ cầu rơi hẳn vào vùng đập, để không trượt ở mép trên.
+     * attack: đập. Độ cao chạm cầu, độ sâu cho phép và ô nhắm, tính bằng mét từ sàn, từ lưới và từ giữa sân.
+     */
+    attack: { airContactY: 2.75, groundContactY: 1.85, heightBand: 0.2, minDepth: 0.9, maxDepth: 5.4, maxLeadSeconds: 2.2,
+      settleSeconds: 0.05, contactDelay: 0.017, standSlack: 0.12, circleMargin: 0.08, pressRadius: 0.4, pressSeconds: 0.9,
+      lateralMin: 1.3, lateralMax: 2.2, depthMin: 3.4, depthMax: 5.4 },
+    /** rescue: lao cứu cầu khi không còn chạy kịp. minRun tránh lao vào quả ngay dưới chân. */
+    rescue: { latestSeconds: 0.36, armReach: 1.1, minRun: 0.6, lineMargin: 0.02, returnDepth: 5.2 },
     baseZ: 3.0,
     rallyAssist: {baseTargetZ:3.6,minContactY:.33,maxContactY:1.65,maxPlanSeconds:2.5,windupMoveReserve:.10,arrivalSlack:.15,settledTimingSigmaMs:18,coarseReaction:.083,
       targetLateralTrack:.35,targetDepthTrack:.25,targetLateralMax:.95,targetDepthWindow:.6,
       // Bot Vừa: một cú dựng cầu, sau đó ép góc trống. Đo bằng scripts/measure-rallies.mjs (A02).
       pressure:{afterStrokes:1,minLeadSeconds:.21,lateralMin:1.4,lateralMax:2.0,driveShare:.9,driveDepth:4.6,shortDepth:1.2}},
     // Đội hình đôi (E03): mét tính từ lưới và từ giữa sân; rethink là giây giữa hai lần xét lại người đón.
+    // readyDelay: giây trừ hao phản xạ khi chọn người đón. roleBand: cầu sâu quanh frontDepth chừng này mét thì chưa đổi vai trước/sau.
     doubles: {frontZ:1.9,backZ:4.7,netCallZ:1.2,sidesX:1.45,sidesZ:3.7,frontDepth:3.2,followX:.3,
-      clearance:1.4,switchMargin:.5,rethink:.05},
+      clearance:1.4,switchMargin:.5,rethink:.05,readyDelay:.3,roleBand:.5},
   },
   training: { mode: 'smash' as TrainingMode, autoFeed: true, feedInterval: 3.0, assist: true },
   /** Hồ sơ chọn preset và fps; fps chỉ giới hạn số khung vẽ, mô phỏng luôn chạy theo physics.fixedDt. */
@@ -78,6 +90,8 @@ export const config = {
     rivalRetreat: 0.1,
     /** Cầu không bao giờ tới gần hơn mức này (ở dưới tầm với) thì báo ngoài tầm, không phải bỏ cầu. */
     standingReach: 1.1, reachHeight: 2.6,
+    /** Vùng đích sáng trên sân: nền, viền (mét; rimShare là phần bán kính của vòng tròn) và bốn cột, để nhìn rõ từ cuối sân bên kia. */
+    zone: { color: 0x35e4ff, floorOpacity: 0.6, edgeOpacity: 1, edgeWidth: 0.14, rimShare: 0.16, postWidth: 0.12, postHeight: 0.9 },
   },
   fx: { hitStopPerfectSmash: 0.05, hitStopPerfect: 0.025, showLanding: true },
   character: { scale: 1.4, racketScale: 1.25 },

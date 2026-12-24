@@ -11,6 +11,7 @@ import {type Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
 import type { Social } from '../social';
 import { LobbySocial, type LobbySocialActions } from './LobbySocial';
+import { PartnerPicker } from './PartnerPicker';
 /** Build a button with a typed click callback. */
 export function menuButton(label:string,action:()=>void):HTMLButtonElement{
  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;
@@ -50,6 +51,7 @@ export class MainMenu extends MenuPanel{
  private readonly picker=new CourtPicker();
  private readonly local=document.createElement('select');
  private readonly bot=document.createElement('select');
+ private readonly partners=new PartnerPicker();
  private readonly dialog=document.createElement('dialog');
  /** Jbam account, friends and messages. */
  readonly social:LobbySocial;
@@ -88,6 +90,7 @@ export class MainMenu extends MenuPanel{
   this.hero.classList.toggle('portrait',near!=='kai');
   this.hero.alt=this.character.textContent=CHARACTERS[near].label;
   this.rival.src=CHARACTERS[far].avatar;
+  this.partners.sync({near,far});
   if(!this.el.hidden)void this.preview(near);
  }
  setCourtDefault(id:CourtVisualId):void{
@@ -156,7 +159,7 @@ export class MainMenu extends MenuPanel{
    {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
   const panel=find('.jb-match');
   const [single,double]=find('.jb-team').querySelectorAll('button');
-  const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);};
+  const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);this.partners.el.hidden=!on;};
   single.onclick=()=>setDoubles(false);double.onclick=()=>setDoubles(true);
   double.title='Bạn và một bot đấu hai bot';
   const row=(name:string,art:string,s:HTMLSelectElement,items:string[][])=>{
@@ -167,6 +170,7 @@ export class MainMenu extends MenuPanel{
   };
   const players=ROSTER.map(c=>[c.id,c.label+(motionStyles[c.id].hand===-1?' · Tay trái':' · Tay phải')]);
   row('Đối thủ máy','',this.bot,players).parentElement!.prepend(this.rival);
+  panel.append(this.partners.el);
   this.bot.value='mai';this.bot.onchange=()=>this.updatePortraits();
   this.local.setAttribute('aria-label','Người chơi');
   this.local.replaceChildren(...players.map(([id,text])=>new Option(text,id)));
@@ -180,7 +184,8 @@ export class MainMenu extends MenuPanel{
   const mode=find('.jb-mode select') as HTMLSelectElement;
   const play=menuButton('Vào sân',()=>{this.dialog.close();
    if(mode.value!=='bot'){a.online(mode.value as Exclude<PlayMode,'bot'>);return;}
-   a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,this.picks(),double.ariaPressed==='true');});
+   const doubles=double.ariaPressed==='true',picks=this.picks();
+   a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,doubles?this.partners.lineup(picks):picks,doubles);});
   play.className='jb-primary';panel.append(play);panel.remove();
   const about=document.createElement('p');about.className='jb-online-about';panel.insertBefore(about,play);
   const local=[this.bot,d,points].map(s=>s.parentElement!);
@@ -219,7 +224,14 @@ export class MainMenu extends MenuPanel{
    if(i>=2){btn.classList.add('jb-header-icon');btn.setAttribute('aria-label',label);btn.title=label;btn.innerHTML=sprite(i);find('.jb-tools').insertBefore(btn,find('.jb-settings-link'));}
    else find('.jb-dock').append(btn);
   });
-  const playEntry=menuButton('Chơi ngay',()=>this.open('Chơi ngay',panel));
+  // The character and the court are picked behind this dialog, so repeat them next to the other choices.
+  const summary=document.createElement('small');summary.className='jb-match-summary';
+  const playEntry=menuButton('Chơi ngay',()=>{
+   const {character,court}=this.choice();
+   summary.textContent=CHARACTERS[character].label+' · '+COURT_VISUALS[court].name;
+   this.open('Chơi ngay',panel);
+   this.dialog.querySelector('h2')!.append(summary);
+  });
   playEntry.className='jb-primary jb-play-entry';playEntry.innerHTML=icon('shuttle')+' Chơi ngay';
   find('.jb-dock').prepend(playEntry);find('.jb-dock').append(this.court);
   this.el.append(this.dialog);

@@ -4,7 +4,7 @@ import type { SeatId, Side } from '../game/types';
 
 interface MarkedSeat { readonly id:SeatId; readonly side:Side; readonly figure:{readonly root:THREE.Object3D}; }
 const SELF=0xffffff,PARTNER=0x3ddc84,RIVAL=0xff6824,SERVER=0xffe059;
-const BODY_HEIGHT=1.7;
+const BODY_HEIGHT=1.7,PIN_HEIGHT=2.05,PIN_FULL_SIZE_AT=9;
 
 /** True when a player standing at `feet` covers any of the targets as seen from the camera. */
 export function blocksView(camera:THREE.Vector3,targets:readonly THREE.Vector3[],feet:THREE.Vector3):boolean{
@@ -20,10 +20,11 @@ export function blocksView(camera:THREE.Vector3,targets:readonly THREE.Vector3[]
  });
 }
 
-/** Doubles floor rings (own seat, partner, rivals, server) and fading of whoever stands in the camera's way. */
+/** Doubles floor rings (own seat, partner, rivals, server), an arrow over a server other than the viewer, and fading of whoever stands in the camera's way. */
 export class SeatMarkers{
  private readonly rings=new Map<SeatId,THREE.Mesh<THREE.RingGeometry,THREE.MeshBasicMaterial>>();
  private readonly faded=new Set<THREE.Object3D>();
+ private pin?:THREE.Mesh;
  constructor(private readonly scene:THREE.Scene){}
 
  /** Call once per frame after the camera moved. */
@@ -35,11 +36,24 @@ export class SeatMarkers{
    ring.material.color.setHex(id===server?SERVER:id===viewer?SELF:own===side?PARTNER:RIVAL);
    this.fade(root,id!==viewer&&blocksView(camera,targets,root.position));
   }
+  this.point(server===viewer?undefined:seats.find(s=>s.id===server)?.figure.root.position,camera);
  }
  /** Hide the rings and restore every figure. */
  clear():void{
   for(const ring of this.rings.values())ring.visible=false;
+  this.point(undefined);
   for(const root of [...this.faded])this.fade(root,false);
+ }
+ /** The viewer's own body can hide the ring of a server straight across the net; the arrow stays above it. */
+ private point(at:THREE.Vector3|undefined,camera?:THREE.Vector3):void{
+  if(!at){if(this.pin)this.pin.visible=false;return;}
+  if(!this.pin){
+   this.pin=new THREE.Mesh(new THREE.ConeGeometry(.17,.32,4),new THREE.MeshBasicMaterial({color:SERVER,transparent:true,depthTest:false}));
+   this.pin.name='ServerPin';this.pin.rotation.x=Math.PI;this.pin.renderOrder=20;this.scene.add(this.pin);
+  }
+  this.pin.visible=true;this.pin.position.set(at.x,PIN_HEIGHT,at.z);
+  // About the same size on screen for a partner nearby and for a rival across the net.
+  if(camera)this.pin.scale.setScalar(this.pin.position.distanceTo(camera)/PIN_FULL_SIZE_AT);
  }
  private ring(id:SeatId){
   let ring=this.rings.get(id);

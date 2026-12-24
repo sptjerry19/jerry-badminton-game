@@ -99,6 +99,13 @@ export class MatchRoom {
     return last?.type === 'over' ? last.winner : null;
   }
 
+  /** Performance so far, for the result record. */
+  get stats(): { longestRally: number; smashKmh: Record<Side, number>; seconds: number } {
+    const { flow } = this.match;
+    return { longestRally: flow.stats.longestRally, seconds: Math.round(this.tick / netConfig.tickRate),
+      smashKmh: { near: Math.round(flow.fastestSmashForSeat('s1')), far: Math.round(flow.fastestSmashForSeat('s2')) } };
+  }
+
   /** Points of each side now. */
   get score(): Record<Side, number> { return { ...this.match.flow.rules.score }; }
 

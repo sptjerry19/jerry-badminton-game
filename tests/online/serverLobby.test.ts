@@ -34,17 +34,24 @@ class Tab implements Connection {
   readonly got: LobbyMessage[] = [];
   closed: number | null = null;
   readonly client = lobby.open(this);
-  send(text: string) { this.got.push(JSON.parse(text)); }
+  send(text: string) {
+    const m = JSON.parse(text) as LobbyMessage;
+    this.got.push(m);
+    // The court is ready as soon as the server asks for it.
+    if (m.type === 'room' && m.room.state === 'loading') queueMicrotask(() => this.say({ type: 'loaded', ok: true, rev: m.room.rev }));
+  }
   close(code: number) { this.closed = code; }
   say(message: unknown) { lobby.receive(this.client, JSON.stringify(message)); }
   drop() { lobby.drop(this.client); }
   of<T extends LobbyMessage['type']>(type: T) { return this.got.filter(m => m.type === type) as Extract<LobbyMessage, { type: T }>[]; }
   get room(): RoomState | undefined { return this.of('room').at(-1)?.room; }
   get errors() { return this.of('error').map(e => e.code); }
+  ready() { this.say({ type: 'ready', ready: true, rev: this.room?.rev }); }
+  accept() { this.say({ type: 'accept', offer: this.of('offer').at(-1)?.offer.id }); }
   /** Answer the latest `start`, as NetClient does before its first snapshot. */
   input() { this.say({ type: 'input', packet: { match: this.of('start').at(-1)?.match, id: 1 } }); }
 }
-const settle = async () => { for (let n = 0; n < 5; n++) await Promise.resolve(); };
+const settle = async () => { for (let n = 0; n < 12; n++) await Promise.resolve(); };
 const hello = (token: string) => ({ type: 'hello', v: LOBBY_VERSION, token });
 async function enter(id: number) { const tab = new Tab(); tab.say(hello(`user-${id}`)); await settle(); return tab; }
 /** Let time pass the way the server's timer does. */
@@ -58,6 +65,7 @@ async function pair(points: 11 | 21 = 21) {
   const a = await enter(1), b = await enter(2);
   a.say({ ...create, points });
   b.say({ type: 'join', code: a.room!.code, character: 'mai' });
+  a.ready(); b.ready();
   await settle();
   return { a, b, match: matches.at(-1)! };
 }
@@ -159,8 +167,8 @@ describe('private room', () => {
     expect(guesser.errors).toEqual(['rate-limited']);
     expect(matches).toHaveLength(0);
     pass(lobbyConfig.joinRefillMs + 100);
-    guess(host.room!.code); await settle();
-    expect(matches).toHaveLength(1);
+    guess(host.room!.code);
+    expect(host.room!.players).toHaveLength(2);
   });
 
   it('expires after 10 minutes, and survives the host being away until then', async () => {
@@ -214,7 +222,7 @@ describe('quick match', () => {
   it('pairs two strangers on the first one\'s court at 11 points', async () => {
     const a = await enter(1), b = await enter(2);
     a.say(quick); expect(a.of('queued')).toHaveLength(1);
-    b.say({ ...quick, court: 'professional-arena', character: 'kai' }); await settle();
+    b.say({ ...quick, court: 'professional-arena', character: 'kai' }); a.accept(); b.accept(); await settle();
     expect(b.room).toMatchObject({ court: 'training-center', points: 11, players: [{ id: 1 }, { id: 2 }] });
     expect(matches).toHaveLength(1);
   });
@@ -242,7 +250,7 @@ describe('quick match', () => {
     a.say(create); b.say(quick); c.say(quick); d.say(quick);
     expect(d.errors).toEqual(['server-full']);
     expect(b.room).toBeUndefined();
-    a.say({ type: 'leave' }); await settle();
+    a.say({ type: 'leave' }); b.accept(); c.accept(); await settle();
     expect(b.room).toMatchObject({ state: 'playing', players: [{ id: 2 }, { id: 3 }] });
   });
 });
@@ -289,7 +297,7 @@ describe('play', () => {
   it('closes a failing room and leaves the others running', async () => {
     const { a, b, match } = await playing();
     const c = await enter(3), d = await enter(4);
-    c.say(quick); d.say(quick); await settle(); c.input(); d.input(); pass(50);
+    c.say(quick); d.say(quick); c.accept(); d.accept(); await settle(); c.input(); d.input(); pass(50);
     match.broken = true; play(100, a, b, c, d);
     expect(a.of('closed')).toEqual([{ type: 'closed', reason: 'error' }]);
     expect(b.of('closed')).toHaveLength(1);
@@ -312,7 +320,7 @@ describe('play', () => {
 
   it('a leave while the match is being built does not start it', async () => {
     const a = await enter(1), b = await enter(2);
-    a.say(quick); b.say(quick); b.say({ type: 'leave' }); await settle();
+    a.say(quick); b.say(quick); a.accept(); b.accept(); b.say({ type: 'leave' }); await settle();
     expect(a.of('closed')).toHaveLength(1);
     expect(a.of('start')).toHaveLength(0);
   });
