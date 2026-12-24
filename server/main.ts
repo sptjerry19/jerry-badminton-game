@@ -14,6 +14,12 @@ const count = (name: string, fallback: number): number => {
   return value;
 };
 
+const on = (name: string): boolean => {
+  const text = process.env[name] || 'on';
+  if (text !== 'on' && text !== 'off') throw new Error(`${name} must be on or off`);
+  return text === 'on';
+};
+
 const origins = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(o => o.trim()).filter(Boolean);
 const historyFile = process.env.MATCH_HISTORY_FILE || null;
 const history = new MatchHistory(historyFile, log);
@@ -28,10 +34,10 @@ const server = await startMatchServer({
   record: (result, players) => { log('result', { ...result }); history.add(result, players); },
   skill: id => history.skill(id),
   history,
-  limits: { roomCap: count('ROOM_CAP', lobbyConfig.roomCap) },
+  limits: { roomCap: count('ROOM_CAP', lobbyConfig.roomCap), online: on('ONLINE_PLAY'), matchmaking: on('MATCHMAKING'), chat: on('QUICK_CHAT') },
   log,
 });
-log('listening', { port: server.port, origins: origins.length ? origins : 'any', history: historyFile ?? 'in memory only, lost on restart', matches: history.size });
+log('listening', { port: server.port, off: server.lobby.off, origins: origins.length ? origins : 'any', history: historyFile ?? 'in memory only, lost on restart', matches: history.size });
 
 const stop = async () => { log('stopping'); await server.close(); history.flush(); process.exit(0); };
 process.once('SIGTERM', stop);

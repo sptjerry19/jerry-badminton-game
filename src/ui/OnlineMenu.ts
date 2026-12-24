@@ -3,6 +3,7 @@ import { other, type CharacterId, type Side } from '../game/types';
 import type { RoomPlayer, RoomState } from '../net/LobbyProtocol';
 import type { HistoryMatch, HistoryPage } from '../online/history';
 import type { OnlineSession, OnlineState } from '../online/OnlineSession';
+import { serviceProblem } from '../online/service';
 import { clockText, endText, historyText, problemText, roomCode, summaryText } from '../online/texts';
 import { CHARACTERS } from '../player/CharacterCatalog';
 import { avatar, button, h, isComposing, symbol } from '../social/dom';
@@ -101,7 +102,7 @@ export class OnlineMenu {
   }
 
   /** Show the start page, or the room this player is in. */
-  open(): void { this.active = true; this.browsing = false; this.said = ''; this.paint(); }
+  open(): void { this.active = true; this.browsing = false; this.said = ''; this.paint(); void this.session.check(); }
   /** Look for any opponent at once. */
   quick(): void { this.member(() => this.session.quick(this.actions.choice())); }
   /** Enter a room from an invite or a `?room=` link. */
@@ -202,6 +203,8 @@ export class OnlineMenu {
     if (room?.state === 'over') return this.resultTimer && this.shownResult !== state.matchNo ? null : 'over';
     if (!this.active) return null;
     if (room) return room.state === 'loading' ? 'loading' : 'waiting';
+    // Comes before signing in, which would lead nowhere.
+    if (status === 'idle' && serviceProblem(state.service)) return 'failed';
     if (!this.actions.signedIn() || (status === 'failed' && (state.problem === 'signed-out' || state.problem === 'auth'))) return 'signed-out';
     return status === 'failed' ? 'failed' : status === 'queued' ? 'queued' : status === 'offered' ? 'offer' : this.browsing ? 'history' : 'home';
   }
@@ -254,7 +257,7 @@ export class OnlineMenu {
   /** Run for a member; anyone else signs in first and then gets it. */
   private member(run: () => void, code?: string): void {
     this.active = true; this.said = '';
-    if (this.actions.signedIn()) { this.pending = null; run(); } else this.pending = { run, code };
+    if (this.actions.signedIn()) { this.pending = null; run(); } else { this.pending = { run, code }; void this.session.check(); }
     this.paint();
   }
   private create(): void { this.session.create({ points: this.points, ...this.actions.choice() }); }
@@ -273,10 +276,14 @@ export class OnlineMenu {
 
   private failed(): Screen {
     const text = h('p'), reload = button('Tải lại trang', () => location.reload(), 'jb-primary');
-    const retry = button('Thử lại', () => this.session.retry(), 'jb-primary');
+    const retry = button('Thử lại', () => {
+      if (this.session.state.status === 'failed') { this.session.retry(); return; }
+      retry.textContent = 'Đang kiểm tra…'; void this.session.check();
+    }, 'jb-primary');
     return { nodes: [h('div', 'jb-online-message', symbol('screen'), text, h('div', 'jb-online-row', retry, reload))],
-      update: ({ problem }) => {
-        this.title(problem === 'busy' || problem === 'replaced' ? 'Đang chơi ở nơi khác' : 'Chưa kết nối được');
+      update: ({ status, service, ...state }) => {
+        const problem = status === 'failed' ? state.problem : serviceProblem(service);
+        this.title(problem === 'busy' || problem === 'replaced' ? 'Đang chơi ở nơi khác' : problem === 'online-off' ? 'Tạm tắt chơi online' : 'Chưa kết nối được');
         text.textContent = problem ? problemText(problem) : '';
         reload.hidden = problem !== 'version' && problem !== 'policy'; retry.hidden = !reload.hidden;
         retry.textContent = problem === 'replaced' || problem === 'busy' ? 'Chơi ở đây' : 'Thử lại';
@@ -309,19 +316,21 @@ export class OnlineMenu {
     };
     const quick = button('Tìm trận', () => this.member(() => this.session.quick(this.actions.choice())), 'jb-primary');
     const cancel = button('Hủy', () => this.session.leave(), 'jb-online-cancel');
-    const face = h('img'), court = h('img'), choice = h('p');
+    const face = h('img'), court = h('img'), choice = h('p'), about = h('p');
     face.alt = court.alt = '';
     return { nodes: [
       h('div', 'jb-online-columns',
         h('section', 'jb-online-panel', h('h2', '', 'Phòng riêng'), segment, create, form),
-        h('section', 'jb-online-panel', h('h2', '', 'Đấu thường'), h('p', '', 'Gặp một người chơi bất kỳ, trận 11 điểm.'), h('div', 'jb-online-choice', face, court, choice), quick)),
+        h('section', 'jb-online-panel', h('h2', '', 'Đấu thường'), about, h('div', 'jb-online-choice', face, court, choice), quick)),
       cancel,
-    ], update: ({ busy, status }) => {
+    ], update: ({ busy, status, service }) => {
       this.title('Chơi online');
+      const off = serviceProblem(service, true) === 'matchmaking-off';
+      about.textContent = off ? problemText('matchmaking-off') : 'Gặp một người chơi bất kỳ, trận 11 điểm.';
       const { character, court: id } = this.actions.choice(), waiting = busy || status === 'reconnecting';
       face.src = CHARACTERS[character].avatar; court.src = `${import.meta.env.BASE_URL}courts/${id}.webp`;
       choice.textContent = `${CHARACTERS[character].label} · ${COURT_VISUALS[id].name}`;
-      for (const b of [create, enter, quick, this.historyButton]) b.disabled = waiting;
+      for (const b of [create, enter, quick, this.historyButton]) b.disabled = waiting || (off && b === quick);
       cancel.hidden = !waiting;
     } };
   }

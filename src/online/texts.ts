@@ -22,7 +22,10 @@ const PROBLEMS: Record<OnlineProblem, string> = {
   'invite-expired': 'Lời mời đã hết hạn. Hãy nhờ bạn mời lại hoặc nhập mã phòng.',
   busy: 'Tài khoản này đang ở trong một phòng hoặc trận trên thiết bị khác.',
   'rate-limited': 'Bạn đã thử sai mã nhiều lần. Hãy đợi vài giây rồi thử lại.',
-  lost: 'Mất kết nối với máy chủ trận đấu. Hãy kiểm tra mạng rồi thử lại.',
+  lost: 'Không kết nối được máy chủ trận đấu. Hãy kiểm tra mạng rồi thử lại. Bạn vẫn đấu máy được.',
+  'online-off': 'Chơi online đang tạm tắt. Bạn vẫn đấu máy được.',
+  'matchmaking-off': 'Tìm trận đang tạm tắt. Bạn vẫn chơi được trong phòng riêng.',
+  'chat-off': 'Quick Chat đang tạm tắt.',
   policy: 'Máy chủ đã ngắt kết nối. Hãy tải lại trang rồi thử lại.',
 };
 /** What went wrong, for the player. */

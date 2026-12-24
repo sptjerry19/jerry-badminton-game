@@ -10,6 +10,7 @@ import { OnlineMatch, type OnlineMatchStage } from './OnlineMatch';
 import type { HistoryPage } from './history';
 import { matchUrl, OnlineSession, type OnlineState } from './OnlineSession';
 import { RoomLink } from './RoomLink';
+import { askService } from './service';
 
 /** What Game does for online play. */
 export interface OnlineHost {
@@ -59,7 +60,7 @@ export class OnlinePlay {
   constructor(private readonly host: OnlineHost) {
     const { social } = host;
     this.session = new OnlineSession({
-      url: matchUrl(location), token: refused => social.session.accessToken(refused), events: window, memory: sessionStorage,
+      url: matchUrl(location), token: refused => social.session.accessToken(refused), events: window, memory: sessionStorage, service: () => askService(),
       prepare: (room, side) => this.prepare(room, side),
     });
     this.chats = [new QuickChat(host.hud, this.session, true), new QuickChat(host.pause, this.session)];

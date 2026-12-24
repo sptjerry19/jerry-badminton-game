@@ -13,6 +13,8 @@ export const historyConfig = {
   startSkill: 1500,
   skillStep: 32,
   skillScale: 400,
+  /** Unsaved matches named in one warning. The newest are, so that each is named at least in the warning of its own match. */
+  loggedIds: 20,
 };
 /** One line of the file. Names are as they were when the match ended. */
 interface Entry { result: MatchResult; players: { id: number; name: string }[] }
@@ -37,8 +39,8 @@ export class MatchHistory {
   /** Matches of each account, oldest first. */
   private readonly byPlayer = new Map<number, Entry[]>();
   private readonly skills = new Map<number, number>();
-  /** Lines the disk refused; they go out with the next match or `flush()`. */
-  private unsaved: string[] = [];
+  /** Matches the disk refused; they go out with the next match or `flush()`. */
+  private unsaved: Entry[] = [];
 
   /** Read what is stored. Throws when an existing file cannot be read. Without a `file`, matches are kept in memory only. */
   constructor(private readonly file: string | null, private readonly log: Log = () => {}) {
@@ -59,7 +61,7 @@ export class MatchHistory {
   add(result: MatchResult, players: readonly { id: number; name: string }[]): void {
     const entry: Entry = { result, players: players.map(({ id, name }) => ({ id, name })) };
     if (!this.keep(entry) || !this.file) return;
-    this.unsaved.push(JSON.stringify(entry));
+    this.unsaved.push(entry);
     this.flush();
   }
   /** Write what is not on disk yet. Call it before the process ends. Never throws. */
@@ -68,9 +70,9 @@ export class MatchHistory {
     try {
       mkdirSync(dirname(this.file), { recursive: true });
       // Each line brings its own line break in front, so it never continues one that a crash cut short.
-      appendFileSync(this.file, this.unsaved.map(line => '\n' + line).join(''), { mode: 0o600 });
+      appendFileSync(this.file, this.unsaved.map(entry => '\n' + JSON.stringify(entry)).join(''), { mode: 0o600 });
       this.unsaved = [];
-    } catch (error) { this.log('history-write-failed', { unsaved: this.unsaved.length, error: String(error) }); }
+    } catch (error) { this.log('history-write-failed', { unsaved: this.unsaved.length, matches: this.unsaved.slice(-historyConfig.loggedIds).map(e => e.result.match), error: String(error) }); }
   }
   /** Matches of one account, newest first, and its totals. `before`: only older ones than this match. */
   page(userId: number, { before, limit = historyConfig.pageSize }: { before?: string; limit?: number } = {}): HistoryPage {

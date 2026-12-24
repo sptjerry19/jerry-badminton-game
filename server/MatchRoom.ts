@@ -4,13 +4,13 @@ import type { CharacterId, PlayerIntent, Side } from '../src/game/types';
 import { netConfig } from '../src/net/NetConfig';
 import { encodeMotion, encodeStroke } from '../src/net/FigureWire';
 import {
-  CommandTimeline, encodePlayer, neutralInput, parsePacket, PROTOCOL_VERSION, toIntent, type MatchEvent, type Snapshot,
+  BUTTON, CommandTimeline, encodePlayer, neutralInput, parsePacket, PROTOCOL_VERSION, toIntent, type MatchEvent, type Snapshot,
 } from '../src/net/Protocol';
 import { HeadlessSingles } from '../src/simulation/HeadlessSingles';
 import { oneClickServe } from '../src/shots/OneClickServe';
 
-/** Why a packet or command was not used. */
-export type Rejection = 'seat' | 'malformed' | 'match' | 'rate' | 'queue' | 'gap' | 'order' | 'future' | 'duplicate';
+/** Why a packet or command was not used. `rally`: a stroke meant for a rally that is over. `turn`: one while this seat may neither serve nor play. */
+export type Rejection = 'seat' | 'malformed' | 'match' | 'rate' | 'queue' | 'gap' | 'order' | 'future' | 'duplicate' | 'rally' | 'turn';
 export interface Outgoing { side: Side; snapshot: Snapshot }
 type EventBody = MatchEvent extends infer E ? E extends MatchEvent ? Omit<E, 'id' | 'tick'> : never : never;
 
@@ -37,6 +37,7 @@ export interface MatchRoomOptions {
   characters?: Readonly<Record<Side, CharacterId>>;
 }
 const SIDES = ['near', 'far'] as const;
+const STROKES = BUTTON.powerPressed | BUTTON.softPressed | BUTTON.smashPressed;
 const centi = (n: number): number => Math.round(n * 100) / 100 || 0;
 const round = (v: { toArray(): number[] }): number[] => v.toArray().map(n => Math.round(n * 1e5) / 1e5);
 
@@ -184,9 +185,11 @@ export class MatchRoom {
     seat.commandBudget = Math.min(l.commandBurst, seat.commandBudget + l.commandsPerSecond / netConfig.tickRate);
     seat.packetBudget = Math.min(l.packetBurst, seat.packetBudget + l.packetsPerSecond / netConfig.tickRate);
     if (this.tick - seat.lastPacketAt > l.inputTimeoutTicks) timeline.held = neutralInput(timeline.held.yaw);
-    const intent = toIntent(timeline.take(this.tick, this.rally));
+    for (const c of timeline.pending) if (c.tick <= this.tick && c.rally !== this.rally && c.buttons & STROKES) this.reject('rally');
+    const intent = toIntent(timeline.take(this.tick, this.rally)), { flow } = this.match;
+    // The simulation ignores these by itself; here they only get their reason.
+    if ((intent.powerPressed || intent.softPressed || intent.smashPressed) && !(flow.state === 'rally' || (flow.state === 'serving' && flow.rules.server === seat.side))) this.reject('turn');
     if (seat.cancel) { intent.cancel = true; seat.cancel = false; }
-    const { flow } = this.match;
     if (flow.state === 'serving' && flow.rules.server === seat.side) {
       const { serve } = this.match.figures[seat.side];
       seat.holding = serve.state === 'holding' ? seat.holding + 1 : 0;

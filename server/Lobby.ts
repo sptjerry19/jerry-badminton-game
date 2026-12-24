@@ -1,7 +1,7 @@
 import type { CourtVisualId } from '../src/court/CourtRegistry';
 import { other, type CharacterId, type Side } from '../src/game/types';
 import { INVITE_CODE, LOBBY_VERSION, QUICK_PHRASES, ROOM_CODE, type LobbyErrorCode, type LobbyMessage, type LobbyRequest,
-  type QuickPhrase, type RoomPlayer, type RoomState } from '../src/net/LobbyProtocol';
+  type QuickPhrase, type RoomPlayer, type RoomState, type Switch } from '../src/net/LobbyProtocol';
 import type { MatchEnd, MatchResult } from '../src/net/MatchResult';
 import { netConfig } from '../src/net/NetConfig';
 import { motionStyles } from '../src/player/MotionStyle';
@@ -21,7 +21,7 @@ export interface Connection {
   /** Last measured round trip in milliseconds; null or absent until one is known. */
   readonly pingMs?: number | null;
 }
-export type LobbyMatch = Pick<MatchRoom, 'winner' | 'score' | 'settled' | 'step' | 'receive' | 'rejoin'> & Partial<Pick<MatchRoom, 'stats'>>;
+export type LobbyMatch = Pick<MatchRoom, 'winner' | 'score' | 'settled' | 'step' | 'receive' | 'rejoin'> & Partial<Pick<MatchRoom, 'stats' | 'rejected'>>;
 export interface MatchSetup { id: string; seed: number; points: 11 | 21; characters: Record<Side, CharacterId> }
 export interface LobbyOptions {
   /** Milliseconds from any fixed point; must not go backwards. */
@@ -96,6 +96,9 @@ const TEXT: Record<LobbyErrorCode, string> = {
   'invite-expired': 'Lời mời đã hết hạn, hãy nhờ bạn mời lại hoặc nhập mã phòng.',
   busy: 'Tài khoản này đang ở trong một phòng hoặc trận trên thiết bị khác.',
   'rate-limited': 'Bạn thử mã quá nhiều lần, hãy đợi một chút.',
+  'online-off': 'Chơi online đang tạm tắt.',
+  'matchmaking-off': 'Tìm trận đang tạm tắt.',
+  'chat-off': 'Quick Chat đang tạm tắt.',
 };
 
 const isCourt = (v: unknown): v is CourtVisualId => typeof v === 'string' && Object.hasOwn(COURTS, v);
@@ -158,6 +161,9 @@ export class Lobby {
 
   /** Counts for the health page. */
   get stats() { return { sockets: this.clients.size, players: this.online.size, rooms: this.rooms.size, queue: this.queue.length, offers: this.offers.size }; }
+
+  /** What the operator has switched off. */
+  get off(): Switch[] { return (['online', 'matchmaking', 'chat'] as const).filter(name => !this.limits[name]); }
 
   /** Register a new socket. It must say hello before anything else. */
   open(conn: Connection): Client {
@@ -248,6 +254,7 @@ export class Lobby {
       }
       case 'quick': {
         if (seat) return this.fail(client, 'bad-request');
+        if (!this.limits.matchmaking) return this.fail(client, 'matchmaking-off');
         this.unqueue(client);
         if (this.queue.length >= this.limits.queueCap) return this.fail(client, 'server-full');
         this.queue.push({ client, court: request.court, character: request.character, skill: this.options.skill?.(user.id) ?? null, since: this.options.now() });
@@ -267,6 +274,7 @@ export class Lobby {
     const refuse = (code: LobbyErrorCode, close: number) => { this.fail(client, code); this.hangUp(client, close, code); };
     if (request?.type !== 'hello') return refuse('bad-request', CLOSE.policy);
     if (request.v !== LOBBY_VERSION) return refuse('version', CLOSE.version);
+    if (!this.limits.online) return refuse('online-off', CLOSE.unavailable);
     if (!TOKEN.test(request.token)) return refuse('bad-request', CLOSE.policy);
     if (this.checking >= this.limits.maxPendingAuth) return refuse('server-full', CLOSE.unavailable);
     client.phase = 'checking';
@@ -297,7 +305,8 @@ export class Lobby {
       if (seat.room.state === 'waiting') player.ready = false;
     }
     if (older) { this.fail(older, 'replaced'); this.hangUp(older, CLOSE.replaced, 'replaced'); }
-    this.send(client, { type: 'welcome', user, seated: Boolean(seat) });
+    const { off } = this;
+    this.send(client, { type: 'welcome', user, seated: Boolean(seat), ...(off.length && { off }) });
     const missed = this.missed.get(user.id);
     this.missed.delete(user.id);
     if (missed && this.options.now() < missed.until) this.send(client, { type: 'result', result: missed.result });
@@ -456,15 +465,16 @@ export class Lobby {
 
   private chat(client: Client, seat: ReturnType<Lobby['seatOf']>, phrase: QuickPhrase): void {
     if (!seat) return this.fail(client, 'bad-request');
+    if (!this.limits.chat) return this.fail(client, 'chat-off');
     const waitMs = this.chats.take(client.user!.id, this.options.now());
     if (waitMs) return this.send(client, { type: 'chat-refused', waitMs });
     for (const p of seat.room.players) if (p.client) this.send(p.client, { type: 'chat', from: client.user!.id, phrase });
   }
 
   private input(seat: ReturnType<Lobby['seatOf']>, packet: { match?: unknown }): void {
-    if (!seat?.room.match || packet.match !== seat.player.match) return;
-    seat.player.heardAt = this.options.now();
-    // Before the clock runs a packet only says "ready": its timing would mislead both ends.
+    if (!seat?.room.match) return;
+    if (packet.match === seat.player.match) seat.player.heardAt = this.options.now();
+    // Before the clock runs a packet only says "ready": its timing would mislead both ends. The match refuses, and counts, what is not from this seat's client.
     if (seat.room.running) seat.room.match.receive(seat.player.side, packet);
   }
 
@@ -587,6 +597,9 @@ export class Lobby {
     const { match } = room;
     if (!match || room.recorded) return;
     room.recorded = true;
+    // Repeated commands are part of the protocol; anything else is worth a line, one for the whole match.
+    const { duplicate: _, ...reasons } = match.rejected ?? {};
+    if (Object.keys(reasons).length) this.options.log?.('rejected', { match: room.round, reasons });
     const winner = end === 'score' ? match.winner : gone ? other(gone) : null, { score, stats } = match;
     const id = (side: Side | null | undefined) => room.players.find(p => p.side === side)?.user.id ?? null;
     const now = this.date(), result: MatchResult = { v: 1, match: room.round, kind: room.quick ? 'quick' : 'private', points: room.points, court: room.court,

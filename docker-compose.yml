@@ -24,6 +24,11 @@ services:
       JBAM_API_URL: http://api:80/api
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://jbam.id.vn,https://www.jbam.id.vn}
       MATCH_HISTORY_FILE: /data/matches.jsonl
+      # Switches, on or off; a change needs a restart, which stops running matches. Playing bots never needs this server.
+      # QUICK_CHAT covers the phrases in rooms and matches; private messages belong to Jbam.
+      ONLINE_PLAY: ${ONLINE_PLAY:-on}
+      MATCHMAKING: ${MATCHMAKING:-on}
+      QUICK_CHAT: ${QUICK_CHAT:-on}
     volumes: [match-history:/data]
     networks: [jb_net]
 

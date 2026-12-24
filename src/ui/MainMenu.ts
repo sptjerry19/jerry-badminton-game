@@ -9,6 +9,8 @@ import {createFullscreenButton} from './Fullscreen';
 import {motionStyles} from '../player/MotionStyle';
 import {type Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
+import { askService, serviceProblem } from '../online/service';
+import { problemText } from '../online/texts';
 import type { Social } from '../social';
 import { LobbySocial, type LobbySocialActions } from './LobbySocial';
 import { PartnerPicker } from './PartnerPicker';
@@ -95,7 +97,9 @@ export class MainMenu extends MenuPanel{
  }
  setCourtDefault(id:CourtVisualId):void{
   this.picker.value=id;this.viewer?.setCourt(id);
-  this.el.style.setProperty('--jb-lobby-court', 'url(' + import.meta.env.BASE_URL + (id==='jerry-outdoor'?'ui/court.webp':'ui/'+id+'-lobby.webp') + ')');
+  // Shown until the 3D court is ready. Courts without a picture of their own size use their small one.
+  const art=id==='jerry-outdoor'?'ui/court.webp':id==='training-center'||id==='professional-arena'?'ui/'+id+'-lobby.webp':'courts/'+id+'.webp';
+  this.el.style.setProperty('--jb-lobby-court', 'url(' + import.meta.env.BASE_URL + art + ')');
   this.court.innerHTML='<img src="'+import.meta.env.BASE_URL+'courts/'+id+'.webp" alt=""><span>Chọn map<small>'+COURT_VISUALS[id].name+'</small></span>';
  }
  override show(){
@@ -187,14 +191,20 @@ export class MainMenu extends MenuPanel{
    const doubles=double.ariaPressed==='true',picks=this.picks();
    a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,doubles?this.partners.lineup(picks):picks,doubles);});
   play.className='jb-primary';panel.append(play);panel.remove();
-  const about=document.createElement('p');about.className='jb-online-about';panel.insertBefore(about,play);
+  const about=document.createElement('p');about.className='jb-online-about';about.setAttribute('role','status');panel.insertBefore(about,play);
   const local=[this.bot,d,points].map(s=>s.parentElement!);
+  let asked=0;
   const follow=()=>{
    const online=mode.value!=='bot';
    for(const row of local)row.hidden=online;
    about.hidden=!online;double.disabled=online;if(online)setDoubles(false);
    about.textContent=mode.value==='quick'?'Gặp một thành viên Jbam bất kỳ, trận 11 điểm.':'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.';
    play.textContent=mode.value==='quick'?'Tìm trận':mode.value==='room'?'Mở phòng':'Vào sân';
+   const turn=++asked;
+   if(online)void askService().then(service=>{
+    const problem=serviceProblem(service,mode.value==='quick');
+    if(problem&&turn===asked)about.textContent=problemText(problem);
+   });
   };
   mode.onchange=follow;follow();
   this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
@@ -229,6 +239,7 @@ export class MainMenu extends MenuPanel{
   const playEntry=menuButton('Chơi ngay',()=>{
    const {character,court}=this.choice();
    summary.textContent=CHARACTERS[character].label+' · '+COURT_VISUALS[court].name;
+   if(mode.value!=='bot')follow();
    this.open('Chơi ngay',panel);
    this.dialog.querySelector('h2')!.append(summary);
   });

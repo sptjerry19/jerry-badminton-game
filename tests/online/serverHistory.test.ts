@@ -1,4 +1,4 @@
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -105,7 +105,7 @@ describe('tệp lưu', () => {
     writeFileSync(folder, '');
     history.add(sample(), BOTH);
     expect(history.page(1).summary.played).toBe(1);
-    expect(logged).toEqual([['history-write-failed', { unsaved: 1, error: expect.any(String) }]]);
+    expect(logged).toEqual([['history-write-failed', { unsaved: 1, matches: ['m1'], error: expect.any(String) }]]);
     rmSync(folder);
     history.add(sample({ match: 'm2' }), BOTH);
     expect(open(path).page(1).matches.map(m => m.match)).toEqual(['m2', 'm1']);
@@ -125,6 +125,57 @@ describe('tệp lưu', () => {
     const history = open(null);
     history.add(sample(), BOTH);
     expect(history.page(2).matches).toHaveLength(1); expect(open(null).size).toBe(0);
+  });
+});
+
+describe('D08-03 · lỗi lưu và quay lại bản dịch vụ trước', () => {
+  /** A beats B 11–9. */
+  const close = (match = 'm119') => { const r = sample({ match }); r.players[1].score = 9; return r; };
+  const line = (entry: object) => '\n' + JSON.stringify(entry);
+
+  it('bước 1: cảnh báo có mã của từng trận chưa lưu; ghi được nhưng mất phản hồi rồi ghi lại vẫn là một kết quả 11–9', () => {
+    const folder = join(dir, 'data'), path = join(folder, 'm.jsonl'), history = open(path);
+    writeFileSync(folder, '');
+    history.add(close(), BOTH); history.add(sample({ match: 'm2' }), BOTH);
+    expect(logged.map(([event, { matches }]) => [event, matches])).toEqual([['history-write-failed', ['m119']], ['history-write-failed', ['m119', 'm2']]]);
+    expect(JSON.stringify(logged)).not.toMatch(/Ánh|Bình/);
+    // The first line did reach the disk; only the answer was lost.
+    rmSync(folder); mkdirSync(folder); writeFileSync(path, line({ result: close(), players: BOTH.map(({ id, name }) => ({ id, name })) }));
+    history.add(close(), BOTH); history.flush(); history.flush();
+    for (const h of [history, open(path)]) {
+      expect(h.page(1).matches.map(m => [m.match, m.score])).toEqual([['m2', [11, 7]], ['m119', [11, 9]]]);
+      expect(h.page(2).summary).toMatchObject({ played: 2, won: 0 });
+    }
+    expect(logged).toHaveLength(2);
+  });
+
+  it('bước 1: cảnh báo có giới hạn, nhưng mã của trận nào cũng được ghi ít nhất một lần', () => {
+    const history = open(join(file, 'never')), ids = Array.from({ length: historyConfig.loggedIds + 5 }, (_, n) => 'n' + n);
+    writeFileSync(file, '');
+    for (const match of ids) history.add(sample({ match }), BOTH);
+    const lists = logged.map(([, d]) => d.matches as string[]);
+    expect(Math.max(...lists.map(l => l.length))).toBe(historyConfig.loggedIds);
+    expect(new Set(lists.flat())).toEqual(new Set(ids));
+    expect(logged.at(-1)![1].unsaved).toBe(ids.length);
+  });
+
+  it('bước 2: trường lạ của bản khác không cản đọc, và dòng cũ giữ nguyên từng byte khi bản này ghi thêm', () => {
+    const newer = { v: 9, extra: 1, result: { ...close(), v: 2, mood: 'x', players: close().players.map(p => ({ ...p, stamina: 3 })) }, players: BOTH.map(p => ({ ...p, rank: 7 })) };
+    // This one has an ending only a later version knows.
+    const before = line(newer) + line({ result: { ...sample({ match: 'later' }), end: 'draw', winner: null }, players: BOTH });
+    writeFileSync(file, before);
+    const history = open();
+    expect(history.page(1)).toEqual((() => { const h = open(null); h.add(close(), BOTH); return h.page(1); })());
+    expect(logged).toEqual([['history-damaged', { lines: 1 }]]);
+    history.add(close(), BOTH); history.add(sample({ match: 'new' }), BOTH);
+    const after = readFileSync(file, 'utf8');
+    expect(after.startsWith(before)).toBe(true); expect(after.trim().split('\n')).toHaveLength(3);
+    expect(open().page(2).matches.map(m => [m.match, m.score])).toEqual([['new', [7, 11]], ['m119', [9, 11]]]);
+  });
+
+  it('bước 2: dòng bản này ghi ra đủ mọi trường mà cách đọc yêu cầu', () => {
+    open().add(close(), BOTH);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ result: close(), players: [{ id: 1, name: A.name }, { id: 2, name: B.name }] });
   });
 });
 

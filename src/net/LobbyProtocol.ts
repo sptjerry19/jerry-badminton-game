@@ -3,8 +3,11 @@ import type { CourtVisualId } from '../court/CourtRegistry';
 import type { MatchResult } from './MatchResult';
 import type { ClientPacket, Snapshot } from './Protocol';
 
-/** Bump on any change here; a client with another version is told to reload. */
-export const LOBBY_VERSION = 2;
+/**
+ * Bump on any change the other end cannot live with; a client with another version is told to reload, so roll client and server back together.
+ * That includes new court and character ids: a client fails on one it does not know. New optional fields and error codes need no bump.
+ */
+export const LOBBY_VERSION = 3;
 /** Room codes: no 0/O/1/I, so they can be read aloud. */
 export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 /**
@@ -15,6 +18,10 @@ export const INVITE_CODE = /^[A-HJ-NP-Z2-9]{12}$/;
 /** The only things that can be said in a room. The wire carries the key, never text. */
 export const QUICK_PHRASES = { nice: 'Hay lắm', sorry: 'Xin lỗi', cheer: 'Cố lên', gg: 'GG' } as const;
 export type QuickPhrase = keyof typeof QUICK_PHRASES;
+/** What the operator can switch off: all online play, the search for strangers, Quick Chat. */
+export type Switch = 'online' | 'matchmaking' | 'chat';
+/** Answer of a plain GET on the socket's own address; needs no sign-in. */
+export interface ServiceStatus { off: readonly Switch[] }
 
 /** `hello` must come first. The Jbam token travels only in this message, never in a URL. */
 export type LobbyRequest =
@@ -79,11 +86,15 @@ export type LobbyErrorCode = 'version' | 'auth' | 'auth-unavailable' | 'bad-requ
   /** The account sits in a room or match on another connection. */
   | 'busy'
   /** Too many failed codes; wait a little before the next one. */
-  | 'rate-limited';
+  | 'rate-limited'
+  /** Switched off by the operator. */
+  | `${Switch}-off`;
 export type LobbyMessage =
   | { type: 'welcome'; user: { id: number; name: string; avatar: string | null };
       /** True when this account still holds a seat; its `room` message follows. */
-      seated?: boolean }
+      seated?: boolean;
+      /** Absent when everything is on. */
+      off?: readonly Switch[] }
   | { type: 'queued' }
   /** Sent when an opponent was found and again when one accepts. */
   | { type: 'offer'; offer: MatchOffer }

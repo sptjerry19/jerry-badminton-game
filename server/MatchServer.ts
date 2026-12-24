@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
+import type { ServiceStatus } from '../src/net/LobbyProtocol';
 import { CLOSE, Lobby, type AuthResult, type Client, type LobbyOptions } from './Lobby';
 import type { MatchHistory } from './MatchHistory';
 
@@ -39,7 +40,7 @@ export interface MatchServer {
 
 const BEARER = /^Bearer ([\w.~+/=-]{1,4096})$/i;
 
-/** Listen for match sockets on `/badminton/ws`, match histories on `/badminton/matches` and health checks on `/healthz`. */
+/** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches` and health checks on `/healthz`. */
 export async function startMatchServer(options: MatchServerOptions): Promise<MatchServer> {
   const lobby = new Lobby({ ...options, now: () => performance.now() });
   const maxSockets = options.maxSockets ?? serverConfig.maxSockets, origins = options.origins ?? [];
@@ -49,6 +50,7 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
   };
   const http = createServer((request, response) => {
     if (options.history && request.url?.split('?')[0] === serverConfig.historyPath) void matches(options.history, request, response);
+    else if (request.url?.split('?')[0] === serverConfig.path && request.method === 'GET') answer(response, 200, { ok: true, off: lobby.off } satisfies ServiceStatus & { ok: true });
     else if (request.url === '/healthz' && request.method === 'GET') answer(response, 200, { ok: true, ...lobby.stats });
     else answer(response, 404);
   });

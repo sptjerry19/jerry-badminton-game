@@ -1,5 +1,9 @@
-/** Every room, queue and connection tunable of the match server. Times are milliseconds. */
+/** Every switch and every room, queue and connection tunable of the match server. Times are milliseconds. */
 export const lobbyConfig = {
+  /** Switches of the operator (ONLINE_PLAY, MATCHMAKING, QUICK_CHAT): all online play, the search for strangers, Quick Chat. */
+  online: true,
+  matchmaking: true,
+  chat: true,
   /** A socket must say a valid `hello` within this time. */
   authMs: 10_000,
   /** Tokens being checked with Jbam at once; more are refused. */

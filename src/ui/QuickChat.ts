@@ -1,5 +1,6 @@
 import { QUICK_PHRASES, type QuickPhrase } from '../net/LobbyProtocol';
 import type { ChatEvent, OnlineSession } from '../online/OnlineSession';
+import { problemText } from '../online/texts';
 import { button, h } from '../social/dom';
 import { clickAnyFinger } from './HUD';
 
@@ -17,7 +18,7 @@ export class QuickChat {
   private readonly stop: () => void;
 
   /** `court`: over a running match, where lines go away by themselves, the buttons fold up on touch screens, and keys 1–4 speak because the mouse is taken. */
-  constructor(parent: HTMLElement, private readonly session: Pick<OnlineSession, 'chat' | 'onChat'>, private readonly court = false) {
+  constructor(parent: HTMLElement, private readonly session: Pick<OnlineSession, 'chat' | 'onChat' | 'state'>, private readonly court = false) {
     this.el.classList.toggle('is-court', court);
     this.feed.setAttribute('role', 'log'); this.feed.ariaLabel = 'Tin nhắn nhanh';
     this.phrases.setAttribute('role', 'group'); this.phrases.ariaLabel = 'Quick Chat';
@@ -38,12 +39,19 @@ export class QuickChat {
   }
   /** Handle a key press; false when it is not a phrase. */
   key(code: string): boolean {
+    if (this.el.hidden) return false;
     const phrase = PHRASES[['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(code)];
     if (phrase) this.session.chat(phrase);
     return Boolean(phrase);
   }
-  /** Show it for a new match or room, with nothing said yet. */
-  start(): void { this.clear(); this.toggle.hidden = !this.folds; this.open(!this.folds); this.el.hidden = false; }
+  /** Show it for a new match or room, with nothing said yet. Switched off on the server, it says so in a menu and stays away from the court. */
+  start(): void {
+    const off = this.session.state.service.includes('chat');
+    this.clear();
+    this.toggle.hidden = off || !this.folds; this.open(!off && !this.folds);
+    this.el.hidden = off && this.court;
+    if (off) this.feed.append(h('p', '', problemText('chat-off')));
+  }
   hide(): void { this.clear(); this.el.hidden = true; }
   dispose(): void { this.stop(); this.clear(); this.el.remove(); }
 

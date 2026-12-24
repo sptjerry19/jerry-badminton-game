@@ -72,6 +72,8 @@
 .jb-online [hidden]{display:none}
 .jb-online-rules{display:flex;flex-wrap:wrap;gap:6px}
 .jb-online-rules>*{flex:1 1 150px}
+/* As wide as the longest court name. */
+.jb-online-rules select{flex:0 0 auto;max-width:100%}
 .jb-online-rules button{padding:8px 4px;white-space:nowrap}
 .jb-menu.jb-online select{min-height:44px;padding:8px 12px;border:1px solid #6fa9e0;border-radius:9px;background:#071c3b;color:#fff;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
 .jb-online-invite-ways,.jb-online-talk{display:flex;flex-direction:column;gap:10px;flex:1}
