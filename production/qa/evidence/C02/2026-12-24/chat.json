@@ -1,0 +1,685 @@
+{
+ "errors": [],
+ "rows": [
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": false,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": true,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": false,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 0,70,380,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": true,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "844x390",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 747,11,795,53",
+    "jb-score 330,11,514,52",
+    "move 464,70,844,390"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": false,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": true,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [
+    "smash/jb-chat-feed"
+   ],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [
+    "smash/jb-chat-feed"
+   ],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": false,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 0,68,300,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": true,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [
+    "smash/jb-chat-feed"
+   ],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "667x375",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [
+    "smash/jb-chat-feed"
+   ],
+   "calls": [
+    "jb-pause 597,11,645,53",
+    "jb-score 241,11,426,51",
+    "move 367,68,667,375"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": false,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": true,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": true,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": false,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": false,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 0,152,176,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": true,
+   "size": 1,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 0,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 1,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  },
+  {
+   "screen": "390x844",
+   "folded": false,
+   "left": true,
+   "size": 1.4,
+   "x": 0,
+   "y": 1,
+   "bad": [],
+   "calls": [
+    "jb-pause 314,47,378,102",
+    "jb-score 9,47,158,80",
+    "move 215,152,390,844"
+   ]
+  }
+ ]
+}

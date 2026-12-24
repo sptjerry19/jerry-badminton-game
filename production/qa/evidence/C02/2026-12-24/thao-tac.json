@@ -1,0 +1,199 @@
+{
+ "browser": "158.0.8127.108",
+ "errors": [],
+ "layout": {
+  "rects": {
+   "jb-pause": [
+    747,
+    11,
+    795,
+    53
+   ],
+   "jb-score": [
+    293,
+    11,
+    551,
+    40
+   ],
+   "jb-energy": [
+    48,
+    344,
+    216,
+    369
+   ],
+   "move": [
+    0,
+    70,
+    380,
+    390
+   ],
+   "save": [
+    653,
+    234,
+    715,
+    296
+   ],
+   "jump": [
+    633,
+    304,
+    696,
+    367
+   ],
+   "smash": [
+    727,
+    203,
+    789,
+    265
+   ],
+   "hit": [
+    707,
+    277,
+    797,
+    367
+   ],
+   "aim": [
+    380,
+    70,
+    844,
+    390
+   ],
+   "Đập": [
+    155,
+    45,
+    199,
+    85
+   ],
+   "Phòng thủ": [
+    203,
+    45,
+    283,
+    85
+   ],
+   "Bỏ nhỏ": [
+    287,
+    45,
+    349,
+    85
+   ],
+   "Giao": [
+    353,
+    45,
+    400,
+    85
+   ],
+   "Tự do": [
+    404,
+    45,
+    458,
+    85
+   ],
+   "Bắn cầu": [
+    472,
+    45,
+    537,
+    85
+   ],
+   "Tự bắn: Bật": [
+    541,
+    45,
+    627,
+    85
+   ],
+   "Đặt lại": [
+    631,
+    45,
+    689,
+    85
+   ]
+  },
+  "outsideSafeArea": [
+   "move",
+   "aim"
+  ],
+  "overlaps": [
+   "jb-energy/move",
+   "move/Đập",
+   "move/Phòng thủ",
+   "move/Bỏ nhỏ",
+   "move/Giao"
+  ]
+ },
+ "drills": [
+  "smash",
+  "defense",
+  "net",
+  "serve",
+  "free"
+ ],
+ "feeder": {
+  "off": 0,
+  "manual": 1,
+  "on": 2,
+  "misses": [
+   1,
+   0
+  ]
+ },
+ "cancel": {
+  "held": {
+   "strokes": 0,
+   "move": [
+    0.9285714285714286,
+    0
+   ],
+   "held": true
+  },
+  "canceled": {
+   "strokes": 0,
+   "move": [
+    0.9285714285714286,
+    0
+   ],
+   "held": false
+  },
+  "released": {
+   "strokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  },
+  "again": {
+   "strokes": 1,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  }
+ },
+ "secondFingerPause": true,
+ "rotateHint": true,
+ "interruptions": {
+  "portrait": {
+   "extraStrokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  },
+  "landscapeFlip": {
+   "extraStrokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  },
+  "blur": {
+   "extraStrokes": 0,
+   "move": [
+    0,
+    0
+   ],
+   "held": false
+  }
+ }
+}

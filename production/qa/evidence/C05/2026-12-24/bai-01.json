@@ -1,0 +1,34 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "results": [
+  "success",
+  "success",
+  "success",
+  "success",
+  "success",
+  "success",
+  "success",
+  "success",
+  "success",
+  "success"
+ ],
+ "line": "Hoàn thành 10/10 · 3 sao",
+ "texts": [
+  "Lượt n/10 · Kéo cần di chuyển vào vòng vàng, vuốt nửa phải màn hình để ngắm vòng xanh · N giây",
+  "Đạt",
+  "Hoàn thành 10/10 · 3 sao"
+ ],
+ "saved": {
+  "academy": {
+   "1": 3
+  },
+  "academyBest": {
+   "1": {
+    "correct": 10,
+    "smashKmh": 0
+   }
+  }
+ },
+ "errors": []
+}

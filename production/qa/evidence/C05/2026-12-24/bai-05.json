@@ -1,0 +1,215 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "log": [
+  {
+   "hint": [
+    "Tạt chéo sang trái: kéo nút Đánh sang trái rồi thả."
+   ],
+   "hits": [
+    "near drive 58km/h"
+   ],
+   "aim": {
+    "x": -0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     -1.43,
+     -3.01
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phản tạt chéo sang phải: kéo nút Đánh sang phải rồi thả."
+   ],
+   "hits": [
+    "near drive 61km/h"
+   ],
+   "aim": {
+    "x": 0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     1.53,
+     -3.06
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn"
+  },
+  {
+   "hint": [
+    "Tạt chéo sang trái: kéo nút Đánh sang trái rồi thả."
+   ],
+   "hits": [
+    "near drive 58km/h"
+   ],
+   "aim": {
+    "x": -0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     -1.53,
+     -2.99
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phản tạt chéo sang phải: kéo nút Đánh sang phải rồi thả."
+   ],
+   "hits": [
+    "near drive 61km/h"
+   ],
+   "aim": {
+    "x": 0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     1.45,
+     -3.09
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn"
+  },
+  {
+   "hint": [
+    "Tạt chéo sang trái: kéo nút Đánh sang trái rồi thả."
+   ],
+   "hits": [
+    "near drive 58km/h"
+   ],
+   "aim": {
+    "x": -0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     -1.45,
+     -3.04
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phản tạt chéo sang phải: kéo nút Đánh sang phải rồi thả."
+   ],
+   "hits": [
+    "near drive 61km/h"
+   ],
+   "aim": {
+    "x": 0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     1.63,
+     -3.06
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn"
+  },
+  {
+   "hint": [
+    "Tạt chéo sang trái: kéo nút Đánh sang trái rồi thả."
+   ],
+   "hits": [
+    "near drive 61km/h"
+   ],
+   "aim": {
+    "x": -0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     -1.62,
+     -3.13
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phản tạt chéo sang phải: kéo nút Đánh sang phải rồi thả."
+   ],
+   "hits": [
+    "near drive 58km/h"
+   ],
+   "aim": {
+    "x": 0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     1.47,
+     -2.89
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Muộn"
+  },
+  {
+   "hint": [
+    "Tạt chéo sang trái: kéo nút Đánh sang trái rồi thả."
+   ],
+   "hits": [
+    "near drive 59km/h"
+   ],
+   "aim": {
+    "x": -0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     -1.47,
+     -3.08
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phản tạt chéo sang phải: kéo nút Đánh sang phải rồi thả."
+   ],
+   "hits": [
+    "near drive 60km/h"
+   ],
+   "aim": {
+    "x": 0.7,
+    "z": -3
+   },
+   "lands": [
+    [
+     1.63,
+     -2.99
+    ]
+   ],
+   "panel": "Hoàn thành bài 5 · Đã mở bài 6 · Đạt · Muộn"
+  }
+ ],
+ "faults": [],
+ "panel": "Hoàn thành bài 5 · Đã mở bài 6 · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 18 ms · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 7/36 sao",
+ "correct": 10,
+ "saved": {
+  "academy": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 3
+  },
+  "academyBest": {
+   "5": {
+    "correct": 10,
+    "smashKmh": 0
+   }
+  }
+ },
+ "errors": []
+}

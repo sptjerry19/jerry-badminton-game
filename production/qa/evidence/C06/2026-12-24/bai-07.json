@@ -1,0 +1,217 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "log": [
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 115km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     0.05,
+     -3.29
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 122km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     0.02,
+     -3.45
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 119km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     -0.09,
+     -3.34
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 129km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     -0.08,
+     -3.47
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 119km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     -0.01,
+     -3.34
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 124km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     0.06,
+     -3.41
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 124km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     -0.16,
+     -3.4
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 119km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     -0.06,
+     -3.34
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 119km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     -0.02,
+     -3.34
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nhảy đập: vào vòng vàng. Cầu rơi được nửa đường tới đầu thì chạm Nhảy rồi chạm Đập ngay."
+   ],
+   "hits": [
+    "near jumpSmash 119km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -3
+   },
+   "lands": [
+    [
+     0.06,
+     -3.34
+    ]
+   ],
+   "panel": "Hoàn thành bài 7 · Đã mở bài 8 · Đạt · Sớm"
+  }
+ ],
+ "faults": [],
+ "panel": "Hoàn thành bài 7 · Đã mở bài 8 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 7 ms · Kết quả: 10/10 · 3 sao · đập nhanh nhất 129 km/h · Kỷ lục: 10/10 · 3 sao · 129 km/h · Tổng: 9/36 sao",
+ "correct": 10,
+ "saved": {
+  "academy": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "7": 3
+  },
+  "academyBest": {
+   "7": {
+    "correct": 10,
+    "smashKmh": 129
+   }
+  }
+ },
+ "errors": []
+}

@@ -1,0 +1,80 @@
+{
+ "chrome": "158.0.8127.108",
+ "checks": [
+  {
+   "label": "báo sẵn sàng sau khi tải xong",
+   "pass": true,
+   "observed": "Đã lưu xong, chơi được khi mất mạng."
+  },
+  {
+   "label": "mọi tệp của bản dựng đã lưu",
+   "pass": true,
+   "observed": "32/32"
+  },
+  {
+   "label": "trang được service worker phục vụ ngay lần đầu",
+   "pass": true
+  },
+  {
+   "label": "manifest đúng tên và biểu tượng, Chrome không báo lỗi",
+   "pass": true,
+   "observed": {
+    "name": "Jerry Badminton",
+    "errors": []
+   }
+  },
+  {
+   "label": "Chrome coi trang là cài được",
+   "pass": true,
+   "observed": []
+  },
+  {
+   "label": "đóng Chrome, tắt máy chủ, mở lại vẫn vào được sảnh",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "main",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "sân tập mất mạng: máy bắn cầu và Kai đánh trúng",
+   "pass": true,
+   "observed": {
+    "launched": 3,
+    "hits": 1,
+    "kind": "training"
+   }
+  },
+  {
+   "label": "trận với máy Kai mất mạng: đúng nhân vật, sân, có tính điểm",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "kai"
+    },
+    "score": {
+     "near": 3,
+     "far": 1
+    },
+    "flow": "pointEnd"
+   }
+  }
+ ],
+ "pageErrors": []
+}

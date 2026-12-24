@@ -1,0 +1,46 @@
+{
+ "touchServe": true,
+ "match": {
+  "view": "result",
+  "score": {
+   "near": 11,
+   "far": 4
+  },
+  "points": 11
+ },
+ "backToLobby": true,
+ "pc": {
+  "locked": true,
+  "drills": [
+   "smash",
+   "defense",
+   "net",
+   "serve",
+   "free",
+   "smash"
+  ],
+  "feeds": 1,
+  "misses": 0,
+  "touchUi": 0,
+  "aimMoved": true,
+  "seen": [
+   "jumpPressed",
+   "lungePressed",
+   "powerPressed",
+   "powerReleased",
+   "smashPressed",
+   "softPressed",
+   "softReleased",
+   "x-1",
+   "x1",
+   "y-1",
+   "y1"
+  ],
+  "escPauses": true,
+  "touchRows": 0
+ },
+ "prototypeShortcutsHidden": true,
+ "prototypeErrors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

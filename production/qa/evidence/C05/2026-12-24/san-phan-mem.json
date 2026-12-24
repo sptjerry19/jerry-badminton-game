@@ -1,0 +1,22 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "diemAnh": {
+  "matSanVaNenDat": {
+   "tamGiac1": 0,
+   "tamGiac2": 327732
+  },
+  "chiMatSan": {
+   "tamGiac1": 53499,
+   "tamGiac2": 328257
+  },
+  "xoayMay0002Rad": {
+   "tamGiac1": 53511,
+   "tamGiac2": 328407
+  },
+  "chiaLuoi30": {
+   "tamGiac1": 381787,
+   "tamGiac2": 0
+  }
+ }
+}

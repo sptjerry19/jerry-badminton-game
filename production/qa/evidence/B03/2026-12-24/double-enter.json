@@ -1,0 +1,96 @@
+{
+ "browser": "158.0.8127.108",
+ "rows": [
+  {
+   "gap": 120,
+   "sessions": 1,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msFocusStayed": 2,
+   "clicks": [
+    {
+     "t": 10118,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    }
+   ]
+  },
+  {
+   "gap": 120,
+   "sessions": 1,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msFocusStayed": 2,
+   "clicks": [
+    {
+     "t": 14383,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    }
+   ]
+  },
+  {
+   "gap": 60,
+   "sessions": 1,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msFocusStayed": 3,
+   "clicks": [
+    {
+     "t": 17214,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    }
+   ]
+  },
+  {
+   "gap": 200,
+   "sessions": 1,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msFocusStayed": 3,
+   "clicks": [
+    {
+     "t": 19421,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    }
+   ]
+  },
+  {
+   "gap": 400,
+   "sessions": 1,
+   "hudVisible": 1,
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "msFocusStayed": 2,
+   "clicks": [
+    {
+     "t": 22467,
+     "trusted": true,
+     "viewBefore": "main",
+     "buttonVisible": true
+    }
+   ]
+  }
+ ],
+ "errors": []
+}

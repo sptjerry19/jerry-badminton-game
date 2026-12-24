@@ -1,0 +1,230 @@
+{
+ "ways": [
+  {
+   "name": "pc-1366x768",
+   "taps": 2,
+   "shown": "Kai · Jerry Outdoor",
+   "options": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "doubles": false
+   },
+   "court": "jerry-outdoor",
+   "errors": []
+  },
+  {
+   "name": "dt-844x390",
+   "taps": 2,
+   "shown": "Kai · Jerry Outdoor",
+   "options": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "doubles": false
+   },
+   "court": "jerry-outdoor",
+   "errors": []
+  },
+  {
+   "name": "dt-667x375",
+   "taps": 2,
+   "shown": "Kai · Jerry Outdoor",
+   "options": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "doubles": false
+   },
+   "court": "jerry-outdoor",
+   "errors": []
+  }
+ ],
+ "entries": [
+  {
+   "name": "1920x1080",
+   "academy": "academy",
+   "sau học viện": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "sau nhân vật": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "wardrobe": "wardrobe",
+   "sau Trang bị": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "settings": "settings",
+   "sau Cài đặt": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   ".jb-profile": 0,
+   "màn .jb-profile": "profiles",
+   "sau .jb-profile": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   ".jb-friends": 2,
+   "sau .jb-friends": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   ".jb-messages": 2,
+   "sau .jb-messages": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "errors": []
+  },
+  {
+   "name": "844x390",
+   "academy": "academy",
+   "sau học viện": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "sau nhân vật": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "wardrobe": "wardrobe",
+   "sau Trang bị": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "settings": "settings",
+   "sau Cài đặt": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   ".jb-profile": 0,
+   "màn .jb-profile": "profiles",
+   "sau .jb-profile": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   ".jb-friends": 2,
+   "sau .jb-friends": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   ".jb-messages": 2,
+   "sau .jb-messages": [
+    "main",
+    0,
+    true,
+    true
+   ],
+   "errors": []
+  }
+ ],
+ "fit": [
+  [
+   "pc-1366x768",
+   "don",
+   true
+  ],
+  [
+   "pc-1366x768",
+   "doi",
+   true
+  ],
+  [
+   "pc-1366x768",
+   "phong",
+   true
+  ],
+  [
+   "dt-844x390",
+   "don",
+   true
+  ],
+  [
+   "dt-844x390",
+   "doi",
+   true
+  ],
+  [
+   "dt-844x390",
+   "phong",
+   true
+  ],
+  [
+   "dt-667x375",
+   "don",
+   true
+  ],
+  [
+   "dt-667x375",
+   "doi",
+   true
+  ],
+  [
+   "dt-667x375",
+   "phong",
+   true
+  ]
+ ],
+ "browser": "158.0.8127.108",
+ "kept": [
+  "Kai · Training Center",
+  "bot",
+  "hard",
+  "11",
+  "Training Center"
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "start": {
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "seats": [
+   {
+    "id": "s1",
+    "side": "near",
+    "teamId": "A",
+    "characterId": "kai",
+    "displayName": "Kai",
+    "inputSource": "keyboard",
+    "pos": [
+     1.525,
+     0,
+     3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s2",
+    "side": "near",
+    "teamId": "A",
+    "characterId": "jerry",
+    "displayName": "Jerry",
+    "inputSource": "bot",
+    "pos": [
+     -1.525,
+     0,
+     3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s3",
+    "side": "far",
+    "teamId": "B",
+    "characterId": "mai",
+    "displayName": "Mai",
+    "inputSource": "bot",
+    "pos": [
+     -1.525,
+     0,
+     -3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s4",
+    "side": "far",
+    "teamId": "B",
+    "characterId": "bona",
+    "displayName": "Bona",
+    "inputSource": "bot",
+    "pos": [
+     1.525,
+     0,
+     -3.96
+    ],
+    "fastestSmashKmh": 0
+   }
+  ],
+  "server": "s1"
+ },
+ "mine": [
+  {
+   "buttonLit": true,
+   "taker": "s1",
+   "reason": "call",
+   "changes": [
+    "s2:closer",
+    "s1:call"
+   ],
+   "swings": {
+    "s1": 1
+   },
+   "hitBy": "s1",
+   "outcome": "returned",
+   "partnerFromContactAtHit": 1.69
+  },
+  {
+   "buttonLit": true,
+   "taker": "s1",
+   "reason": "call",
+   "changes": [
+    "s2:closer",
+    "s1:call"
+   ],
+   "swings": {
+    "s1": 1
+   },
+   "hitBy": "s1",
+   "outcome": "returned",
+   "partnerFromContactAtHit": 2.14
+  },
+  {
+   "buttonLit": true,
+   "taker": "s1",
+   "reason": "call",
+   "changes": [
+    "s2:closer",
+    "s1:call"
+   ],
+   "swings": {
+    "s1": 1
+   },
+   "hitBy": "s1",
+   "outcome": "returned",
+   "partnerFromContactAtHit": 1.64
+  }
+ ],
+ "control": [
+  {
+   "buttonLit": false,
+   "taker": "s2",
+   "reason": "closer",
+   "changes": [
+    "s2:closer"
+   ],
+   "swings": {
+    "s2": 1
+   },
+   "hitBy": "s2",
+   "outcome": "returned",
+   "partnerFromContactAtHit": 0.44
+  },
+  {
+   "buttonLit": false,
+   "taker": "s2",
+   "reason": "closer",
+   "changes": [
+    "s2:closer"
+   ],
+   "swings": {
+    "s2": 1
+   },
+   "hitBy": "s2",
+   "outcome": "returned",
+   "partnerFromContactAtHit": 0.51
+  },
+  {
+   "buttonLit": false,
+   "taker": "s2",
+   "reason": "closer",
+   "changes": [
+    "s2:closer"
+   ],
+   "swings": {
+    "s2": 1
+   },
+   "hitBy": "s2",
+   "outcome": "returned",
+   "partnerFromContactAtHit": 0.54
+  }
+ ],
+ "errors": []
+}

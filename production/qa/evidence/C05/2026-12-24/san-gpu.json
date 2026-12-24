@@ -1,0 +1,22 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "diemAnh": {
+  "matSanVaNenDat": {
+   "tamGiac1": 53485,
+   "tamGiac2": 328293
+  },
+  "chiMatSan": {
+   "tamGiac1": 53485,
+   "tamGiac2": 328293
+  },
+  "xoayMay0002Rad": {
+   "tamGiac1": 53500,
+   "tamGiac2": 328406
+  },
+  "chiaLuoi30": {
+   "tamGiac1": 381778,
+   "tamGiac2": 0
+  }
+ }
+}

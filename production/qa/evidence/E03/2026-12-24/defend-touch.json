@@ -1,0 +1,226 @@
+{
+ "start": {
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "seats": [
+   {
+    "id": "s1",
+    "side": "near",
+    "teamId": "A",
+    "characterId": "kai",
+    "displayName": "Kai",
+    "inputSource": "keyboard",
+    "pos": [
+     1.525,
+     0,
+     3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s2",
+    "side": "near",
+    "teamId": "A",
+    "characterId": "jerry",
+    "displayName": "Jerry",
+    "inputSource": "bot",
+    "pos": [
+     -1.525,
+     0,
+     3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s3",
+    "side": "far",
+    "teamId": "B",
+    "characterId": "mai",
+    "displayName": "Mai",
+    "inputSource": "bot",
+    "pos": [
+     -1.525,
+     0,
+     -3.96
+    ],
+    "fastestSmashKmh": 0
+   },
+   {
+    "id": "s4",
+    "side": "far",
+    "teamId": "B",
+    "characterId": "bona",
+    "displayName": "Bona",
+    "inputSource": "bot",
+    "pos": [
+     1.525,
+     0,
+     -3.96
+    ],
+    "fastestSmashKmh": 0
+   }
+  ],
+  "server": "s1"
+ },
+ "defend": [
+  {
+   "called": true,
+   "lit": [
+    "2 Tôi thủ"
+   ],
+   "samples": 1057,
+   "partnerDepth": 2.02,
+   "nextServe": {
+    "score": {
+     "near": 1,
+     "far": 0
+    },
+    "server": "s1",
+    "s1": [
+     -1.52,
+     0,
+     3.96
+    ],
+    "s2": [
+     1.52,
+     0,
+     3.96
+    ],
+    "odd": 1,
+    "stillLit": []
+   }
+  },
+  {
+   "called": false,
+   "lit": [],
+   "samples": 435,
+   "partnerDepth": 3.2,
+   "nextServe": {
+    "score": {
+     "near": 2,
+     "far": 0
+    },
+    "server": "s1",
+    "s1": [
+     1.52,
+     0,
+     3.96
+    ],
+    "s2": [
+     -1.52,
+     0,
+     3.96
+    ],
+    "odd": 0,
+    "stillLit": []
+   }
+  },
+  {
+   "called": true,
+   "lit": [
+    "2 Tôi thủ"
+   ],
+   "samples": 1684,
+   "partnerDepth": 1.94,
+   "nextServe": {
+    "score": {
+     "near": 2,
+     "far": 1
+    },
+    "server": "s4",
+    "s1": [
+     1.52,
+     0,
+     3.96
+    ],
+    "s2": [
+     -1.52,
+     0,
+     3.96
+    ],
+    "odd": 1,
+    "stillLit": []
+   }
+  },
+  {
+   "called": false,
+   "lit": [],
+   "samples": 1522,
+   "partnerDepth": 3.01,
+   "nextServe": {
+    "score": {
+     "near": 2,
+     "far": 2
+    },
+    "server": "s4",
+    "s1": [
+     1.52,
+     0,
+     3.96
+    ],
+    "s2": [
+     -1.52,
+     0,
+     3.96
+    ],
+    "odd": 0,
+    "stillLit": []
+   }
+  },
+  {
+   "called": true,
+   "lit": [
+    "2 Tôi thủ"
+   ],
+   "samples": 1136,
+   "partnerDepth": 1.91,
+   "nextServe": {
+    "score": {
+     "near": 2,
+     "far": 3
+    },
+    "server": "s4",
+    "s1": [
+     1.52,
+     0,
+     3.96
+    ],
+    "s2": [
+     -1.52,
+     0,
+     3.96
+    ],
+    "odd": 1,
+    "stillLit": []
+   }
+  },
+  {
+   "called": false,
+   "lit": [],
+   "samples": 922,
+   "partnerDepth": 3.26,
+   "nextServe": {
+    "score": {
+     "near": 2,
+     "far": 4
+    },
+    "server": "s4",
+    "s1": [
+     1.52,
+     0,
+     3.96
+    ],
+    "s2": [
+     -1.52,
+     0,
+     3.96
+    ],
+    "odd": 0,
+    "stillLit": []
+   }
+  }
+ ],
+ "errors": []
+}
