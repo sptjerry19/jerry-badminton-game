@@ -2063,7 +2063,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-01"></a>
 ### F01-01 · Phân hạng riêng theo thể thức
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Bật luật thử 5 trận đầu. Kai chưa có điểm công khai.
 
@@ -2075,7 +2075,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-02"></a>
 ### F01-02 · Elo đơn cho hai đối thủ ngang trình
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Dùng luật thử K = 32, Kai và Mai đều 1500 điểm đơn, đã phân hạng.
 
@@ -2087,7 +2087,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-03"></a>
 ### F01-03 · Thắng đối thủ cao hơn 400 điểm
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Dùng Elo thang 400, K = 32 và làm tròn gần nhất trong cấu hình thử. A có 1400 điểm, B có 1800.
 
@@ -2099,7 +2099,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-04"></a>
 ### F01-04 · Elo đôi theo trung bình đội và làm tròn một lần
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Luật thử K = 32, thang 400. Đội X có 1200 và 1600 điểm đôi, Y có 1750 và 1850.
 
@@ -2111,7 +2111,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-05"></a>
 ### F01-05 · Biên của cả bảy bậc xếp hạng
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Nạp bảng ngưỡng thử trong roadmap, dùng người chơi đã hoàn tất phân hạng.
 
@@ -2123,7 +2123,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-06"></a>
 ### F01-06 · Phân biệt bỏ trận với lỗi máy chủ
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Mô phỏng hai tài khoản 1500 điểm. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.
 
