@@ -23,7 +23,13 @@ services:
     environment:
       JBAM_API_URL: http://api:80/api
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://jbam.id.vn,https://www.jbam.id.vn}
+      MATCH_HISTORY_FILE: /data/matches.jsonl
+    volumes: [match-history:/data]
     networks: [jb_net]
+
+volumes:
+  # The only copy of every finished match.
+  match-history:
 
 networks:
   jb_net:

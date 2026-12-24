@@ -70,7 +70,7 @@ class Wire implements SocketLike {
     const { now, lobby } = this.table;
     if (this.readyState === 0 && this.seat.online) {
       this.readyState = 1;
-      this.client = lobby.open({ send: text => this.down.send(this.table.now, text), get buffered() { return 0; },
+      this.client = lobby.open({ send: text => this.down.send(this.table.now, text), get buffered() { return 0; }, pingMs: this.seat.ping,
         close: code => { this.ends.push({ at: this.table.now + 1, run: () => { if (this.readyState !== 3) { this.readyState = 3; this.onclose?.({ code } as never); } } }); } });
       this.onopen?.({} as never);
     }
@@ -97,6 +97,8 @@ export class Seat {
   held: string[] | null = null;
   online = true;
   auto = true;
+  /** What the server measured for this player when the socket opened; null is not known. */
+  ping: number | null = null;
   /** Rallies as this screen was told, over all NetClients of the match. */
   readonly clients: NetClient[] = [];
   private bot: { client: NetClient; player: AutoPlayer } | null = null;

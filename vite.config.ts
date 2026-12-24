@@ -6,10 +6,12 @@ import { defineConfig, type Plugin } from 'vite';
 /** The game is served under this path on Jbam's origin. */
 const BASE = '/badminton/';
 
+const matchServer = process.env.MATCH_SERVER_TARGET || 'ws://127.0.0.1:5195';
 /** Jbam's API and the match server, for `vite` and `vite preview`. */
 const proxy = {
   '/api': { target: process.env.JBAM_API_TARGET || 'http://localhost:8080', changeOrigin: true },
-  '/badminton/ws': { target: process.env.MATCH_SERVER_TARGET || 'ws://127.0.0.1:5195', ws: true },
+  '/badminton/ws': { target: matchServer, ws: true },
+  '/badminton/matches': { target: matchServer.replace(/^ws/, 'http') },
 };
 
 /** Stamp index.html with a version and write sw.js listing every built file with its hash. */

@@ -7,6 +7,7 @@ import type { Social } from '../social';
 import { OnlineMenu, type OnlineMenuActions } from '../ui/OnlineMenu';
 import { QuickChat } from '../ui/QuickChat';
 import { OnlineMatch, type OnlineMatchStage } from './OnlineMatch';
+import type { HistoryPage } from './history';
 import { matchUrl, OnlineSession, type OnlineState } from './OnlineSession';
 import { RoomLink } from './RoomLink';
 
@@ -68,6 +69,12 @@ export class OnlinePlay {
     this.menu = new OnlineMenu(host.ui, this.session, {
       signedIn: () => social.session.user !== null, signIn: () => host.openAccount(), choice: host.choice,
       invite: () => host.openFriends(), ready: () => this.match !== null,
+      history: async before => {
+        const me = social.session.user?.id, page = await social.matches.get<HistoryPage>('/matches', { before });
+        // Another tab can change the token before the name follows: those matches belong to somebody else.
+        if (me === undefined || social.session.user?.id !== me) throw new Error('account changed');
+        return page;
+      },
       back: () => { this.link.clear(); host.show('main'); },
       changed: view => {
         this.overlay = view === 'overlay';

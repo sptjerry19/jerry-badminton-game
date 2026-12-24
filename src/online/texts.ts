@@ -1,5 +1,6 @@
 import { INVITE_CODE, ROOM_CODE } from '../net/LobbyProtocol';
 import type { MatchResult } from '../net/MatchResult';
+import type { HistoryMatch, HistorySummary } from './history';
 import type { OnlineEnd, OnlineProblem } from './OnlineSession';
 
 /** Room code or invite from what a player typed or pasted: any case, spaces or dashes, a link or a whole invite. Null when there is none. */
@@ -57,3 +58,16 @@ export const clockText = (ms: number): string => {
   const seconds = Math.floor(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
+
+const OUTCOMES = { won: 'Thắng', lost: 'Thua', cancelled: 'Đã hủy' } as const;
+/** One match of the history, for the player it belongs to. */
+export function historyText({ outcome, end, longestRally, smashKmh, seconds }: HistoryMatch): { outcome: string; how: string; details: string } {
+  const foe = outcome === 'won';
+  return { outcome: OUTCOMES[outcome],
+    how: end === 'left' ? foe ? 'Đối thủ rời trận' : 'Bạn đã rời trận' : end === 'timeout' ? foe ? 'Đối thủ mất kết nối' : 'Bạn mất kết nối quá lâu'
+      : end === 'service' ? 'Máy chủ gặp sự cố, không tính thắng thua' : '',
+    details: `Loạt cầu dài nhất ${longestRally} chạm · Đập nhanh nhất ${smashKmh ? Math.round(smashKmh) + ' km/h' : '–'} · Thời gian ${clockText(seconds * 1000)}` };
+}
+/** Totals above the history. */
+export const summaryText = ({ played, won, streak, smashKmh }: HistorySummary): string =>
+  `Đã đấu ${played} trận · Thắng ${won} · Chuỗi thắng ${streak} · Đập nhanh nhất ${smashKmh ? Math.round(smashKmh) + ' km/h' : '–'}`;

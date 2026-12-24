@@ -32,6 +32,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 # Self-contained: the bundle, its package.json and the athlete.glb it reads at run time. No node_modules.
 COPY --from=match-build /app/dist-server ./
+# Match history. A new named volume mounted here takes over this owner.
+RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 5195
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \

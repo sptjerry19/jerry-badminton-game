@@ -6,6 +6,7 @@ import type { MatchEnd, MatchResult } from '../src/net/MatchResult';
 import { netConfig } from '../src/net/NetConfig';
 import { motionStyles } from '../src/player/MotionStyle';
 import { lobbyConfig, type LobbyConfig } from './LobbyConfig';
+import { pickPair, type Candidate } from './Matchmaking';
 import type { MatchRoom } from './MatchRoom';
 import { RateWindow } from './RateWindow';
 
@@ -17,6 +18,8 @@ export interface Connection {
   close(code: number, reason: string): void;
   /** Bytes accepted but not yet sent. */
   readonly buffered: number;
+  /** Last measured round trip in milliseconds; null or absent until one is known. */
+  readonly pingMs?: number | null;
 }
 export type LobbyMatch = Pick<MatchRoom, 'winner' | 'score' | 'settled' | 'step' | 'receive' | 'rejoin'> & Partial<Pick<MatchRoom, 'stats'>>;
 export interface MatchSetup { id: string; seed: number; points: 11 | 21; characters: Record<Side, CharacterId> }
@@ -30,7 +33,9 @@ export interface LobbyOptions {
   /** Wall clock for result records, in milliseconds since 1970. */
   date?(): number;
   /** Takes the one record of every match that ended. It must not throw; storing it is up to the caller. */
-  record?(result: MatchResult): void;
+  record?(result: MatchResult, players: readonly User[]): void;
+  /** Estimated strength of an account, for pairing strangers only; null when unknown. */
+  skill?(userId: number): number | null;
   /** Receives room life-cycle events; never tokens, names or room codes. */
   log?(event: string, detail: Record<string, unknown>): void;
 }
@@ -68,7 +73,7 @@ interface Room {
   round: string; match: LobbyMatch | null; startedAt: number; recorded: boolean;
   running: boolean; readyBy: number; next: number; endedAt: number;
 }
-interface Waiting { client: Client; court: CourtVisualId; character: CharacterId }
+interface Waiting extends Candidate { client: Client; court: CourtVisualId; character: CharacterId }
 /** Two players out of the queue who have not both agreed yet. No room and no match exist for them. */
 interface Offer { readonly id: string; readonly pair: readonly [Waiting, Waiting]; readonly accepted: Set<Client>; until: number }
 
@@ -194,6 +199,8 @@ export class Lobby {
       if (client.phase !== 'ready' && now - client.openedAt >= this.limits.authMs) this.hangUp(client, CLOSE.policy, 'hello timeout');
     }
     for (const offer of this.offers) if (now >= offer.until) this.closeOffer(offer, 'expired', client => !offer.accepted.has(client));
+    // Waiting alone makes more opponents acceptable.
+    this.pair();
     let wait = this.limits.idleTickMs;
     for (const room of this.rooms.values()) {
       try { this.advance(room, now); }
@@ -242,7 +249,7 @@ export class Lobby {
         if (seat) return this.fail(client, 'bad-request');
         this.unqueue(client);
         if (this.queue.length >= this.limits.queueCap) return this.fail(client, 'server-full');
-        this.queue.push({ client, court: request.court, character: request.character });
+        this.queue.push({ client, court: request.court, character: request.character, skill: this.options.skill?.(user.id) ?? null, since: this.options.now() });
         this.send(client, { type: 'queued' });
         return this.pair();
       }
@@ -411,8 +418,10 @@ export class Lobby {
 
   private pair(): void {
     while (this.queue.length >= 2 && !this.full && !this.stopped) {
-      const [a, b] = this.queue.splice(0, 2);
-      const offer: Offer = { id: crypto.randomUUID(), pair: [a, b], accepted: new Set(), until: this.options.now() + this.limits.offerMs };
+      const now = this.options.now(), pair = pickPair(this.queue, now, this.limits);
+      if (!pair) return;
+      this.queue = this.queue.filter(w => !pair.includes(w));
+      const offer: Offer = { id: crypto.randomUUID(), pair, accepted: new Set(), until: now + this.limits.offerMs };
       this.offers.add(offer);
       this.sendOffer(offer);
     }
@@ -585,7 +594,7 @@ export class Lobby {
       longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
       startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(now).toISOString() };
     if (winner) room.result = { winner, score, record: result };
-    try { this.options.record?.(result); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
+    try { this.options.record?.(result, room.players.map(p => p.user)); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
     for (const p of room.players) if (p.client) this.send(p.client, { type: 'result', result }); else this.keep(p.user.id, result);
   }
 
@@ -617,6 +626,8 @@ export class Lobby {
   /** The process stood still: give everybody the lost time back instead of counting it as absence. */
   private forgive(lost: number): void {
     for (const offer of this.offers) offer.until += lost;
+    // Nobody else could join meanwhile. Who asked after the stall has lost nothing, hence the limit.
+    for (const w of this.queue) w.since = Math.min(this.tickedAt, w.since + lost);
     for (const invite of this.invites.values()) invite.until += lost;
     for (const room of this.rooms.values()) {
       room.deadline += lost; room.readyBy += lost;
