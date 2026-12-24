@@ -21,7 +21,8 @@ await run('c03-05', async t => {
   const stillA = async label => {
     const s = await state(p), got = await hashes(p, changed);
     t.check(`${label}: tài nguyên trang nhận vẫn là A`, same(got, only(A, changed)), got);
-    const moved = await p.evaluate(async () => { const g = window.__qa.game; g.show('play'); for (let i = 0; i < 100 && !['serving', 'rally'].includes(g.flow.state); i++) await new Promise(f => setTimeout(f, 50)); const x = g.kai.pos.x, key = type => window.dispatchEvent(new KeyboardEvent(type, { code: x > 0 ? 'KeyA' : 'KeyD', bubbles: true })); key('keydown'); await new Promise(f => setTimeout(f, 700)); key('keyup'); return +(g.kai.pos.x - x).toFixed(2); });
+    // Lúc giao cầu người chơi bị giữ trong ô giao, ô này dừng ở x = 0: đi về phía còn nhiều chỗ, không thì phím đúng vẫn đứng yên.
+    const moved = await p.evaluate(async () => { const g = window.__qa.game; g.show('play'); for (let i = 0; i < 100 && !['serving', 'rally'].includes(g.flow.state); i++) await new Promise(f => setTimeout(f, 50)); const x = g.kai.pos.x, box = g.kai.restricted, code = x > (box ? (box.minX + box.maxX) / 2 : 0) ? 'KeyA' : 'KeyD', key = type => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true })); key('keydown'); await new Promise(f => setTimeout(f, 700)); key('keyup'); return +(g.kai.pos.x - x).toFixed(2); });
     t.check(`${label}: vẫn trận đó, điểm không bị đặt lại, phím di chuyển vẫn chạy được`, s.release === 'A' && s.score.near >= last.near && s.score.far >= last.far && moved !== 0 && await p.evaluate(() => window.__match === window.__qa.game.flow), { ...s, moved });
     last = s.score;
   };

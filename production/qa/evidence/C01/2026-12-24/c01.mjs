@@ -28,7 +28,8 @@ async function court(open, options, mode) {
   // Trình duyệt gộp các lần kéo tới khung hình kế, nên chờ hai khung rồi mới tính tiếp.
   p.frames = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   p.sim = n => p.evaluate(n => window.__sim(n), n); p.mark = () => p.evaluate(() => window.__mark()); p.since = () => p.evaluate(() => window.__since());
-  p.at = async role => { const b = await p.locator(`[data-role=${role}]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  // Nút chỉ hiện sau khung vẽ kế tiếp của view 'play', nên chờ nó hiện rồi mới đo vị trí.
+  p.at = async role => { const l = p.locator(`[data-role=${role}]`); await l.waitFor(); const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   // Vuốt từng đoạn ngắn tới khi chấm ngắm về đích, như ngón tay chỉnh dần; đếm số lần chạm.
   p.aimTo = async (x, z, hold = []) => { let strokes = 0;
     for (; strokes < 12; strokes++) { const a = (await p.sim(1)).aim, dx = x - a[0], dz = z - a[1]; if (Math.hypot(dx, dz) < .06) break;
@@ -98,7 +99,8 @@ const cases = {
       r.save.push({ wait, dives, spent: 100 - during.stamina, pressed: during.seen.lungePressed, hits: f.hits, land: f.land, after: f.s.dive, moves: back.vx }); }
     const low = r.low.filter(t => t.hits.length), save = r.save.filter(t => t.hits.length);
     assert.ok(low.length && low.every(t => t.hits.length === 1 && !/smash/i.test(t.hits[0].shot) && t.land?.z < 0));
-    const under = low.filter(t => t.hits[0].y < .9); assert.ok(under.length && under.every(t => t.hits[0].shot === 'lift')); // chạm khi cầu còn cao thì ra tạt hoặc phông, đúng luật chọn cú assert.ok(save.length && save.every(t => t.hits.length === 1 && t.land?.z < 0 && t.pressed === 1 && t.spent > 0 && Math.abs(t.spent - save[0].spent) < 1e-6 && t.moves < -.5));
+    const under = low.filter(t => t.hits[0].y < .9); assert.ok(under.length && under.every(t => t.hits[0].shot === 'lift')); // chạm khi cầu còn cao thì ra tạt hoặc phông, đúng luật chọn cú
+    assert.ok(save.length && save.every(t => t.hits.length === 1 && t.land?.z < 0 && t.pressed === 1 && t.spent > 0 && Math.abs(t.spent - save[0].spent) < 1e-6 && t.moves < -.5));
     return [p, r];
   },
   async 'C01-05'(open) {
@@ -117,7 +119,9 @@ const cases = {
   },
 };
 const only = process.argv.slice(2);
-await withGame(async open => { await Promise.all(Object.entries(cases).filter(([k]) => !only.length || only.includes(k)).map(async ([k, run]) => {
-  try { const [p, r] = await run(open); assert.deepEqual(p.errors, []); log[k] = { pass: true, ...r }; } catch (e) { log[k] = { pass: false, error: e.stack.slice(0, 300), ...partial[k] }; process.exitCode = 1; } })); });
+// Lần lượt từng ca và đóng trang sau mỗi ca: chạy cùng lúc làm máy quá tải, thao tác chạm tới trễ.
+await withGame(async open => { for (const [k, run] of Object.entries(cases).filter(([k]) => !only.length || only.includes(k))) { const pages = [];
+  try { const [p, r] = await run(async options => { const p = await open(options); pages.push(p); return p; }); assert.deepEqual(p.errors, []); log[k] = { pass: true, ...r }; } catch (e) { log[k] = { pass: false, error: e.stack.slice(0, 300), ...partial[k] }; process.exitCode = 1; }
+  for (const p of pages) await p.context().close(); } });
 if (!only.length) await writeFile(out('c01.json'), JSON.stringify(log, null, 1));
 console.log(JSON.stringify(log, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v).slice(0, 9000));

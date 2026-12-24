@@ -43,7 +43,7 @@ export async function run(name, body) {
     s, checks,
     check(label, pass, observed) { checks.push({ label, pass: Boolean(pass), observed }); console.log(pass ? 'ĐẠT ' : 'HỎNG', label, JSON.stringify(observed)?.slice(0, 300) ?? ''); },
     async launch() {
-      context = await chromium.launchPersistentContext(dir, { channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu'], viewport: { width: 1280, height: 720 } });
+      context = await chromium.launchPersistentContext(dir, { channel: 'chrome', args: (process.env.CHROME_ARGS ?? '--use-angle=d3d11 --enable-gpu').split(' '), viewport: { width: 1280, height: 720 } });
       t.version = context.browser()?.version();
       return context;
     },

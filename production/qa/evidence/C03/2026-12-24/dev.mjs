@@ -8,7 +8,7 @@ const { createServer } = await import(pathToFileURL(path.resolve('node_modules/v
 const cacheDir = await mkdtemp(path.join(tmpdir(), 'c03-dev-'));
 const v = await createServer({ cacheDir, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
 await v.listen();
-const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu'] });
+const b = await chromium.launch({ channel: 'chrome', args: (process.env.CHROME_ARGS ?? '--use-angle=d3d11 --enable-gpu').split(' ') });
 try {
   const p = await b.newPage(); await p.goto(`http://127.0.0.1:${v.httpServer.address().port}/badminton/`);
   await p.waitForFunction(() => window.__dev?.state().ready); await p.waitForTimeout(2000);

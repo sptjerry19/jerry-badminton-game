@@ -1,0 +1,106 @@
+{
+ "minutes": 10,
+ "preset": "high",
+ "court": "jerry-outdoor",
+ "browser": "158.0.8127.107",
+ "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 730 (ADL-S GT1), OpenGL ES 3.2)",
+ "softwareRendering": false,
+ "scene": {
+  "pixelRatio": 2,
+  "canvas": [
+   1688,
+   780
+  ],
+  "calls": 195,
+  "triangles": 336862,
+  "court": "jerry-outdoor"
+ },
+ "raf": {
+  "frames": 35759,
+  "p50": 16.7,
+  "p95": 16.8,
+  "p99": 16.8,
+  "max": 66.7,
+  "under17": 0.9933,
+  "under17_5": 0.9933,
+  "under34": 0.9999
+ },
+ "drawn": {
+  "frames": 35760,
+  "p50": 16.7,
+  "p95": 16.8,
+  "p99": 16.8,
+  "max": 66.7,
+  "under17": 0.9933,
+  "under17_5": 0.9933,
+  "under34": 0.9999
+ },
+ "contextLosses": 0,
+ "errors": [],
+ "target60": true,
+ "note": "raf: khoảng cách giữa hai requestAnimationFrame; drawn: giữa hai khung game vẽ. Màn 60 Hz có nhịp 16,67 ms, chỉ cách mốc 17 ms 0,33 ms, nên dao động dấu thời gian cũng đẩy khung đúng nhịp qua mốc. under17 thấp mà under17_5 cao là dao động quanh nhịp 60 Hz; cả hai cùng thấp là khung bị trễ hoặc bỏ. target60 chỉ dùng under17, under17_5 chỉ để đọc.",
+ "replay": {
+  "live": {
+   "steps": 69791,
+   "simulated": 581.5917,
+   "hits": 321,
+   "finished": [
+    {
+     "near": 27,
+     "far": 25
+    }
+   ],
+   "score": {
+    "near": 2,
+    "far": 2
+   },
+   "shuttle": [
+    -0.998095291079803,
+    5.816962440707881,
+    -3.8904298285379046
+   ]
+  },
+  "fps60": {
+   "steps": 69791,
+   "simulated": 581.5917,
+   "hits": 321,
+   "finished": [
+    {
+     "near": 27,
+     "far": 25
+    }
+   ],
+   "score": {
+    "near": 2,
+    "far": 2
+   },
+   "shuttle": [
+    -0.998095291079803,
+    5.816962440707881,
+    -3.8904298285379046
+   ]
+  },
+  "fps30": {
+   "steps": 69791,
+   "simulated": 581.5917,
+   "hits": 321,
+   "finished": [
+    {
+     "near": 27,
+     "far": 25
+    }
+   ],
+   "score": {
+    "near": 2,
+    "far": 2
+   },
+   "shuttle": [
+    -0.998095291079803,
+    5.816962440707881,
+    -3.8904298285379046
+   ]
+  },
+  "same": true,
+  "sameAsLive": true
+ }
+}

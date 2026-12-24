@@ -20,7 +20,7 @@ export async function withGame(run) {
   await v.listen();
   let b;
   try {
-    b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu'] });
+    b = await chromium.launch({ channel: 'chrome', args: (process.env.CHROME_ARGS ?? '--use-angle=d3d11 --enable-gpu').split(' ') });
     return await run(async (options, url = '', insets) => {
       const context = await b.newContext(options), p = await context.newPage(), cdp = await context.newCDPSession(p);
       p.errors = []; p.setDefaultTimeout(8000);
