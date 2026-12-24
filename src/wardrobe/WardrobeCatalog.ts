@@ -17,7 +17,7 @@ export const wardrobeLabels:Readonly<Record<WardrobeSlot,string>>={
  racket:'Vợt',shoes:'Giày',pants:'Quần',shirt:'Áo',
 };
 
-/** Starter wardrobe for canonical Kai; each part uses genuine meshes from athlete.glb. */
+/** Starter wardrobe; every character shares the body meshes of athlete.glb. */
 export const wardrobeItems:readonly WardrobeItem[]=[
  {id:'racket-a',slot:'racket',name:'Vợt A · Cổ điển',description:'Mặt vợt tiêu chuẩn theo mẫu Kai.',swatch:'#f08a48',owned:true},
  {id:'racket-b',slot:'racket',name:'Vợt B · Sân đêm',description:'Mặt hiển thị lớn hơn 14%. Tầm đánh không đổi.',swatch:'#93f2bd',owned:true,dye:0x36ca83,visibleHeadScale:1.14},

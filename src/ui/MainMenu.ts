@@ -73,7 +73,7 @@ export class MainMenu extends MenuPanel{
    const angle=document.createElement('input');
    angle.type='range';angle.min='-180';angle.max='180';angle.value='0';
    this.viewer??=new FittingViewer(this.model,angle,true);
-   await this.viewer.load(template,near==='kai',motionStyles[near].hand);
+   await this.viewer.load(template,motionStyles[near].hand);
    if(generation!==this.generation)return;
    this.modelled=near;this.viewer.setCourt(this.picker.value);this.model.hidden=false;this.hero.hidden=true;this.el.classList.add("jb-preview-live");
    this.viewer.fit(equipped);

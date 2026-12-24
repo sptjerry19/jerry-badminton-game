@@ -1,5 +1,5 @@
 {
- "browser": "158.0.8127.108",
+ "browser": "158.0.8127.107",
  "results": [
   {
    "input": "mouse",
@@ -7,7 +7,7 @@
    "shown": {
     "canvasHidden": false,
     "imageHidden": true,
-    "image": "/badminton/ui/kai.png",
+    "image": "/badminton/ui/kai.webp",
     "name": "Kai"
    },
    "shot": "lobby-mouse-kai.png",
@@ -16,7 +16,7 @@
     "samples": 11,
     "distinctFrames": 11
    },
-   "heroPixelsChangedByDrag": 20315,
+   "heroPixelsChangedByDrag": 21192,
    "otherPixelsChangedByDrag": 0,
    "dragShot": "lobby-mouse-kai-dragged.png"
   },
@@ -35,7 +35,7 @@
     "samples": 11,
     "distinctFrames": 11
    },
-   "heroPixelsChangedByDrag": 17503,
+   "heroPixelsChangedByDrag": 28304,
    "otherPixelsChangedByDrag": 0,
    "dragShot": "lobby-mouse-mai-dragged.png",
    "releaseOutside": {
@@ -56,7 +56,7 @@
    "shown": {
     "canvasHidden": false,
     "imageHidden": true,
-    "image": "/badminton/ui/kai.png",
+    "image": "/badminton/ui/kai.webp",
     "name": "Kai"
    },
    "shot": "lobby-touch-kai.png",
@@ -65,7 +65,7 @@
     "samples": 11,
     "distinctFrames": 11
    },
-   "heroPixelsChangedByDrag": 23898,
+   "heroPixelsChangedByDrag": 23920,
    "otherPixelsChangedByDrag": 0,
    "dragShot": "lobby-touch-kai-dragged.png"
   },
@@ -84,7 +84,7 @@
     "samples": 11,
     "distinctFrames": 11
    },
-   "heroPixelsChangedByDrag": 19216,
+   "heroPixelsChangedByDrag": 22533,
    "otherPixelsChangedByDrag": 0,
    "dragShot": "lobby-touch-mai-dragged.png",
    "releaseOutside": {

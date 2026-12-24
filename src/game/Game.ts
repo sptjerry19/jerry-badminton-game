@@ -615,13 +615,12 @@ export class Game {
  }
  private syncWardrobe():void{
   const local=this.controlSide(),root=local===null?undefined:this.figure[local]?.root;
-  const canonical=root?.userData.characterId==='kai'?root:undefined;
-  if(this.wardrobeLook&&this.wardrobeLook.root!==canonical){this.wardrobeLook.look.dispose();this.wardrobeLook=null;}
-  if(!canonical)return;
+  if(this.wardrobeLook&&this.wardrobeLook.root!==root){this.wardrobeLook.look.dispose();this.wardrobeLook=null;}
+  if(!root)return;
   if(!this.wardrobeLook){
-   const look=new WardrobeLook(canonical);
+   const look=new WardrobeLook(root);
    if(!look.ready){look.dispose();return;}
-   this.wardrobeLook={root:canonical,look};
+   this.wardrobeLook={root,look};
   }
   this.wardrobeLook.look.apply(this.wardrobeStore.open(this.profiles.current().profile.id).equipped);
  }

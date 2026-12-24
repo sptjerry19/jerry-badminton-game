@@ -7,7 +7,9 @@ const mode = process.argv[2]; assert.ok(['mouse', 'keyboard', 'touch'].includes(
 await withGame(async (open, browser) => {
   const p = await open(mode === 'touch' ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
   const log = [], loads = [], shot = async n => { const f = `match-${mode}-${n}.png`; await p.screenshot({ path: out(f) }); return f; };
-  const focus = async l => { const h = await l.elementHandle(); for (let i = 1; i <= 40; i++) { await p.keyboard.press('Tab'); if (await h.evaluate(e => document.activeElement === e)) return i; } throw new Error('Tab không tới được nút'); };
+  const focus = async l => { const h = await l.elementHandle(); for (let i = 1; i <= 40; i++) { await p.keyboard.press('Tab'); if (await h.evaluate(e => document.activeElement === e)) {
+    await p.bringToFront(); return i; } } // Tab đi vòng qua thanh công cụ của trình duyệt; phím giả lập không tự trả tiêu điểm cửa sổ như phím thật, và thiếu nó Chrome từ chối khóa chuột
+    throw new Error('Tab không tới được nút'); };
   const press = async l => { if (mode === 'mouse') await l.click(); else if (mode === 'touch') await l.tap(); else { log.push(await focus(l)); await p.keyboard.press('Enter'); } };
   // Danh sách <select> gốc của hệ điều hành nằm ngoài trang: chuột/chạm mở được, mục trong đó chỉ chọn được bằng phím khi tự động hóa.
   const pick = async (label, key) => { const s = p.getByLabel(label, { exact: true }); if (mode === 'keyboard') { log.push(await focus(s)); await p.keyboard.press('Space'); await p.waitForTimeout(250); await p.keyboard.press(key); await p.keyboard.press('Enter'); await p.waitForTimeout(150); }

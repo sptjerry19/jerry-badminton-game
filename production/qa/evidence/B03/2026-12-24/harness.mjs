@@ -1,4 +1,5 @@
 // Chạy từ gốc repo. PLAYWRIGHT_CORE: index.mjs của playwright-core; ROOT: cây mã cần đo (mặc định repo này).
+// CHANNEL, CHROME_ARGS: đổi trình duyệt và bộ vẽ; trên Linux dùng CHROME_ARGS='--use-angle=gl-egl --enable-gpu --ignore-gpu-blocklist'.
 // Dựa trên harness của A06, thêm cảm ứng giả lập, chặn mạng và bộ đếm phiên trận.
 import { fileURLToPath } from 'node:url';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -16,7 +17,7 @@ const probe = { name: 'b03-observer', enforce: 'pre', transform(source, id) {
   if (!id.split('?')[0].endsWith('/src/game/Game.ts')) return;
   const start = ' start():void{', flow = '  this.show(\'play\');\n  if(mode.kind===\'match\'){';
   if (!code.includes(start) || !code.includes(flow)) throw new Error('Game.ts: không tìm thấy điểm gắn');
-  return code.replace(start, start + '(window as any).__qa={game:this,sessions:[]};')
+  return code.replace(start, start + '(window as any).__qa={game:this,sessions:[],THREE};')
     .replace(flow, '  (window as any).__qa?.sessions.push({kind:mode.kind,court:this.courtScene.id,picks:this.roster.picks,t:performance.now()});\n' + flow);
 } };
 export async function withGame(run) {
@@ -26,7 +27,7 @@ export async function withGame(run) {
   await v.listen();
   let b;
   try {
-    b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu'] });
+    b = await chromium.launch({ channel: process.env.CHANNEL ?? 'chrome', args: (process.env.CHROME_ARGS ?? '--use-angle=d3d11 --enable-gpu').split(' ') });
     const url = `http://127.0.0.1:${v.httpServer.address().port}/badminton/`;
     const open = async (options, before) => {
       const p = await (await b.newContext(options)).newPage();

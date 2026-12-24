@@ -1,5 +1,5 @@
 {
- "browser": "158.0.8127.108",
+ "browser": "158.0.8127.107",
  "results": [
   {
    "name": "premise",
@@ -204,7 +204,7 @@
    },
    "responseStillHeld": true,
    "matchShot": "load-rival-match-before-late.png",
-   "heldMs": 5035,
+   "heldMs": 5033,
    "afterLate": {
     "view": "play",
     "sessions": 1,
@@ -491,7 +491,7 @@
    },
    "responseStillHeld": true,
    "matchShot": "load-player-match-before-late.png",
-   "heldMs": 5040,
+   "heldMs": 5013,
    "afterLate": {
     "view": "play",
     "sessions": 1,

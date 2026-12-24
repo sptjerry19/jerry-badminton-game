@@ -14,7 +14,10 @@ export class CharacterLoadMenu extends MenuPanel {
   this.status.setAttribute('role','status');
   this.retry=menuButton('Thử lại',actions.retry);
   this.enter=menuButton('Vào sân',actions.enter);
-  this.content.append(this.status,this.retry,this.enter,menuButton('Về menu',actions.back));
+  const back=menuButton('Về menu',actions.back);
+  // This button opens right under a double tap on the match dialog's confirm; the second tap must not cancel the match.
+  back.onclick=e=>{if(e.detail<2)actions.back();};
+  this.content.append(this.status,this.retry,this.enter,back);
   this.update('loading');
  }
 
