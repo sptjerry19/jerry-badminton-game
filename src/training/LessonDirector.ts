@@ -218,12 +218,12 @@ export class LessonDirector {
   if(result)this.graded(result);
   else if(this.queue.length&&(this.run.part>part||this.kind==='sample'&&e.lastHitter==='near'))this.present(this.queue.shift()!);
  }
- /** Advance the tutorial from its serve, or feed again after a missed return. */
+ /** Advance the tutorial from its serve. */
  onTutorialLanded(e:GameEventMap['shuttleLanded']):void{
   if(this.tutorial?.step==='serve'&&e.lastHitter==='near'&&inBox(e.pos.x,e.pos.z,this.host.receiverBox(),config.shuttle.corkRadius)){
    this.tutorial.confirm('serve');this.host.setTrainingMode('free');
    this.feedLearner();
-  }else if(this.tutorial?.step==='return'&&e.lastHitter==='far')this.feedLearner();
+  }
  }
 
  /** Advance the Academy by one fixed tick. */
@@ -248,6 +248,8 @@ export class LessonDirector {
    if(t.step==='aim'&&within(aim,TUTORIAL_AIM)){
     t.confirm('aim');this.clearMarkers();this.host.setTrainingMode('serve');this.host.resetPracticeServe();
    }
+   // A shuttle that hits the learner never lands, so watch the flight itself.
+   if(t.step==='return'&&!shuttle.inPlay&&!shuttle.held)this.feedLearner();
    if(t.step==='move')text=touch?'Kéo cần di chuyển để vào vòng vàng.':'Dùng W/A/S/D để vào vòng vàng.';
    else if(t.step==='aim')text=touch?this.byHand('Vuốt nửa phải màn hình để đưa vòng ngắm vào vòng xanh.'):'Rê chuột để đưa dấu ngắm vào vòng xanh.';
    else if(t.step==='serve')text=touch?this.byHand('Vuốt nửa phải màn hình để ngắm ô giao chéo sân rồi chạm Giao cầu.'):'Rê chuột ngắm ô giao chéo sân rồi bấm chuột trái.';

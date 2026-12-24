@@ -7,24 +7,24 @@
 
 Mỗi trận để lại đúng một bản ghi. `end` là `score`, `left`, `timeout` hoặc `service`; với `service` thì `winner` và `gone` đều là null.
 
-## API cần có để lưu lịch sử (chưa làm)
+## Lịch sử trận (D06-05, D06-06)
 
-Kiểu dữ liệu: `src/net/MatchResult.ts`. Hiện máy chủ trận chỉ ghi bản ghi ra log (sự kiện `result`).
+Ảnh: `bang-lich-su.jpg`. Hàng đầu là dữ liệu mẫu với tên dài và tên chứa HTML, hàng giữa là trận thật giữa hai người chơi (người rời, người ở lại), hàng cuối là lỗi tải và xem thêm.
 
-1. `PUT /api/internal/badminton/matches/{match}`, thân là nguyên `MatchResult`. Chỉ máy chủ trận được gọi, bằng khóa dịch vụ riêng, không bằng token người chơi.
-   - `match` là khóa duy nhất. Lần đầu trả 201. Gửi lại cùng nội dung trả 200 và không đổi gì. Cùng mã nhưng khác nội dung trả 409.
-   - Lưu trận và cộng số trận, số thắng trong cùng một giao dịch.
-   - `service` được lưu nhưng không cộng trận, thắng, thua, chuỗi hay hạng.
-   - Lỗi mạng hoặc 5xx: máy chủ trận gửi lại cùng bản ghi. Cần thêm hàng chờ ghi xuống đĩa ở máy chủ trận.
-2. `GET /api/me/badminton/matches?before=&limit=`: lịch sử của người gọi, mới nhất trước. Backend ghép tên đối thủ từ id.
-3. Máy chủ trận bị tắt đột ngột thì trận đang chạy không có bản ghi. Muốn ghi các trận đó là `service`, cần thêm một lời gọi lúc bắt đầu trận và một bước dọn trận dở.
+- Máy chủ trận lưu mỗi trận một dòng vào tệp ở `MATCH_HISTORY_FILE` (Docker: volume `match-history`). Không đặt biến này thì lịch sử chỉ ở bộ nhớ và mất khi khởi động lại.
+- `match` là khóa duy nhất: gửi lại cùng bản ghi không đổi gì, khác nội dung thì bị từ chối và ghi log. Ghi đĩa lỗi thì ghi bù ở trận sau hoặc lúc tắt máy chủ.
+- `service` được lưu nhưng không cộng trận, thắng, chuỗi, thành tích hay trình độ.
+- `GET /badminton/matches?before=&limit=` trả lịch sử của chính người gọi, mới nhất trước.
+- Khác thiết kế ban đầu: dữ liệu nằm ở máy chủ trận, không ở backend Jbam. Chỉ một máy chủ trận được ghi tệp này.
+
+Máy chủ trận bị tắt đột ngột thì trận đang chạy không có bản ghi.
 
 ## Chạy lại
 
-`npx vitest run --maxWorkers=3 tests/online/serverResults.test.ts tests/online/serverNetwork.test.ts`
+`npx vitest run --maxWorkers=3 tests/online/serverResults.test.ts tests/online/serverNetwork.test.ts tests/online/serverHistory.test.ts tests/online/clientHistory.test.ts`
 
 Xem bằng tay: chạy API giả trả `GET /api/me`, rồi `npm run build:server`, `node dist-server/main.js` với `PORT`, `HOST`, `JBAM_API_URL`, `ALLOWED_ORIGINS`, và `npx vite --port 5311 --host 127.0.0.1` với `JBAM_API_TARGET`, `MATCH_SERVER_TARGET`. Mở hai phiên trình duyệt riêng.
 
 ## Giới hạn
 
-Mọi phép thử chạy trên một máy tính, Chrome không giao diện (1280×720 và giả lập cảm ứng 844×390), hai tài khoản giả với API Jbam giả. Chưa thử trên điện thoại thật, mạng thật hay API Jbam thật. Phần lưu và xem lịch sử của D06-05, D06-06 chưa kiểm được vì chưa có backend.
+Mọi phép thử chạy trên một máy tính, Chrome không giao diện (1280×720 và giả lập cảm ứng 844×390), hai tài khoản giả với API Jbam giả. Chưa thử trên điện thoại thật, mạng thật hay API Jbam thật. Hai image Docker đã build và chạy thử với API Jbam giả: lịch sử đọc được qua nginx và còn nguyên sau khi thay container; chưa thử sau nginx ngoài của Jbam.

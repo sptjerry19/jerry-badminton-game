@@ -98,11 +98,17 @@ export class GuestProfileStore {
   return {ids:[...ids]};
  }
 
- /** Load or start a guest. Only the default guest can inherit the old settings. */
+ /** Load or start a guest. A saved record is read again each time, because another tab may have changed it. */
  open(id:string):ProfileAccess{
   if(!token(id))throw new Error('Invalid profile ID');
   const cached=this.cache.get(id);
-  if(cached)return this.snapshot(cached);
+  if(cached?.warning)return this.snapshot(cached);
+  const stored=this.load(id);
+  return cached?.persisted&&!stored.persisted?this.remember(cached):stored;
+ }
+
+ /** Only the default guest can inherit the old settings. */
+ private load(id:string):ProfileAccess{
   const initial=defaults(id);
   let raw:string|null,legacy:string|null=null,left=false;
   try{

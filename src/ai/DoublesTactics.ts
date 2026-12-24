@@ -104,6 +104,11 @@ export class DoublesTactics {
     return true;
   }
 
+  /** The call this player has in force, or null. */
+  called(by: SeatId): TeamCall | null {
+    return Object.values(this.teams).find(t => t.call?.by === by)?.call?.call ?? null;
+  }
+
   /** The player responsible for the shuttle in flight, or null. */
   responsible(): SeatId | null { return this.current?.seat ?? null; }
 

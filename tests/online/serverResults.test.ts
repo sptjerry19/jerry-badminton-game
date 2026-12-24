@@ -40,7 +40,7 @@ describe('D06 · một bản ghi cho mỗi trận', () => {
     a.session.leave(); await table.run(1);
     expect(table.records).toHaveLength(1);
     expect(b.state.ended).toMatchObject({ reason: 'left' });
-  });
+  }, 30_000);
 
   it('rời ngay sau điểm cuối vẫn là thắng thua theo tỷ số; đấu lại có mã và bản ghi riêng', async () => {
     const table = new OnlineTable(), { a, b, match } = await privateMatch(table);

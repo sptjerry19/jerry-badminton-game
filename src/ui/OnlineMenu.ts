@@ -1,8 +1,10 @@
 import { COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
 import { other, type CharacterId, type Side } from '../game/types';
 import type { RoomPlayer, RoomState } from '../net/LobbyProtocol';
+import type { HistoryMatch, HistoryPage } from '../online/history';
 import type { OnlineSession, OnlineState } from '../online/OnlineSession';
-import { clockText, endText, problemText, roomCode } from '../online/texts';
+import { serviceProblem } from '../online/service';
+import { clockText, endText, historyText, problemText, roomCode, summaryText } from '../online/texts';
 import { CHARACTERS } from '../player/CharacterCatalog';
 import { avatar, button, h, isComposing, symbol } from '../social/dom';
 import { inviteUrl } from '../social/links';
@@ -23,13 +25,15 @@ export interface OnlineMenuActions {
   invite(code: string): void;
   /** The running match can be seen; until then a notice says that it is about to start. */
   ready?(): boolean;
+  /** Finished matches of the member, newest first; `before`: only older ones than this match. */
+  history(before?: string): Promise<HistoryPage>;
   /** The player went back to the lobby; the session is closed already. */
   back(): void;
   /** `menu`: covers the game. `overlay`: a notice over the running match. `hidden`: nothing is shown. */
   changed?(view: OnlineView): void;
 }
 export type OnlineView = 'hidden' | 'menu' | 'overlay';
-type ScreenName = 'signed-out' | 'failed' | 'home' | 'queued' | 'offer' | 'waiting' | 'loading' | 'over' | 'pause';
+type ScreenName = 'signed-out' | 'failed' | 'home' | 'history' | 'queued' | 'offer' | 'waiting' | 'loading' | 'over' | 'pause';
 interface Screen { nodes: Node[]; update(state: OnlineState): void }
 
 /** Menu tunables, in milliseconds. */
@@ -48,7 +52,8 @@ export class OnlineMenu {
   readonly el = h('section', 'jb-menu jb-online');
   private readonly card = h('div', 'jb-online-card');
   private readonly heading = h('h1');
-  private readonly backButton = button('❮', () => this.back(), 'jb-online-back');
+  private readonly backButton = button('❮', () => this.goBack(), 'jb-online-back');
+  private readonly historyButton = button('Lịch sử đấu', () => this.member(() => { this.browsing = true; }));
   /** Spoken and shown result of the last action. */
   private readonly notice = h('p', 'jb-online-notice');
   private readonly body = h('div', 'jb-online-body');
@@ -61,6 +66,8 @@ export class OnlineMenu {
   private screen: { name: ScreenName; update: Screen['update'] } | null = null;
   /** The player is in the online part of the game. */
   private active = false;
+  /** Reads the match history instead of the start page. */
+  private browsing = false;
   private points: 11 | 21 = 11;
   /** What to do after signing in. */
   private pending: { run: () => void; code?: string } | null = null;
@@ -76,17 +83,16 @@ export class OnlineMenu {
     this.seen = session.state;
     this.el.hidden = true;
     this.heading.tabIndex = -1;
-    this.backButton.ariaLabel = 'Quay lại sảnh';
     this.notice.setAttribute('role', 'status');
     Object.assign(this.code, { type: 'text', autocomplete: 'off', spellcheck: false, enterKeyHint: 'go', placeholder: 'VD: ABC234' });
     this.code.setAttribute('autocapitalize', 'characters');
     this.code.oninput = () => { this.code.ariaInvalid = null; const code = /[/=]/.test(this.code.value) && roomCode(this.code.value); if (code) this.code.value = code; };
-    this.card.append(h('header', 'jb-online-head', this.backButton, this.heading), this.notice, this.body);
+    this.card.append(h('header', 'jb-online-head', this.backButton, this.heading, this.historyButton), this.notice, this.body);
     this.el.append(this.card);
     // Nothing typed or pressed here is meant for the match.
     this.el.addEventListener('keydown', event => {
       event.stopPropagation(); this.held.add(event.code);
-      if (event.key === 'Escape' && !event.defaultPrevented && !isComposing(event) && !this.backButton.hidden) { event.preventDefault(); this.back(); }
+      if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && !isComposing(event) && !this.backButton.hidden) { event.preventDefault(); this.goBack(); }
     });
     // A key pressed before the menu took focus still has to be released in the game.
     this.el.addEventListener('keyup', event => { if (this.held.delete(event.code)) event.stopPropagation(); });
@@ -96,7 +102,7 @@ export class OnlineMenu {
   }
 
   /** Show the start page, or the room this player is in. */
-  open(): void { this.active = true; this.said = ''; this.paint(); }
+  open(): void { this.active = true; this.browsing = false; this.said = ''; this.paint(); void this.session.check(); }
   /** Look for any opponent at once. */
   quick(): void { this.member(() => this.session.quick(this.actions.choice())); }
   /** Enter a room from an invite or a `?room=` link. */
@@ -143,14 +149,22 @@ export class OnlineMenu {
       if (pending) pending.run();
       else if (status === 'failed' && (problem === 'signed-out' || problem === 'auth')) this.session.retry();
     }
+    // It may be another member's now.
+    if (this.screen?.name === 'history') this.screen = null;
     this.paint();
   }
   /** Leave the online part: gives up any room. */
   back(): void {
-    this.active = false; this.pending = null; this.said = '';
+    this.active = this.browsing = false; this.pending = null; this.said = '';
     this.session.close();
     this.paint();
     this.actions.back();
+  }
+  /** One step back: from the history to the start page, from there to the lobby. */
+  private goBack(): void {
+    if (this.screen?.name !== 'history') { this.back(); return; }
+    this.browsing = false;
+    this.paint();
   }
   dispose(): void { this.stop(); clearTimeout(this.resultTimer); clearInterval(this.clock); this.chat.dispose(); this.el.remove(); }
 
@@ -161,6 +175,7 @@ export class OnlineMenu {
     this.seen = state;
     // Also when a reloaded page came back to its seat, or found it gone.
     if (state.room || state.ended) this.active = true;
+    if (state.room || state.busy) this.browsing = false;
     if (state.problem !== before.problem || state.ended !== before.ended || state.status !== before.status) this.said = '';
     if (state.room?.state !== 'over') { clearTimeout(this.resultTimer); this.resultTimer = undefined; }
     else if (before.room?.state === 'playing') {
@@ -188,8 +203,10 @@ export class OnlineMenu {
     if (room?.state === 'over') return this.resultTimer && this.shownResult !== state.matchNo ? null : 'over';
     if (!this.active) return null;
     if (room) return room.state === 'loading' ? 'loading' : 'waiting';
+    // Comes before signing in, which would lead nowhere.
+    if (status === 'idle' && serviceProblem(state.service)) return 'failed';
     if (!this.actions.signedIn() || (status === 'failed' && (state.problem === 'signed-out' || state.problem === 'auth'))) return 'signed-out';
-    return status === 'failed' ? 'failed' : status === 'queued' ? 'queued' : status === 'offered' ? 'offer' : 'home';
+    return status === 'failed' ? 'failed' : status === 'queued' ? 'queued' : status === 'offered' ? 'offer' : this.browsing ? 'history' : 'home';
   }
   private paint(): void {
     const { state } = this.session, name = this.current(state);
@@ -214,7 +231,7 @@ export class OnlineMenu {
     this.actions.changed?.(view);
   }
   private status(state: OnlineState, name: ScreenName): string {
-    if (name === 'signed-out' || name === 'failed' || name === 'pause') return '';
+    if (name === 'signed-out' || name === 'failed' || name === 'history' || name === 'pause') return '';
     if (state.status === 'reconnecting') return 'Mất kết nối, đang nối lại…';
     if (state.busy) return state.status === 'connecting' ? 'Đang kết nối tới máy chủ trận đấu…' : 'Đang gửi yêu cầu…';
     if (state.problem) return problemText(state.problem);
@@ -222,12 +239,14 @@ export class OnlineMenu {
   }
   private build(name: ScreenName): void {
     const make: Record<ScreenName, () => Screen> = {
-      'signed-out': () => this.signedOut(), failed: () => this.failed(), home: () => this.home(), queued: () => this.queued(),
+      'signed-out': () => this.signedOut(), failed: () => this.failed(), home: () => this.home(), history: () => this.history(), queued: () => this.queued(),
       offer: () => this.offer(), waiting: () => this.waiting(), loading: () => this.loading(), over: () => this.over(), pause: () => this.pause(),
     };
     const { nodes, update } = make[name]();
     this.card.dataset.screen = name;
-    this.backButton.hidden = !['signed-out', 'failed', 'home'].includes(name);
+    this.backButton.hidden = !['signed-out', 'failed', 'home', 'history'].includes(name);
+    this.backButton.ariaLabel = name === 'history' ? 'Quay lại' : 'Quay lại sảnh';
+    this.historyButton.hidden = name !== 'home';
     this.body.replaceChildren(...nodes);
     this.screen = { name, update };
     // After the element is visible; a match keeps its keyboard.
@@ -238,7 +257,7 @@ export class OnlineMenu {
   /** Run for a member; anyone else signs in first and then gets it. */
   private member(run: () => void, code?: string): void {
     this.active = true; this.said = '';
-    if (this.actions.signedIn()) { this.pending = null; run(); } else this.pending = { run, code };
+    if (this.actions.signedIn()) { this.pending = null; run(); } else { this.pending = { run, code }; void this.session.check(); }
     this.paint();
   }
   private create(): void { this.session.create({ points: this.points, ...this.actions.choice() }); }
@@ -257,10 +276,14 @@ export class OnlineMenu {
 
   private failed(): Screen {
     const text = h('p'), reload = button('Tải lại trang', () => location.reload(), 'jb-primary');
-    const retry = button('Thử lại', () => this.session.retry(), 'jb-primary');
+    const retry = button('Thử lại', () => {
+      if (this.session.state.status === 'failed') { this.session.retry(); return; }
+      retry.textContent = 'Đang kiểm tra…'; void this.session.check();
+    }, 'jb-primary');
     return { nodes: [h('div', 'jb-online-message', symbol('screen'), text, h('div', 'jb-online-row', retry, reload))],
-      update: ({ problem }) => {
-        this.title(problem === 'busy' || problem === 'replaced' ? 'Đang chơi ở nơi khác' : 'Chưa kết nối được');
+      update: ({ status, service, ...state }) => {
+        const problem = status === 'failed' ? state.problem : serviceProblem(service);
+        this.title(problem === 'busy' || problem === 'replaced' ? 'Đang chơi ở nơi khác' : problem === 'online-off' ? 'Tạm tắt chơi online' : 'Chưa kết nối được');
         text.textContent = problem ? problemText(problem) : '';
         reload.hidden = problem !== 'version' && problem !== 'policy'; retry.hidden = !reload.hidden;
         retry.textContent = problem === 'replaced' || problem === 'busy' ? 'Chơi ở đây' : 'Thử lại';
@@ -293,21 +316,58 @@ export class OnlineMenu {
     };
     const quick = button('Tìm trận', () => this.member(() => this.session.quick(this.actions.choice())), 'jb-primary');
     const cancel = button('Hủy', () => this.session.leave(), 'jb-online-cancel');
-    const face = h('img'), court = h('img'), choice = h('p');
+    const face = h('img'), court = h('img'), choice = h('p'), about = h('p');
     face.alt = court.alt = '';
     return { nodes: [
       h('div', 'jb-online-columns',
         h('section', 'jb-online-panel', h('h2', '', 'Phòng riêng'), segment, create, form),
-        h('section', 'jb-online-panel', h('h2', '', 'Đấu thường'), h('p', '', 'Gặp một người chơi bất kỳ, trận 11 điểm.'), h('div', 'jb-online-choice', face, court, choice), quick)),
+        h('section', 'jb-online-panel', h('h2', '', 'Đấu thường'), about, h('div', 'jb-online-choice', face, court, choice), quick)),
       cancel,
-    ], update: ({ busy, status }) => {
+    ], update: ({ busy, status, service }) => {
       this.title('Chơi online');
+      const off = serviceProblem(service, true) === 'matchmaking-off';
+      about.textContent = off ? problemText('matchmaking-off') : 'Gặp một người chơi bất kỳ, trận 11 điểm.';
       const { character, court: id } = this.actions.choice(), waiting = busy || status === 'reconnecting';
       face.src = CHARACTERS[character].avatar; court.src = `${import.meta.env.BASE_URL}courts/${id}.webp`;
       choice.textContent = `${CHARACTERS[character].label} · ${COURT_VISUALS[id].name}`;
-      for (const b of [create, enter, quick]) b.disabled = waiting;
+      for (const b of [create, enter, quick, this.historyButton]) b.disabled = waiting || (off && b === quick);
       cancel.hidden = !waiting;
     } };
+  }
+
+  /** Finished matches, a page at a time. */
+  private history(): Screen {
+    const summary = h('p', 'jb-online-info'), list = h('ol', 'jb-online-history'), text = h('p'), spinner = h('i', 'jb-online-spinner');
+    text.setAttribute('role', 'status');
+    let last: string | undefined, loading = false;
+    const load = async () => {
+      if (loading) return;
+      loading = true;
+      spinner.hidden = false; text.textContent = 'Đang tải lịch sử đấu…'; next.ariaDisabled = 'true';
+      // Rows are made in here, so an answer that makes no sense ends as an error like any other.
+      const answer = await this.actions.history(last).then(page => ({ page, rows: page.matches.map(match => this.historyRow(match)), total: summaryText(page.summary) })).catch(() => null);
+      loading = false;
+      spinner.hidden = true; next.ariaDisabled = null;
+      const focused = document.activeElement === next;
+      if (answer) { summary.textContent = answer.total; last = answer.page.matches.at(-1)?.match ?? last; list.append(...answer.rows); }
+      next.hidden = answer?.page.more === false;
+      next.textContent = answer ? 'Xem thêm' : 'Thử lại';
+      text.textContent = !answer ? 'Chưa tải được lịch sử đấu. Hãy kiểm tra mạng rồi thử lại.' : last ? '' : 'Bạn chưa có trận online nào.';
+      // The pressed button is gone or below the new rows: go on reading at the first of them.
+      if (focused && answer) (answer.rows[0] ?? this.heading).focus();
+    };
+    const next = button('Xem thêm', () => void load());
+    next.hidden = true;
+    void load();
+    return { nodes: [summary, list, h('div', 'jb-online-message', spinner, text, next)], update: () => this.title('Lịch sử đấu') };
+  }
+  private historyRow(match: HistoryMatch): HTMLElement {
+    const { outcome, how, details } = historyText(match), [own, foe] = match.score;
+    const score = h('span', 'jb-online-history-score', `${own} – ${foe}`), date = h('time', '', new Date(match.endedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }));
+    date.dateTime = match.endedAt;
+    const row = h('li', 'is-' + match.outcome, h('b', '', outcome), h('strong', '', match.opponent.name), score, h('small', '', how && how + ' · ', details + ' · ', date));
+    row.tabIndex = -1;
+    return row;
   }
 
   private queued(): Screen {

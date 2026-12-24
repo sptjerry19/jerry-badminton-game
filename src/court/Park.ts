@@ -6,31 +6,42 @@ import { Fixtures } from './Structures';
 const TAU = 2*Math.PI;
 const V = (x:number,y:number,z:number) => new THREE.Vector3(x,y,z);
 
-function sky(): THREE.Mesh {
+/** What the sky dome is painted with. `cloud`: lit top, middle and shaded foot; left out for a clear sky. */
+export interface SkyLook {
+  stops: readonly (readonly [number,string])[];
+  streak?: string;
+  cloud?: readonly [string,string,string];
+  /** Sun, moon or stars behind the clouds. The canvas is 4096 × 1024 with the horizon at y 512; x 3072 is far (−z), x 1024 near (+z). A circle has to be drawn twice as wide as high. */
+  paint?: (c:CanvasRenderingContext2D)=>void;
+}
+const DAY_SKY:SkyLook = {
+  stops:[[0,'#1060ce'],[.58,'#2293f2'],[.77,'#4eb8ff'],[.94,'#a9e5ff'],[1,'#fffce6']],
+  streak:'rgba(250,254,255,.28)', cloud:['#ffffff','#f5faff','#bfdafe'],
+};
+
+/** Painted dome around the whole scene. */
+export function sky(look=DAY_SKY): THREE.Mesh {
   const rand=mulberry32(83);
   const map=canvasTex(4096,1024,c=>{
     const grad=c.createLinearGradient(0,0,0,540);
-    grad.addColorStop(0,'#1060ce');
-    grad.addColorStop(.58,'#2293f2');
-    grad.addColorStop(.77,'#4eb8ff');
-    grad.addColorStop(.94,'#a9e5ff');
-    grad.addColorStop(1,'#fffce6');
+    for(const [at,color] of look.stops) grad.addColorStop(at,color);
     c.fillStyle=grad;
     c.fillRect(0,0,4096,1024);
+    look.paint?.(c);
     // Wind streaks behind bright cumulus banks.
-    for(let i=0;i<95;i++){
-      c.fillStyle='rgba(250,254,255,.28)';
+    if(look.streak) for(let i=0;i<95;i++){
+      c.fillStyle=look.streak;
       c.beginPath();
       c.ellipse(rand()*4096,290+rand()*210,20+rand()*99,.4+rand()*1.4,-.03,0,TAU);
       c.fill();
     }
-    for(let i=0;i<32;i++){
+    if(look.cloud) for(let i=0;i<32;i++){
       const x=110+i*125+rand()*40, y=370+rand()*123;
       const r=10+rand()*25;
       const shade=c.createLinearGradient(0,y-r*1.6,0,y+.5*r);
-      shade.addColorStop(0,'#ffffff');
-      shade.addColorStop(.57,'#f5faff');
-      shade.addColorStop(1,'#bfdafe');
+      shade.addColorStop(0,look.cloud[0]);
+      shade.addColorStop(.57,look.cloud[1]);
+      shade.addColorStop(1,look.cloud[2]);
       c.fillStyle=shade;
       for(let j=0;j<47;j++) {
         const u=rand()*2-1, w=r*(1-u*u);
@@ -46,37 +57,52 @@ function sky(): THREE.Mesh {
   return dome;
 }
 
-function skyline(g:THREE.Group) {
+/** Paint and placing of the towers. `near` scales their distance, `drop` sinks their feet below the court. */
+export interface SkylineLook {
+  wall: string; window: string; lit: string; litShare: number; lintel: string;
+  tints: readonly number[];
+  /** Light added to a sunlit wall. Left out, the walls glow by themselves, as at night. */
+  glow?: number; near?: number; drop?: number;
+}
+const DAY_CITY:SkylineLook = {
+  wall:'#fff9ec', window:'#7696c4', lit:'#c4daee', litShare:.1, lintel:'#496698',
+  tints:[0xffffff,0xd8eaff,0xffddbc,0xd6e0fb], glow:0x72779a,
+};
+
+/** Fifty towers in a ring around the court. */
+export function skyline(g:THREE.Group, look=DAY_CITY) {
+  const {near=1,drop=0}=look;
   const rand=mulberry32(4581);
   const wall=canvasTex(256,512,c=>{
-    c.fillStyle='#fff9ec'; c.fillRect(0,0,256,512);
+    c.fillStyle=look.wall; c.fillRect(0,0,256,512);
     for(let j=0;j<16;j++) for(let i=0;i<8;i++){
-      c.fillStyle=rand()<.1?'#c4daee':'#7696c4';
+      c.fillStyle=rand()<look.litShare?look.lit:look.window;
       c.fillRect(7+i*32,9+j*32,18,21);
-      c.fillStyle='#496698'; c.fillRect(7+i*32,9+j*32,18,4);
+      c.fillStyle=look.lintel; c.fillRect(7+i*32,9+j*32,18,4);
     }
   });
   const towers = new Fixtures(), roofs = new Fixtures();
   for(let i=0;i<50;i++) {
-    const a=i*TAU/50, r=49+rand()*19;
+    const a=i*TAU/50, r=(49+rand()*19)*near;
     const x=Math.sin(a)*r,z=-Math.cos(a)*r;
     const y=i===0?16:6+rand()*14;
     const height=[17,15,12,10][Math.min(i,50-i)] ?? y;
     const w=5+rand()*6;
-    const color=[0xffffff,0xd8eaff,0xffddbc,0xd6e0fb][i%4];
-    towers.box(color,x,height/2,z,w,height,7);
+    const color=look.tints[i%4];
+    towers.box(color,x,(height-drop)/2,z,w,height+drop,7);
     roofs.box(color,x,height,z,w+.2,.55,7.2);
     roofs.box(color,x,height+.5,z,w*.48,1.3,5);
     if(i%3===0) roofs.box(0x6e86a8,x+.5,height+1.8,z,.1,1.8,.1);
   }
-  towers.addTo(g,false,1,new THREE.MeshLambertMaterial({map:wall,emissive:0x72779a}));
+  towers.addTo(g,false,1,look.glow===undefined?new THREE.MeshBasicMaterial({map:wall}):new THREE.MeshLambertMaterial({map:wall,emissive:look.glow}));
   roofs.addTo(g,false);
 }
 
+const GREEN_LEAVES=['#143b43','#164b38','#236238','#35833a','#63a32a','#93c32d','#bcdb39','#f6ef69'];
+
 /** Layered leaf clusters baked once. Gold tips face the sun, with cool occluded undersides. */
-function leaves(seed:number) {
+function leaves(seed:number,palette:readonly string[]) {
   const rand=mulberry32(seed);
-  const palette=['#143b43','#164b38','#236238','#35833a','#63a32a','#93c32d','#bcdb39','#f6ef69'];
   return canvasTex(512,384,c=>{
     for(let i=0; i<100; i++) {
       const a=rand()*TAU, r=Math.sqrt(rand());
@@ -100,7 +126,8 @@ function leaves(seed:number) {
   });
 }
 
-function grove(g:THREE.Group) {
+/** Trees along both sides, and hedges closing both ends unless `ends` is off. `palette`: eight leaf colours, dark to light; `trunk` tints the bark. */
+export function grove(g:THREE.Group, palette:readonly string[]=GREEN_LEAVES, ends=true, trunk=0xffffff) {
   const rand=mulberry32(5461);
   const branches=new Fixtures();
   const bark=canvasTex(256,384,c=>{
@@ -149,30 +176,32 @@ function grove(g:THREE.Group) {
   for(const side of [-1,1]) {
     for(const z of [-12,-5,2,10]) tree(side*(9.05+rand()*.55),z,7.9+rand()*2.6);
     for(const z of [-17,16]) {
-      tree(side*6.9,z,6+rand()*2.2);
+      if(ends) tree(side*6.9,z,6+rand()*2.2);
       tree(side*15,z,8+rand()*4);
     }
   }
   for(let i=0;i<38;i++) {
     const a=i*TAU/38;
     const x=27*Math.sin(a),z=29*Math.cos(a);
+    if(!ends&&Math.abs(x)<18) continue;
     const offset=Math.abs(x)<12 ? 2.2 : 0;
     cluster(V(x,2.3-offset,z),9+rand()*4);
     cluster(V(x,5-offset,z),6+rand()*4);
   }
-  for(let i=0;i<40;i++) {
+  if(ends) for(let i=0;i<40;i++) {
     cluster(V(-12+i*.6,.51,-14.3),1.4+rand()*.65);
   }
-  branches.addTo(g,false,.67,new THREE.MeshLambertMaterial({map:bark,emissive:0x281626}));
+  branches.addTo(g,false,.67,new THREE.MeshLambertMaterial({map:bark,color:trunk,emissive:0x281626}));
   foliage.forEach((matrices,i)=>{
     const canopy=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({
-      map:leaves(300+i),alphaTest:.47,side:THREE.DoubleSide,
+      map:leaves(300+i,palette),alphaTest:.47,side:THREE.DoubleSide,
     }),matrices.length);
     matrices.forEach((m,j)=>canopy.setMatrixAt(j,m));
     g.add(canopy);
   });
 }
 
+/** Daylight park: lawn, sky, city and trees. */
 export function buildPark(): THREE.Group {
   const g = new THREE.Group();
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshLambertMaterial({color:0xacd454}));

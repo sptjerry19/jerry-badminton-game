@@ -25,7 +25,7 @@ interface SinglesContext extends SinglesPlayers {
 export function placeSinglesPlayer(pl: PlayerController, f: SimulationFigure | undefined, x: number, z: number): void {
   pl.pos.set(x, 0, z); pl.vel.set(0, 0, 0); pl.grounded = true;
   pl.timeSinceLanding = Infinity; pl.lungeDive.cancel();
-  if (f) { f.prev.copy(pl.pos); f.yaw = pl.facingYaw; f.distance = 0; f.action = 'none'; f.body.reset(); }
+  if (f) { f.prev.copy(pl.pos); f.yaw = pl.facingYaw; f.distance = 0; f.action = 'none'; f.body.reset(); f.animation.resetFeet(); }
 }
 
 /** Reset the real figure and service state in the same order in every runtime. */

@@ -21,3 +21,13 @@ Chrome 158 không giao diện, vẽ bằng GPU thật, điện thoại giả l�
 - Kỷ lục tốc độ mới 180 km/h của C06-08 chỉ kiểm bằng test. Trên cảm ứng cú nhanh nhất đo được ở lần này là 129 km/h.
 - Ba ảnh `vung-cuoi-san-*` đặt người chơi, điểm ngắm và sân bằng mã để chụp cùng một góc.
 - Các bước mép vùng và sát hạn giờ kiểm bằng `tests/acceptance/AcademyLessons7to12.test.ts`.
+
+## Chạy lại trên Linux, cùng ngày
+
+Commit c3ba59b, Chrome 158 chạy ẩn, Intel UHD 730, điện thoại giả lập (`pc.mjs` chạy trên PC). Ảnh: `bang-linux.jpg`.
+
+- Bài 7–12 đều 10/10. Bài 7 trên PC đạt 4/4. Không có lỗi trang.
+- C06-07: khách mới đi hết 12 bài. Tải lại sau bài 6 còn 6 sao, bài 7 mở, bài 8 khóa. Tải lại sau bài 12 còn 18 sao, không trỏ tới bài 13.
+- C06-08: chơi lại 6/10 giữ kỷ lục 8/10 và 170 km/h; đạt 10/10 thì tổng chỉ tăng 1 sao. Mốc 180 km/h vẫn chỉ kiểm bằng test.
+- C06-09: hiện đúng hai lỗi, tập lại cả hai đều đạt, vẫn 8/10 và 2 sao.
+- C06-01 đến C06-06, gồm các bước sát mép và sát hạn: `AcademyLessons7to12.test.ts` đạt trên Node 22.

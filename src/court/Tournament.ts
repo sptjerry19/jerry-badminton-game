@@ -36,26 +36,35 @@ function logo(c:Pen,x:number,y:number,scale:number) {
   c.fillText('BADMINTON',129,111,266);
   c.restore();
 }
-function sponsor(c:Pen) {
+/** Event colours on the hoardings, flags and court furniture. */
+export interface TournamentKit {
+  hoarding: readonly [string,string,string]; wedge: string; stripe: string; tip: string;
+  flag: readonly [string,string]; dark: number; main: number;
+}
+const JERRY_OPEN:TournamentKit = {
+  hoarding:['#182d96','#2851b8','#112778'], wedge:'#386bef', stripe:'#ff7319', tip:'#ffb93d',
+  flag:['#fb531a','#ffad18'], dark:0x112344, main:0x1846be,
+};
+function sponsor(c:Pen,kit:TournamentKit) {
   const bg=c.createLinearGradient(0,0,1024,275);
-  bg.addColorStop(0,'#182d96');bg.addColorStop(.55,'#2851b8');bg.addColorStop(1,'#112778');
+  bg.addColorStop(0,kit.hoarding[0]);bg.addColorStop(.55,kit.hoarding[1]);bg.addColorStop(1,kit.hoarding[2]);
   c.fillStyle=bg;c.fillRect(0,0,1024,256);
   for(let i=0;i<2;i++) {
     c.save();
     if(i) {c.translate(1024,256);c.rotate(Math.PI);}
-    c.fillStyle='#386bef';
+    c.fillStyle=kit.wedge;
     c.fill(new Path2D('M0 0 H235 L12 256 H0 Z'));
-    c.fillStyle='#ff7319';
+    c.fillStyle=kit.stripe;
     c.fill(new Path2D('M0 0 H75 L196 205 L0 70 Z M0 120 L138 233 L0 171 Z'));
-    c.fillStyle='#ffb93d';
+    c.fillStyle=kit.tip;
     c.fill(new Path2D('M0 10 L146 196 L0 72 Z'));
     c.restore();
   }
   logo(c,512,128,1.48);
 }
-function flag(c:Pen) {
+function flag(c:Pen,kit:TournamentKit) {
   const bg=c.createLinearGradient(0,0,0,512);
-  bg.addColorStop(0,'#fb531a');bg.addColorStop(1,'#ffad18');
+  bg.addColorStop(0,kit.flag[0]);bg.addColorStop(1,kit.flag[1]);
   c.fillStyle=bg;c.fill(new Path2D('M0 0 H256 V512 L0 402 Z'));
   c.strokeStyle=c.fillStyle='white';c.lineCap=c.lineJoin='round';
   c.beginPath();c.arc(122,176,24,0,2*Math.PI);c.fill();
@@ -87,7 +96,7 @@ function drawScore(c:Pen,near:number,far:number,practice:boolean) {
 }
 
 /** Courtside props and signs, independent from the playable court dimensions. */
-export function buildTournament(scene:T.Object3D, withScoreboard=true) {
+export function buildTournament(scene:T.Object3D, withScoreboard=true, kit=JERRY_OPEN) {
   const root=new T.Group();
   root.name='Jerry Open';
   root.add(buildSpectators());
@@ -106,9 +115,9 @@ export function buildTournament(scene:T.Object3D, withScoreboard=true) {
     face.position.set(x,y,z);face.rotation.set(rx,ry,0,'YXZ');root.add(face);
     return face;
   }
-  const navy=0x112344, blue=0x1846be, silver=0xe9f3ff;
-  const ad=artwork(1024,256,sponsor);
-  const banner=artwork(256,512,flag);
+  const navy=kit.dark, blue=kit.main, silver=0xe9f3ff;
+  const ad=artwork(1024,256,c=>sponsor(c,kit));
+  const banner=artwork(256,512,c=>flag(c,kit));
   const paint=artwork(1024,320,c=>logo(c,512,160,2.44));
   for(const side of [-1,1]) {
     sign(paint,1.97,.57,0,.009,side*6.32,side<0?Math.PI:0,-Math.PI/2);

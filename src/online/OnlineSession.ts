@@ -5,6 +5,7 @@ import type { MatchResult } from '../net/MatchResult';
 import { NetClient, type NetView } from '../net/NetClient';
 import { netConfig } from '../net/NetConfig';
 import type { ClientPacket } from '../net/Protocol';
+import { MATCH_PATH, type Service } from './service';
 
 /** Client-side times (milliseconds) and limits. */
 export const onlineConfig = {
@@ -63,6 +64,8 @@ export interface OnlineState {
   /** The match on offer; `offerMs` counts down. */
   readonly offer: MatchOffer | null;
   readonly load: LoadState;
+  /** As last heard from the server, by `check()` or on signing in. */
+  readonly service: Service;
   /** A request is on its way. */
   readonly busy: boolean;
   /** Why `failed`, or why the last request was refused. */
@@ -94,6 +97,8 @@ export interface OnlineSessionOptions {
    */
   token(refused: string | null): Promise<string | null>;
   open?(url: string): SocketLike;
+  /** Ask what is switched off, without a connection; see `check()`. */
+  service?(): Promise<Service>;
   /** Get court and characters ready before the server hears that this player is. False when that failed; `reload()` tries again. */
   prepare?(room: RoomState, side: Side): Promise<boolean | void>;
   /** Milliseconds that never go backwards. */
@@ -109,9 +114,9 @@ type Wish = Extract<LobbyRequest, { type: 'create' | 'join' | 'quick' }>;
 
 /** Address of the match server on this origin. */
 export const matchUrl = (page: { protocol: string; host: string }): string =>
-  `${page.protocol === 'https:' ? 'wss' : 'ws'}://${page.host}/badminton/ws`;
+  `${page.protocol === 'https:' ? 'wss' : 'ws'}://${page.host}${MATCH_PATH}`;
 
-const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, away: null, offer: null, load: 'idle', busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
+const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, away: null, offer: null, load: 'idle', service: [], busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
 const startTimer = (ms: number, run: () => void) => { const id = setTimeout(run, ms); return () => clearTimeout(id); };
 
 /**
@@ -141,6 +146,8 @@ export class OnlineSession {
   private readonly chatters = new Set<(event: ChatEvent) => void>();
   /** Changes with every loading, so a slow one cannot answer for a later one. */
   private loadNo = 0;
+  /** Only the newest `check()` counts, and none from before a welcome. */
+  private checks = 0;
   private offerUntil = 0;
   /** Result of a match whose end this player has not been shown yet. */
   private result: MatchResult | null = null;
@@ -201,6 +208,13 @@ export class OnlineSession {
   get queuedMs(): number { return this.state.status === 'queued' ? this.now() - this.queuedAt : 0; }
 
   // --- requests ---
+
+  /** Learn once what the operator has switched off. A connection tells it by itself, so nothing is asked while there is one. */
+  async check(): Promise<void> {
+    if (this.ready || !this.options.service) return;
+    const check = ++this.checks, service = await this.options.service();
+    if (!this.ready && check === this.checks) this.patch({ service });
+  }
 
   /** Connect without asking for anything; a seat still held is taken up again. */
   connect(): void {
@@ -413,6 +427,7 @@ export class OnlineSession {
         this.renewed = true;
         return void this.dial(token);
       case 4002:
+        if (this.refusal === 'online-off') return this.fail('online-off');
         if (status !== 'reconnecting' && !room) return this.fail(this.refusal === 'server-full' ? 'server-full' : 'auth-unavailable');
         return this.lost();
       default: return this.lost();
@@ -422,7 +437,7 @@ export class OnlineSession {
   private lost(): void {
     this.hangUp();
     const { status, room } = this.state, now = this.now();
-    if (status === 'lobby' && !this.wish) return this.empty({ status: 'idle' });
+    if (status === 'lobby' && !this.wish) return this.empty({ status: 'idle', service: [] });
     if (status !== 'connecting' && status !== 'reconnecting') {
       this.attempt = 0; this.renewed = false;
       this.deadline = now + (room ? onlineConfig.graceMs[room.state] : onlineConfig.connectMs);
@@ -488,11 +503,12 @@ export class OnlineSession {
       case 'error': return this.refused(m.code);
     }
   }
-  private welcome({ user, seated }: Extract<LobbyMessage, { type: 'welcome' }>): void {
+  private welcome({ user, seated, off = [] }: Extract<LobbyMessage, { type: 'welcome' }>): void {
     this.stopGuard();
     this.ready = true; this.attempt = 0; this.renewed = false;
     const { room } = this.state, gone = !seated && (room !== null || this.remembered());
-    this.state = { ...this.state, user };
+    this.checks++;
+    this.state = { ...this.state, user, service: off };
     const { wish } = this;
     this.reseated = Boolean(seated);
     if (seated) { this.expect(); return this.patch({ problem: null }); }

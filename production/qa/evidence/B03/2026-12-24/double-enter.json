@@ -1,5 +1,5 @@
 {
- "browser": "158.0.8127.108",
+ "browser": "158.0.8127.107",
  "rows": [
   {
    "gap": 120,
@@ -9,10 +9,10 @@
     "kai",
     "mai"
    ],
-   "msFocusStayed": 2,
+   "msFocusStayed": 3,
    "clicks": [
     {
-     "t": 10118,
+     "t": 4221,
      "trusted": true,
      "viewBefore": "main",
      "buttonVisible": true
@@ -27,10 +27,10 @@
     "kai",
     "mai"
    ],
-   "msFocusStayed": 2,
+   "msFocusStayed": 6,
    "clicks": [
     {
-     "t": 14383,
+     "t": 7662,
      "trusted": true,
      "viewBefore": "main",
      "buttonVisible": true
@@ -45,10 +45,10 @@
     "kai",
     "mai"
    ],
-   "msFocusStayed": 3,
+   "msFocusStayed": 9,
    "clicks": [
     {
-     "t": 17214,
+     "t": 9843,
      "trusted": true,
      "viewBefore": "main",
      "buttonVisible": true
@@ -63,10 +63,10 @@
     "kai",
     "mai"
    ],
-   "msFocusStayed": 3,
+   "msFocusStayed": 2,
    "clicks": [
     {
-     "t": 19421,
+     "t": 11921,
      "trusted": true,
      "viewBefore": "main",
      "buttonVisible": true
@@ -81,10 +81,10 @@
     "kai",
     "mai"
    ],
-   "msFocusStayed": 2,
+   "msFocusStayed": 3,
    "clicks": [
     {
-     "t": 22467,
+     "t": 14075,
      "trusted": true,
      "viewBefore": "main",
      "buttonVisible": true

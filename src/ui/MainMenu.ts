@@ -9,6 +9,8 @@ import {createFullscreenButton} from './Fullscreen';
 import {motionStyles} from '../player/MotionStyle';
 import {type Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
+import { askService, serviceProblem } from '../online/service';
+import { problemText } from '../online/texts';
 import type { Social } from '../social';
 import { LobbySocial, type LobbySocialActions } from './LobbySocial';
 import { PartnerPicker } from './PartnerPicker';
@@ -33,7 +35,7 @@ export class MenuPanel{
   this.el.hidden=true;
  }
 }
-import {icon,sprite,coins} from './Visuals';
+import {icon,sprite,coins,portrait} from './Visuals';
 import './arena.css';
 /** Ways to play from the lobby's mode list. */
 type PlayMode='bot'|'room'|'quick';
@@ -44,7 +46,7 @@ export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
  settings():void; controls():void; profiles():void; academy():void;
- wardrobe(shop:boolean):void; account():{name:string;balance:number;equipped:Outfit};
+ wardrobe(shop:boolean):void; account():{name:string;avatar:string;balance:number;equipped:Outfit};
  template(model:string):Promise<Group>;
 }
 export class MainMenu extends MenuPanel{
@@ -73,7 +75,7 @@ export class MainMenu extends MenuPanel{
    const angle=document.createElement('input');
    angle.type='range';angle.min='-180';angle.max='180';angle.value='0';
    this.viewer??=new FittingViewer(this.model,angle,true);
-   await this.viewer.load(template,near==='kai',motionStyles[near].hand);
+   await this.viewer.load(template,motionStyles[near].hand);
    if(generation!==this.generation)return;
    this.modelled=near;this.viewer.setCourt(this.picker.value);this.model.hidden=false;this.hero.hidden=true;this.el.classList.add("jb-preview-live");
    this.viewer.fit(equipped);
@@ -86,7 +88,7 @@ export class MainMenu extends MenuPanel{
  private picks():RosterPicks{return{near:rosterCharacterId(this.local.value,'kai'),far:rosterCharacterId(this.bot.value,'mai')};}
  private updatePortraits():void{
   const {near,far}=this.picks();
-  this.hero.src=near==='kai'?import.meta.env.BASE_URL+'ui/kai.png':CHARACTERS[near].avatar;
+  this.hero.src=near==='kai'?import.meta.env.BASE_URL+'ui/kai.webp':CHARACTERS[near].avatar;
   this.hero.classList.toggle('portrait',near!=='kai');
   this.hero.alt=this.character.textContent=CHARACTERS[near].label;
   this.rival.src=CHARACTERS[far].avatar;
@@ -95,14 +97,16 @@ export class MainMenu extends MenuPanel{
  }
  setCourtDefault(id:CourtVisualId):void{
   this.picker.value=id;this.viewer?.setCourt(id);
-  this.el.style.setProperty('--jb-lobby-court', 'url(' + import.meta.env.BASE_URL + (id==='jerry-outdoor'?'ui/court.png':'ui/'+id+'-lobby.webp') + ')');
+  // Shown until the 3D court is ready. Courts without a picture of their own size use their small one.
+  const art=id==='jerry-outdoor'?'ui/court.webp':id==='training-center'||id==='professional-arena'?'ui/'+id+'-lobby.webp':'courts/'+id+'.webp';
+  this.el.style.setProperty('--jb-lobby-court', 'url(' + import.meta.env.BASE_URL + art + ')');
   this.court.innerHTML='<img src="'+import.meta.env.BASE_URL+'courts/'+id+'.webp" alt=""><span>Chọn map<small>'+COURT_VISUALS[id].name+'</small></span>';
  }
  override show(){
   const profile=this.a.account();
   this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance);
   super.show();
-  this.social.show({name:profile.name,picture:CHARACTERS.kai.avatar});
+  this.social.show({name:profile.name,picture:portrait(profile.avatar)});
   void this.preview(this.picks().near);
  }
  /** `keepDrawer`: another menu takes over the open account or friends drawer. */
@@ -187,14 +191,20 @@ export class MainMenu extends MenuPanel{
    const doubles=double.ariaPressed==='true',picks=this.picks();
    a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,doubles?this.partners.lineup(picks):picks,doubles);});
   play.className='jb-primary';panel.append(play);panel.remove();
-  const about=document.createElement('p');about.className='jb-online-about';panel.insertBefore(about,play);
+  const about=document.createElement('p');about.className='jb-online-about';about.setAttribute('role','status');panel.insertBefore(about,play);
   const local=[this.bot,d,points].map(s=>s.parentElement!);
+  let asked=0;
   const follow=()=>{
    const online=mode.value!=='bot';
    for(const row of local)row.hidden=online;
    about.hidden=!online;double.disabled=online;if(online)setDoubles(false);
    about.textContent=mode.value==='quick'?'Gặp một thành viên Jbam bất kỳ, trận 11 điểm.':'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.';
    play.textContent=mode.value==='quick'?'Tìm trận':mode.value==='room'?'Mở phòng':'Vào sân';
+   const turn=++asked;
+   if(online)void askService().then(service=>{
+    const problem=serviceProblem(service,mode.value==='quick');
+    if(problem&&turn===asked)about.textContent=problemText(problem);
+   });
   };
   mode.onchange=follow;follow();
   this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
@@ -229,6 +239,7 @@ export class MainMenu extends MenuPanel{
   const playEntry=menuButton('Chơi ngay',()=>{
    const {character,court}=this.choice();
    summary.textContent=CHARACTERS[character].label+' · '+COURT_VISUALS[court].name;
+   if(mode.value!=='bot')follow();
    this.open('Chơi ngay',panel);
    this.dialog.querySelector('h2')!.append(summary);
   });

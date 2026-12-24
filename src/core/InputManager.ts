@@ -10,6 +10,7 @@ export class InputManager {
   private dx = 0; private dy = 0; private wheel = 0;
   private uiCbs = new Map<string, Array<() => void>>();
   private lockCbs: Array<(locked: boolean) => void> = [];
+  private refusedCbs: Array<() => void> = [];
 
   constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (e) => {
@@ -31,11 +32,14 @@ export class InputManager {
       if (!locked) this.state.clear();
       this.lockCbs.forEach((cb) => cb(locked));
     });
+    document.addEventListener('pointerlockerror', () => this.refusedCbs.forEach((cb) => cb()));
   }
 
   get pointerLocked(): boolean { return document.pointerLockElement === this.canvas; }
   requestPointerLock(): void { void this.canvas.requestPointerLock(); }
   onPointerLockChange(cb: (locked: boolean) => void): void { this.lockCbs.push(cb); }
+  /** The browser refused the lock: no permission, or asked too soon after Esc. */
+  onPointerLockRefused(cb: () => void): void { this.refusedCbs.push(cb); }
   onUiKey(code: UiKey, cb: () => void): void {
     const l = this.uiCbs.get(code) ?? []; l.push(cb); this.uiCbs.set(code, l);
   }

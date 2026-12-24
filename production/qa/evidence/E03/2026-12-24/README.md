@@ -29,3 +29,16 @@ E03-02 và E03-03 kiểm bằng `DoublesTeamplay.test.ts`, `DoublesRotation.test
 - Ghế người chơi do autoplayer điều khiển, kể cả lúc gọi. Chưa có người chơi thử, chưa thử điện thoại thật.
 - Mức Dễ: bốn bot gần như không đánh hỏng, khoảng 200 cú mỗi pha, nên pha cầu chỉ dừng khi người chơi kết thúc nó. Lỗi này có từ trước và chưa sửa.
 - Lựa chọn đồng đội chỉ giữ tới khi tải lại trang, giống ô đối thủ và độ khó.
+
+## Chạy lại trên Linux, cùng ngày
+
+Commit c3ba59b, Chrome 158 chạy ẩn, Intel UHD 730, mức Vừa. Chạy lại vì `TeamCalls.ts` và `DoublesTactics.ts` đã đổi sau lần đo trên. Ảnh: `bang-linux.jpg`.
+
+- E03-01: trận 11 kết thúc 5–11, trận 21 kết thúc 13–21, lượt nào cũng có người giao. Đấu lại về 0–0 đủ bốn người. Hai trận chạy ở hai phiên riêng.
+- E03-02, E03-03: `DoublesTeamplay.test.ts` và `DoublesRotation.test.ts` đạt trên Node 22.
+- E03-04, phím và chạm:
+  - Để tôi: đồng đội nhường và không vung 6/6 lần. Một lần chạm, người chơi tự động đánh hụt.
+  - Tôi thủ: đồng đội cách lưới 1,95–2,00 m, không gọi thì 2,99–3,49 m.
+  - Lên lưới: 1,19–1,31 m, không gọi thì 2,87–3,81 m. Lượt giao sau hết sáng nút.
+
+Ghế người chơi vẫn do autoplayer điều khiển.

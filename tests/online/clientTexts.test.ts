@@ -12,7 +12,7 @@ it.each([
 ])('reads the code in %j', (text, code) => { expect(roomCode(text)).toBe(code); });
 
 it('has a text for every problem and every ending', () => {
-  const problems: OnlineProblem[] = ['version', 'auth', 'signed-out', 'auth-unavailable', 'bad-request', 'no-room', 'room-full', 'server-full', 'replaced', 'rate-limited', 'lost', 'policy'];
+  const problems: OnlineProblem[] = ['version', 'auth', 'signed-out', 'auth-unavailable', 'bad-request', 'no-room', 'room-full', 'server-full', 'replaced', 'rate-limited', 'lost', 'policy', 'busy', 'invite-expired', 'online-off', 'matchmaking-off', 'chat-off'];
   expect(new Set(problems.map(problemText)).size).toBe(problems.length);
   const ends: OnlineEnd['reason'][] = ['left', 'forfeit', 'expired', 'shutdown', 'error', 'gone'];
   expect(new Set(ends.map(reason => endText({ reason, mine: false, room: null }))).size).toBe(ends.length);

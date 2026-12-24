@@ -1,5 +1,9 @@
-/** Every room, queue and connection tunable of the match server. Times are milliseconds. */
+/** Every switch and every room, queue and connection tunable of the match server. Times are milliseconds. */
 export const lobbyConfig = {
+  /** Switches of the operator (ONLINE_PLAY, MATCHMAKING, QUICK_CHAT): all online play, the search for strangers, Quick Chat. */
+  online: true,
+  matchmaking: true,
+  chat: true,
   /** A socket must say a valid `hello` within this time. */
   authMs: 10_000,
   /** Tokens being checked with Jbam at once; more are refused. */
@@ -15,6 +19,11 @@ export const lobbyConfig = {
   invitesPerRoom: 10,
   /** Time for both strangers to accept a match. */
   offerMs: 15_000,
+  /** Strangers who have just begun to search may differ by this much ping at equal skill, or by this much skill at equal ping. */
+  matchPingGapMs: 50,
+  matchSkillGap: 100,
+  /** The allowed difference grows with the wait (twice as much after half of this time); from here on anybody fits. */
+  matchAnyoneMs: 30_000,
   finishedRoomMs: 2 * 60_000,
   /** Time a dropped player has to return, during which play is paused. */
   graceMs: 30_000,

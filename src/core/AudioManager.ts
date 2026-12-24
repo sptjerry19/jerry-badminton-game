@@ -13,7 +13,8 @@ export class AudioManager {
         this.bus.connect(this.ctx.destination);
         this.applyVolume();
       }
-      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      // iOS reports `interrupted`, not `suspended`, after a call or a trip to the background.
+      if (this.ctx.state !== 'running') await this.ctx.resume();
     } catch { /* browser denied audio; gameplay still works */ }
   }
   /** Set master volume (0 to 1). */

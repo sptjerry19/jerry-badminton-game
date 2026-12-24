@@ -90,6 +90,7 @@ export class FigureRoster {
  }
  private discard(figure:SimulationFigure):void{
   this.host.beforeDiscard(figure.root);
+  figure.serve.dispose();
   this.host.scene.remove(figure.root);
   const materials=new Set<THREE.Material>();
   figure.root.traverse(node=>{if(node instanceof THREE.Mesh){const m=node.material;

@@ -6,10 +6,11 @@ import {PlayerController} from '../src/player/PlayerController';
 import {ShuttleController} from '../src/shuttle/ShuttleController';
 import {SwingSystem} from '../src/shots/SwingSystem';
 import {config} from '../src/game/GameConfig';
+import {COURT} from '../src/court/CourtGeometry';
 
 function ready(side:'near'|'far'='near'){
  const touch=new TouchInput();
- touch.sync({phase:'rally',session:0,side,facingYaw:0,courtAim:{x:0,z:side==='near'?-3:3}});
+ touch.sync({phase:'rally',session:0,side,facingYaw:0,halfWidth:COURT.singlesHalfWidth,courtAim:{x:0,z:side==='near'?-3:3}});
  return touch;
 }
 

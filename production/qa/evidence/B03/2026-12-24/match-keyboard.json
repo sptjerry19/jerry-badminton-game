@@ -1,5 +1,5 @@
 {
- "browser": "158.0.8127.108",
+ "browser": "158.0.8127.107",
  "mode": "keyboard",
  "tabCounts": [
   15,
@@ -102,7 +102,7 @@
   "audio": "running",
   "menusVisible": [],
   "dialogs": 0,
-  "pointerLock": false,
+  "pointerLock": true,
   "action": "none",
   "serve": "holding",
   "stamina": 100,
@@ -399,7 +399,7 @@
   "audio": "running",
   "menusVisible": [],
   "dialogs": 0,
-  "pointerLock": false,
+  "pointerLock": true,
   "action": "none",
   "serve": "holding",
   "stamina": 100,

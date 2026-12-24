@@ -1,5 +1,5 @@
 /* Online play: rooms, queue, connection notices and results. Fixed sizes, so text stays readable at every scale. */
-.jb-menu.jb-online{background:#218ab0 url('/ui/court.png') center/cover;backdrop-filter:none;font:600 15px/1.4 "Segoe UI",Arial,sans-serif;color:#fff}
+.jb-menu.jb-online{background:#218ab0 url('/ui/court.webp') center/cover;backdrop-filter:none;font:600 15px/1.4 "Segoe UI",Arial,sans-serif;color:#fff}
 .jb-menu.jb-online::before{content:'';position:absolute;inset:0;backdrop-filter:blur(5px);background:#03163780}
 .jb-menu.jb-online.is-overlay{background:#061530a6}
 .jb-menu.jb-online.is-overlay::before{display:none}
@@ -72,6 +72,8 @@
 .jb-online [hidden]{display:none}
 .jb-online-rules{display:flex;flex-wrap:wrap;gap:6px}
 .jb-online-rules>*{flex:1 1 150px}
+/* As wide as the longest court name. */
+.jb-online-rules select{flex:0 0 auto;max-width:100%}
 .jb-online-rules button{padding:8px 4px;white-space:nowrap}
 .jb-menu.jb-online select{min-height:44px;padding:8px 12px;border:1px solid #6fa9e0;border-radius:9px;background:#071c3b;color:#fff;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
 .jb-online-invite-ways,.jb-online-talk{display:flex;flex-direction:column;gap:10px;flex:1}
@@ -101,6 +103,19 @@
 .jb-card>.jb-chat{margin-top:10px}
 /* The friends drawer can be shown beside the waiting room. */
 .jb-online .jb-community-drawer{position:absolute;z-index:3;right:2.3%;top:5%;bottom:5%;display:flex;flex-direction:column;background:linear-gradient(155deg,#163b6af6,#061d41f8 65%,#0a2b54fa);border:2px solid #58ddff;border-radius:14px;box-shadow:0 8px 25px #021b4d99}
+/* History: the way back stays in view above a long list. */
+.jb-online-card[data-screen=history]{padding:0 18px 14px}
+[data-screen=history] .jb-online-head{position:sticky;top:0;z-index:1;margin:0 -18px;padding:8px 18px;background:#123463;border-bottom:1px solid #4987c5}
+.jb-online-history{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.jb-online-history:empty,[data-screen=history] .jb-online-info:empty{display:none}
+.jb-online-history li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:baseline;gap:2px 10px;padding:8px 12px;border:1px solid #4987c577;border-left:4px solid #a7bad6;border-radius:10px;background:#07214699;scroll-margin-top:64px}
+.jb-online-history .is-won{border-left-color:#8dffb0}
+.jb-online-history .is-lost{border-left-color:#ff9aac}
+.jb-online-history .is-won b{color:#8dffb0}
+.jb-online-history .is-lost b{color:#ffb3bf}
+.jb-online-history strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-online-history small{grid-column:2/-1;font-size:13px;color:#bcd7f3}
+.jb-online-history-score{font:italic 900 20px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
 @media(max-height:500px){
  .jb-online-card{padding:10px 14px;gap:8px}
  .jb-online-body,.jb-online-columns{gap:8px}

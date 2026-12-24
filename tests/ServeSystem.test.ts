@@ -113,3 +113,13 @@ it.each([
  const referee=new RallyReferee();referee.beginRally('near',receiverBox);
  expect(referee.judgeLanded(landed[0],'near').call).toBe('in');
 });
+
+it('leaves no listener behind once disposed', () => {
+ const events = new GameEvents(), heard = vi.fn(), off = events.on('shuttleHit', heard);
+ const serve = new ServeSystem(new PlayerController('kai','near'), {startServe:vi.fn()}, new ShuttleController(events), events);
+ const listeners = (events as unknown as {listeners:Map<string,unknown[]>}).listeners;
+ const count = () => [...listeners.values()].reduce((n,l)=>n+l.length,0);
+ expect(count()).toBe(3);
+ serve.dispose(); expect(count()).toBe(1);
+ off(); expect(count()).toBe(0);
+});

@@ -22,3 +22,11 @@ Bộ vẽ phần mềm so độ sâu sai giữa hai mặt gần nhau ở đúng 
 - Điện thoại giả lập, chưa thử máy thật.
 - Thời gian chạy bằng `__dev.runSimulation`, không phải thời gian thật. 10/10 là của kịch bản, không cho biết bài khó hay dễ.
 - Chỉ so trên một GPU (D3D11). GPU điện thoại chưa thử.
+
+## Chạy lại trên Linux, cùng ngày
+
+Commit c3ba59b, Chrome 158 chạy ẩn, Intel UHD 730, điện thoại giả lập. Ảnh: `bang-linux.jpg`.
+
+- Bài 1–6 đều 10/10, không có lỗi trang.
+- C05-01: đổi từ bài 3 sang bài 4 khi cầu đang bay thì bài 4 bắt đầu từ 0, chơi xong một lượt là 1/10, mở lại bài 3 vẫn 0/10.
+- C05-02 đến C05-07, gồm các bước sát mép và sát hạn: `AcademyLessons.test.ts` đạt trên Node 22.

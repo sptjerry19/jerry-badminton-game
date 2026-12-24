@@ -16,7 +16,8 @@ export function buildPlayableMat(): THREE.Mesh {
   return surface(MAT.width, MAT.length, .004, courtMatTexture(MAT.width, MAT.length));
 }
 
-export function buildOutdoorApron(): THREE.Mesh { return surface(20, 27.2, 0, clayTexture()); }
+/** Paving around the mat; `base` is its colour and `leafy` adds leaves and tree shadows. */
+export function buildOutdoorApron(base?: string, leafy?: boolean): THREE.Mesh { return surface(20, 27.2, 0, clayTexture(base, leafy)); }
 
 /** Outdoor sprung surface surrounded by warm red paving. */
 export function buildCourt(): THREE.Group {

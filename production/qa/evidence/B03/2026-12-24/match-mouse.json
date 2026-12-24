@@ -1,5 +1,5 @@
 {
- "browser": "158.0.8127.108",
+ "browser": "158.0.8127.107",
  "mode": "mouse",
  "tabCounts": [],
  "loads": [
@@ -484,7 +484,7 @@
   "canvases": 3,
   "audio": "running",
   "menusVisible": [
-   "jb-menu jb-home jb-preview-live"
+   "jb-menu jb-home"
   ],
   "dialogs": 0,
   "pointerLock": false,

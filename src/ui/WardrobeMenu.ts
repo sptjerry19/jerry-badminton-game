@@ -14,6 +14,7 @@ import { FittingViewer } from './FittingViewer';
 export interface WardrobeMenuActions{
  guest():string;
  name():string;
+ avatar():string;
  back():void;
  applied?(value:WardrobeAccess):void;
  template?():Promise<THREE.Group>;
@@ -122,11 +123,13 @@ export class WardrobeMenu extends MenuPanel{
   }finally{this.loading=false;}
  }
  private render(message=''):void{
+  // Rebuilding the lists drops the focused button, so give keyboard focus back to its replacement.
+  const lists=[this.tabs,this.choices],held=lists.map(list=>[...list.children].indexOf(document.activeElement!));
   this.viewer?.fit(this.draft);
   this.el.classList.toggle('jb-shop',this.shop);
   this.content.querySelector('h1')!.innerHTML=this.shop?sprite(3)+'Cửa hàng':sprite(2)+'Trang bị';
   const balance=balanceFor(this.access);
-  account(this.content.querySelector('.jb-account')!,this.actions.name(),this.shop?balance:undefined);
+  account(this.content.querySelector('.jb-account')!,this.actions.name(),this.actions.avatar(),this.shop?balance:undefined);
   this.tabs.replaceChildren();
   if(this.shop){
    const featured=menuButton('★ Nổi bật',()=>{this.featured=true;this.render();});
@@ -153,6 +156,7 @@ export class WardrobeMenu extends MenuPanel{
     button.innerHTML=sprite(art[item.id])+'<span>'+item.name.split(' · ').at(-1)+'</span><small>'+info+'</small>';
     return button;
   }));
+  lists.forEach((list,i)=>(list.children[held[i]!] as HTMLElement|undefined)?.focus({preventScroll:true}));
   const price=this.selected.price!;
   this.buyButton.disabled=owned(this.selected.id)||balance<price;
   this.buyButton.innerHTML=owned(this.selected.id)?'Đã mua':balance<price?'Thiếu xu':'Mua '+coins(price);

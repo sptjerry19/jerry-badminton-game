@@ -67,7 +67,7 @@ export class SettingsMenu extends MenuPanel{
    const now=this.settings,body=document.body;
    body.classList.toggle('jb-left',now.leftHanded);
    body.style.setProperty('--pad-size',String(now.buttonSize));body.style.setProperty('--hit-x',String(now.hitX));body.style.setProperty('--hit-y',String(now.hitY));
-   account(this.content.querySelector('.jb-account')!,current.profile.name);
+   account(this.content.querySelector('.jb-account')!,current.profile.name,current.profile.appearance.avatar);
    notice.textContent=current.warning==='corrupt'?'Hồ sơ bị lỗi. Đang dùng cài đặt mặc định.':current.warning?'Chỉ lưu trong phiên này.':'';
    notice.hidden=!notice.textContent;
    for(const input of inputs){

@@ -2063,7 +2063,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-01"></a>
 ### F01-01 · Phân hạng riêng theo thể thức
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Bật luật thử 5 trận đầu. Kai chưa có điểm công khai.
 
@@ -2075,7 +2075,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-02"></a>
 ### F01-02 · Elo đơn cho hai đối thủ ngang trình
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Dùng luật thử K = 32, Kai và Mai đều 1500 điểm đơn, đã phân hạng.
 
@@ -2087,7 +2087,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-03"></a>
 ### F01-03 · Thắng đối thủ cao hơn 400 điểm
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Dùng Elo thang 400, K = 32 và làm tròn gần nhất trong cấu hình thử. A có 1400 điểm, B có 1800.
 
@@ -2099,7 +2099,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-04"></a>
 ### F01-04 · Elo đôi theo trung bình đội và làm tròn một lần
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Luật thử K = 32, thang 400. Đội X có 1200 và 1600 điểm đôi, Y có 1750 và 1850.
 
@@ -2111,7 +2111,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-05"></a>
 ### F01-05 · Biên của cả bảy bậc xếp hạng
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Nạp bảng ngưỡng thử trong roadmap, dùng người chơi đã hoàn tất phân hạng.
 
@@ -2123,7 +2123,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F01-06"></a>
 ### F01-06 · Phân biệt bỏ trận với lỗi máy chủ
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
 **Chuẩn bị** — Mô phỏng hai tài khoản 1500 điểm. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.
 
@@ -2465,7 +2465,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G01-01"></a>
 ### G01-01 · Tải và đổi đủ tám sân
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/Courts.test.ts)
 
 **Chuẩn bị** — Danh mục thử gồm Jerry Outdoor, Training Center, Professional Arena, School Court, Sunset Park, Rooftop Court, Night Stadium, Championship Arena. Xóa bộ đệm tài nguyên của phiên thử.
 
@@ -2477,7 +2477,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G01-02"></a>
 ### G01-02 · Mọi sân có cùng phán quyết đơn và đôi
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Courts.test.ts)
 
 **Chuẩn bị** — Nạp kịch bản chuẩn trong hệ tọa độ mét của sân với biên đơn 2,59 m và đôi 3,05 m. Thử từng bên trên tám sân.
 
@@ -2501,7 +2501,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G01-04"></a>
 ### G01-04 · Chọn sân rank theo ngân sách khung hình
 
-**P1** · Hiệu năng
+**P1** · Hiệu năng · [Kiểm tra tự động liên quan](../tests/acceptance/Courts.test.ts)
 
 **Chuẩn bị** — Máy Android tầm trung và iPhone thật ở cấu hình thấp. Mục tiêu thử mỗi máy ít nhất 95% khung hình dưới 34 ms. Có hồ sơ mô phỏng sân trượt ngưỡng 94%.
 

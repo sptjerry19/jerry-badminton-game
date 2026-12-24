@@ -7,12 +7,13 @@ const CALLS=Object.keys(TEAM_CALL_LABELS) as TeamCall[];
 export class TeamCalls{
  private readonly el=document.createElement('div');
  private readonly status=document.createElement('output');
- constructor(parent:HTMLElement,private readonly send:(call:TeamCall)=>boolean){
+ private called:TeamCall|null=null;
+ constructor(parent:HTMLElement,private readonly send:(call:TeamCall)=>void){
   this.el.className='jb-calls';this.el.hidden=true;
   CALLS.forEach((call,i)=>{
    const b=document.createElement('button');b.type='button';
    b.innerHTML=`<kbd>${i+1}</kbd> ${TEAM_CALL_LABELS[call]}`;
-   b.onclick=()=>this.call(call);clickAnyFinger(b);
+   b.onclick=()=>this.send(call);clickAnyFinger(b);
    this.el.append(b);
   });
   this.el.append(this.status);parent.append(this.el);
@@ -20,19 +21,16 @@ export class TeamCalls{
  /** Handle a key press; false when it is not a call key. */
  key(code:string):boolean{
   const call=CALLS[['Digit1','Digit2','Digit3'].indexOf(code)];
-  if(call)this.call(call);
+  if(call)this.send(call);
   return Boolean(call);
  }
- /** Show the bar in doubles only, with the player who should take the incoming shuttle. */
- update(visible:boolean,taker:'self'|'partner'|null):void{
+ /** Show the bar in doubles only, with the player who should take the incoming shuttle and the call in force. */
+ update(visible:boolean,taker:'self'|'partner'|null,called:TeamCall|null):void{
   this.el.hidden=!visible;
   const text=taker==='self'?'Bạn đón':taker==='partner'?'Đồng đội đón':'';
   if(this.status.value!==text)this.status.value=text;
-  if(!visible)this.mark(null);
+  if(this.called===called)return;
+  this.called=called;
+  CALLS.forEach((c,i)=>this.el.children[i]!.setAttribute('aria-pressed',String(c===called)));
  }
- /** Highlight the call in force, or none. */
- mark(call:TeamCall|null):void{
-  CALLS.forEach((c,i)=>this.el.children[i]!.setAttribute('aria-pressed',String(c===call)));
- }
- private call(call:TeamCall):void{if(this.send(call))this.mark(call);}
 }

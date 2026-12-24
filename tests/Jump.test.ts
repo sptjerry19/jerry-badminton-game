@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { JumpController, jumpVelocity } from '../src/player/JumpController';
 import { config } from '../src/game/GameConfig';
+import { Vector3 } from 'three';
+import { emptyIntent, type PlayerIntent } from '../src/game/types';
+import { placeSinglesPlayer } from '../src/simulation/SinglesLifecycle';
+import { A1, doubles, openRally } from './acceptance/doublesMatch';
 
 const DT = 1 / 120;
 
@@ -69,4 +73,18 @@ describe('JumpController', () => {
       expect(took ? 1 : 0).toBe(expected);
     }
   });
+});
+
+it('puts the feet under a player who is moved during a running landing', async () => {
+  const match = await doubles([A1]), { player, figure } = match.seat(A1);
+  openRally(match, 'far'); player.restrictTo(null);
+  const run = (seconds: number, extra: Partial<PlayerIntent> = {}) => {
+    for (let t = 0; t < seconds; t += config.physics.fixedDt) { match.step(config.physics.fixedDt, { [A1]: { ...emptyIntent(), ...extra } }); extra = { ...extra, jumpPressed: false }; }
+  };
+  const spread = () => { figure.root.updateMatrixWorld(true);
+    return Math.max(...(['ankleL', 'ankleR'] as const).map(j => { const at = figure.rig.pivots[j]!.getWorldPosition(new Vector3()); return Math.hypot(at.x - player.pos.x, at.z - player.pos.z); })); };
+  run(.25, { moveX: -1 }); run(.75, { moveX: -1, jumpPressed: true });
+  expect(player.grounded).toBe(true);
+  placeSinglesPlayer(player, figure, 1.3, 4.3); run(.1);
+  expect(spread()).toBeLessThan(.3);
 });

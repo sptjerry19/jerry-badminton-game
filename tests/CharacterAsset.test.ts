@@ -1,5 +1,8 @@
 import modelUrl from '../assets/reference-models/naruto.glb?url&inline';
 import athleteUrl from '../public/models/athlete.glb?url&inline';
+import bonaUrl from '../public/models/roster/bona.glb?url&inline';
+import jerryUrl from '../public/models/roster/jerry.glb?url&inline';
+import maiUrl from '../public/models/roster/mai.glb?url&inline';
 import { expect, it } from 'vitest';
 import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -8,6 +11,7 @@ import { ATHLETE_RIG_DEF, KAI_RIG_DEF } from '../src/player/ChibiRig';
 import { createPose } from '../src/player/Pose';
 import { locomotionPose } from '../src/player/poses/Locomotion';
 import { rallyPose } from '../src/player/poses/Swings';
+import { WardrobeLook } from '../src/wardrobe/WardrobeLook';
 
 it('keeps the slim athlete grounded, the grip in the palm and the teams distinct', async () => {
   const data = await (await fetch(athleteUrl)).arrayBuffer();
@@ -102,4 +106,21 @@ it('loads both jerseys with shared geometry, independent poses and the original 
   expect(near.rig.racketFaceLocal.distanceTo(new Vector3(-.197989, .273920, .03))).toBeLessThan(.00001);
   const centre = near.rig.racket!.getObjectByName('RacketFrame')!.localToWorld(new Vector3(0, .365, 0));
   expect(near.rig.racketFaceWorld(new Vector3()).distanceTo(centre)).toBeLessThan(.00001);
+});
+
+it('B08-03 · bốn nhân vật mặc cùng một bộ đồ như nhau, đổi đồ không đụng tới đầu', async () => {
+  const worn = async (url: string) => {
+    const { scene } = await new GLTFLoader().parseAsync(await (await fetch(url)).arrayBuffer(), '');
+    const { root } = await loadCharacter(scene, ATHLETE_RIG_DEF), look = new WardrobeLook(root);
+    expect(look.ready).toBe(true);
+    const skin = (name: string) => { const parts: unknown[] = []; root.getObjectByName(name)!.traverse(o => {
+      if (o instanceof Mesh) parts.push((o.material as MeshStandardMaterial).color.getHex(), Array.from(o.geometry.getAttribute('color')?.array ?? []).slice(0, 60)); }); return parts; };
+    const head = skin('Head'), before = skin('Shoe_L');
+    look.apply({ racket: 'racket-b', shoes: 'shoes-b', pants: 'pants-b', shirt: 'shirt-b' });
+    expect(skin('Head')).toEqual(head); expect(skin('Shoe_L')).not.toEqual(before);
+    return ['Torso', 'ShortsHip', 'Shoe_L', 'Shoe_R', 'RacketFrame'].map(name => name === 'Torso'
+      ? (root.getObjectByName(name)!.children.find(m => m instanceof Mesh && m.material.name === 'Jacket') as Mesh<never, MeshStandardMaterial>).material.color.getHex() : skin(name));
+  };
+  const kai = await worn(athleteUrl);
+  for (const url of [bonaUrl, jerryUrl, maiUrl]) expect(await worn(url)).toEqual(kai);
 });

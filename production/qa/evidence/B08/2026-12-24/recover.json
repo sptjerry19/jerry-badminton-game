@@ -1,0 +1,430 @@
+{
+ "browser": "158.0.8127.107",
+ "arena": {
+  "pass": true,
+  "requestsAfterConfirm": [
+   "/badminton/ui/professional-arena-lobby.webp",
+   "/badminton/ui/professional-arena-lobby.webp"
+  ],
+  "match": {
+   "view": "play",
+   "sessions": 1,
+   "court": "professional-arena",
+   "courtRoots": [
+    "court-playable",
+    "professional-arena"
+   ],
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "doubles": false
+   },
+   "score": {
+    "near": 0,
+    "far": 0
+   },
+   "flow": "serving",
+   "picks": {
+    "near": "kai",
+    "far": "mai"
+   },
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "hudInDom": 1,
+   "hudVisible": 1,
+   "canvases": 3,
+   "audio": "running",
+   "menusVisible": [],
+   "dialogs": 0,
+   "pointerLock": true,
+   "action": "none",
+   "serve": "holding",
+   "stamina": 100,
+   "lobby": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "name": "Kai",
+   "courtLabel": "Professional Arena",
+   "summary": "Kai · Professional Arena"
+  },
+  "shot": "arena-thieu-anh.jpg",
+  "errors": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "retry": {
+  "pass": true,
+  "failed": {
+   "view": "modelLoad",
+   "sessions": 0,
+   "court": "jerry-outdoor",
+   "courtRoots": [
+    "court-playable",
+    "jerry-outdoor"
+   ],
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 21
+   },
+   "score": {
+    "near": 0,
+    "far": 0
+   },
+   "flow": "serving",
+   "picks": {
+    "near": "kai",
+    "far": "mai"
+   },
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "hudInDom": 1,
+   "hudVisible": 0,
+   "canvases": 3,
+   "audio": null,
+   "menusVisible": [
+    "jb-menu jb-character-load"
+   ],
+   "dialogs": 0,
+   "pointerLock": false,
+   "action": "none",
+   "serve": "holding",
+   "stamina": 100,
+   "lobby": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "name": "Bona",
+   "courtLabel": "Professional Arena",
+   "summary": "Bona · Professional Arena"
+  },
+  "text": "Nhân vật\n\nKhông tải được nhân vật. Hãy thử lại.\n\nThử lại\nVề menu",
+  "shot": "thieu-bona.jpg",
+  "stillFailed": {
+   "view": "modelLoad",
+   "sessions": 0,
+   "court": "jerry-outdoor",
+   "courtRoots": [
+    "court-playable",
+    "jerry-outdoor"
+   ],
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 21
+   },
+   "score": {
+    "near": 0,
+    "far": 0
+   },
+   "flow": "serving",
+   "picks": {
+    "near": "kai",
+    "far": "mai"
+   },
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "hudInDom": 1,
+   "hudVisible": 0,
+   "canvases": 3,
+   "audio": null,
+   "menusVisible": [
+    "jb-menu jb-character-load"
+   ],
+   "dialogs": 0,
+   "pointerLock": false,
+   "action": "none",
+   "serve": "holding",
+   "stamina": 100,
+   "lobby": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "name": "Bona",
+   "courtLabel": "Professional Arena",
+   "summary": "Bona · Professional Arena"
+  },
+  "match": {
+   "view": "play",
+   "sessions": 1,
+   "court": "professional-arena",
+   "courtRoots": [
+    "court-playable",
+    "professional-arena"
+   ],
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "doubles": false
+   },
+   "score": {
+    "near": 0,
+    "far": 0
+   },
+   "flow": "serving",
+   "picks": {
+    "near": "bona",
+    "far": "mai"
+   },
+   "characters": [
+    "bona",
+    "mai"
+   ],
+   "hudInDom": 1,
+   "hudVisible": 1,
+   "canvases": 3,
+   "audio": "running",
+   "menusVisible": [],
+   "dialogs": 0,
+   "pointerLock": true,
+   "action": "none",
+   "serve": "holding",
+   "stamina": 100,
+   "lobby": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "name": "Bona",
+   "courtLabel": "Professional Arena",
+   "summary": "Bona · Professional Arena"
+  },
+  "matchShot": "bona-sau-thu-lai.jpg",
+  "errors": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Character load failed HttpError: fetch for \"http://127.0.0.1:42867/badminton/models/roster/bona.glb\" responded with 404: Not Found\n    at http://127.0.0.1:42867/badminton/@fs/tmp/b03-vite-VzOsmD/deps/three.module-C7xdA_t5.js?v=aa7e16dc:32174:17",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Character load failed HttpError: fetch for \"http://127.0.0.1:42867/badminton/models/roster/bona.glb\" responded with 404: Not Found\n    at http://127.0.0.1:42867/badminton/@fs/tmp/b03-vite-VzOsmD/deps/three.module-C7xdA_t5.js?v=aa7e16dc:32174:17"
+  ]
+ },
+ "back": {
+  "pass": true,
+  "lobby": {
+   "view": "main",
+   "sessions": 0,
+   "court": "jerry-outdoor",
+   "courtRoots": [
+    "court-playable",
+    "jerry-outdoor"
+   ],
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 21
+   },
+   "score": {
+    "near": 0,
+    "far": 0
+   },
+   "flow": "serving",
+   "picks": {
+    "near": "kai",
+    "far": "mai"
+   },
+   "characters": [
+    "kai",
+    "mai"
+   ],
+   "hudInDom": 1,
+   "hudVisible": 0,
+   "canvases": 3,
+   "audio": null,
+   "menusVisible": [
+    "jb-menu jb-home"
+   ],
+   "dialogs": 0,
+   "pointerLock": false,
+   "action": "none",
+   "serve": "holding",
+   "stamina": 100,
+   "lobby": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "name": "Bona",
+   "courtLabel": "Jerry Outdoor",
+   "summary": "Bona · Jerry Outdoor"
+  },
+  "shot": "ve-sanh-sau-loi.jpg",
+  "match": {
+   "view": "play",
+   "sessions": 1,
+   "court": "training-center",
+   "courtRoots": [
+    "court-playable",
+    "training-center"
+   ],
+   "mode": {
+    "kind": "match",
+    "difficulty": "normal",
+    "points": 11,
+    "doubles": false
+   },
+   "score": {
+    "near": 0,
+    "far": 0
+   },
+   "flow": "serving",
+   "picks": {
+    "near": "jerry",
+    "far": "mai"
+   },
+   "characters": [
+    "jerry",
+    "mai"
+   ],
+   "hudInDom": 1,
+   "hudVisible": 1,
+   "canvases": 3,
+   "audio": "running",
+   "menusVisible": [],
+   "dialogs": 0,
+   "pointerLock": true,
+   "action": "none",
+   "serve": "holding",
+   "stamina": 100,
+   "lobby": {
+    "Chế độ": "bot",
+    "Đối thủ máy": "mai",
+    "Đồng đội": "",
+    "Đối thủ 2": "",
+    "Độ khó": "normal",
+    "Điểm thắng": "11"
+   },
+   "name": "Jerry",
+   "courtLabel": "Training Center",
+   "summary": "Jerry · Training Center"
+  },
+  "errors": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Character load failed HttpError: fetch for \"http://127.0.0.1:42867/badminton/models/roster/bona.glb\" responded with 404: Not Found\n    at http://127.0.0.1:42867/badminton/@fs/tmp/b03-vite-VzOsmD/deps/three.module-C7xdA_t5.js?v=aa7e16dc:32174:17",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "outfits": {
+  "pass": true,
+  "presets": [
+   "Bộ A · Mặc định",
+   "Bộ B"
+  ],
+  "kaiA": {
+   "character": "kai",
+   "shirt": "#1e93ff",
+   "pants": [
+    0.004,
+    0.012,
+    0.038
+   ],
+   "shoes": [
+    0.326,
+    0.308,
+    0.35
+   ],
+   "racket": 0.2421
+  },
+  "lobbyShot": "sanh-mai-bo-b.jpg",
+  "maiB": {
+   "character": "mai",
+   "shirt": "#1ec5ad",
+   "pants": [
+    0.214,
+    0.049,
+    0.02
+   ],
+   "shoes": [
+    0.221,
+    0.106,
+    0.514
+   ],
+   "racket": 0.276
+  },
+  "maiEquipped": {
+   "racket": "racket-b",
+   "shoes": "shoes-b",
+   "pants": "pants-b",
+   "shirt": "shirt-b"
+  },
+  "maiShot": "mai-bo-b.jpg",
+  "points": {
+   "near": 0,
+   "far": 1
+  },
+  "presetsAfter": [
+   "Bộ A · Mặc định",
+   "Bộ B"
+  ],
+  "kaiAgain": {
+   "character": "kai",
+   "shirt": "#1e93ff",
+   "pants": [
+    0.004,
+    0.012,
+    0.038
+   ],
+   "shoes": [
+    0.326,
+    0.308,
+    0.35
+   ],
+   "racket": 0.2421
+  },
+  "kaiEquipped": {
+   "racket": "racket-a",
+   "shoes": "shoes-a",
+   "pants": "pants-a",
+   "shirt": "shirt-a"
+  },
+  "kaiShot": "kai-bo-a-tro-lai.jpg",
+  "parts": [],
+  "kaiB": {
+   "character": "kai",
+   "shirt": "#1ec5ad",
+   "pants": [
+    0.214,
+    0.049,
+    0.02
+   ],
+   "shoes": [
+    0.221,
+    0.106,
+    0.514
+   ],
+   "racket": 0.276
+  },
+  "errors": []
+ }
+}

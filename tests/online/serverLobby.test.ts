@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Lobby, type AuthResult, type Connection, type LobbyMatch, type MatchSetup } from '../../server/Lobby';
 import { lobbyConfig } from '../../server/LobbyConfig';
+import { COURT_VISUALS } from '../../src/court/CourtRegistry';
 import { LOBBY_VERSION, ROOM_CODE, type LobbyMessage, type RoomState } from '../../src/net/LobbyProtocol';
 import { netConfig } from '../../src/net/NetConfig';
 import type { Side } from '../../src/game/types';
@@ -96,7 +97,9 @@ describe('hello', () => {
   });
 
   it.each([
-    ['version', { ...hello('user-1'), v: 99 }], ['auth', hello('forged')], ['auth-unavailable', hello('down')],
+    ['version', { ...hello('user-1'), v: 99 }],
+    // Builds from before the eight courts fail on a court they do not know, so they are sent to reload instead.
+    ['version', { ...hello('user-1'), v: 2 }], ['auth', hello('forged')], ['auth-unavailable', hello('down')],
     ['bad-request', hello('')], ['bad-request', hello('user-1\r\nX: 1')], ['bad-request', hello('x'.repeat(5000))],
     ['bad-request', { type: 'hello', v: LOBBY_VERSION, token: 5 }], ['bad-request', create],
   ])('refuses with %s and closes', async (code, message) => {
@@ -126,6 +129,29 @@ describe('hello', () => {
   it('never logs a token', async () => {
     await enter(1); const bad = new Tab(); bad.say(hello('secret-token')); await settle(); await playing();
     expect(logged.join()).not.toMatch(/secret-token|user-\d/);
+  });
+});
+
+describe('courts', () => {
+  const courts = ['jerry-outdoor', 'training-center', 'professional-arena', 'school-court', 'sunset-park', 'rooftop-court', 'night-stadium', 'championship-arena'];
+  it('are the ones the client lists', () => { expect(Object.keys(COURT_VISUALS).sort()).toEqual([...courts].sort()); });
+
+  it.each(courts)('%s can be created, configured and searched with', async court => {
+    const host = await enter(1), a = await enter(2), b = await enter(3), other = courts.find(c => c !== court)!;
+    host.say({ ...create, court }); expect(host.room).toMatchObject({ court });
+    host.say({ type: 'configure', points: 21, court: other }); expect(host.room).toMatchObject({ court: other });
+    host.say({ type: 'configure', points: 21, court }); expect(host.room).toMatchObject({ court });
+    a.say({ ...quick, court }); b.say(quick);
+    for (const tab of [a, b]) expect(tab.of('offer').at(-1)!.offer.court).toBe(court);
+    expect([...host.errors, ...a.errors, ...b.errors]).toEqual([]);
+  });
+
+  it.each(['moon-base', 'toString', '', null])('refuses %j', async court => {
+    const tab = await enter(1);
+    tab.say({ ...create, court }); tab.say({ ...quick, court });
+    expect(tab.errors).toEqual(['bad-request', 'bad-request']); expect(lobby.stats).toMatchObject({ rooms: 0, queue: 0 });
+    tab.say(create); tab.say({ type: 'configure', points: 21, court });
+    expect(tab.errors).toHaveLength(3); expect(tab.room!.court).toBe('jerry-outdoor');
   });
 });
 

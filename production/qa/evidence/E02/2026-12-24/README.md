@@ -13,3 +13,12 @@ Chrome không giao diện (GPU thật, D3D11), máy chủ dev Vite. Cả bốn g
 **Giới hạn**
 - Ghế s2, s3, s4 xem bằng công cụ dev đổi góc nhìn. Dòng nhắc giao cầu và vòng ngắm trong các ảnh đó vẫn là của s1. Vòng ngắm cũng màu xanh lá nên trong ảnh từ ghế s3 nó đè lên vòng chân của s3.
 - Điện thoại là giả lập, chưa thử máy thật.
+
+## Chạy lại trên Linux, cùng ngày
+
+Commit c3ba59b, Chrome 158 chạy ẩn, Intel UHD 730, 1280×720 và giả lập 844×390. Ảnh: `bang-linux.jpg`.
+
+- E02-01 đến E02-04: `DoublesContact.test.ts` đạt trên Node 22.
+- E02-05: người giao là s1 ở 0–0 và s4 ở 0–1, thấy được từ cả bốn ghế. Đồng đội che cầu thì mờ đi, ra khỏi tầm che thì hiện lại.
+
+Ghế s2, s3, s4 vẫn xem bằng công cụ dev đổi góc nhìn.

@@ -31,6 +31,8 @@ class Table {
   readonly bytes = { up: { near: 0, far: 0 }, down: { near: 0, far: 0 } };
   /** Set to keep one side's snapshots back; releasing delivers them all. */
   hold: { side: Side; snapshots: string[] } | null = null;
+  /** A side whose page is suspended: its clock stands still while snapshots keep arriving. */
+  asleep: Side | null = null;
 
   private constructor(readonly room: MatchRoom, profile: NetworkProfile) {
     SIDES.forEach((side, n) => {
@@ -55,7 +57,7 @@ class Table {
       }
     }
     before?.();
-    for (const side of SIDES) this.clients[side].advance();
+    for (const side of SIDES) if (side !== this.asleep) this.clients[side].advance();
     for (const side of SIDES) for (const wire of this.up[side].poll(this.now)) this.room.receive(side, JSON.parse(wire));
     for (const { side, snapshot } of this.room.step()) {
       const wire = JSON.stringify(snapshot);
@@ -252,6 +254,22 @@ describe('D03-05 · Đứng hình và menu không dừng máy chủ', () => {
     expect(a.rallies).toEqual(b.rallies);
     expect(a.effects).toEqual([]);
     expect(strokes(room, 'near')).toBe(1);
+  });
+});
+
+describe('Trang bị treo rồi chạy tiếp', () => {
+  it.each([1, 2, 5, 10, 20])('sau %i giây vẫn điều khiển được, không kẹt lệnh', async seconds => {
+    const table = await Table.open({ rttMs: 100, jitterMs: 20, lossPercent: 1 }), { room, clients: { near: a } } = table;
+    let n = 0;
+    const wiggle = () => { n++; a.set({ moveX: Math.sin(n / 9), aimX: Math.cos(n / 7) }); };
+    table.run(240, wiggle);
+    table.asleep = 'near'; table.run(seconds * netConfig.tickRate);
+    table.asleep = null; table.run(240, wiggle);
+    const { ack } = room.commandState('near');
+    table.run(120, wiggle);
+    expect(room.commandState('near').ack, JSON.stringify(room.rejected)).toBeGreaterThan(ack + 10);
+    a.set({ moveX: 0 }); table.run(120);
+    expect(a.pending.length).toBeLessThan(5);
   });
 });
 

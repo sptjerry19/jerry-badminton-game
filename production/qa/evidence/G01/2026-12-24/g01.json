@@ -1,0 +1,1737 @@
+{
+ "browser": "158.0.8127.107",
+ "contrast": {
+  "jerry-outdoor": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.169,
+      "noise": 0.195
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.165,
+      "noise": 0.077
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.247,
+      "noise": 0.203
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.202,
+      "noise": 0.171
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.192,
+      "noise": 0.206
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.158,
+      "noise": 0.201
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.259,
+      "noise": 0.186
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.15,
+      "noise": 0.241
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.194,
+      "noise": 0.051
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.168,
+      "noise": 0.077
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.197,
+      "noise": 0.081
+     },
+     {
+      "pixels": 8,
+      "contrast": 0.113,
+      "noise": 0.131
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.151,
+      "noise": 0.124
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.138,
+      "noise": 0.115
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.172,
+      "noise": 0.175
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 22,
+      "contrast": 0.122,
+      "noise": 0.115
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.166,
+      "noise": 0.208
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.201,
+      "noise": 0.044
+     }
+    ]
+   }
+  },
+  "training-center": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.364,
+      "noise": 0
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.211,
+      "noise": 0
+     },
+     {
+      "pixels": 7,
+      "contrast": 0.104,
+      "noise": 0.13
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.177,
+      "noise": 0.122
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.172,
+      "noise": 0.177
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.103,
+      "noise": 0.16
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.158,
+      "noise": 0.181
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.174,
+      "noise": 0.239
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.202,
+      "noise": 0.048
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.375,
+      "noise": 0
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.196,
+      "noise": 0
+     },
+     {
+      "pixels": 7,
+      "contrast": 0.105,
+      "noise": 0.139
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 30,
+      "contrast": 0.195,
+      "noise": 0.125
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.182,
+      "noise": 0.178
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.103,
+      "noise": 0.16
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.178,
+      "noise": 0.182
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.177,
+      "noise": 0.242
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.21,
+      "noise": 0.045
+     }
+    ]
+   }
+  },
+  "professional-arena": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.31,
+      "noise": 0
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.09,
+      "noise": 0
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.273,
+      "noise": 0.182
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.078,
+      "noise": 0
+     },
+     {
+      "pixels": 22,
+      "contrast": 0.076,
+      "noise": 0
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.152,
+      "noise": 0.189
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 21,
+      "contrast": 0.075,
+      "noise": 0
+     },
+     {
+      "pixels": 20,
+      "contrast": 0.076,
+      "noise": 0.199
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.241,
+      "noise": 0.045
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.291,
+      "noise": 0
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.102,
+      "noise": 0
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.066,
+      "noise": 0.078
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.094,
+      "noise": 0
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.072,
+      "noise": 0
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.074,
+      "noise": 0.159
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 21,
+      "contrast": 0.087,
+      "noise": 0
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.079,
+      "noise": 0.19
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.237,
+      "noise": 0.047
+     }
+    ]
+   }
+  },
+  "school-court": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.201,
+      "noise": 0.146
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.211,
+      "noise": 0.099
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.13,
+      "noise": 0.125
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.206,
+      "noise": 0.121
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.224,
+      "noise": 0.171
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.124,
+      "noise": 0.151
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.163,
+      "noise": 0.181
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.178,
+      "noise": 0.218
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.194,
+      "noise": 0.051
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.356,
+      "noise": 0.009
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.367,
+      "noise": 0.26
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.134,
+      "noise": 0.123
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.203,
+      "noise": 0.121
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.229,
+      "noise": 0.171
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.137,
+      "noise": 0.146
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.182,
+      "noise": 0.181
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.171,
+      "noise": 0.218
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.201,
+      "noise": 0.044
+     }
+    ]
+   }
+  },
+  "sunset-park": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.096,
+      "noise": 0.11
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.103,
+      "noise": 0.047
+     },
+     {
+      "pixels": 7,
+      "contrast": 0.092,
+      "noise": 0.114
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.123,
+      "noise": 0.107
+     },
+     {
+      "pixels": 22,
+      "contrast": 0.142,
+      "noise": 0.106
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.106,
+      "noise": 0.142
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.076,
+      "noise": 0.098
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.103,
+      "noise": 0.204
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.142,
+      "noise": 0.042
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.161,
+      "noise": 0.042
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.129,
+      "noise": 0.043
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.083,
+      "noise": 0.09
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.124,
+      "noise": 0.081
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.096,
+      "noise": 0.075
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.078,
+      "noise": 0.141
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.093,
+      "noise": 0.084
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.105,
+      "noise": 0.195
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.155,
+      "noise": 0.045
+     }
+    ]
+   }
+  },
+  "rooftop-court": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.19,
+      "noise": 0.005
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.215,
+      "noise": 0.057
+     },
+     {
+      "pixels": 8,
+      "contrast": 0.103,
+      "noise": 0.129
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.124,
+      "noise": 0.074
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.115,
+      "noise": 0.095
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.11,
+      "noise": 0.148
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.103,
+      "noise": 0.105
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.116,
+      "noise": 0.224
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.177,
+      "noise": 0.046
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.192,
+      "noise": 0.013
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.151,
+      "noise": 0.113
+     },
+     {
+      "pixels": 8,
+      "contrast": 0.083,
+      "noise": 0.136
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.107,
+      "noise": 0.051
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.119,
+      "noise": 0.107
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.126,
+      "noise": 0.151
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.096,
+      "noise": 0.107
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.125,
+      "noise": 0.244
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.184,
+      "noise": 0.04
+     }
+    ]
+   }
+  },
+  "night-stadium": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.227,
+      "noise": 0.003
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.181,
+      "noise": 0.003
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.25,
+      "noise": 0.196
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.152,
+      "noise": 0.042
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.123,
+      "noise": 0.049
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.141,
+      "noise": 0.203
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 22,
+      "contrast": 0.154,
+      "noise": 0.048
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.141,
+      "noise": 0.227
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.202,
+      "noise": 0.052
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 41,
+      "contrast": 0.199,
+      "noise": 0.003
+     },
+     {
+      "pixels": 27,
+      "contrast": 0.159,
+      "noise": 0.003
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.077,
+      "noise": 0.135
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.136,
+      "noise": 0.047
+     },
+     {
+      "pixels": 24,
+      "contrast": 0.127,
+      "noise": 0.046
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.105,
+      "noise": 0.176
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.137,
+      "noise": 0.043
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.134,
+      "noise": 0.227
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.217,
+      "noise": 0.045
+     }
+    ]
+   }
+  },
+  "championship-arena": {
+   "near": {
+    "cao": [
+     {
+      "pixels": 35,
+      "contrast": 0.279,
+      "noise": 0
+     },
+     {
+      "pixels": 20,
+      "contrast": 0.259,
+      "noise": 0.121
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.251,
+      "noise": 0.192
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 31,
+      "contrast": 0.161,
+      "noise": 0.073
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.164,
+      "noise": 0.12
+     },
+     {
+      "pixels": 9,
+      "contrast": 0.106,
+      "noise": 0.216
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.153,
+      "noise": 0.153
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.139,
+      "noise": 0.269
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.221,
+      "noise": 0.055
+     }
+    ]
+   },
+   "far": {
+    "cao": [
+     {
+      "pixels": 35,
+      "contrast": 0.268,
+      "noise": 0
+     },
+     {
+      "pixels": 20,
+      "contrast": 0.243,
+      "noise": 0.121
+     },
+     {
+      "pixels": 8,
+      "contrast": 0.09,
+      "noise": 0.105
+     }
+    ],
+    "ngang": [
+     {
+      "pixels": 32,
+      "contrast": 0.154,
+      "noise": 0.041
+     },
+     {
+      "pixels": 23,
+      "contrast": 0.147,
+      "noise": 0.035
+     },
+     {
+      "pixels": 8,
+      "contrast": 0.08,
+      "noise": 0.19
+     }
+    ],
+    "sát lưới": [
+     {
+      "pixels": 23,
+      "contrast": 0.125,
+      "noise": 0.035
+     },
+     {
+      "pixels": 21,
+      "contrast": 0.148,
+      "noise": 0.238
+     },
+     {
+      "pixels": 17,
+      "contrast": 0.231,
+      "noise": 0.051
+     }
+    ]
+   }
+  }
+ },
+ "picker": {
+  "1280x720": {
+   "fit": {
+    "courts": 8,
+    "scrolls": false,
+    "inside": true,
+    "smallest": [
+     124,
+     112
+    ]
+   },
+   "reached": [
+    {
+     "played": "school-court",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "sunset-park",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "rooftop-court",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "night-stadium",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "championship-arena",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "jerry-outdoor",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "training-center",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "professional-arena",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    }
+   ],
+   "errors": []
+  },
+  "844x390": {
+   "fit": {
+    "courts": 8,
+    "scrolls": false,
+    "inside": true,
+    "smallest": [
+     127,
+     93
+    ]
+   },
+   "reached": [
+    {
+     "played": "school-court",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "sunset-park",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "rooftop-court",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "night-stadium",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "championship-arena",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "jerry-outdoor",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "training-center",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    },
+    {
+     "played": "professional-arena",
+     "start": {
+      "near": 0,
+      "far": 0
+     }
+    }
+   ],
+   "errors": []
+  }
+ },
+ "load": {
+  "jerry-outdoor": {
+   "near": {
+    "low": [
+     126,
+     105748
+    ],
+    "medium": [
+     189,
+     182656
+    ],
+    "high": [
+     193,
+     336646
+    ]
+   },
+   "far": {
+    "low": [
+     104,
+     100078
+    ],
+    "medium": [
+     180,
+     182618
+    ],
+    "high": [
+     184,
+     336608
+    ]
+   }
+  },
+  "training-center": {
+   "near": {
+    "low": [
+     138,
+     73394
+    ],
+    "medium": [
+     202,
+     146450
+    ],
+    "high": [
+     203,
+     146462
+    ]
+   },
+   "far": {
+    "low": [
+     121,
+     73200
+    ],
+    "medium": [
+     187,
+     146280
+    ],
+    "high": [
+     189,
+     146304
+    ]
+   }
+  },
+  "professional-arena": {
+   "near": {
+    "low": [
+     104,
+     73980
+    ],
+    "medium": [
+     174,
+     148236
+    ],
+    "high": [
+     178,
+     302226
+    ]
+   },
+   "far": {
+    "low": [
+     93,
+     73938
+    ],
+    "medium": [
+     165,
+     148198
+    ],
+    "high": [
+     169,
+     302188
+    ]
+   }
+  },
+  "school-court": {
+   "near": {
+    "low": [
+     81,
+     90264
+    ],
+    "medium": [
+     145,
+     163800
+    ],
+    "high": [
+     149,
+     207952
+    ]
+   },
+   "far": {
+    "low": [
+     78,
+     90238
+    ],
+    "medium": [
+     142,
+     163774
+    ],
+    "high": [
+     146,
+     207926
+    ]
+   }
+  },
+  "sunset-park": {
+   "near": {
+    "low": [
+     82,
+     100020
+    ],
+    "medium": [
+     146,
+     174372
+    ],
+    "high": [
+     146,
+     174372
+    ]
+   },
+   "far": {
+    "low": [
+     79,
+     99994
+    ],
+    "medium": [
+     143,
+     174346
+    ],
+    "high": [
+     143,
+     174346
+    ]
+   }
+  },
+  "rooftop-court": {
+   "near": {
+    "low": [
+     87,
+     88216
+    ],
+    "medium": [
+     151,
+     164800
+    ],
+    "high": [
+     151,
+     164800
+    ]
+   },
+   "far": {
+    "low": [
+     84,
+     88190
+    ],
+    "medium": [
+     148,
+     164774
+    ],
+    "high": [
+     148,
+     164774
+    ]
+   }
+  },
+  "night-stadium": {
+   "near": {
+    "low": [
+     105,
+     81852
+    ],
+    "medium": [
+     177,
+     159564
+    ],
+    "high": [
+     181,
+     313554
+    ]
+   },
+   "far": {
+    "low": [
+     94,
+     81810
+    ],
+    "medium": [
+     168,
+     159526
+    ],
+    "high": [
+     172,
+     313516
+    ]
+   }
+  },
+  "championship-arena": {
+   "near": {
+    "low": [
+     107,
+     79852
+    ],
+    "medium": [
+     180,
+     159308
+    ],
+    "high": [
+     184,
+     313298
+    ]
+   },
+   "far": {
+    "low": [
+     95,
+     79410
+    ],
+    "medium": [
+     170,
+     158870
+    ],
+    "high": [
+     174,
+     312860
+    ]
+   }
+  }
+ },
+ "switching": {
+  "jerry-outdoor": [
+   {
+    "geometries": 104,
+    "textures": 16,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "jerry-outdoor"
+   },
+   {
+    "geometries": 104,
+    "textures": 16,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "jerry-outdoor"
+   },
+   {
+    "geometries": 104,
+    "textures": 16,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "jerry-outdoor"
+   }
+  ],
+  "training-center": [
+   {
+    "geometries": 130,
+    "textures": 6,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "training-center"
+   },
+   {
+    "geometries": 130,
+    "textures": 6,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "training-center"
+   },
+   {
+    "geometries": 130,
+    "textures": 6,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "training-center"
+   }
+  ],
+  "professional-arena": [
+   {
+    "geometries": 96,
+    "textures": 8,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "professional-arena"
+   },
+   {
+    "geometries": 96,
+    "textures": 8,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "professional-arena"
+   },
+   {
+    "geometries": 96,
+    "textures": 8,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "professional-arena"
+   }
+  ],
+  "school-court": [
+   {
+    "geometries": 85,
+    "textures": 13,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "school-court"
+   },
+   {
+    "geometries": 85,
+    "textures": 13,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "school-court"
+   },
+   {
+    "geometries": 85,
+    "textures": 13,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "school-court"
+   }
+  ],
+  "sunset-park": [
+   {
+    "geometries": 82,
+    "textures": 12,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "sunset-park"
+   },
+   {
+    "geometries": 82,
+    "textures": 12,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "sunset-park"
+   },
+   {
+    "geometries": 82,
+    "textures": 12,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "sunset-park"
+   }
+  ],
+  "rooftop-court": [
+   {
+    "geometries": 83,
+    "textures": 10,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "rooftop-court"
+   },
+   {
+    "geometries": 83,
+    "textures": 10,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "rooftop-court"
+   },
+   {
+    "geometries": 83,
+    "textures": 10,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "rooftop-court"
+   }
+  ],
+  "night-stadium": [
+   {
+    "geometries": 97,
+    "textures": 14,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "night-stadium"
+   },
+   {
+    "geometries": 97,
+    "textures": 14,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "night-stadium"
+   },
+   {
+    "geometries": 97,
+    "textures": 14,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "night-stadium"
+   }
+  ],
+  "championship-arena": [
+   {
+    "geometries": 99,
+    "textures": 13,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "championship-arena"
+   },
+   {
+    "geometries": 99,
+    "textures": 13,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "championship-arena"
+   },
+   {
+    "geometries": 99,
+    "textures": 13,
+    "nets": 1,
+    "mats": 1,
+    "boards": 1,
+    "venues": "championship-arena"
+   }
+  ]
+ },
+ "frames": {
+  "jerry-outdoor": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 113,
+    "triangles": 75212,
+    "frameP95ms": 23.4,
+    "under34": 100,
+    "drawMedianMs": 10.1,
+    "drawRoundsMs": [
+     14.9,
+     15.5,
+     10.1
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 151,
+    "triangles": 274458,
+    "frameP95ms": 40.4,
+    "under34": 90.4,
+    "drawMedianMs": 20.1,
+    "drawRoundsMs": [
+     26.6,
+     29.6,
+     20.1
+    ]
+   }
+  },
+  "training-center": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 136,
+    "triangles": 47462,
+    "frameP95ms": 24.2,
+    "under34": 99.6,
+    "drawMedianMs": 3.4,
+    "drawRoundsMs": [
+     16.6,
+     3.4,
+     8.5
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 165,
+    "triangles": 84282,
+    "frameP95ms": 22.9,
+    "under34": 100,
+    "drawMedianMs": 8.7,
+    "drawRoundsMs": [
+     15.6,
+     8.7,
+     14.7
+    ]
+   }
+  },
+  "professional-arena": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 101,
+    "triangles": 48016,
+    "frameP95ms": 19.2,
+    "under34": 100,
+    "drawMedianMs": 3.2,
+    "drawRoundsMs": [
+     10.8,
+     3.2,
+     9.8
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 136,
+    "triangles": 240038,
+    "frameP95ms": 21.3,
+    "under34": 100,
+    "drawMedianMs": 8,
+    "drawRoundsMs": [
+     12.7,
+     8,
+     15.4
+    ]
+   }
+  },
+  "school-court": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 76,
+    "triangles": 64296,
+    "frameP95ms": 19.6,
+    "under34": 100,
+    "drawMedianMs": 4.1,
+    "drawRoundsMs": [
+     10.9,
+     4.1,
+     7
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 111,
+    "triangles": 145772,
+    "frameP95ms": 19.8,
+    "under34": 100,
+    "drawMedianMs": 8.7,
+    "drawRoundsMs": [
+     22.5,
+     8.7,
+     16.3
+    ]
+   }
+  },
+  "sunset-park": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 77,
+    "triangles": 74052,
+    "frameP95ms": 17.9,
+    "under34": 100,
+    "drawMedianMs": 3.8,
+    "drawRoundsMs": [
+     12,
+     3.8,
+     7.3
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 108,
+    "triangles": 112192,
+    "frameP95ms": 21.4,
+    "under34": 100,
+    "drawMedianMs": 8.1,
+    "drawRoundsMs": [
+     13,
+     8.1,
+     15.5
+    ]
+   }
+  },
+  "rooftop-court": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 82,
+    "triangles": 62248,
+    "frameP95ms": 17.8,
+    "under34": 100,
+    "drawMedianMs": 4.5,
+    "drawRoundsMs": [
+     10.9,
+     4.5,
+     7.9
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 113,
+    "triangles": 102620,
+    "frameP95ms": 19.2,
+    "under34": 100,
+    "drawMedianMs": 7.6,
+    "drawRoundsMs": [
+     18.6,
+     7.6,
+     15
+    ]
+   }
+  },
+  "night-stadium": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 102,
+    "triangles": 55888,
+    "frameP95ms": 17.8,
+    "under34": 100,
+    "drawMedianMs": 3.6,
+    "drawRoundsMs": [
+     12.5,
+     3.6,
+     7.4
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 139,
+    "triangles": 251366,
+    "frameP95ms": 22.9,
+    "under34": 100,
+    "drawMedianMs": 9.4,
+    "drawRoundsMs": [
+     24.7,
+     9.4,
+     16.7
+    ]
+   }
+  },
+  "championship-arena": {
+   "low": {
+    "canvas": [
+     844,
+     390
+    ],
+    "calls": 104,
+    "triangles": 53888,
+    "frameP95ms": 18.3,
+    "under34": 100,
+    "drawMedianMs": 4.2,
+    "drawRoundsMs": [
+     10.3,
+     4.2,
+     9
+    ]
+   },
+   "high": {
+    "canvas": [
+     1688,
+     780
+    ],
+    "calls": 142,
+    "triangles": 251110,
+    "frameP95ms": 19,
+    "under34": 100,
+    "drawMedianMs": 8.5,
+    "drawRoundsMs": [
+     22.6,
+     8.5,
+     15.8
+    ]
+   }
+  }
+ }
+}

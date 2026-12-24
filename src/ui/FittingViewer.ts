@@ -94,7 +94,7 @@ export class FittingViewer{
   canvas.addEventListener('lostpointercapture',()=>{this.hold=undefined;});
   this.resize=new ResizeObserver(()=>{this.draw();this.animate();});this.resize.observe(canvas);
  }
- async load(template:THREE.Group,canonical=true,hand:1|-1=1):Promise<void>{
+ async load(template:THREE.Group,hand:1|-1=1):Promise<void>{
   const request=++this.request;
   const {root,rig}=await loadCharacter(template,ATHLETE_RIG_DEF,undefined,hand);
   if(this.disposed||this.request!==request){this.disposeMaterials(root);return;}
@@ -105,7 +105,6 @@ export class FittingViewer{
   pose.rot.armR.z=.25;pose.rot.elbowR.x=.33;
   pose.rot.torso.y=.14;pose.rot.head.y=-.14;
   rig.apply(pose);this.animatedRig=rig;this.animationStart=performance.now();
-  if(!canonical){this.parent.add(root);this.draw();this.animate();return;}
   const look=new WardrobeLook(root);
   if(!look.ready){look.dispose();this.disposeMaterials(root);throw new Error('Missing canonical wardrobe render parts');}
   this.look=look;this.parent.add(root);this.draw();this.animate();

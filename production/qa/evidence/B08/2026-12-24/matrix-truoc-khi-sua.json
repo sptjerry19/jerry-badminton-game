@@ -1,0 +1,3521 @@
+{
+ "browser": "158.0.8127.107",
+ "cells": 12,
+ "problems": [
+  "jerry-training-center: không mặc bộ B",
+  "bona-jerry-outdoor: không mặc bộ B",
+  "bona-professional-arena: không mặc bộ B",
+  "mai-jerry-outdoor: không mặc bộ B",
+  "mai-professional-arena: không mặc bộ B"
+ ],
+ "errors": [],
+ "rows": [
+  {
+   "code": "bona-jerry-outdoor",
+   "set": "B",
+   "start": {
+    "view": "play",
+    "sessions": 3,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "bona",
+     "far": "kai"
+    },
+    "characters": [
+     "bona",
+     "kai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "kai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Bona · Jerry Outdoor"
+   },
+   "outfit": {
+    "near": {
+     "character": "bona",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "kai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-b",
+    "shoes": "shoes-b",
+    "pants": "pants-b",
+    "shirt": "shirt-b"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.75
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "bona-jerry-outdoor.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:halfSmash",
+     "near:drive"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 1.23,
+    "y": 0,
+    "z": 3.71,
+    "camera": [
+     1.24,
+     1.41,
+     7.23
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.07,
+      1.41,
+      8.57
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.42,
+      1.42,
+      8.85
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.43,
+      1.42,
+      12.17
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "bona-jerry-outdoor-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 179
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     0,
+     2.22,
+     8.03
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "bona-jerry-outdoor-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 4,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "bona",
+     "far": "kai"
+    },
+    "characters": [
+     "bona",
+     "kai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "kai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Bona · Jerry Outdoor"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "bona",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "kai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "bona-jerry-outdoor-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "bona-professional-arena",
+   "set": "B",
+   "start": {
+    "view": "play",
+    "sessions": 3,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "bona",
+     "far": "kai"
+    },
+    "characters": [
+     "bona",
+     "kai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "kai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Professional Arena",
+    "summary": "Bona · Professional Arena"
+   },
+   "outfit": {
+    "near": {
+     "character": "bona",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "kai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-b",
+    "shoes": "shoes-b",
+    "pants": "pants-b",
+    "shirt": "shirt-b"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.3,
+     1.42,
+     7.73
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "bona-professional-arena.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:halfSmash",
+     "near:drive"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 1.23,
+    "y": 0,
+    "z": 3.71,
+    "camera": [
+     1.24,
+     1.42,
+     7.24
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.41,
+      1.42,
+      8.68
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.08,
+      1.42,
+      8.87
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.26,
+      1.42,
+      12.35
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "bona-professional-arena-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 179
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     0,
+     2.37,
+     8.11
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "bona-professional-arena-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 4,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "bona",
+     "far": "kai"
+    },
+    "characters": [
+     "bona",
+     "kai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "kai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Professional Arena",
+    "summary": "Bona · Professional Arena"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "bona",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "kai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "bona-professional-arena-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "bona-training-center",
+   "set": "A",
+   "start": {
+    "view": "play",
+    "sessions": 3,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "bona",
+     "far": "kai"
+    },
+    "characters": [
+     "bona",
+     "kai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "kai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Training Center",
+    "summary": "Bona · Training Center"
+   },
+   "outfit": {
+    "near": {
+     "character": "bona",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "kai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-a",
+    "shoes": "shoes-a",
+    "pants": "pants-a",
+    "shirt": "shirt-a"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.73
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "bona-training-center.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:halfSmash",
+     "near:drive"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 1.23,
+    "y": 0,
+    "z": 3.71,
+    "camera": [
+     1.23,
+     1.42,
+     7.13
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.65,
+      1.42,
+      8.65
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.07,
+      1.42,
+      8.79
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.88,
+      1.42,
+      11.5
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "bona-training-center-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 179
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.01,
+     2.33,
+     8.08
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "bona-training-center-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 4,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "bona",
+     "far": "kai"
+    },
+    "characters": [
+     "bona",
+     "kai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "kai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Bona",
+    "courtLabel": "Training Center",
+    "summary": "Bona · Training Center"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "bona",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "kai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "bona-training-center-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "jerry-jerry-outdoor",
+   "set": "A",
+   "start": {
+    "view": "play",
+    "sessions": 1,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "jerry",
+     "far": "bona"
+    },
+    "characters": [
+     "jerry",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "bona",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Jerry",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Jerry · Jerry Outdoor"
+   },
+   "outfit": {
+    "near": {
+     "character": "jerry",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "bona",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-a",
+    "shoes": "shoes-a",
+    "pants": "pants-a",
+    "shirt": "shirt-a"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.73
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "jerry-jerry-outdoor.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:halfSmash",
+     "near:clear"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 0.8,
+    "y": 0,
+    "z": 2.4,
+    "camera": [
+     0.82,
+     1.42,
+     5.85
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.16,
+      1.42,
+      8.23
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      0.54,
+      1.42,
+      8.78
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.5,
+      1.42,
+      11.5
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "jerry-jerry-outdoor-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 0,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 179
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.01,
+     2.23,
+     8.11
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "jerry-jerry-outdoor-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 2,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "jerry",
+     "far": "bona"
+    },
+    "characters": [
+     "jerry",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "bona",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Jerry",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Jerry · Jerry Outdoor"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "jerry",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "bona",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "jerry-jerry-outdoor-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "jerry-professional-arena",
+   "set": "A",
+   "start": {
+    "view": "play",
+    "sessions": 1,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "jerry",
+     "far": "bona"
+    },
+    "characters": [
+     "jerry",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "bona",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Jerry",
+    "courtLabel": "Professional Arena",
+    "summary": "Jerry · Professional Arena"
+   },
+   "outfit": {
+    "near": {
+     "character": "jerry",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "bona",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-a",
+    "shoes": "shoes-a",
+    "pants": "pants-a",
+    "shirt": "shirt-a"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.73
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "jerry-professional-arena.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:halfSmash",
+     "near:clear"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 0.8,
+    "y": 0,
+    "z": 2.4,
+    "camera": [
+     0.82,
+     1.42,
+     5.88
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.79,
+      1.42,
+      8.77
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.42,
+      1.42,
+      8.83
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.06,
+      1.42,
+      12.57
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "jerry-professional-arena-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 0,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 179
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     0,
+     2.26,
+     8
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "jerry-professional-arena-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 2,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "jerry",
+     "far": "bona"
+    },
+    "characters": [
+     "jerry",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "bona",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Jerry",
+    "courtLabel": "Professional Arena",
+    "summary": "Jerry · Professional Arena"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "jerry",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "bona",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "jerry-professional-arena-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "jerry-training-center",
+   "set": "B",
+   "start": {
+    "view": "play",
+    "sessions": 1,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "jerry",
+     "far": "bona"
+    },
+    "characters": [
+     "jerry",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "bona",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Jerry",
+    "courtLabel": "Training Center",
+    "summary": "Jerry · Training Center"
+   },
+   "outfit": {
+    "near": {
+     "character": "jerry",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "bona",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-b",
+    "shoes": "shoes-b",
+    "pants": "pants-b",
+    "shirt": "shirt-b"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.73
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "jerry-training-center.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:halfSmash",
+     "near:clear"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 0.8,
+    "y": 0,
+    "z": 2.4,
+    "camera": [
+     0.8,
+     1.42,
+     5.79
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -4.01,
+      1.42,
+      8.74
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.65,
+      1.42,
+      8.79
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.69,
+      1.42,
+      11.87
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "jerry-training-center-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 0,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 179
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.02,
+     2.03,
+     7.98
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "jerry-training-center-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 2,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "jerry",
+     "far": "bona"
+    },
+    "characters": [
+     "jerry",
+     "bona"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "bona",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Jerry",
+    "courtLabel": "Training Center",
+    "summary": "Jerry · Training Center"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "jerry",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "bona",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "jerry-training-center-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "kai-jerry-outdoor",
+   "set": "A",
+   "start": {
+    "view": "play",
+    "sessions": 5,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "mai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Kai · Jerry Outdoor"
+   },
+   "outfit": {
+    "near": {
+     "character": "kai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "mai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-a",
+    "shoes": "shoes-a",
+    "pants": "pants-a",
+    "shirt": "shirt-a"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.3,
+     1.42,
+     7.74
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "kai-jerry-outdoor.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:drive",
+     "near:lift"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 0.75,
+    "y": 0.12,
+    "z": 3.78,
+    "camera": [
+     0.82,
+     1.49,
+     7.24
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.48,
+      1.45,
+      8.6
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.42,
+      1.43,
+      8.79
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.43,
+      1.42,
+      12.12
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "kai-jerry-outdoor-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 178
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     0,
+     2.42,
+     7.99
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "kai-jerry-outdoor-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 6,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "mai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Kai · Jerry Outdoor"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "kai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "mai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "kai-jerry-outdoor-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "kai-professional-arena",
+   "set": "A",
+   "start": {
+    "view": "play",
+    "sessions": 5,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "mai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Professional Arena",
+    "summary": "Kai · Professional Arena"
+   },
+   "outfit": {
+    "near": {
+     "character": "kai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "mai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-a",
+    "shoes": "shoes-a",
+    "pants": "pants-a",
+    "shirt": "shirt-a"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.75
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "kai-professional-arena.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:drive",
+     "near:lift"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 0.75,
+    "y": 0.12,
+    "z": 3.78,
+    "camera": [
+     0.77,
+     1.51,
+     7.2
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.92,
+      1.44,
+      8.78
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      2.54,
+      1.42,
+      8.8
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.21,
+      1.42,
+      12.28
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "kai-professional-arena-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 178
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.01,
+     2.09,
+     8.16
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "kai-professional-arena-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 6,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "mai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Professional Arena",
+    "summary": "Kai · Professional Arena"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "kai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "mai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "kai-professional-arena-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "kai-training-center",
+   "set": "B",
+   "start": {
+    "view": "play",
+    "sessions": 5,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "mai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Training Center",
+    "summary": "Kai · Training Center"
+   },
+   "outfit": {
+    "near": {
+     "character": "kai",
+     "shirt": "#1ec5ad",
+     "pants": [
+      0.214,
+      0.049,
+      0.02
+     ],
+     "shoes": [
+      0.221,
+      0.106,
+      0.514
+     ],
+     "racket": 0.276
+    },
+    "far": {
+     "character": "mai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-b",
+    "shoes": "shoes-b",
+    "pants": "pants-b",
+    "shirt": "shirt-b"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.75
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "kai-training-center.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:drive",
+     "near:lift"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": 0.75,
+    "y": 0.12,
+    "z": 3.78,
+    "camera": [
+     0.77,
+     1.51,
+     7.2
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.48,
+      1.46,
+      8.6
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.96,
+      1.42,
+      8.8
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      1.75,
+      1.42,
+      10.95
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "kai-training-center-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 178
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.01,
+     2.29,
+     8.18
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "kai-training-center-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 6,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "characters": [
+     "kai",
+     "mai"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "mai",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Kai",
+    "courtLabel": "Training Center",
+    "summary": "Kai · Training Center"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "kai",
+     "shirt": "#1ec5ad",
+     "pants": [
+      0.214,
+      0.049,
+      0.02
+     ],
+     "shoes": [
+      0.221,
+      0.106,
+      0.514
+     ],
+     "racket": 0.276
+    },
+    "far": {
+     "character": "mai",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "kai-training-center-dau-lai.jpg",
+   "shirtDistance": 266
+  },
+  {
+   "code": "mai-jerry-outdoor",
+   "set": "B",
+   "start": {
+    "view": "play",
+    "sessions": 7,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "mai",
+     "far": "jerry"
+    },
+    "characters": [
+     "mai",
+     "jerry"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "jerry",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Mai",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Mai · Jerry Outdoor"
+   },
+   "outfit": {
+    "near": {
+     "character": "mai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "jerry",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-b",
+    "shoes": "shoes-b",
+    "pants": "pants-b",
+    "shirt": "shirt-b"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.3,
+     1.42,
+     7.73
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "mai-jerry-outdoor.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:drive",
+     "near:drive"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": -0.96,
+    "y": 0,
+    "z": 2.66,
+    "camera": [
+     -0.68,
+     1.42,
+     6.25
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.45,
+      1.42,
+      8.31
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.08,
+      1.42,
+      8.78
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.38,
+      1.42,
+      12.12
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "mai-jerry-outdoor-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 0,
+     "shots": []
+    },
+    {
+     "wait": 119,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 166
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     0,
+     2.39,
+     7.99
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "mai-jerry-outdoor-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 8,
+    "court": "jerry-outdoor",
+    "courtRoots": [
+     "court-playable",
+     "jerry-outdoor"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "mai",
+     "far": "jerry"
+    },
+    "characters": [
+     "mai",
+     "jerry"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "jerry",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Mai",
+    "courtLabel": "Jerry Outdoor",
+    "summary": "Mai · Jerry Outdoor"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "mai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "jerry",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "mai-jerry-outdoor-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "mai-professional-arena",
+   "set": "B",
+   "start": {
+    "view": "play",
+    "sessions": 7,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "mai",
+     "far": "jerry"
+    },
+    "characters": [
+     "mai",
+     "jerry"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "jerry",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Mai",
+    "courtLabel": "Professional Arena",
+    "summary": "Mai · Professional Arena"
+   },
+   "outfit": {
+    "near": {
+     "character": "mai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "jerry",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-b",
+    "shoes": "shoes-b",
+    "pants": "pants-b",
+    "shirt": "shirt-b"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.75
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "mai-professional-arena.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:drive",
+     "near:drive"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": -0.96,
+    "y": 0,
+    "z": 2.66,
+    "camera": [
+     -0.93,
+     1.42,
+     6.07
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -3.93,
+      1.42,
+      8.7
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      2.54,
+      1.42,
+      8.8
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.25,
+      1.42,
+      12.28
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "mai-professional-arena-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 0,
+     "shots": []
+    },
+    {
+     "wait": 119,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 166
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.01,
+     2.38,
+     8.06
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "mai-professional-arena-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 8,
+    "court": "professional-arena",
+    "courtRoots": [
+     "court-playable",
+     "professional-arena"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "mai",
+     "far": "jerry"
+    },
+    "characters": [
+     "mai",
+     "jerry"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "jerry",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Mai",
+    "courtLabel": "Professional Arena",
+    "summary": "Mai · Professional Arena"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "mai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "jerry",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "mai-professional-arena-dau-lai.jpg",
+   "shirtDistance": 306
+  },
+  {
+   "code": "mai-training-center",
+   "set": "A",
+   "start": {
+    "view": "play",
+    "sessions": 7,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "mai",
+     "far": "jerry"
+    },
+    "characters": [
+     "mai",
+     "jerry"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "jerry",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Mai",
+    "courtLabel": "Training Center",
+    "summary": "Mai · Training Center"
+   },
+   "outfit": {
+    "near": {
+     "character": "mai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "jerry",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "equipped": {
+    "racket": "racket-a",
+    "shoes": "shoes-a",
+    "pants": "pants-a",
+    "shirt": "shirt-a"
+   },
+   "view": {
+    "x": 1.29,
+    "y": 0,
+    "z": 4.34,
+    "camera": [
+     1.29,
+     1.42,
+     7.75
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "shot": "mai-training-center.jpg",
+   "serve": {
+    "owner": "near",
+    "shot": "serveLong"
+   },
+   "rally": {
+    "hits": [
+     "far:attackClear",
+     "near:attackClear",
+     "far:drive",
+     "near:drive"
+    ],
+    "points": 0
+   },
+   "rallyView": {
+    "x": -0.96,
+    "y": 0,
+    "z": 2.66,
+    "camera": [
+     -0.95,
+     1.42,
+     6.06
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "edges": {
+    "trai": {
+     "x": -4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      -4.06,
+      1.42,
+      8.78
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "phai": {
+     "x": 4.09,
+     "y": 0,
+     "z": 5.4,
+     "camera": [
+      3.68,
+      1.42,
+      8.8
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    },
+    "sau": {
+     "x": 0,
+     "y": 0,
+     "z": 9.2,
+     "camera": [
+      0.7,
+      1.42,
+      11.88
+     ],
+     "playerBehind": [],
+     "shuttleBehind": []
+    }
+   },
+   "edgeShot": "mai-training-center-bien.jpg",
+   "smash": [
+    {
+     "wait": 95,
+     "air": 1.08,
+     "shots": []
+    },
+    {
+     "wait": 103,
+     "air": 1.1,
+     "shots": []
+    },
+    {
+     "wait": 111,
+     "air": 0,
+     "shots": []
+    },
+    {
+     "wait": 119,
+     "air": 1.1,
+     "shots": [
+      "jumpSmash"
+     ],
+     "speedKmh": 166
+    }
+   ],
+   "smashView": {
+    "x": 0,
+    "y": 1.06,
+    "z": 4.6,
+    "camera": [
+     -0.01,
+     2.41,
+     8.14
+    ],
+    "playerBehind": [],
+    "shuttleBehind": []
+   },
+   "smashShot": "mai-training-center-dap.jpg",
+   "finish": {
+    "view": "result",
+    "score": {
+     "near": 11,
+     "far": 6
+    }
+   },
+   "rematch": {
+    "view": "play",
+    "sessions": 8,
+    "court": "training-center",
+    "courtRoots": [
+     "court-playable",
+     "training-center"
+    ],
+    "mode": {
+     "kind": "match",
+     "difficulty": "normal",
+     "points": 11,
+     "doubles": false
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving",
+    "picks": {
+     "near": "mai",
+     "far": "jerry"
+    },
+    "characters": [
+     "mai",
+     "jerry"
+    ],
+    "hudInDom": 1,
+    "hudVisible": 1,
+    "canvases": 3,
+    "audio": "running",
+    "menusVisible": [],
+    "dialogs": 0,
+    "pointerLock": true,
+    "action": "none",
+    "serve": "holding",
+    "stamina": 100,
+    "lobby": {
+     "Chế độ": "bot",
+     "Đối thủ máy": "jerry",
+     "Đồng đội": "",
+     "Đối thủ 2": "",
+     "Độ khó": "normal",
+     "Điểm thắng": "11"
+    },
+    "name": "Mai",
+    "courtLabel": "Training Center",
+    "summary": "Mai · Training Center"
+   },
+   "rematchOutfit": {
+    "near": {
+     "character": "mai",
+     "shirt": "#1e93ff",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    },
+    "far": {
+     "character": "jerry",
+     "shirt": "#ff8330",
+     "pants": [
+      0.004,
+      0.012,
+      0.038
+     ],
+     "shoes": [
+      0.326,
+      0.308,
+      0.35
+     ],
+     "racket": 0.2421
+    }
+   },
+   "rematchShot": "mai-training-center-dau-lai.jpg",
+   "shirtDistance": 306
+  }
+ ]
+}

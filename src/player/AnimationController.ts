@@ -38,6 +38,9 @@ export class AnimationController {
   /** The rig receives one pose per simulation update. */
   constructor(private readonly rig: Pick<ChibiRig, 'apply'>) {}
 
+  /** Release feet planted at the old spot after the player is placed elsewhere. */
+  resetFeet(): void { this.travelLandingFootPlant.reset(); }
+
   /** Apply procedural locomotion, optionally layering an independent upper pose. */
   update(dt: number, loco: LocoCtx, upper: UpperPose | null): void {
     const mode = locoMode(loco);

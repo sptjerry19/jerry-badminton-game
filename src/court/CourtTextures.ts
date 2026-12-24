@@ -54,13 +54,15 @@ function shade(g: CanvasRenderingContext2D, ppm: number): void {
   g.restore();
 }
 
-export function clayTexture(): THREE.CanvasTexture {
+/** Paving around the mat. `leafy`: canopy shadows and fallen leaves. */
+export function clayTexture(base = '#ef8e76', leafy = true): THREE.CanvasTexture {
   const ppm = 64;
   return canvasTex(20*ppm, Math.round(27.2*ppm), g => {
     const rand = mulberry32(460);
-    g.fillStyle = '#ef8e76';
+    g.fillStyle = base;
     g.fillRect(0,0,g.canvas.width,g.canvas.height);
     grain(g, 773);
+    if (!leafy) return;
     shade(g, ppm);
     g.translate(g.canvas.width/2, g.canvas.height/2);
     g.scale(ppm, ppm);

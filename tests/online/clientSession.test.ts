@@ -3,6 +3,7 @@ import type { Side } from '../../src/game/types';
 import { LOBBY_VERSION, type LobbyMessage, type LobbyRequest, type RoomState } from '../../src/net/LobbyProtocol';
 import { PROTOCOL_VERSION, encodePlayer, type MatchEvent, type Snapshot } from '../../src/net/Protocol';
 import { OnlineSession, onlineConfig, type SocketLike } from '../../src/online/OnlineSession';
+import type { Service } from '../../src/online/service';
 import { PlayerController } from '../../src/player/PlayerController';
 
 const COURT = 'jerry-outdoor' as const;
@@ -34,12 +35,12 @@ const snapshot = (match: string, tick: number, events: MatchEvent[] = [], winner
 });
 
 /** A session on a clock and timers the test moves. */
-function setup(token: (refused: string | null) => Promise<string | null> = async () => 'tok', prepare?: () => Promise<void>) {
+function setup(token: (refused: string | null) => Promise<string | null> = async () => 'tok', prepare?: () => Promise<void>, service?: () => Promise<Service>) {
   let now = 1000, timers: { at: number; run: () => void }[] = [];
   const sockets: FakeSocket[] = [], seen = new Map<string, string>(), events = new EventTarget();
   const supply = vi.fn(token);
   const session = new OnlineSession({
-    url: 'wss://jbam.test/badminton/ws', token: supply, events, now: () => now, prepare,
+    url: 'wss://jbam.test/badminton/ws', token: supply, events, now: () => now, prepare, service,
     open: () => { const s = new FakeSocket(); sockets.push(s); return s; },
     later: (ms, run) => { const t = { at: now + ms, run }; timers.push(t); return () => { timers = timers.filter(o => o !== t); }; },
     memory: { getItem: k => seen.get(k) ?? null, setItem: (k, v) => void seen.set(k, v), removeItem: k => void seen.delete(k) },
@@ -422,6 +423,42 @@ describe('sign-in and final refusals', () => {
     const h = setup(); await h.lobby();
     h.socket.onmessage!({ data: '{' }); h.socket.onmessage!({ data: 'null' }); h.socket.onmessage!({ data: new ArrayBuffer(2) });
     expect(h.session.state.status).toBe('lobby');
+  });
+});
+
+describe('D08-04 · what the operator has switched off', () => {
+  it('is asked for without a socket or a token, and only when somebody asks', async () => {
+    const answers: Service[] = ['down', ['matchmaking']], service = vi.fn(async () => answers.shift()!), h = setup(undefined, undefined, service);
+    await h.pass(60_000);
+    expect(service).not.toHaveBeenCalled();
+    await h.session.check();
+    expect(h.session.state).toMatchObject({ status: 'idle', service: 'down' });
+    await h.session.check();
+    expect(h.session.state.service).toEqual(['matchmaking']);
+    expect(h.sockets).toHaveLength(0); expect(h.supply).not.toHaveBeenCalled();
+  });
+  it('keeps the newest answer when an older one arrives late', async () => {
+    const answers: ((service: Service) => void)[] = [];
+    const h = setup(undefined, undefined, vi.fn(() => new Promise<Service>(resolve => { answers.push(resolve); })));
+    const first = h.session.check(), second = h.session.check();
+    answers[1]!(['matchmaking']); await second;
+    answers[0]!('down'); await first;
+    expect(h.session.state.service).toEqual(['matchmaking']);
+  });
+  it('comes with the welcome, which wins over a slower answer; an older server names nothing', async () => {
+    let answer!: (service: Service) => void;
+    const service = vi.fn(() => new Promise<Service>(resolve => { answer = resolve; })), h = setup(undefined, undefined, service);
+    const asked = h.session.check();
+    h.session.connect(); await h.flush(); h.socket.open(); h.socket.say({ type: 'welcome', user: me, off: ['chat'] });
+    answer('down'); await asked;
+    expect(h.session.state.service).toEqual(['chat']);
+    await h.session.check();
+    expect(service).toHaveBeenCalledTimes(1);
+    // The server restarts: what it had switched off says nothing about the next one.
+    h.socket.end(1001);
+    expect(h.session.state).toMatchObject({ status: 'idle', service: [] });
+    await h.lobby();
+    expect(h.session.state.service).toEqual([]);
   });
 });
 

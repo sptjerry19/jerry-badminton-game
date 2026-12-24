@@ -63,6 +63,8 @@ export function sweptSphereCapsule(
   };
   const N = 12;
   let prevT = 0, prevF = f(0);
+  // Neither side can close a gap wider than the distance both travel in this step.
+  if (prevF > b0.distanceTo(b1) + Math.max(a0.distanceTo(a1), bA0.distanceTo(bA1)) + 1e-9) return null;
   let lo = -1, hi = -1;
   if (prevF <= 0) { lo = hi = 0; }
   else for (let i = 1; i <= N; i++) {

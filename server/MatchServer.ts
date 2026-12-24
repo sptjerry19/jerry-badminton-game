@@ -1,16 +1,23 @@
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
-import { CLOSE, Lobby, type Client, type LobbyOptions } from './Lobby';
+import type { ServiceStatus } from '../src/net/LobbyProtocol';
+import { CLOSE, Lobby, type AuthResult, type Client, type LobbyOptions } from './Lobby';
+import type { MatchHistory } from './MatchHistory';
 
 /** Transport tunables. */
 export const serverConfig = {
   path: '/badminton/ws',
+  historyPath: '/badminton/matches',
+  /** History requests waiting for Jbam at once; more are refused. Apart from the lobby's own limit, so they never keep a player from signing in. */
+  maxPendingHistory: 16,
   maxMessageBytes: 16 * 1024,
   maxSockets: 200,
   /** A socket that has not answered the previous ping by the next one is cut. */
   pingMs: 15_000,
+  /** Pings in a row right after connecting, when a page still loading makes the first ones slow. */
+  pingSamples: 5,
   /** Time sockets get to close politely on shutdown. */
   closeMs: 2_000,
 };
@@ -19,6 +26,8 @@ export interface MatchServerOptions extends Omit<LobbyOptions, 'now'> {
   host?: string;
   /** Exact `Origin` values allowed to connect; empty allows any. */
   origins?: readonly string[];
+  /** Where players read their finished matches; without it there is no such address. */
+  history?: Pick<MatchHistory, 'page'>;
   maxSockets?: number;
   pingMs?: number;
 }
@@ -29,15 +38,39 @@ export interface MatchServer {
   close(): Promise<void>;
 }
 
-/** Listen for match sockets on `/badminton/ws` and health checks on `/healthz`. */
+const BEARER = /^Bearer ([\w.~+/=-]{1,4096})$/i;
+
+/** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches` and health checks on `/healthz`. */
 export async function startMatchServer(options: MatchServerOptions): Promise<MatchServer> {
   const lobby = new Lobby({ ...options, now: () => performance.now() });
   const maxSockets = options.maxSockets ?? serverConfig.maxSockets, origins = options.origins ?? [];
+  const answer = (response: ServerResponse, status: number, body: object = { ok: false }, headers: Record<string, string> = {}) => {
+    response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers });
+    response.end(JSON.stringify(body));
+  };
   const http = createServer((request, response) => {
-    const ok = request.url === '/healthz' && request.method === 'GET';
-    response.writeHead(ok ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    response.end(JSON.stringify(ok ? { ok: true, ...lobby.stats } : { ok: false }));
+    if (options.history && request.url?.split('?')[0] === serverConfig.historyPath) void matches(options.history, request, response);
+    else if (request.url?.split('?')[0] === serverConfig.path && request.method === 'GET') answer(response, 200, { ok: true, off: lobby.off } satisfies ServiceStatus & { ok: true });
+    else if (request.url === '/healthz' && request.method === 'GET') answer(response, 200, { ok: true, ...lobby.stats });
+    else answer(response, 404);
   });
+  let checking = 0;
+  /** The caller's own matches; the account comes from the token and nothing else. */
+  async function matches(history: Pick<MatchHistory, 'page'>, request: IncomingMessage, response: ServerResponse): Promise<void> {
+    if (request.method !== 'GET') return answer(response, 405, undefined, { allow: 'GET' });
+    // Browsers leave `Origin` out when a page asks its own origin.
+    const { origin, authorization } = request.headers;
+    if (origin && origins.length && !origins.includes(origin)) return answer(response, 403);
+    const token = BEARER.exec(authorization ?? '')?.[1];
+    if (!token) return answer(response, 401);
+    if (checking >= serverConfig.maxPendingHistory) return answer(response, 503);
+    checking++;
+    const auth = await options.authenticate(token).catch((): AuthResult => ({ error: 'auth-unavailable' }));
+    checking--;
+    if ('error' in auth) return answer(response, auth.error === 'auth' ? 401 : 503);
+    const query = new URLSearchParams(request.url!.split('?')[1]), limit = Number(query.get('limit') || NaN);
+    answer(response, 200, history.page(auth.user.id, { before: query.get('before') ?? undefined, limit: Number.isNaN(limit) ? undefined : limit }));
+  }
   const sockets = new WebSocketServer({ noServer: true, maxPayload: serverConfig.maxMessageBytes, perMessageDeflate: false });
 
   http.on('upgrade', (request, socket, head) => {
@@ -51,23 +84,29 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
 
   const alive = new WeakSet<WebSocket>();
   function accept(ws: WebSocket): void {
+    // The lowest one: a busy machine only ever adds to it.
+    let pingMs: number | null = null, more = serverConfig.pingSamples - 1;
     alive.add(ws);
-    ws.on('pong', () => alive.add(ws));
+    ws.on('pong', data => { alive.add(ws); const ms = performance.now() - Number(data.toString()); if (ms >= 0 && Number.isFinite(ms)) pingMs = Math.min(pingMs ?? ms, ms); if (more-- > 0) ping(ws); });
     ws.on('error', () => ws.terminate());
     const client: Client = lobby.open({
       send: text => { if (ws.readyState === ws.OPEN) ws.send(text, () => {}); },
       close: (code, reason) => ws.close(code, reason),
       get buffered() { return ws.bufferedAmount; },
+      get pingMs() { return pingMs; },
     });
+    ping(ws);
     ws.on('message', (data: RawData, binary: boolean) => {
       if (binary) ws.close(1003, 'text only'); else lobby.receive(client, data.toString());
     });
     ws.on('close', () => lobby.drop(client));
   }
 
-  const ping = setInterval(() => {
+  /** The pong brings the time back, so a late answer still measures its own ping. */
+  function ping(ws: WebSocket): void { ws.ping(String(performance.now())); }
+  const pings = setInterval(() => {
     for (const ws of sockets.clients) {
-      if (alive.delete(ws)) ws.ping(); else ws.terminate();
+      if (alive.delete(ws)) ping(ws); else ws.terminate();
     }
   }, options.pingMs ?? serverConfig.pingMs);
   let timer: NodeJS.Timeout;
@@ -84,7 +123,7 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
     port: (http.address() as AddressInfo).port,
     lobby,
     close: () => closing ??= new Promise<void>(resolve => {
-      clearInterval(ping); clearTimeout(timer);
+      clearInterval(pings); clearTimeout(timer);
       lobby.shutdown();
       const cut = setTimeout(() => { sockets.clients.forEach(ws => ws.terminate()); http.closeAllConnections(); }, serverConfig.closeMs);
       http.close(() => { clearTimeout(cut); resolve(); });
