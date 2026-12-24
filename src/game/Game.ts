@@ -599,7 +599,7 @@ export class Game {
    player.seatId=id;player.stamina.reset();figure.root.visible=true;
    return createDoublesSeat(player,figure,mode.difficulty,this.rng);
   });
-  const rules=new DoublesRules(mode.points,roster,lineup[0]!.id,lineup[2]!.id);
+  const rules=new DoublesRules(mode.points,roster,roster.seatsOnSide('near')[0]!.id,roster.seatsOnSide('far')[0]!.id);
   this.flow=new MatchFlow(rules,new RallyReferee(),this.events,roster);
   this.doubles={flow:this.flow,rules,shuttle:this.shuttle,tactics:new DoublesTactics(seats),seats,localId:roster.localControllerSeatId};
  }
