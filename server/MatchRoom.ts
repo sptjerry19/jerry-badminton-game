@@ -1,11 +1,13 @@
 import type { Group } from 'three';
 import { MatchRoster } from '../src/game/MatchRoster';
+import type { CourtVisualId } from '../src/court/CourtRegistry';
 import type { CharacterId, PlayerIntent, Side } from '../src/game/types';
 import { netConfig } from '../src/net/NetConfig';
 import { encodeMotion, encodeStroke } from '../src/net/FigureWire';
 import {
   BUTTON, CommandTimeline, encodePlayer, neutralInput, parsePacket, PROTOCOL_VERSION, toIntent, type MatchEvent, type Snapshot,
 } from '../src/net/Protocol';
+import { ReplayRecorder } from '../src/replay/ReplayRecorder';
 import { HeadlessSingles } from '../src/simulation/HeadlessSingles';
 import { oneClickServe } from '../src/shots/OneClickServe';
 
@@ -35,6 +37,9 @@ export interface MatchRoomOptions {
   points?: 11 | 21;
   /** Decides the motion style (and racket hand) only; every character uses the same skeleton. */
   characters?: Readonly<Record<Side, CharacterId>>;
+  /** Only for the recording. */
+  court?: CourtVisualId;
+  names?: Readonly<Record<Side, string>>;
 }
 const SIDES = ['near', 'far'] as const;
 const STROKES = BUTTON.powerPressed | BUTTON.softPressed | BUTTON.smashPressed;
@@ -56,7 +61,9 @@ export class MatchRoom {
   private joins = 0;
   private readonly seats: Record<Side, Seat>;
 
-  private constructor(readonly id: string, readonly match: HeadlessSingles) {
+  private readonly recorder: ReplayRecorder;
+
+  private constructor(readonly id: string, readonly match: HeadlessSingles, { seed, points = 11, court = 'jerry-outdoor' }: MatchRoomOptions, roster: MatchRoster) {
     const seat = (side: Side): Seat => ({
       side, timeline: new CommandTimeline([], neutralInput(side === 'near' ? 0 : Math.PI)),
       received: 0, lastTick: 0, lastPacketAt: 0, seenEvent: 0,
@@ -74,17 +81,21 @@ export class MatchRoom {
         ...(result.fault && { fault: result.fault }), ...(result.pos && { at: [centi(result.pos.x), centi(result.pos.z)] }) });
     });
     events.on('gameOver', ({ winner }) => this.record({ type: 'over', winner, score: { ...rules.score } }));
+    this.recorder = new ReplayRecorder({ match: id, points, court, tickRate: netConfig.tickRate, seed,
+      seats: roster.seats.map(s => ({ id: s.id, team: s.teamId, side: s.side, character: s.characterId, name: s.displayName })) }, {
+      events, flow: match.flow, shuttle: match.shuttle, serverSeat: () => rules.server === 'near' ? 's1' : 's2',
+      seats: SIDES.map(side => ({ id: side === 'near' ? 's1' as const : 's2' as const, player: match.players[side], figure: match.figures[side] })) });
   }
 
   /** Build the shared headless match with two remote seats and enter the first service. */
   static async create(template: Group, options: MatchRoomOptions): Promise<MatchRoom> {
-    const { near, far } = options.characters ?? { near: 'kai', far: 'mai' };
+    const { near, far } = options.characters ?? { near: 'kai', far: 'mai' }, names = options.names ?? { near: 'A', far: 'B' };
     const roster = new MatchRoster({ localControllerSeatId: null, viewerSeatId: null, seats: [
-      { id: 's1', teamId: 'A', side: 'near', characterId: near, displayName: 'A', inputSource: 'remote' },
-      { id: 's2', teamId: 'B', side: 'far', characterId: far, displayName: 'B', inputSource: 'remote' },
+      { id: 's1', teamId: 'A', side: 'near', characterId: near, displayName: names.near, inputSource: 'remote' },
+      { id: 's2', teamId: 'B', side: 'far', characterId: far, displayName: names.far, inputSource: 'remote' },
     ] });
     const room = new MatchRoom(options.id, await HeadlessSingles.create(template,
-      { seed: options.seed, points: options.points ?? 11, difficulty: 'normal', roster }));
+      { seed: options.seed, points: options.points ?? 11, difficulty: 'normal', roster }), options, roster);
     room.match.start();
     return room;
   }
@@ -105,6 +116,13 @@ export class MatchRoom {
     const { flow } = this.match;
     return { longestRally: flow.stats.longestRally, seconds: Math.round(this.tick / netConfig.tickRate),
       smashKmh: { near: Math.round(flow.fastestSmashForSeat('s1')), far: Math.round(flow.fastestSmashForSeat('s2')) } };
+  }
+
+  /** The recording as JSON, for a match that goes no further; empty when no point was played. */
+  replay(): string {
+    // A point is told one tick after the score has it.
+    this.match.events.flush();
+    return this.rally ? this.recorder.text() : '';
   }
 
   /** Points of each side now. */
@@ -167,6 +185,7 @@ export class MatchRoom {
     this.tick++;
     const inputs = { near: this.intent(this.seats.near), far: this.intent(this.seats.far) };
     this.match.step(1 / netConfig.tickRate, inputs);
+    this.recorder.step();
     if (!this.urgent && this.tick % netConfig.snapshotEveryTicks) return [];
     this.urgent = false;
     return SIDES.map(side => ({ side, snapshot: this.snapshot(this.seats[side]) }));

@@ -59,6 +59,15 @@ export function applyMotion(p: PlayerController, w: MotionWire, later: number): 
   (d as unknown as Timers).t = Math.max(0, elapsed + later);
 }
 
+/** Move a drawn body `late` seconds past `from`, or already into the action of `to`, `early` seconds before that. Place it first. */
+export function playMotion(p: PlayerController, from: MotionWire, to: MotionWire | undefined, late: number, early: number): void {
+  const begun = to && actionOf(to) !== actionOf(from) && actionAge(to) > 0 && actionAge(to) >= early;
+  if (begun) applyMotion(p, to, -early); else applyMotion(p, from, Math.max(0, late));
+  // A take-off between the two.
+  if (p.pos.y > .02 && p.grounded) { p.grounded = false; p.jump.phase = 'airborne'; if (to) p.vel.y = to[1]; }
+  if (p.pos.y <= .001 && !p.grounded && p.lungeDive.state !== 'dive') { p.grounded = true; p.jump.phase = 'grounded'; p.vel.y = 0; }
+}
+
 /** Stroke type by what an onlooker sees: height, side and hand. A drop, a clear and a smash load alike. */
 function visibleShot(v: StrokeView): ShotType {
   const zone = heightZone(v.contact[1]);

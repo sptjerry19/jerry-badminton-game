@@ -88,6 +88,11 @@ export class MatchHistory {
     const start = Math.max(0, end - Math.min(Math.max(Math.trunc(limit), 1), historyConfig.maxPageSize));
     return { summary, matches: all.slice(start, end).reverse().map(e => view(e, userId)), more: start > 0 };
   }
+  /** When a match of this account ended; null for any other match, known or not. */
+  endedAt(match: string, userId: number): string | null {
+    const result = this.entries.get(match)?.result;
+    return result?.players.some(p => p.id === userId) ? result.endedAt : null;
+  }
   /** Hidden Elo estimate, for pairing strangers only: never show or send it. Null without a counted match. */
   skill(userId: number): number | null { return this.skills.get(userId) ?? null; }
 

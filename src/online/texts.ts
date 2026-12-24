@@ -1,5 +1,7 @@
 import { INVITE_CODE, ROOM_CODE } from '../net/LobbyProtocol';
 import type { MatchResult } from '../net/MatchResult';
+import { ReplayError } from '../replay/Replay';
+import { JbamError } from '../social/JbamClient';
 import type { HistoryMatch, HistorySummary } from './history';
 import type { OnlineEnd, OnlineProblem } from './OnlineSession';
 
@@ -61,6 +63,18 @@ export const clockText = (ms: number): string => {
   const seconds = Math.floor(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
+
+/** Why a match cannot be watched again. Whatever is wrong with the recording, nothing of it is shown. */
+export function replayProblemText(error: unknown): string {
+  const status = error instanceof JbamError ? error.status : 0;
+  if (error instanceof ReplayError && error.reason === 'version') return 'Bản ghi này không tương thích với phiên bản game hiện tại nên không phát được.';
+  // A good answer that is no JSON is a file cut short.
+  if (error instanceof ReplayError || status === 200) return 'Bản ghi bị thiếu hoặc hỏng dữ liệu nên không phát được.';
+  if (status === 410) return 'Bản ghi đã hết hạn xem lại.';
+  if (status === 403 || status === 404) return 'Không có bản ghi của trận này.';
+  // A file the browser cannot unpack looks like a lost connection.
+  return 'Chưa tải được bản ghi. Hãy kiểm tra mạng rồi thử lại. Nếu vẫn lỗi, bản ghi có thể đã hỏng.';
+}
 
 const OUTCOMES = { won: 'Thắng', lost: 'Thua', cancelled: 'Đã hủy' } as const;
 /** One match of the history, for the player it belongs to. */

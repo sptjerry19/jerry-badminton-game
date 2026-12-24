@@ -76,13 +76,20 @@ import { Particles } from '../fx/Particles';
 import { cameraImpulse } from '../fx/CameraImpulse';
 import { Feedback, type FeedbackHooks } from './Feedback';
 import { OnlinePlay } from '../online/OnlinePlay';
+import { replayProblemText } from '../online/texts';
+import { readReplay, replayLineup, type Replay } from '../replay/Replay';
+import { placeCamera } from '../replay/replayAngles';
+import { ReplayPlayer } from '../replay/ReplayPlayer';
+import { ReplayRecorder } from '../replay/ReplayRecorder';
+import { ReplayScreen } from '../ui/ReplayScreen';
+import type { Outfit } from '../wardrobe/WardrobeCatalog';
 import type { OnlineMatchStage } from '../online/OnlineMatch';
 import { feedIntent, onlineRoster, turnPair, turnSide } from '../online/seatView';
 import type { RoomState } from '../net/LobbyProtocol';
 
 type StartMode={kind:'match';difficulty:Difficulty;points:21|11;doubles?:boolean}|{kind:'training';mode:TrainingMode;movementLesson?:boolean;academy?:AcademyKind};
 type DoublesGame=DoublesContext&{readonly localId:SeatId|null};
-type View='main'|'play'|'pause'|'settings'|'controls'|'result'|'modelLoad'|'profiles'|'academy'|'wardrobe'|'online';
+type View='main'|'play'|'pause'|'settings'|'controls'|'result'|'modelLoad'|'profiles'|'academy'|'wardrobe'|'online'|'replay';
 const profileInventory:ProfileInventory={
  avatar:ROSTER,character:ROSTER,
  outfit:[{id:'default',label:'Bộ mặc định'}],
@@ -178,6 +185,12 @@ export class Game {
   },
   showAcademy:()=>{this.show('academy');if(this.input.pointerLocked)document.exitPointerLock();}});
  private matchRecord:{profileId:string;id:string}|null=null;
+ /** Recording of the match against bots that runs or was just played; kept until the next one or the lobby. */
+ private recorder:ReplayRecorder|null=null;
+ private readonly replayScreen=new ReplayScreen(this.ui,()=>this.watched?.done());
+ /** The match that is watched again, and what it took the place of. */
+ private watched:{player:ReplayPlayer;labels:Record<Side,string>;dressed:{side:Side;outfit:Outfit}|null;done:()=>void;
+  before:{mode:StartMode;roster:MatchRoster|null;viewer:SeatId|null}}|null=null;
  private readonly settingsMenu:SettingsMenu;
  private readonly controls:ControlsScreen;
  private readonly result:ResultScreen;
@@ -262,7 +275,7 @@ export class Game {
   this.menu.setCharacterDefault(this.profileCharacter());
   this.ui.append(this.lessons.status);
   this.controls=new ControlsScreen(this.ui,()=>this.show('main'));
-  this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.roster.picks??undefined),menu:()=>this.show('main')});
+  this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.roster.picks??undefined),menu:()=>this.show('main'),replay:()=>void this.replayLast()});
   this.effects={audio:this.audio,hitStop:sec=>{this.hitStop=Math.max(this.hitStop,sec);},
    shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust')};
   this.feedback=new Feedback(this.events,this.effects);
@@ -373,12 +386,12 @@ export class Game {
     this.progressSaved();
    }
    this.result.update({score:{...this.flow.rules.score},labels:this.rosterLabels(),fastestSmashKmh:Math.round(e.stats.fastestSmashKmh),
-    winners:e.stats.winners[local],unforcedErrors:e.stats.errors[local],avgTimingMs:e.stats.avgTimingMs});
+    winners:e.stats.winners[local],unforcedErrors:e.stats.errors[local],avgTimingMs:e.stats.avgTimingMs},this.recorder!==null&&!this.recorder.lost);
    this.show('result');if(this.input.pointerLocked)document.exitPointerLock();
   });
  }
  /** A match or drill is on court, perhaps paused. */
- private get onCourt():boolean{return this.view==='play'||this.view==='pause'||(this.view==='settings'&&this.backView==='pause');}
+ private get onCourt():boolean{return this.view==='play'||this.view==='replay'||this.view==='pause'||(this.view==='settings'&&this.backView==='pause');}
  private followAccount():void{
   const {status,user}=this.social.session.state;
   if(status==='checking')return;
@@ -413,11 +426,7 @@ export class Game {
  }
  private createOnline():OnlinePlay{
   return new OnlinePlay({ui:this.ui,hud:this.hud.el,pause:this.pauseMenu.el.querySelector<HTMLElement>('.jb-card')!,social:this.social,choice:()=>this.menu.choice(),
-   load:async(picks,court)=>{
-    if(!this.roster.isReady(picks))await this.roster.load(picks);
-    if(!this.roster.isReady(picks))return false;
-    try{this.courtScene.switchTo(court);return true;}catch{return false;}
-   },
+   load:(picks,court)=>this.loadCourt(picks,court),watch:(replay,done)=>this.watch(replay,done),
    stage:(room,side)=>this.stageOnline(room,side),show:view=>this.showOnline(view),
    lock:()=>{if(this.view==='play')this.lock();},
    unlock:()=>{this.input.state.clear();if(this.input.pointerLocked)document.exitPointerLock();},
@@ -426,6 +435,68 @@ export class Game {
    openAccount:()=>this.menu.social.openAccount(),openFriends:()=>this.menu.social.toggle('friends'),
    closeDrawers:()=>this.menu.social.close(),drawerOpen:()=>this.menu.social.isOpen,
    notice:(title,text)=>this.menu.notice(title,text)});
+ }
+ private async loadCourt(picks:CourtPicks,court:CourtVisualId):Promise<boolean>{
+  if(!this.roster.isReady(picks))await this.roster.load(picks);
+  if(!this.roster.isReady(picks))return false;
+  try{this.courtScene.switchTo(court);return true;}catch{return false;}
+ }
+ /** Write down the match against bots that is about to begin. */
+ private record(points:21|11):void{
+  const d=this.doubles,picks=this.roster.picks!,own=this.activeRoster?this.activeRoster.localControllerSeatId:'s1';
+  const seats=d?.seats??(['near','far'] as const).map((side,n)=>({id:this.activeRoster?.seatsOnSide(side)[0]!.id??(['s1','s2'] as const)[n]!,player:this.player(side),figure:this.figure[side]!}));
+  this.recorder=new ReplayRecorder({match:this.matchRecord!.id,points,court:this.courtScene.id!,tickRate:Math.round(1/config.physics.fixedDt),seats:seats.map(({id,player:{side}})=>{
+   const seat=this.activeRoster?.seat(id),character=seat?rosterCharacterId(seat.characterId,'kai'):picks[side];
+   return {id,team:seat?.teamId??(side==='near'?'A' as const:'B' as const),side,character,name:seat?.displayName??CHARACTERS[character].label,
+    ...(id===own&&{outfit:{...this.wardrobeStore.open(this.matchRecord!.profileId).equipped}})};
+  })},{events:this.events,flow:this.flow,shuttle:this.shuttle,seats:seats.map(({id,player,figure})=>({id,player,figure:figure as Figure})),
+   serverSeat:()=>d?d.rules.serverSeat():seats.find(s=>s.player.side===this.flow.rules.server)!.id});
+ }
+ /** Watch the match of the result screen again. */
+ private async replayLast():Promise<void>{
+  try{
+   const replay=readReplay(JSON.parse(this.recorder!.text()));
+   if(!await this.loadCourt(replayLineup(replay).picks,replay.head.court))throw new Error('load');
+   if(this.view==='result')this.watch(replay,()=>this.show('result'));
+  }catch(error){this.result.say(replayProblemText(error));}
+ }
+ /** Show a match again. It is only drawn: no rules, record or progress take part. */
+ private watch(replay:Replay,done:()=>void):void{
+  void this.audio.unlock();
+  const before={mode:this.mode,roster:this.activeRoster,viewer:this.viewerSeatId},{seats}=replayLineup(replay),doubles=seats.length>2;
+  this.resetCourt({kind:'match',difficulty:'normal',points:replay.head.points,doubles},replay.roster);
+  const stage=seats.map(({seat,main})=>({id:seat.id,player:main?this.player(seat.side):this.partners[seat.side],figure:(main?this.figure:this.roster.partners)[seat.side]!}));
+  for(const {figure} of stage)figure.root.visible=true;
+  const dressed=replay.head.seats.find(s=>s.outfit),names=(side:Side)=>replay.roster.seatsOnSide(side).map(s=>s.displayName).join(' · ');
+  // The picture never stops for a hard hit here, and the camera stands still.
+  const player=new ReplayPlayer(replay,{seats:stage,shuttle:this.shuttle,effects:{...this.effects,hitStop:undefined,shake:undefined}});
+  this.watched={player,done,before,labels:{near:names('near'),far:names('far')},dressed:dressed?.outfit?{side:dressed.side,outfit:dressed.outfit}:null};
+  // Left from play, or from the start of the page; watching has no use for them.
+  this.aimRing.setVisible(false);this.prediction.update(null);this.swoosh.update(this.shuttleRender,false);
+  this.trail.clear();this.replayScreen.open(replay,player);this.show('replay');
+ }
+ /** Put back what was there before the match was watched. */
+ private endWatching():void{
+  if(!this.watched)return;
+  const {player,before}=this.watched;
+  this.watched=null;player.dispose();this.replayScreen.close();this.camera.up.set(0,1,0);
+  this.resetCourt(before.mode,before.roster);this.viewerSeatId=before.viewer;
+  // The result is shown over the court it was played on.
+  if(before.mode.kind==='match'&&before.mode.doubles&&before.roster)for(const f of Object.values(this.roster.partners))if(f)f.root.visible=true;
+ }
+ private renderReplay(dt:number):void{
+  const {player,labels}=this.watched!,from=player.tick,alpha=player.frame(dt),{angle}=this.replayScreen;
+  for(const {player:pl,figure:f} of player.seats){f.root.position.lerpVectors(f.prev,pl.pos,alpha);f.root.rotation.y=f.yaw+wrapAngle(pl.facingYaw-f.yaw)*alpha;}
+  this.shuttleView.sync(alpha);this.shuttle.renderPosition(alpha,this.shuttleRender);
+  // A jump leaves no streak across the court.
+  if(player.jumped)this.trail.clear();
+  if(player.tick!==from)this.trail.update(this.shuttleRender,this.shuttle.inPlay);
+  this.particles.update(dt);
+  this.courtScene.updateScore(player.scene.score,false,labels);
+  this.renderer.localClippingEnabled=Boolean(angle.farEnd);this.courtScene.openFarEnd(Boolean(angle.farEnd));
+  placeCamera(this.camera,angle);
+  this.replayScreen.update();
+  this.renderer.render(this.scene,this.camera);
  }
  private showOnline(view:'play'|'main'|'online'):void{
   if(view!=='play'&&this.input.pointerLocked)document.exitPointerLock();
@@ -438,7 +509,7 @@ export class Game {
  private stageOnline(room:RoomState,side:Side):OnlineMatchStage{
   const roster=new MatchRoster(onlineRoster(room,side));
   this.resetCourt({kind:'match',difficulty:'normal',points:room.points},roster,room.court,side==='far');
-  this.matchRecord=null;
+  this.matchRecord=null;this.dropRecording();
   this.flow=new MatchFlow(new MatchRules(room.points),new RallyReferee(),{emit(){}},roster);
   return {player:s=>this.player(s),figure:s=>this.figure[s]!,shuttle:this.shuttle,effects:this.effects,
    placed:server=>{if(server===side)this.centerServeAim();this.impact.update(null);},
@@ -460,6 +531,8 @@ export class Game {
  }
  private show(view:View):void{
   this.online?.session.setMenuOpen(view!=='play');
+  if(view!=='replay')this.endWatching();
+  if(view==='main')this.dropRecording();
   if(view==='main'||view==='profiles'||view==='result')this.lessons.abandon();
   this.lessons.setCourtVisible(view==='play');
   if(this.touchInput&&view!=='play'&&this.view==='play'){this.touchInput.clear();this.touchSession++;}
@@ -476,7 +549,7 @@ export class Game {
    this.updateAcademy();this.academyMenu.show();}
   if(view==='wardrobe')this.wardrobeMenu.show();
   if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause'){this.pauseMenu.setOnline(Boolean(this.online.match));this.pauseMenu.show();}if(view==='settings')this.settingsMenu.show();
-  if(view==='controls')this.controls.show();if(view==='result')this.result.show();if(view==='play'){this.syncWardrobe();this.hud.show();}
+  if(view==='controls')this.controls.show();if(view==='result')this.result.show();if(view==='play'){this.syncWardrobe();this.hud.show();}if(view==='replay')this.syncWardrobe();
   if(view==='modelLoad'){this.characterLoadMenu.update(this.roster.stage);this.characterLoadMenu.show();}
  }
 
@@ -553,10 +626,12 @@ export class Game {
   if(mode.kind==='match'&&doubles&&roster)this.setupDoubles(roster,mode);
   else this.flow=new MatchFlow(new MatchRules(mode.kind==='match'?mode.points:21),new RallyReferee(),this.events,this.activeRoster??undefined);
   this.show('play');
+  this.dropRecording();
   if(mode.kind==='match'){
    this.aiFar=new BotBrain(mode.difficulty,this.rng,{rallyAssist:mode.difficulty==='normal'});this.senseFar=new BotPerception(difficultyParams(mode.difficulty),this.rng,
     mode.difficulty==='normal'?config.bot.rallyAssist.coarseReaction:undefined);
    this.aiNear=new BotBrain('normal',this.rng,{rallyAssist:true});this.senseNear=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
+   this.record(mode.points);
    this.flow.beginServe();this.events.flush();
   }else{
    this.place(this.kai,0,3);this.kai.restrictTo(null);this.kai.facingYaw=0;
@@ -613,8 +688,9 @@ export class Game {
   this.seatMarkers.clear();this.teamCalls.update(false,null,null);
   for(const figure of Object.values(this.roster.partners))if(figure)figure.root.visible=false;
  }
+ private dropRecording():void{this.recorder?.stop();this.recorder=null;}
  private syncWardrobe():void{
-  const local=this.controlSide(),root=local===null?undefined:this.figure[local]?.root;
+  const local=this.watched?this.watched.dressed?.side??null:this.controlSide(),root=local===null?undefined:this.figure[local]?.root;
   if(this.wardrobeLook&&this.wardrobeLook.root!==root){this.wardrobeLook.look.dispose();this.wardrobeLook=null;}
   if(!root)return;
   if(!this.wardrobeLook){
@@ -622,7 +698,7 @@ export class Game {
    if(!look.ready){look.dispose();return;}
    this.wardrobeLook={root,look};
   }
-  this.wardrobeLook.look.apply(this.wardrobeStore.open(this.profiles.current().profile.id).equipped);
+  this.wardrobeLook.look.apply(this.watched?.dressed?.outfit??this.wardrobeStore.open(this.profiles.current().profile.id).equipped);
  }
  private profileCourt():CourtVisualId{
   const id=this.profiles.current().profile.appearance.court;
@@ -743,6 +819,7 @@ export class Game {
    if(this.lessons.academyActive)this.lessons.leaveAcademy();
    else this.doPause();return;
   }
+  if(e.code==='Escape'&&this.view==='replay'){this.watched?.done();return;}
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
   if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
   if(this.view==='play'&&this.online.chatKey(e.code))return;
@@ -804,7 +881,7 @@ export class Game {
   if(!near||(!far&&this.mode.kind==='match'))return;
   if(this.online.match){this.stepOnline(dt);return;}
   this.time+=dt;
-  if(this.doubles){this.stepDoubles(dt,this.doubles);return;}
+  if(this.doubles){this.stepDoubles(dt,this.doubles);this.recorder?.step();return;}
   stepMatchTick(dt,{
    flow:this.flow,events:this.events,shuttle:this.shuttle,bodies:this.bodies,
    near:{player:this.kai,figure:near},far:far?{player:this.mai,figure:far}:undefined,
@@ -820,6 +897,7 @@ export class Game {
     this.reactionTime+=dt;this.lessons.stepMovement();
    },
   });
+  this.recorder?.step();
   this.lessons.stepAcademy();
  }
  /** Online, a step only samples the controls; the match itself follows the server's clock. */
@@ -863,6 +941,7 @@ export class Game {
   }
  }
  private render(alpha:number,dt:number):void{
+  if(this.watched){this.loop.timeScale=0;this.indicator.hide();this.renderReplay(dt);return;}
   const online=this.followOnline(dt),match=this.online.match;
   if(online!==null)alpha=online;
   // The full-screen menus have their own backdrop and fitting renderer.

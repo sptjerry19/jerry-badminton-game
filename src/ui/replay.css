@@ -1,0 +1,31 @@
+/* Watching a match again: the score above and the controls below, with the court free between them. */
+.jb-replay{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;font:600 14px/1.3 "Segoe UI",Arial,sans-serif;color:#fff;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.jb-replay[hidden],.jb-replay [hidden]{display:none}
+.jb-replay p{margin:0}
+.jb-replay-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 90px;text-align:center}
+.jb-replay :is(.jb-replay-score,.jb-replay-line,.jb-replay-panel){background:#071b3bd9;border:1px solid #b1e7ff66;border-radius:10px}
+.jb-replay-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;max-width:100%;padding:5px 14px}
+.jb-replay-score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-replay-score span:first-child{text-align:right;color:#7fe9ff}
+.jb-replay-score span:last-child{text-align:left;color:#ffb3a8}
+.jb-replay-score strong{font:italic 900 22px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-replay-line{padding:3px 12px;font-size:13px}
+.jb-replay button{pointer-events:auto;min-height:44px;padding:6px 14px;border:1px solid #58ddff;border-radius:9px;background:linear-gradient(#17457f,#0a2a55);color:#fff;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.jb-replay button[aria-disabled=true]{opacity:.45;cursor:default}
+.jb-replay :is(button,input):focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
+.jb-replay .jb-replay-close{position:absolute;top:0;right:0}
+.jb-replay .jb-replay-play{min-width:112px;background:linear-gradient(#ffca22,#ff7b05);border-color:#fff0ad;color:#131f3f}
+.jb-replay-panel{align-self:center;display:grid;gap:6px;width:min(760px,100%);box-sizing:border-box;padding:8px 10px;pointer-events:auto}
+.jb-replay-row{display:flex;align-items:center;justify-content:center;gap:8px}
+.jb-replay-row input{flex:1;min-width:0;height:28px;margin:0;accent-color:#ffca22}
+.jb-replay-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* A phone held sideways has no height to spare: everything in two rows. */
+@media (max-height:480px){
+ .jb-replay{font-size:12px}
+ .jb-replay-panel{width:100%;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:5px 8px;background:#071b3ba6}
+ .jb-replay-row:first-child{grid-column:1/-1}
+ .jb-replay-row:nth-child(2){order:3}
+ .jb-replay button{padding:4px 10px;font-size:12px}
+ .jb-replay-head{flex-direction:row;justify-content:center}
+}

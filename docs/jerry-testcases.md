@@ -2516,7 +2516,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G02-01"></a>
 ### G02-01 · Tái tạo trận đơn và đôi theo phiên bản
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Replay.test.ts)
 
 **Chuẩn bị** — Trận đơn S kết thúc 21–19, trận đôi D kết thúc 15–14 ở luật 11 điểm. Lưu đội, seed, cấu hình, tick, mốc và sự kiện gốc.
 
@@ -2528,7 +2528,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G02-02"></a>
 ### G02-02 · Tua, đổi góc và chọn đúng highlight
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/Replay.test.ts)
 
 **Chuẩn bị** — Trận đôi có pha thứ 3 dài nhất với 17 lần chạm, pha thứ 7 có cú đập cao nhất 210 km/h của ghế B2. Có dữ liệu chuẩn trước từng điểm.
 
@@ -2552,7 +2552,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G02-04"></a>
 ### G02-04 · Không phát sai khi bản ghi không tương thích hoặc thiếu dữ liệu
 
-**P1** · Tích hợp
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Replay.test.ts)
 
 **Chuẩn bị** — Chuẩn bị R1 dùng phiên bản mô phỏng đã ngừng hỗ trợ, R2 thiếu một đoạn sự kiện giữa hai mốc kèm tổng kiểm tra không khớp.
 

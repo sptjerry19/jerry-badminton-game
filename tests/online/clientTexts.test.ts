@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import type { OnlineEnd, OnlineProblem } from '../../src/online/OnlineSession';
-import { clockText, endText, problemText, roomCode } from '../../src/online/texts';
+import { clockText, endText, problemText, replayProblemText, roomCode } from '../../src/online/texts';
+import { ReplayError } from '../../src/replay/Replay';
+import { JbamError, type JbamErrorKind } from '../../src/social/JbamClient';
 import { inviteText, inviteUrl, linkParts } from '../../src/social/links';
 import type { MatchResult } from '../../src/net/MatchResult';
 
@@ -38,4 +40,15 @@ it('tells apart how a match ended, and never calls a server fault a loss', () =>
   expect(endText(end({ end: 'timeout' }), 2)).toContain('mất kết nối quá lâu');
   for (const id of [1, 2]) expect(endText(end({ end: 'service', winner: null, gone: null }), id)).toContain('Không ai bị xử thua');
   expect(endText({ ...end({ end: 'score', gone: null }), reason: 'gone' }, 2)).toContain('thua 5–3');
+});
+
+it('G02-03, G02-04: says why a match cannot be watched again', () => {
+  const failed = (kind: JbamErrorKind, status: number) => replayProblemText(new JbamError(kind, 'x', status));
+  expect(replayProblemText(new ReplayError('version'))).toContain('không tương thích');
+  expect(replayProblemText(new ReplayError('damaged'))).toContain('thiếu hoặc hỏng');
+  // An answer that is no JSON at all is damage as well.
+  expect(failed('server', 200)).toBe(replayProblemText(new ReplayError('damaged')));
+  expect(failed('server', 410)).toContain('hết hạn');
+  expect(failed('not-found', 404)).toContain('Không có bản ghi');
+  for (const other of [failed('network', 0), failed('server', 503), replayProblemText(new Error('model'))]) expect(other).toContain('thử lại');
 });

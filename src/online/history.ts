@@ -16,6 +16,8 @@ export interface HistoryMatch {
   seconds: number;
   /** ISO 8601. */
   endedAt: string;
+  /** Until when the match can be watched again; absent when it cannot. */
+  replay?: string;
 }
 /** Over all matches of an account; cancelled ones change nothing here. */
 export interface HistorySummary { played: number; won: number; /** Matches won in a row up to now. */ streak: number; smashKmh: number }

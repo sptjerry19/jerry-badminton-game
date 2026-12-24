@@ -90,3 +90,10 @@ export function poseSimulationFigure(pl: PlayerController, f: SimulationFigure, 
   if (!waiting && !(server === pl.side && shuttle.lastHitter === null)) f.body.capsules(pl, frame.bodies);
   else f.body.reset();
 }
+
+/** Take a body and figure out of whatever they were shown doing, so that the simulation can use them again. */
+export function restFigure(p: PlayerController, f: SimulationFigure): void {
+  f.swing.reset(); f.serve.reset(); f.body.reset(); f.action = 'none';
+  p.restrictTo(null); p.lungeDive.cancel(); p.vel.set(0, 0, 0); p.pos.y = 0; p.grounded = true;
+  p.jump.phase = 'grounded'; p.jump.jumped = false; p.swingSpeedMul = 1; p.stamina.reset();
+}

@@ -12,6 +12,7 @@ const proxy = {
   '/api': { target: process.env.JBAM_API_TARGET || 'http://localhost:8080', changeOrigin: true },
   '/badminton/ws': { target: matchServer, ws: true },
   '/badminton/matches': { target: matchServer.replace(/^ws/, 'http') },
+  '/badminton/replays': { target: matchServer.replace(/^ws/, 'http') },
 };
 
 /** Stamp index.html with a version and write sw.js listing every built file with its hash. */

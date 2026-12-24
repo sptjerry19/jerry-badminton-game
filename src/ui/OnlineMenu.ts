@@ -27,6 +27,8 @@ export interface OnlineMenuActions {
   ready?(): boolean;
   /** Finished matches of the member, newest first; `before`: only older ones than this match. */
   history(before?: string): Promise<HistoryPage>;
+  /** Watch a match again. Resolves to null once it is on screen, or no longer `wanted`; otherwise to the reason. `done()` when it was closed. */
+  replay(match: string, wanted: () => boolean, done: () => void): Promise<string | null>;
   /** The player went back to the lobby; the session is closed already. */
   back(): void;
   /** `menu`: covers the game. `overlay`: a notice over the running match. `hidden`: nothing is shown. */
@@ -68,6 +70,10 @@ export class OnlineMenu {
   private active = false;
   /** Reads the match history instead of the start page. */
   private browsing = false;
+  /** A match of the history is on screen instead of the menu, which keeps its place. */
+  private watching = false;
+  /** The match asked for last; an earlier one that arrives later is not shown. */
+  private wanted: HTMLButtonElement | null = null;
   private points: 11 | 21 = 11;
   /** What to do after signing in. */
   private pending: { run: () => void; code?: string } | null = null;
@@ -150,12 +156,13 @@ export class OnlineMenu {
       else if (status === 'failed' && (problem === 'signed-out' || problem === 'auth')) this.session.retry();
     }
     // It may be another member's now.
+    this.watching = false;
     if (this.screen?.name === 'history') this.screen = null;
     this.paint();
   }
   /** Leave the online part: gives up any room. */
   back(): void {
-    this.active = this.browsing = false; this.pending = null; this.said = '';
+    this.active = this.browsing = this.watching = false; this.pending = null; this.said = '';
     this.session.close();
     this.paint();
     this.actions.back();
@@ -210,7 +217,8 @@ export class OnlineMenu {
   }
   private paint(): void {
     const { state } = this.session, name = this.current(state);
-    const view: OnlineView = !name ? 'hidden' : name === 'pause' ? 'overlay' : 'menu';
+    if (name !== 'history') this.watching = false;
+    const view: OnlineView = !name || this.watching ? 'hidden' : name === 'pause' ? 'overlay' : 'menu';
     if (!name) {
       // A hidden button keeps focus until the next frame, so a second Enter would press it again.
       if (this.el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
@@ -367,7 +375,27 @@ export class OnlineMenu {
     date.dateTime = match.endedAt;
     const row = h('li', 'is-' + match.outcome, h('b', '', outcome), h('strong', '', match.opponent.name), score, h('small', '', how && how + ' · ', details + ' · ', date));
     row.tabIndex = -1;
+    if (match.replay) row.append(this.replayButton(match));
     return row;
+  }
+
+  private replayButton({ match, opponent }: HistoryMatch): HTMLButtonElement {
+    const wanted = () => this.wanted === b && this.screen?.name === 'history' && b.isConnected, label = 'Xem lại trận với ' + opponent.name;
+    const b = button('Xem lại', async () => {
+      this.wanted = b;
+      if (b.ariaDisabled) return;
+      b.ariaDisabled = 'true'; b.ariaLabel = b.textContent = 'Đang tải…'; this.say('');
+      const problem = await this.actions.replay(match, wanted, () => {
+        this.watching = false; this.paint();
+        // Not the button: a second Enter would open the match again.
+        b.closest('li')?.focus();
+      });
+      b.ariaDisabled = null; b.textContent = 'Xem lại'; b.ariaLabel = label;
+      if (!wanted()) return;
+      if (problem) this.say(problem, true); else { this.watching = true; this.paint(); }
+    }, 'jb-online-replay');
+    b.ariaLabel = label;
+    return b;
   }
 
   private queued(): Screen {

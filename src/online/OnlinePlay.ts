@@ -2,7 +2,8 @@ import { createLocalRecordId } from '../core/localRecordId';
 import { other, type Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
 import type { RoomState } from '../net/LobbyProtocol';
-import type { RosterPicks } from '../player/CharacterCatalog';
+import type { CourtPicks } from '../game/DoublesLineup';
+import { readReplay, replayLineup, type Replay } from '../replay/Replay';
 import type { Social } from '../social';
 import { OnlineMenu, type OnlineMenuActions } from '../ui/OnlineMenu';
 import { QuickChat } from '../ui/QuickChat';
@@ -11,6 +12,10 @@ import type { HistoryPage } from './history';
 import { matchUrl, OnlineSession, type OnlineState } from './OnlineSession';
 import { RoomLink } from './RoomLink';
 import { askService } from './service';
+import { replayProblemText } from './texts';
+
+/** A recording can be some megabytes, which takes a while on a phone. */
+const REPLAY_TIMEOUT_MS = 60_000;
 
 /** What Game does for online play. */
 export interface OnlineHost {
@@ -20,7 +25,9 @@ export interface OnlineHost {
   readonly social: Social;
   readonly choice: OnlineMenuActions['choice'];
   /** Load both characters and the court; false when that fails. */
-  load(picks: RosterPicks, court: CourtVisualId): Promise<boolean>;
+  load(picks: CourtPicks, court: CourtVisualId): Promise<boolean>;
+  /** Show a match again whose characters and court are loaded; `done()` when it was closed. */
+  watch(replay: Replay, done: () => void): void;
   /** Set the court up for this room, with nothing running by itself. */
   stage(room: RoomState, side: Side): OnlineMatchStage;
   /** Show the match, the lobby, or nothing but the online menu. */
@@ -75,6 +82,15 @@ export class OnlinePlay {
         // Another tab can change the token before the name follows: those matches belong to somebody else.
         if (me === undefined || social.session.user?.id !== me) throw new Error('account changed');
         return page;
+      },
+      replay: async (match, wanted, done) => {
+        try {
+          const replay = readReplay(await social.matches.request('GET', '/replays', { query: { match }, timeoutMs: REPLAY_TIMEOUT_MS }));
+          if (!wanted()) return null;
+          if (!await host.load(replayLineup(replay).picks, replay.head.court)) throw new Error('load');
+          if (wanted()) host.watch(replay, done);
+          return null;
+        } catch (error) { return replayProblemText(error); }
       },
       back: () => { this.link.clear(); host.show('main'); },
       changed: view => {

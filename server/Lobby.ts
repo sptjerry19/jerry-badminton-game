@@ -21,8 +21,8 @@ export interface Connection {
   /** Last measured round trip in milliseconds; null or absent until one is known. */
   readonly pingMs?: number | null;
 }
-export type LobbyMatch = Pick<MatchRoom, 'winner' | 'score' | 'settled' | 'step' | 'receive' | 'rejoin'> & Partial<Pick<MatchRoom, 'stats' | 'rejected'>>;
-export interface MatchSetup { id: string; seed: number; points: 11 | 21; characters: Record<Side, CharacterId> }
+export type LobbyMatch = Pick<MatchRoom, 'winner' | 'score' | 'settled' | 'step' | 'receive' | 'rejoin'> & Partial<Pick<MatchRoom, 'stats' | 'rejected' | 'replay'>>;
+export interface MatchSetup { id: string; seed: number; points: 11 | 21; court: CourtVisualId; characters: Record<Side, CharacterId>; names: Record<Side, string> }
 export interface LobbyOptions {
   /** Milliseconds from any fixed point; must not go backwards. */
   now(): number;
@@ -32,8 +32,8 @@ export interface LobbyOptions {
   limits?: Partial<LobbyConfig>;
   /** Wall clock for result records, in milliseconds since 1970. */
   date?(): number;
-  /** Takes the one record of every match that ended. It must not throw; storing it is up to the caller. */
-  record?(result: MatchResult, players: readonly User[]): void;
+  /** Takes the one record of every match that ended, and its recording if there is one. It must not throw; storing it is up to the caller. */
+  record?(result: MatchResult, players: readonly User[], replay?: string): void;
   /** Estimated strength of an account, for pairing strangers only; null when unknown. */
   skill?(userId: number): number | null;
   /** Receives room life-cycle events; never tokens, names or room codes. */
@@ -507,8 +507,8 @@ export class Lobby {
     }
     this.broadcast(room);
     this.options.log?.('match', { match: round, points: room.points, rooms: this.rooms.size });
-    this.options.createMatch({ id: round, seed: crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, points: room.points,
-      characters: { near: near.character, far: far.character } }).then(match => {
+    this.options.createMatch({ id: round, seed: crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, points: room.points, court: room.court,
+      characters: { near: near.character, far: far.character }, names: { near: near.user.name, far: far.user.name } }).then(match => {
       if (this.rooms.get(room.code) !== room || room.round !== round) return;
       room.match = match; room.startedAt = this.date();
       this.arm(room);
@@ -608,7 +608,7 @@ export class Lobby {
       longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
       startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(now).toISOString() };
     if (winner) room.result = { winner, score, record: result };
-    try { this.options.record?.(result, room.players.map(p => p.user)); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
+    try { this.options.record?.(result, room.players.map(p => p.user), match.replay?.() || undefined); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
     for (const p of room.players) if (p.client) this.send(p.client, { type: 'result', result }); else this.keep(p.user.id, result);
   }
 

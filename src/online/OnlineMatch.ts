@@ -7,7 +7,7 @@ import { wrapAngle } from '../core/math';
 import type { CallKind, RallyResult } from '../match/RallyReferee';
 import type { FlowState } from '../match/MatchFlow';
 import { MatchRules } from '../match/MatchRules';
-import { actionAge, actionOf, applyMotion, decodeStroke, strokeAt } from '../net/FigureWire';
+import { decodeStroke, playMotion, strokeAt } from '../net/FigureWire';
 import type { NetClient, PredictionObserver } from '../net/NetClient';
 import { netConfig } from '../net/NetConfig';
 import { copyPlayer, type MatchEvent, type Snapshot } from '../net/Protocol';
@@ -17,7 +17,7 @@ import { oneClickServe } from '../shots/OneClickServe';
 import { ServeSystem } from '../shots/ServeSystem';
 import { SwingSystem, type StrokeView } from '../shots/SwingSystem';
 import { ShuttleController, type BodyCapsule } from '../shuttle/ShuttleController';
-import { poseSimulationFigure, zeroSwing, type FigureStep } from '../simulation/AdvanceFigure';
+import { poseSimulationFigure, restFigure, zeroSwing, type FigureStep } from '../simulation/AdvanceFigure';
 import type { SimulationFigure } from '../simulation/SimulationFigure';
 import type { OnlineSession } from './OnlineSession';
 import { ShuttleTimeline } from './ShuttleTimeline';
@@ -147,9 +147,7 @@ export class OnlineMatch implements PredictionObserver {
     for (const side of ['near', 'far'] as const) {
       const f = this.figure(side), p = this.stage.player(side);
       Object.assign(f, this.original[side]);
-      f.swing.reset(); f.serve.reset(); f.body.reset(); f.action = 'none';
-      p.restrictTo(null); p.lungeDive.cancel(); p.vel.set(0, 0, 0); p.pos.y = 0; p.grounded = true;
-      p.jump.phase = 'grounded'; p.jump.jumped = false; p.swingSpeedMul = 1; p.stamina.reset();
+      restFigure(p, f);
     }
     this.client = null;
   }
@@ -323,7 +321,7 @@ export class OnlineMatch implements PredictionObserver {
       this.foePlacement = now.placement;
       f.prev.copy(pl.pos); f.yaw = pl.facingYaw; f.distance = 0; f.action = 'none'; f.body.reset(); f.swing.reset(); f.serve.reset();
     }
-    this.moveBody(pl, now, to, tick, late);
+    if (now.foeMove) playMotion(pl, now.foeMove, to.foeMove, late, (to.tick - tick) * DT);
     // Later snapshots already know a stroke that has begun by now, and a service only once it was struck.
     let stroke: StrokeView | null = null;
     for (const s of [...(n < 0 ? [] : track.slice(n)), now]) {
@@ -333,16 +331,6 @@ export class OnlineMatch implements PredictionObserver {
     f.swing.showStroke(pl.lungeDive.state === 'none' || pl.lungeDive.state === 'lunge' || pl.lungeDive.state === 'lungeRecover' ? stroke : null, DT);
     const i = { ...emptyIntent(), moveX: Math.hypot(pl.vel.x, pl.vel.z) > .3 ? 1 : 0, facingYaw: pl.facingYaw };
     poseSimulationFigure(pl, f, i, this.frameOf(now, this.stage.shuttle, tick, () => this.feedback.dust(pl.pos)));
-  }
-  private moveBody(pl: PlayerController, from: Snapshot, to: Snapshot, tick: number, late: number): void {
-    const a = from.foeMove, b = to.foeMove;
-    if (!a) return;
-    const early = (to.tick - tick) * DT;
-    const begun = b && from !== to && actionOf(b) !== actionOf(a) && actionAge(b) > 0 && actionAge(b) >= early;
-    if (begun) applyMotion(pl, b, -early); else applyMotion(pl, a, Math.max(0, late));
-    // A take-off between two snapshots.
-    if (pl.pos.y > .02 && pl.grounded) { pl.grounded = false; pl.jump.phase = 'airborne'; if (b) pl.vel.y = b[1]; }
-    if (pl.pos.y <= .001 && !pl.grounded && pl.lungeDive.state !== 'dive') { pl.grounded = true; pl.jump.phase = 'grounded'; pl.vel.y = 0; }
   }
   private frameOf(s: Snapshot, shuttle: ShuttleController, tick: number, onGroundAction: () => void): FigureStep {
     const { lastHit, winner } = this, serving = s.phase === 'serving';

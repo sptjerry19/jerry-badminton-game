@@ -5,12 +5,14 @@ import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import type { ServiceStatus } from '../src/net/LobbyProtocol';
 import { CLOSE, Lobby, type AuthResult, type Client, type LobbyOptions } from './Lobby';
 import type { MatchHistory } from './MatchHistory';
+import type { ReplayStore } from './ReplayStore';
 
 /** Transport tunables. */
 export const serverConfig = {
   path: '/badminton/ws',
   historyPath: '/badminton/matches',
-  /** History requests waiting for Jbam at once; more are refused. Apart from the lobby's own limit, so they never keep a player from signing in. */
+  replayPath: '/badminton/replays',
+  /** History and replay requests waiting for Jbam at once; more are refused. Apart from the lobby's own limit, so they never keep a player from signing in. */
   maxPendingHistory: 16,
   maxMessageBytes: 16 * 1024,
   maxSockets: 200,
@@ -27,7 +29,9 @@ export interface MatchServerOptions extends Omit<LobbyOptions, 'now'> {
   /** Exact `Origin` values allowed to connect; empty allows any. */
   origins?: readonly string[];
   /** Where players read their finished matches; without it there is no such address. */
-  history?: Pick<MatchHistory, 'page'>;
+  history?: Pick<MatchHistory, 'page' | 'endedAt'>;
+  /** Recordings of those matches, for their own players and only for a time. */
+  replays?: Pick<ReplayStore, 'has' | 'read' | 'until' | 'expired'>;
   maxSockets?: number;
   pingMs?: number;
 }
@@ -40,7 +44,7 @@ export interface MatchServer {
 
 const BEARER = /^Bearer ([\w.~+/=-]{1,4096})$/i;
 
-/** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches` and health checks on `/healthz`. */
+/** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches`, their recordings on `/badminton/replays` and health checks on `/healthz`. */
 export async function startMatchServer(options: MatchServerOptions): Promise<MatchServer> {
   const lobby = new Lobby({ ...options, now: () => performance.now() });
   const maxSockets = options.maxSockets ?? serverConfig.maxSockets, origins = options.origins ?? [];
@@ -49,14 +53,16 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
     response.end(JSON.stringify(body));
   };
   const http = createServer((request, response) => {
-    if (options.history && request.url?.split('?')[0] === serverConfig.historyPath) void matches(options.history, request, response);
-    else if (request.url?.split('?')[0] === serverConfig.path && request.method === 'GET') answer(response, 200, { ok: true, off: lobby.off } satisfies ServiceStatus & { ok: true });
+    const path = request.url?.split('?')[0], { history, replays } = options;
+    if (history && path === serverConfig.historyPath) void member(request, response, (user, query) => matches(history, user, query, response));
+    else if (history && replays && path === serverConfig.replayPath) void member(request, response, (user, query) => replay(history, replays, user, query, response));
+    else if (path === serverConfig.path && request.method === 'GET') answer(response, 200, { ok: true, off: lobby.off } satisfies ServiceStatus & { ok: true });
     else if (request.url === '/healthz' && request.method === 'GET') answer(response, 200, { ok: true, ...lobby.stats });
     else answer(response, 404);
   });
   let checking = 0;
-  /** The caller's own matches; the account comes from the token and nothing else. */
-  async function matches(history: Pick<MatchHistory, 'page'>, request: IncomingMessage, response: ServerResponse): Promise<void> {
+  /** Answer a signed-in member's GET; the account comes from the token and nothing else. */
+  async function member(request: IncomingMessage, response: ServerResponse, reply: (user: number, query: URLSearchParams) => void | Promise<void>): Promise<void> {
     if (request.method !== 'GET') return answer(response, 405, undefined, { allow: 'GET' });
     // Browsers leave `Origin` out when a page asks its own origin.
     const { origin, authorization } = request.headers;
@@ -68,8 +74,23 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
     const auth = await options.authenticate(token).catch((): AuthResult => ({ error: 'auth-unavailable' }));
     checking--;
     if ('error' in auth) return answer(response, auth.error === 'auth' ? 401 : 503);
-    const query = new URLSearchParams(request.url!.split('?')[1]), limit = Number(query.get('limit') || NaN);
-    answer(response, 200, history.page(auth.user.id, { before: query.get('before') ?? undefined, limit: Number.isNaN(limit) ? undefined : limit }));
+    await reply(auth.user.id, new URLSearchParams(request.url!.split('?')[1]));
+  }
+  /** The caller's own matches, and until when each can be watched. */
+  function matches(history: NonNullable<MatchServerOptions['history']>, user: number, query: URLSearchParams, response: ServerResponse): void {
+    const limit = Number(query.get('limit') || NaN), { replays } = options;
+    const page = history.page(user, { before: query.get('before') ?? undefined, limit: Number.isNaN(limit) ? undefined : limit });
+    answer(response, 200, { ...page, matches: page.matches.map(m => replays?.has(m.match) && !replays.expired(m.endedAt) ? { ...m, replay: new Date(replays.until(m.endedAt)).toISOString() } : m) });
+  }
+  /** One recording. To anybody who did not play, the match does not exist. */
+  async function replay(history: NonNullable<MatchServerOptions['history']>, replays: NonNullable<MatchServerOptions['replays']>, user: number, query: URLSearchParams, response: ServerResponse): Promise<void> {
+    const match = query.get('match') ?? '', endedAt = history.endedAt(match, user);
+    if (endedAt === null) return answer(response, 404);
+    if (replays.expired(endedAt)) return answer(response, 410);
+    const packed = await replays.read(match);
+    if (!packed) return answer(response, 404);
+    response.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip', 'content-length': packed.length, 'cache-control': 'no-store' });
+    response.end(packed);
   }
   const sockets = new WebSocketServer({ noServer: true, maxPayload: serverConfig.maxMessageBytes, perMessageDeflate: false });
 

@@ -115,6 +115,10 @@
 .jb-online-history .is-lost b{color:#ffb3bf}
 .jb-online-history strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jb-online-history small{grid-column:2/-1;font-size:13px;color:#bcd7f3}
+.jb-online-history li:has(button) small{grid-column:2}
+/* Stays in sight for a match far down the list. */
+[data-screen=history] .jb-online-notice{position:sticky;top:68px;z-index:1}
+.jb-online-history [aria-disabled]{opacity:.6}
 .jb-online-history-score{font:italic 900 20px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
 @media(max-height:500px){
  .jb-online-card{padding:10px 14px;gap:8px}
