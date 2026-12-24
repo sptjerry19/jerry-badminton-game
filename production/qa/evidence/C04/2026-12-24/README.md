@@ -18,3 +18,14 @@ C04-03, C04-04, C04-05 kiểm bằng `tests/acceptance/AcademyFrame.test.ts`.
 - Điện thoại là giả lập, chưa thử trên máy thật: cỡ ngón tay, độ trễ và tai thỏ chưa được kiểm.
 - Người chơi là kịch bản, không cho biết người mới có thấy dễ hiểu không.
 - Khi chạy nhanh hơn thời gian thật, Chrome đôi khi bỏ một lần chạm nút menu đến sát cú vuốt trước. Kịch bản chạm lại như người thật.
+
+## Chạy lại trên Linux, cùng ngày
+
+Commit c3ba59b, Chrome 158 chạy ẩn, Intel UHD 730, máy chủ dev. Chạy lại vì `LessonDirector.ts` đã đổi sau lần đo trên. Ảnh: `bang-linux.jpg`.
+
+- C04-01: PC, điện thoại giả lập và tay trái đều qua bốn bước, bước nào cũng sai trước rồi đúng. Vào trận đầu, giao hợp lệ, bot trả, không còn dòng hướng dẫn.
+- C04-02: bỏ qua, xem mẫu hai lần, làm thử sai rồi đúng: không có sao, 0/10 lượt chính thức.
+- C04-03, 04, 05: `AcademyFrame.test.ts` đạt trên Node 22.
+
+Đóng task với điện thoại giả lập, theo quyết định của chủ dự án. Máy thật được kiểm ở C07-02.
+Trên Linux, bản sao của `harness.mjs` đổi `--use-angle=d3d11` thành `gl-egl` và thêm `--ignore-gpu-blocklist`.

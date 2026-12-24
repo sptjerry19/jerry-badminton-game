@@ -225,17 +225,17 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Thử Android và iPhone thật. Sau tải trước, mở lại sân tập đã lưu khi mất mạng. Bản cập nhật không đổi tài nguyên giữa trận. Ghi kết quả theo máy.
   - **Ca chuẩn** — [C03-01](./jerry-testcases.md#tc-C03-01) · [C03-02](./jerry-testcases.md#tc-C03-02) · [C03-03](./jerry-testcases.md#tc-C03-03) · [C03-04](./jerry-testcases.md#tc-C03-04) · [C03-05](./jerry-testcases.md#tc-C03-05)
 
-- [ ] **C04 · Khung bài học và tân thủ** (3–5 ngày công · Cần A05, B02)
+- [x] **C04 · Khung bài học và tân thủ** (3–5 ngày công · Cần A05, B02)
   - Giữ chế độ tự do và 5 bài nhanh. Định nghĩa bài, lượt, hướng dẫn mẫu, vùng đích, giới hạn thời gian, lý do trượt và sao. Bổ sung dữ liệu vị trí, người đánh, thời điểm và loại cú vào sự kiện tập.
   - **Nghiệm thu** — Người mới học di chuyển, ngắm, giao, trả và vào trận đầu. Bỏ qua, xem lại, thử lại được. Một lượt cho tối đa một kết quả dù vung nhiều lần.
   - **Ca chuẩn** — [C04-01](./jerry-testcases.md#tc-C04-01) · [C04-02](./jerry-testcases.md#tc-C04-02) · [C04-03](./jerry-testcases.md#tc-C04-03) · [C04-04](./jerry-testcases.md#tc-C04-04) · [C04-05](./jerry-testcases.md#tc-C04-05)
 
-- [ ] **C05 · Học viện bài 1–6** (4–7 ngày công · Cần C04)
+- [x] **C05 · Học viện bài 1–6** (4–7 ngày công · Cần C04)
   - Lập kịch bản máy bắn, phát mẫu bằng rig chung, hiển thị động tác và gợi ý riêng cho PC/mobile. Chấm di chuyển, giao, phông/nâng, sát lưới, tạt và đập đứng.
   - **Nghiệm thu** — Mỗi bài có bản ghi đạt, trượt, sát ngưỡng. Đánh đúng ô bằng sai kỹ thuật bị báo đúng lý do. Đổi bài xóa kết quả lượt dang dở.
   - **Ca chuẩn** — [C05-01](./jerry-testcases.md#tc-C05-01) · [C05-02](./jerry-testcases.md#tc-C05-02) · [C05-03](./jerry-testcases.md#tc-C05-03) · [C05-04](./jerry-testcases.md#tc-C05-04) · [C05-05](./jerry-testcases.md#tc-C05-05) · [C05-06](./jerry-testcases.md#tc-C05-06) · [C05-07](./jerry-testcases.md#tc-C05-07)
 
-- [ ] **C06 · Học viện bài 7–12** (4–8 ngày công · Cần C05, A02)
+- [x] **C06 · Học viện bài 7–12** (4–8 ngày công · Cần C05, A02)
   - Thêm nhảy đập, thủ, nhoài, sáu góc, chuỗi cú và đấu chiến thuật với bot. Lưu kỷ lục, số sao, mở bài, nút tập lại lỗi. Tách thống kê trong buổi với tiến độ dài hạn.
   - **Nghiệm thu** — Chơi liên tục đủ 12 bài, đóng và mở lại đúng tiến độ. Đổi bài, bỏ qua mẫu và chơi lại không cộng sao trùng.
   - **Ca chuẩn** — [C06-01](./jerry-testcases.md#tc-C06-01) · [C06-02](./jerry-testcases.md#tc-C06-02) · [C06-03](./jerry-testcases.md#tc-C06-03) · [C06-04](./jerry-testcases.md#tc-C06-04) · [C06-05](./jerry-testcases.md#tc-C06-05) · [C06-06](./jerry-testcases.md#tc-C06-06) · [C06-07](./jerry-testcases.md#tc-C06-07) · [C06-08](./jerry-testcases.md#tc-C06-08) · [C06-09](./jerry-testcases.md#tc-C06-09)
@@ -296,12 +296,12 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Thử hai phía, chẵn/lẻ, giữ và đổi quyền, sai người đỡ, biên dọc rộng và biên giao sau ngắn. Chạy lại toàn bộ ca đánh đơn.
   - **Ca chuẩn** — [E01-01](./jerry-testcases.md#tc-E01-01) · [E01-02](./jerry-testcases.md#tc-E01-02) · [E01-03](./jerry-testcases.md#tc-E01-03) · [E01-04](./jerry-testcases.md#tc-E01-04) · [E01-05](./jerry-testcases.md#tc-E01-05) · [E01-06](./jerry-testcases.md#tc-E01-06)
 
-- [ ] **E02 · Bốn người và camera** (4–7 ngày công · Cần E01)
+- [x] **E02 · Bốn người và camera** (4–7 ngày công · Cần E01)
   - Bố trí 4 vị trí, vùng di chuyển, bóng người, va chạm thân và vợt. Chọn tiếp xúc hợp lệ sớm nhất, quy tắc hòa ổn định. Xử lý chạm liên tiếp cùng đội. Làm mờ người che camera.
   - **Nghiệm thu** — Hai đồng đội cùng vung chỉ tạo một đường cầu. Không đánh xuyên người, không cộng đôi điểm. Cả bốn góc nhìn đọc được người giao và đồng đội.
   - **Ca chuẩn** — [E02-01](./jerry-testcases.md#tc-E02-01) · [E02-02](./jerry-testcases.md#tc-E02-02) · [E02-03](./jerry-testcases.md#tc-E02-03) · [E02-04](./jerry-testcases.md#tc-E02-04) · [E02-05](./jerry-testcases.md#tc-E02-05)
 
-- [ ] **E03 · AI đồng đội và đấu đôi với bot** (4–7 ngày công · Cần E02)
+- [x] **E03 · AI đồng đội và đấu đôi với bot** (4–7 ngày công · Cần E02)
   - Chia trước/sau khi tấn công, trái/phải khi thủ, đổi vai theo cầu và khả năng tới điểm đón. Thêm lệnh Để tôi, Tôi thủ, Lên lưới, tránh giành cầu.
   - **Nghiệm thu** — Một người và ba bot hoàn tất trận 11 và 21. Xem lại 20 quả giữa sân, ghi tình huống hai bot bỏ cầu hoặc tranh nhau để điều chỉnh.
   - **Ca chuẩn** — [E03-01](./jerry-testcases.md#tc-E03-01) · [E03-02](./jerry-testcases.md#tc-E03-02) · [E03-03](./jerry-testcases.md#tc-E03-03) · [E03-04](./jerry-testcases.md#tc-E03-04)
