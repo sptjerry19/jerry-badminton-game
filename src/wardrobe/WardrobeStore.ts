@@ -45,10 +45,17 @@ export class WardrobeStore {
  private readonly cache=new Map<string,WardrobeAccess>();
  constructor(private readonly storage:()=>StoragePort=()=>globalThis.localStorage){}
 
- /** Open a wardrobe; unknown inventory items fall back independently. */
+ /** Open a wardrobe, reading a saved one again because another tab may have changed it. */
  open(guest:string):WardrobeAccess{
-  const storageKey=key(guest),cached=this.cache.get(guest);
-  if(cached)return clone(cached);
+  const cached=this.cache.get(guest);
+  if(cached?.warning)return clone(cached);
+  const stored=this.load(guest);
+  return cached&&stored.warning?this.remember(guest,cached):stored;
+ }
+
+ /** Unknown inventory items fall back independently. */
+ private load(guest:string):WardrobeAccess{
+  const storageKey=key(guest);
   let raw:string|null;
   try{raw=this.storage().getItem(storageKey);}
   catch{return this.remember(guest,{...state(),warning:'session-only'});}

@@ -33,13 +33,14 @@ const qb = new THREE.Quaternion();
 /** out = a → b at t (quaternion slerp per joint). `out` may be `a` or `b`. */
 export function blendPose(a: Pose, b: Pose, t: number, out: Pose): Pose {
   for (const j of RIG_JOINTS) {
-    qa.setFromEuler(a.rot[j]);
-    qb.setFromEuler(b.rot[j]);
-    const order = a.rot[j].order;
     // Exact endpoints: avoid Euler round-trip drift at t = 0 / 1.
     if (t <= 0) out.rot[j].copy(a.rot[j]);
     else if (t >= 1) out.rot[j].copy(b.rot[j]);
-    else out.rot[j].setFromQuaternion(qa.slerp(qb, t), order);
+    else {
+      const order = a.rot[j].order;
+      qa.setFromEuler(a.rot[j]); qb.setFromEuler(b.rot[j]);
+      out.rot[j].setFromQuaternion(qa.slerp(qb, t), order);
+    }
   }
   out.rootOffset.lerpVectors(a.rootOffset, b.rootOffset, t);
   out.squash = a.squash + (b.squash - a.squash) * t;

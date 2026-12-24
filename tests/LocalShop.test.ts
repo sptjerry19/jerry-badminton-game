@@ -35,3 +35,10 @@ it('opens an older wardrobe without changing existing gear',()=>{
  records.set('badminton.wardrobe.me',JSON.stringify({version:1,equipped,presets:[]}));
  expect(store.open('me')).toMatchObject({equipped,purchased:[],repaired:[]});
 });
+it('keeps a purchase made in another tab',()=>{
+ const {store,create}=fixture(),other=create();
+ other.open('me');
+ store.buy('me','racket-d');
+ other.buy('me','shirt-preview');
+ expect(new Set(create().open('me').purchased)).toEqual(new Set(['racket-d','shirt-preview']));
+});

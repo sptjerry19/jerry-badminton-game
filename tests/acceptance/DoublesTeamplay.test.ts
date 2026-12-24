@@ -157,7 +157,9 @@ describe('E03-04 · Bot phản ứng với ba lệnh phối hợp', () => {
     expect(pos(match, A2).distanceTo(record.contact!)).toBeGreaterThan(1);
     expect(record.swings[A2]).toBeUndefined();
     // One shuttle only: the call ends when the pair has played it.
+    expect(match.tactics.called(A1)).toBe('mine');
     hit(match, A1, 'clear', new Vector3(0, 1.4, 4), 0, -5, 6);
+    expect(match.tactics.called(A1)).toBeNull();
     place(match, A2, -1.5, 4);
     hit(match, B1, 'clear', new Vector3(0, 1.5, -4), -1.5, 4.6, 6);
     expect(match.tactics.responsible()).toBe(A2);
@@ -169,12 +171,14 @@ describe('E03-04 · Bot phản ứng với ba lệnh phối hợp', () => {
     place(match, A1, 0, 4.5); place(match, A2, -1, 4.5);
     hit(match, A1, 'clear', new Vector3(0, 1.4, 4.5), 0, -5.5, 6);
     match.tactics.call(A1, call);
+    expect(match.tactics.called(A1)).toBe(call); expect(match.tactics.called(A2)).toBeNull();
     run(match, 1);
     expect(pos(match, A2).z).toBeLessThan(depth);
     match.shuttle.launch(new Vector3(0, 1, -5), new Vector3(0, -3, 0), 'near', A1);
     run(match, 0.5);
     expect(match.flow.state).toBe('pointEnd');
     expect(match.tactics.call(A1, call)).toBe(false);
+    expect(match.tactics.called(A1)).toBeNull();
     for (let k = 0; k < 6 / dt && match.flow.state !== 'serving'; k++) match.step(dt, still);
     for (const { id, side, player } of match.seats) {
       const box = doublesServiceBox(side, match.rules.courtOf(id));

@@ -1,3 +1,4 @@
+import {CHARACTERS,rosterCharacterId} from '../player/CharacterCatalog';
 const paths = {
  gear:'M10 2h4l1 3 3 1 3-1 2 4-3 2v3l2 2-2 4-3-1-3 1-1 3h-3l-1-3-3-1-3 1-2-4 2-2v-3L1 9l2-4 3 1 3-1z M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
  users:'M9 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10M0 22v-3q1-6 9-6t9 6v3zM15 3q8 0 6 6-1 3-6 3 3-5 0-9m2 10q8 0 7 9h-4q1-6-3-9',
@@ -26,7 +27,9 @@ export const coins=(amount:number)=>sprite(5)+amount.toLocaleString('vi-VN');
 export function topbar(title:string,art:string){
  return '<header class="jb-header"><button aria-label="Quay lại" class="jb-return">❮</button><h1>'+art+title+'</h1><div class="jb-account"></div></header>';
 }
-export function account(node:HTMLElement,name:string,amount?:number){
- node.innerHTML=(amount===undefined?'':coins(amount))+'<img alt="" src="/models/roster/kai.webp"><span></span>';
+/** Portrait of the avatar saved in a profile. */
+export const portrait=(avatar:string)=>CHARACTERS[rosterCharacterId(avatar,'kai')].avatar;
+export function account(node:HTMLElement,name:string,avatar:string,amount?:number){
+ node.innerHTML=(amount===undefined?'':coins(amount))+'<img alt="" src="'+portrait(avatar)+'"><span></span>';
  node.querySelector('span')!.textContent=name;
 }

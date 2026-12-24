@@ -60,7 +60,7 @@
 :not([data-view=play])>.jb-perf,.jb-perf[hidden]{display:none}
 .jb-calls{position:absolute;left:var(--side);top:24%;display:flex;flex-direction:column;align-items:flex-start;gap:.5em;font:700 clamp(12px,1.9vh,18px) system-ui;color:#fff}
 .jb-calls[hidden]{display:none}
-.jb-calls button{font:inherit;color:inherit;border:var(--line);background:var(--glass);border-radius:.6em;padding:.45em .8em;min-height:2.4em}
+.jb-calls button{font:inherit;color:inherit;border:var(--line);background:var(--glass);border-radius:.6em;padding:.45em .8em;min-height:2.4em;pointer-events:auto;touch-action:manipulation}
 .jb-calls button[aria-pressed=true]{background:#0062e8;border-color:#40f6ff}
 .jb-calls output{color:#ffe059;text-shadow:0 1px 3px #000}
 .jb-calls kbd{font:inherit;border:var(--line);border-radius:.35em;background:#ffffff1f;padding:0 .4em}

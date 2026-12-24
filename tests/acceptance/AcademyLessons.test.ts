@@ -51,8 +51,8 @@ const guests = () => {
 /** The real director on the real court events; only the figure and the menus are left out. */
 function academy(profiles = guests().open(), touch = false) {
   const events = new GameEvents(), shuttle = new ShuttleController(events), learner = new Vector3(0, 0, 3), aim = new Vector3(0, 0, -3);
-  const showAcademy = vi.fn(), prepareServe = vi.fn();
-  const director = new LessonDirector({ scene: new Scene(), shuttle, events, learner, aim, usesTouch: () => touch,
+  const showAcademy = vi.fn(), prepareServe = vi.fn(), scene = new Scene();
+  const director = new LessonDirector({ scene, shuttle, events, learner, aim, usesTouch: () => touch,
     profileId: () => profiles.current().profile.id, receiverBox: () => serviceBox('far', 'right'), setTrainingMode: vi.fn(),
     rival: new Vector3(0, 0, -3), saving: () => false, prepareRival: vi.fn(),
     resetPracticeServe: vi.fn(), prepareServe, stars: () => profiles.current().profile.academy,
@@ -78,7 +78,7 @@ function academy(profiles = guests().open(), touch = false) {
       land(i < correct ? step.aim.x : 4, step.aim.z);
     }
   };
-  return { director, events, shuttle, learner, aim, profiles, showAcademy, prepareServe, hit, land, official };
+  return { director, scene, events, shuttle, learner, aim, profiles, showAcademy, prepareServe, hit, land, official };
 }
 
 beforeAll(() => { vi.stubGlobal('document', { createElement: () => ({ style: {}, hidden: false, textContent: '', setAttribute() {} }) }); });
@@ -396,4 +396,63 @@ describe('C05 · Kịch bản máy bắn chơi được bằng vợt thật', ()
       }
     }
   }, 30_000);
+});
+
+describe('Hướng dẫn tân thủ không bị kẹt', () => {
+  const dt = config.physics.fixedDt;
+  /** Walk the learner through the first three steps, up to the first shuttle to return. */
+  function untilReturn(touch = false) {
+    const court = academy(undefined, touch), box = serviceBox('far', 'right');
+    court.director.setCourtVisible(true); court.director.startAcademy('tutorial'); court.director.stepAcademy();
+    court.learner.set(.95, 0, 3); court.director.stepAcademy();
+    court.aim.set(-1.3, 0, -4.15); court.director.stepAcademy();
+    court.land((box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2);
+    return court;
+  }
+  const shown = (scene: Scene) => scene.children.map(c => c.visible);
+
+  it('cầu chạm người thì bắn lại quả khác', () => {
+    const { director, shuttle, events } = untilReturn();
+    const bodies = vi.fn(), at = { x: 1.3, z: 2.55 };
+    events.on('shuttleBody', bodies);
+    const foot = new Vector3(at.x, .3, at.z), head = new Vector3(at.x, 1.4, at.z);
+    const body: BodyCapsule = { owner: 'near', a0: foot, a1: foot, b0: head, b1: head, r: .25 };
+    let idle = 0;
+    for (let t = 0; t < 10; t += dt) {
+      shuttle.step(dt, [body]); director.stepAcademy(); events.flush();
+      idle = shuttle.inPlay ? 0 : idle + dt;
+      expect(idle).toBeLessThan(.5);
+    }
+    expect(bodies.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it('cầu rơi sàn chỉ bắn lại đúng một lần', () => {
+    const { director, shuttle, events } = untilReturn();
+    const launch = vi.spyOn(shuttle, 'launch');
+    let landed = 0; events.on('shuttleLanded', () => { landed++; });
+    for (let t = 0; t < 10 && landed < 2; t += dt) { shuttle.step(dt, []); director.stepAcademy(); events.flush(); }
+    director.stepAcademy();
+    expect(landed).toBe(2);
+    expect(launch).toHaveBeenCalledTimes(2);
+  });
+
+  it('tạm dừng rồi tiếp tục vẫn thấy vòng chỉ dẫn', () => {
+    const { director, scene, learner } = academy();
+    const pause = () => { director.setCourtVisible(false); expect(shown(scene)).not.toContain(true); director.setCourtVisible(true); };
+    director.setCourtVisible(true); director.startAcademy('tutorial'); director.stepAcademy();
+    const move = shown(scene); expect(move).toContain(true);
+    pause(); expect(shown(scene)).toEqual(move);
+    learner.set(.95, 0, 3); director.stepAcademy();
+    const aim = shown(scene); expect(aim).not.toEqual(move);
+    pause(); expect(shown(scene)).toEqual(aim);
+    director.reset(); director.select(1); director.startAcademy('sample');
+    const sample = shown(scene); expect(sample).toContain(true);
+    pause(); expect(shown(scene)).toEqual(sample);
+  });
+
+  it('trên điện thoại chỉ đúng nút dùng để ngắm lúc đánh', () => {
+    const { director, learner } = academy(undefined, true);
+    director.startAcademy('tutorial'); learner.set(.95, 0, 3); director.stepAcademy(); director.stepAcademy();
+    expect(director.status.textContent).toContain('nút Đánh');
+  });
 });

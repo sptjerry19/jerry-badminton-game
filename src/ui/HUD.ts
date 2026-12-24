@@ -89,9 +89,9 @@ export class HUD{
   const value=Math.round(this.stamina.value)+' / 100';
   if(this.staminaValue.textContent!==value)this.staminaValue.textContent=value;
   this.timer=Math.max(0,this.timer-dt);
-  if(s.interval)this.toast.textContent='Nghỉ giữa ván';
-  else if(s.serveReady&&this.timer===0)this.toast.textContent=(s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':' · Bấm chuột trái');
-  else if(this.timer===0)this.toast.textContent='';
+  if(s.interval)this.hint('Nghỉ giữa ván');
+  else if(s.serveReady&&this.timer===0)this.hint((s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':' · Bấm chuột trái'));
+  else if(this.timer===0)this.hint('');
  }
  /** Display the predicted timing; a missing window never prompts a swing. */
  updateTiming(data:{countdownSeconds:number;progress:number}|null,button:TimingAction,buffered=false,inReceiveZone=false):void{
@@ -106,5 +106,7 @@ export class HUD{
  /** Announce one miss. */ notifyMiss():void{this.showNotice(formatMiss());}
  /** Set visibility. */ show():void{this.el.hidden=false;}
  /** Hide overlay. */ hide():void{this.el.hidden=true;}
+ /** Called every frame; an unchanged live region must not be announced again. */
+ private hint(s:string):void{if(this.toast.textContent!==s)this.toast.textContent=s;}
  private showNotice(s:string):void{this.toast.textContent=s;this.timer=1.2;}
 }

@@ -34,7 +34,7 @@ const lab = document.querySelector<HTMLElement>('#lab')!;
 
 function sync(): void {
   const local = match?.getTouchFrame() ?? {
-    phase: phase.value as TouchPhase, session, side: side.value as Side, facingYaw, courtAim: point,
+    phase: phase.value as TouchPhase, session, side: side.value as Side, facingYaw, halfWidth: COURT.singlesHalfWidth, courtAim: point,
   };
   touch.sync(suspended || !landscape.matches ? { ...local, phase: 'inactive' } : local);
 }

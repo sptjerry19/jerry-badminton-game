@@ -28,7 +28,7 @@ export class MenuPanel{
   this.el.hidden=true;
  }
 }
-import {icon,sprite,coins} from './Visuals';
+import {icon,sprite,coins,portrait} from './Visuals';
 import './arena.css';
 /** Label of a feature that is visible but not playable yet. */
 const soon=(label:string)=>`<span>${label}<small>Chưa mở</small></span>`;
@@ -36,7 +36,7 @@ export interface MainActions {
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
  settings():void; controls():void; profiles():void; academy():void;
- wardrobe(shop:boolean):void; account():{name:string;balance:number;equipped:Outfit};
+ wardrobe(shop:boolean):void; account():{name:string;avatar:string;balance:number;equipped:Outfit};
  template(model:string):Promise<Group>;
 }
 export class MainMenu extends MenuPanel{
@@ -74,7 +74,7 @@ export class MainMenu extends MenuPanel{
  private picks():RosterPicks{return{near:rosterCharacterId(this.local.value,'kai'),far:rosterCharacterId(this.bot.value,'mai')};}
  private updatePortraits():void{
   const {near,far}=this.picks();
-  this.hero.src=near==='kai'?'/ui/kai.png':CHARACTERS[near].avatar;
+  this.hero.src=near==='kai'?'/ui/kai.webp':CHARACTERS[near].avatar;
   this.hero.classList.toggle('portrait',near!=='kai');
   this.hero.alt=this.character.textContent=CHARACTERS[near].label;
   this.rival.src=CHARACTERS[far].avatar;
@@ -87,6 +87,7 @@ export class MainMenu extends MenuPanel{
  override show(){
   const profile=this.a.account();
   this.content.querySelector('.jb-profile span')!.textContent=profile.name;
+  this.content.querySelector<HTMLImageElement>('.jb-profile img')!.src=portrait(profile.avatar);
   this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance);
   super.show();
   void this.preview(this.picks().near);

@@ -71,6 +71,9 @@ export class TravelLandingFootPlant {
   private readonly lower = new Quaternion();
   private readonly knee = new Quaternion();
 
+  /** Forget the planted feet when the player is moved elsewhere. */
+  reset(): void { this.travel = undefined; this.lead = undefined; }
+
   private ankle(pose: Pose, side: Side, sign: number): [number, number, number] {
     const a = athlete, r = pose.rot;
     this.upper.setFromEuler(r[`leg${side}`]);
@@ -84,7 +87,7 @@ export class TravelLandingFootPlant {
     const root = loco.courtPosition;
     if (!root || loco.lunge !== 'none' || !(loco.speed > .65 || this.travel) ||
         (mode === 'idle' && upperActive)) {
-      this.travel = undefined; this.lead = undefined; return;
+      this.reset(); return;
     }
     if (loco.grounded && !this.travel && (mode !== 'land' || this.lead === undefined)) return;
     const yaw = loco.courtYaw ?? 0, distance = loco.distance ?? 0;

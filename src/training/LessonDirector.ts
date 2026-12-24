@@ -140,7 +140,8 @@ export class LessonDirector {
  setCourtVisible(visible:boolean):void{
   if(!visible){this.stand.group.visible=false;this.target.group.visible=false;this.zone.visible=false;this.status.hidden=true;}
   else if(this.step)this.markStep(this.step);
-  else if(this.movement&&!this.movement.engine.snapshot().finished){this.stand.group.visible=true;this.target.group.visible=true;}
+  else if(this.tutorial){this.stand.group.visible=this.tutorial.step==='move';this.target.group.visible=this.tutorial.step==='aim';}
+  else if(this.kind==='sample'||this.movement&&!this.movement.engine.snapshot().finished){this.stand.group.visible=true;this.target.group.visible=true;}
  }
  /** Clear every lesson before a new match or drill starts. */
  reset():void{
@@ -211,12 +212,12 @@ export class LessonDirector {
   if(result)this.graded(result);
   else if(this.queue.length&&(this.run.part>part||this.kind==='sample'&&e.lastHitter==='near'))this.present(this.queue.shift()!);
  }
- /** Advance the tutorial from its serve, or feed again after a missed return. */
+ /** Advance the tutorial from its serve. */
  onTutorialLanded(e:GameEventMap['shuttleLanded']):void{
   if(this.tutorial?.step==='serve'&&e.lastHitter==='near'&&inBox(e.pos.x,e.pos.z,this.host.receiverBox(),config.shuttle.corkRadius)){
    this.tutorial.confirm('serve');this.host.setTrainingMode('free');
    this.feedLearner();
-  }else if(this.tutorial?.step==='return'&&e.lastHitter==='far')this.feedLearner();
+  }
  }
 
  /** Advance the Academy by one fixed tick. */
@@ -241,8 +242,10 @@ export class LessonDirector {
    if(t.step==='aim'&&Math.hypot(aim.x+1.3,aim.z+4.15)<=.75){
     t.confirm('aim');this.target.update(null);this.host.setTrainingMode('serve');this.host.resetPracticeServe();
    }
+   // A shuttle that hits the learner never lands, so watch the flight itself.
+   if(t.step==='return'&&!shuttle.inPlay&&!shuttle.held)this.feedLearner();
    if(t.step==='move')text=touch?'Kéo cần trái để vào vòng vàng.':'Dùng W/A/S/D để vào vòng vàng.';
-   else if(t.step==='aim')text=touch?'Dùng vùng ngắm để đưa dấu ngắm vào vòng xanh.':'Rê chuột để đưa dấu ngắm vào vòng xanh.';
+   else if(t.step==='aim')text=touch?'Kéo nút Đánh để đưa dấu ngắm vào vòng xanh.':'Rê chuột để đưa dấu ngắm vào vòng xanh.';
    else if(t.step==='serve')text=touch?'Chọn ô giao và chạm Giao cầu.':'Chọn ô giao và bấm chuột trái.';
    else if(t.step==='return')text=touch?'Đón cầu rồi chạm nút đánh.':'Đón cầu rồi bấm chuột phải hoặc trái.';
   }else if(kind==='sample'){

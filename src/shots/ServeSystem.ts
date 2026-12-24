@@ -41,10 +41,15 @@ export class ServeSystem {
  private automaticAim:Vector3|null=null;
  private tossElapsed=0;
  private readonly loaded=createPose();
+ private readonly listening:(()=>void)[];
  constructor(private server:PlayerController, private swing:ServeSwing, private shuttle:ShuttleController, events:GameEvents) {
-  events.on('shuttleHit',({owner})=>{if(this.state==='swinging' && owner===server.side)this.result='served';});
-  events.on('swingMissed',({owner})=>{if(this.state==='swinging' && owner===server.side)this.result='miss';});
+  this.listening=[
+   events.on('shuttleHit',({owner})=>{if(this.state==='swinging' && owner===server.side)this.result='served';}),
+   events.on('swingMissed',({owner})=>{if(this.state==='swinging' && owner===server.side)this.result='miss';}),
+  ];
  }
+ /** Stop listening, so a replaced figure can be freed while the match events live on. */
+ dispose():void {for(const off of this.listening)off();}
  /** Reuse the same registered listeners for the next serve. */
  reset():void {this.state='holding';this.kind=null;this.result='none';this.canceled=false;this.automaticAim=null;this.tossElapsed=0;}
  preparation(out:Pose):Pose {

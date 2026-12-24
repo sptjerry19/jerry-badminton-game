@@ -30,8 +30,10 @@ export class GameEvents {
   tagAcademyAttempt(id:number|null):void{this.academyAttempt=id;}
   get lastSeq(): number { return this.seq; }
 
-  on<K extends keyof GameEventMap>(k: K, cb: Listener<K>): void {
-    const l = this.listeners.get(k) ?? []; l.push(cb as (e: never) => void); this.listeners.set(k, l);
+  /** Listen until the returned function is called. */
+  on<K extends keyof GameEventMap>(k: K, cb: Listener<K>): () => void {
+    this.listeners.set(k, [...this.listeners.get(k) ?? [], cb as (e: never) => void]);
+    return () => { this.listeners.set(k, this.listeners.get(k)!.filter(l => l !== cb)); };
   }
   emit<K extends keyof GameEventMap>(k: K, e: GameEventMap[K]): void {
     if(this.academyAttempt!==null&&(k==='shuttleHit'||k==='shuttleLanded'||k==='swingMissed')&&
