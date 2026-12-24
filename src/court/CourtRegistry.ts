@@ -6,6 +6,7 @@ import { buildPark } from './Park';
 import { buildStructures } from './Structures';
 import { buildHall } from './Hall';
 import { buildLighting } from './Lighting';
+import { VENUES } from './Venues';
 import { buildTournament } from './Tournament';
 import { createCourtScoreboard } from './CourtScoreboard';
 import { releaseCourtResources } from './CourtSceneResources';
@@ -14,8 +15,17 @@ export const COURT_VISUALS = {
   'jerry-outdoor': { name: 'Jerry Outdoor', background: 0x9ec8e6 },
   'training-center': { name: 'Training Center', background: 0xdfe5ec },
   'professional-arena': { name: 'Professional Arena', background: 0x11182d },
+  'school-court': { name: 'School Court', background: 0x9ec8e6 },
+  'sunset-park': { name: 'Sunset Park', background: 0xee7a5a },
+  'rooftop-court': { name: 'Rooftop Court', background: 0x2f4596 },
+  'night-stadium': { name: 'Night Stadium', background: 0x0c1a42 },
+  'championship-arena': { name: 'Championship Arena', background: 0x170a1c },
 } as const;
 export type CourtVisualId = keyof typeof COURT_VISUALS;
+/** Haze that separates distant scenery from play. */
+const HAZE: Partial<Record<CourtVisualId, number>> = {
+  'jerry-outdoor': 0xc5e4ff, 'school-court': 0xc5e4ff, 'sunset-park': 0xf0a088, 'rooftop-court': 0x5a58a8,
+};
 type Scenery = { root: T.Group; board: ReturnType<typeof createCourtScoreboard>; fog: T.Fog | null; background: T.Color };
 
 function scenery(id: CourtVisualId): Scenery {
@@ -26,6 +36,7 @@ function scenery(id: CourtVisualId): Scenery {
       root.add(buildPark(), buildStructures(), buildOutdoorApron());
       buildTournament(root, false);
     }
+    else if (id !== 'training-center' && id !== 'professional-arena') root.add(VENUES[id]());
     else {
       const floor = new T.Mesh(new T.PlaneGeometry(18, 26), new T.MeshStandardMaterial({
         color: id === 'training-center' ? 0x647c99 : 0x263b56, roughness: 0.85,
@@ -39,7 +50,8 @@ function scenery(id: CourtVisualId): Scenery {
     root.add(board.root);
     const { sun, hemi } = buildLighting(id);
     root.add(sun, sun.target, hemi);
-    return { root, board, fog: id === 'jerry-outdoor' ? new T.Fog(0xc5e4ff, 14, 90) : null,
+    const haze = HAZE[id];
+    return { root, board, fog: haze === undefined ? null : new T.Fog(haze, 14, 90),
       background: new T.Color(COURT_VISUALS[id].background) };
   } catch (error) {
     releaseCourtResources(root);

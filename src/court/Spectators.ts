@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { mulberry32 } from '../core/rng';
 
-/** Seat the crowd in three tiers. All the figures share a small set of instance buffers. */
-export function buildSpectators(): T.Group {
+/** Seat the crowd in `rows` tiers. All the figures share a small set of instance buffers. */
+export function buildSpectators(rows = 3, officials = true): T.Group {
   const root = new T.Group();
   root.name = 'Spectators';
   const random = mulberry32(8252);
@@ -66,15 +66,15 @@ export function buildSpectators(): T.Group {
       }
     }
   }
-  for (const s of [-1,1]) for(let row=0;row<3;row++) {
+  for (const s of [-1,1]) for(let row=0;row<rows;row++) {
     for(let i=0;i<23;i++) {
       if ((i===6||i===16) || random()<.05) continue;
       const z=-8.03+i*.72+row*.09+random()*.07;
       spectator(s*(5.31+row*.9),.46+row*.46,z, -s*Math.PI/2-s*Math.atan(z/12)+random()*.22-.11);
     }
   }
-  spectator(-3.98,1.67,0,1.28,true);
-  for(let i=-3;i<=3;i++) spectator(i*.94,.54,-10.76,0,true);
+  if (officials) spectator(-3.98,1.67,0,1.28,true);
+  if (officials) for(let i=-3;i<=3;i++) spectator(i*.94,.54,-10.76,0,true);
   const material = new T.MeshLambertMaterial();
   for(const [key,items] of groups) {
     const mesh=new T.InstancedMesh(parts[key],material,items.length);

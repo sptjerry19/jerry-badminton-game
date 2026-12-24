@@ -77,7 +77,8 @@ interface Waiting extends Candidate { client: Client; court: CourtVisualId; char
 /** Two players out of the queue who have not both agreed yet. No room and no match exist for them. */
 interface Offer { readonly id: string; readonly pair: readonly [Waiting, Waiting]; readonly accepted: Set<Client>; until: number }
 
-const COURTS: Record<CourtVisualId, true> = { 'jerry-outdoor': true, 'training-center': true, 'professional-arena': true };
+const COURTS: Record<CourtVisualId, true> = { 'jerry-outdoor': true, 'training-center': true, 'professional-arena': true,
+  'school-court': true, 'sunset-park': true, 'rooftop-court': true, 'night-stadium': true, 'championship-arena': true };
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const TOKEN = /^[\w.~+/=-]{1,4096}$/;
 /** 32 letters divide 256 evenly, so every code is equally likely. */

@@ -2465,7 +2465,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G01-01"></a>
 ### G01-01 · Tải và đổi đủ tám sân
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/Courts.test.ts)
 
 **Chuẩn bị** — Danh mục thử gồm Jerry Outdoor, Training Center, Professional Arena, School Court, Sunset Park, Rooftop Court, Night Stadium, Championship Arena. Xóa bộ đệm tài nguyên của phiên thử.
 
@@ -2477,7 +2477,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G01-02"></a>
 ### G01-02 · Mọi sân có cùng phán quyết đơn và đôi
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Courts.test.ts)
 
 **Chuẩn bị** — Nạp kịch bản chuẩn trong hệ tọa độ mét của sân với biên đơn 2,59 m và đôi 3,05 m. Thử từng bên trên tám sân.
 
@@ -2501,7 +2501,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-G01-04"></a>
 ### G01-04 · Chọn sân rank theo ngân sách khung hình
 
-**P1** · Hiệu năng
+**P1** · Hiệu năng · [Kiểm tra tự động liên quan](../tests/acceptance/Courts.test.ts)
 
 **Chuẩn bị** — Máy Android tầm trung và iPhone thật ở cấu hình thấp. Mục tiêu thử mỗi máy ít nhất 95% khung hình dưới 34 ms. Có hồ sơ mô phỏng sân trượt ngưỡng 94%.
 

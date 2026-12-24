@@ -40,7 +40,8 @@ export class Fixtures {
   }
 }
 
-function bleachers(f: Fixtures, side: number) {
+/** Three tiers of seats along one side (`side` ±1). */
+export function bleachers(f: Fixtures, side: number) {
   const metal = 0xd5e4f3;
   for (let i=0; i<3; i++) {
     const x=side*(5.6+i*.9), y=.42+i*.46;
@@ -63,7 +64,8 @@ function bleachers(f: Fixtures, side: number) {
   }
 }
 
-function fence(g:THREE.Group, f:Fixtures) {
+/** Wire fence around the court area. */
+export function fence(g:THREE.Group, f:Fixtures) {
   const grid = canvasTex(128,128,c=>{
     c.strokeStyle='#1e4c4f'; c.lineWidth=1.6;
     c.beginPath();
