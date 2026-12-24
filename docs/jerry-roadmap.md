@@ -167,7 +167,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
 
 ### B · V1.1 · Sảnh, nhân vật, trang bị và sân
 
-- [ ] **B01 · Thiết kế luồng sảnh** (2–4 ngày công · Cần A04)
+- [x] **B01 · Thiết kế luồng sảnh** (2–4 ngày công · Cần A04)
   - Vẽ bố cục máy tính và điện thoại ngang. Ưu tiên Chơi ngay, Học viện, Nhân vật, Trang bị, Cài đặt. Chừa chỗ cho hồ sơ, tiền, bạn bè, tin nhắn và sự kiện theo phiên bản.
   - **Nghiệm thu** — Có nguyên mẫu bấm được. Vào đấu bot trong tối đa 3 thao tác với cấu hình mặc định, quay lại vẫn giữ lựa chọn.
   - **Ca chuẩn** — [B01-01](./jerry-testcases.md#tc-B01-01) · [B01-02](./jerry-testcases.md#tc-B01-02) · [B01-03](./jerry-testcases.md#tc-B01-03)
