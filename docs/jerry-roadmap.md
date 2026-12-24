@@ -177,7 +177,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Đóng mở lại giữ dữ liệu. Bản lưu hỏng khôi phục mặc định có cảnh báo. Hai hồ sơ khách không dùng nhầm tiến trình.
   - **Ca chuẩn** — [B02-01](./jerry-testcases.md#tc-B02-01) · [B02-02](./jerry-testcases.md#tc-B02-02) · [B02-03](./jerry-testcases.md#tc-B02-03) · [B02-04](./jerry-testcases.md#tc-B02-04) · [B02-05](./jerry-testcases.md#tc-B02-05)
 
-- [ ] **B03 · Dựng sảnh 3D và luồng vào trận** (3–5 ngày công · Cần A05, B01, B02)
+- [x] **B03 · Dựng sảnh 3D và luồng vào trận** (3–5 ngày công · Cần A05, B01, B02)
   - Thêm logo Jerry Badminton, mẫu đứng chờ, kéo xoay, thẻ nhân vật, chọn đơn/đôi, loại trận, đối thủ, độ khó, điểm, sân và tóm tắt. Có trạng thái tải, hủy, thử lại, kết quả, đấu lại.
   - **Nghiệm thu** — Sảnh → cấu hình → trận → kết quả → sảnh hoạt động bằng chuột, phím và chạm menu. Tính năng chưa mở được ẩn hoặc ghi rõ.
   - **Ca chuẩn** — [B03-01](./jerry-testcases.md#tc-B03-01) · [B03-02](./jerry-testcases.md#tc-B03-02) · [B03-03](./jerry-testcases.md#tc-B03-03) · [B03-04](./jerry-testcases.md#tc-B03-04)
