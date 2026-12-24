@@ -1,0 +1,76 @@
+{
+  "method": "Fixture starts at actual contact-phase inputs, runs native computeOutcome and ShuttleController; no swing/input claimed. Boundary supplied as exact synthetic floor records from real netShot contact metadata, not native landings.",
+  "fault": {
+    "shot": "drop",
+    "from": {
+      "x": 0.34,
+      "y": 1.26,
+      "z": 5.12
+    },
+    "aim": {
+      "x": 1,
+      "y": 0,
+      "z": -1.2
+    },
+    "velocity": {
+      "x": 2.74565308861312,
+      "y": 2.8909324124338074,
+      "z": -14.44555224709426
+    },
+    "grade": "poor",
+    "net": {
+      "pos": {
+        "x": 1.3066914334476383,
+        "y": 0.7868033176168808,
+        "z": 0.034100000000000005
+      },
+      "part": "mesh",
+      "speed": 5.707660770961943
+    },
+    "landing": {
+      "pos": {
+        "x": 1.337887092816975,
+        "y": 0.0125,
+        "z": 0.034100000000000005
+      },
+      "lastHitter": "near"
+    },
+    "conditions": {
+      "errorS": 0.25,
+      "centering": 1,
+      "charge": 0.2,
+      "backhand": false,
+      "side": "near",
+      "rng": 0,
+      "upstroke": false,
+      "assist": false
+    }
+  },
+  "outcome": {
+    "success": false,
+    "reason": "did-not-cross"
+  },
+  "edges": [
+    {
+      "position": {
+        "x": 0.11,
+        "y": 0.0125,
+        "z": -1.5
+      },
+      "grade": {
+        "success": true
+      }
+    },
+    {
+      "position": {
+        "x": 0.09,
+        "y": 0.0125,
+        "z": -1.5
+      },
+      "grade": {
+        "success": false,
+        "reason": "wrong-target"
+      }
+    }
+  ]
+}

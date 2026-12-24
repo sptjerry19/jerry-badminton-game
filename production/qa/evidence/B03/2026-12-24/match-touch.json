@@ -1,0 +1,514 @@
+{
+ "browser": "158.0.8127.108",
+ "mode": "touch",
+ "tabCounts": [],
+ "loads": [
+  "match-touch-ready.png"
+ ],
+ "lobby": {
+  "view": "main",
+  "sessions": 0,
+  "court": "jerry-outdoor",
+  "courtRoots": [
+   "court-playable",
+   "jerry-outdoor"
+  ],
+  "mode": {
+   "kind": "match",
+   "difficulty": "normal",
+   "points": 21
+  },
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "flow": "serving",
+  "picks": {
+   "near": "kai",
+   "far": "mai"
+  },
+  "characters": [
+   "kai",
+   "mai"
+  ],
+  "hudInDom": 1,
+  "hudVisible": 0,
+  "canvases": 3,
+  "audio": null,
+  "menusVisible": [
+   "jb-menu jb-home jb-preview-live"
+  ],
+  "dialogs": 1,
+  "pointerLock": false,
+  "action": "none",
+  "serve": "holding",
+  "stamina": 100,
+  "lobby": {
+   "Chế độ": "bot",
+   "Đối thủ máy": "kai",
+   "Đồng đội": "",
+   "Đối thủ 2": "",
+   "Độ khó": "hard",
+   "Điểm thắng": "11"
+  },
+  "name": "Mai",
+  "courtLabel": "Professional Arena",
+  "summary": "Mai · Professional Arena"
+ },
+ "start": {
+  "view": "play",
+  "sessions": 1,
+  "court": "professional-arena",
+  "courtRoots": [
+   "court-playable",
+   "professional-arena"
+  ],
+  "mode": {
+   "kind": "match",
+   "difficulty": "hard",
+   "points": 11,
+   "doubles": false
+  },
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "flow": "serving",
+  "picks": {
+   "near": "mai",
+   "far": "kai"
+  },
+  "characters": [
+   "mai",
+   "kai"
+  ],
+  "hudInDom": 1,
+  "hudVisible": 1,
+  "canvases": 3,
+  "audio": "running",
+  "menusVisible": [],
+  "dialogs": 0,
+  "pointerLock": false,
+  "action": "none",
+  "serve": "holding",
+  "stamina": 100,
+  "lobby": {
+   "Chế độ": "bot",
+   "Đối thủ máy": "kai",
+   "Đồng đội": "",
+   "Đối thủ 2": "",
+   "Độ khó": "hard",
+   "Điểm thắng": "11"
+  },
+  "name": "Mai",
+  "courtLabel": "Professional Arena",
+  "summary": "Mai · Professional Arena"
+ },
+ "finish": {
+  "rallies": [
+   {
+    "server": "near",
+    "winner": "near",
+    "call": "in",
+    "score": {
+     "near": 1,
+     "far": 0
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 1,
+     "far": 1
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 2,
+     "far": 1
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 2,
+     "far": 2
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 3,
+     "far": 2
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 3,
+     "far": 3
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 4,
+     "far": 3
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 4,
+     "far": 4
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 5,
+     "far": 4
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 5,
+     "far": 5
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 6,
+     "far": 5
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 6,
+     "far": 6
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 7,
+     "far": 6
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 7,
+     "far": 7
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 8,
+     "far": 7
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 8,
+     "far": 8
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 9,
+     "far": 8
+    }
+   },
+   {
+    "server": "near",
+    "winner": "far",
+    "call": "serveFault",
+    "score": {
+     "near": 9,
+     "far": 9
+    }
+   },
+   {
+    "server": "far",
+    "winner": "near",
+    "call": "serveFault",
+    "score": {
+     "near": 10,
+     "far": 9
+    }
+   },
+   {
+    "server": "near",
+    "winner": "near",
+    "call": "in",
+    "score": {
+     "near": 11,
+     "far": 9
+    }
+   }
+  ],
+  "types": {
+   "shuttleHit": 20,
+   "shuttleLanded": 20,
+   "rallyEnded": 20,
+   "serveReady": 19,
+   "gameOver": 1
+  },
+  "view": "result",
+  "score": {
+   "near": 11,
+   "far": 9
+  }
+ },
+ "resultText": "Kết quả\n\nMai 11 : 9 Kai · Đập nhanh nhất: 0 km/h · Thắng trực tiếp: 2 · Tự đánh hỏng: 9 · Lệch trung bình: 0ms\n\nĐấu lại\nVề menu",
+ "result": {
+  "view": "result",
+  "sessions": 1,
+  "court": "professional-arena",
+  "courtRoots": [
+   "court-playable",
+   "professional-arena"
+  ],
+  "mode": {
+   "kind": "match",
+   "difficulty": "hard",
+   "points": 11,
+   "doubles": false
+  },
+  "score": {
+   "near": 11,
+   "far": 9
+  },
+  "flow": "gameOver",
+  "picks": {
+   "near": "mai",
+   "far": "kai"
+  },
+  "characters": [
+   "mai",
+   "kai"
+  ],
+  "hudInDom": 1,
+  "hudVisible": 0,
+  "canvases": 3,
+  "audio": "running",
+  "menusVisible": [
+   "jb-menu"
+  ],
+  "dialogs": 0,
+  "pointerLock": false,
+  "action": "none",
+  "serve": "swinging",
+  "stamina": 100,
+  "lobby": {
+   "Chế độ": "bot",
+   "Đối thủ máy": "kai",
+   "Đồng đội": "",
+   "Đối thủ 2": "",
+   "Độ khó": "hard",
+   "Điểm thắng": "11"
+  },
+  "name": "Mai",
+  "courtLabel": "Professional Arena",
+  "summary": "Mai · Professional Arena"
+ },
+ "rematch": {
+  "view": "play",
+  "sessions": 2,
+  "court": "professional-arena",
+  "courtRoots": [
+   "court-playable",
+   "professional-arena"
+  ],
+  "mode": {
+   "kind": "match",
+   "difficulty": "hard",
+   "points": 11,
+   "doubles": false
+  },
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "flow": "serving",
+  "picks": {
+   "near": "mai",
+   "far": "kai"
+  },
+  "characters": [
+   "mai",
+   "kai"
+  ],
+  "hudInDom": 1,
+  "hudVisible": 1,
+  "canvases": 3,
+  "audio": "running",
+  "menusVisible": [],
+  "dialogs": 0,
+  "pointerLock": false,
+  "action": "none",
+  "serve": "holding",
+  "stamina": 100,
+  "lobby": {
+   "Chế độ": "bot",
+   "Đối thủ máy": "kai",
+   "Đồng đội": "",
+   "Đối thủ 2": "",
+   "Độ khó": "hard",
+   "Điểm thắng": "11"
+  },
+  "name": "Mai",
+  "courtLabel": "Professional Arena",
+  "summary": "Mai · Professional Arena"
+ },
+ "back": {
+  "view": "main",
+  "sessions": 2,
+  "court": "professional-arena",
+  "courtRoots": [
+   "court-playable",
+   "professional-arena"
+  ],
+  "mode": {
+   "kind": "match",
+   "difficulty": "hard",
+   "points": 11,
+   "doubles": false
+  },
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "flow": "serving",
+  "picks": {
+   "near": "mai",
+   "far": "kai"
+  },
+  "characters": [
+   "mai",
+   "kai"
+  ],
+  "hudInDom": 1,
+  "hudVisible": 0,
+  "canvases": 3,
+  "audio": "running",
+  "menusVisible": [
+   "jb-menu jb-home jb-preview-live"
+  ],
+  "dialogs": 0,
+  "pointerLock": false,
+  "action": "none",
+  "serve": "holding",
+  "stamina": 100,
+  "lobby": {
+   "Chế độ": "bot",
+   "Đối thủ máy": "kai",
+   "Đồng đội": "",
+   "Đối thủ 2": "",
+   "Độ khó": "hard",
+   "Điểm thắng": "11"
+  },
+  "name": "Mai",
+  "courtLabel": "Professional Arena",
+  "summary": "Mai · Professional Arena"
+ },
+ "accepts": {
+  "view": "main",
+  "sessions": 2,
+  "court": "professional-arena",
+  "courtRoots": [
+   "court-playable",
+   "professional-arena"
+  ],
+  "mode": {
+   "kind": "match",
+   "difficulty": "hard",
+   "points": 11,
+   "doubles": false
+  },
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "flow": "serving",
+  "picks": {
+   "near": "mai",
+   "far": "kai"
+  },
+  "characters": [
+   "mai",
+   "kai"
+  ],
+  "hudInDom": 1,
+  "hudVisible": 0,
+  "canvases": 3,
+  "audio": "running",
+  "menusVisible": [
+   "jb-menu jb-home"
+  ],
+  "dialogs": 0,
+  "pointerLock": false,
+  "action": "none",
+  "serve": "holding",
+  "stamina": 100,
+  "lobby": {
+   "Chế độ": "bot",
+   "Đối thủ máy": "kai",
+   "Đồng đội": "",
+   "Đối thủ 2": "",
+   "Độ khó": "hard",
+   "Điểm thắng": "21"
+  },
+  "name": "Jerry",
+  "courtLabel": "Professional Arena",
+  "summary": "Mai · Professional Arena"
+ },
+ "shots": [
+  "match-touch-lobby.png",
+  "match-touch-start.png",
+  "match-touch-result.png",
+  "match-touch-rematch.png",
+  "match-touch-back.png"
+ ],
+ "errors": []
+}

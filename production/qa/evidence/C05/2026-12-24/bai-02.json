@@ -1,0 +1,212 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "log": [
+  {
+   "hint": [
+    "Giao ngắn: vuốt nửa phải màn hình để ngắm 1 m đầu ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveShort 64km/h"
+   ],
+   "aim": {
+    "x": -1.29,
+    "z": -2.7
+   },
+   "lands": [
+    [
+     -1.32,
+     -2.69
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao dài: vuốt nửa phải màn hình để ngắm sâu vào ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveLong 149km/h"
+   ],
+   "aim": {
+    "x": 1.29,
+    "z": -5.6
+   },
+   "lands": [
+    [
+     1.32,
+     -6.04
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao ngắn: vuốt nửa phải màn hình để ngắm 1 m đầu ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveShort 65km/h"
+   ],
+   "aim": {
+    "x": 1.29,
+    "z": -2.7
+   },
+   "lands": [
+    [
+     1.18,
+     -2.72
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao dài: vuốt nửa phải màn hình để ngắm sâu vào ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveLong 148km/h"
+   ],
+   "aim": {
+    "x": -1.29,
+    "z": -5.6
+   },
+   "lands": [
+    [
+     -1.54,
+     -6.01
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao ngắn: vuốt nửa phải màn hình để ngắm 1 m đầu ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveShort 65km/h"
+   ],
+   "aim": {
+    "x": -1.29,
+    "z": -2.7
+   },
+   "lands": [
+    [
+     -1.36,
+     -2.73
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao dài: vuốt nửa phải màn hình để ngắm sâu vào ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveLong 149km/h"
+   ],
+   "aim": {
+    "x": 1.29,
+    "z": -5.6
+   },
+   "lands": [
+    [
+     1.45,
+     -6.03
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao ngắn: vuốt nửa phải màn hình để ngắm 1 m đầu ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveShort 69km/h"
+   ],
+   "aim": {
+    "x": 1.29,
+    "z": -2.7
+   },
+   "lands": [
+    [
+     1.03,
+     -2.99
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao dài: vuốt nửa phải màn hình để ngắm sâu vào ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveLong 142km/h"
+   ],
+   "aim": {
+    "x": -1.29,
+    "z": -5.6
+   },
+   "lands": [
+    [
+     -1.51,
+     -5.72
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao ngắn: vuốt nửa phải màn hình để ngắm 1 m đầu ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveShort 66km/h"
+   ],
+   "aim": {
+    "x": -1.29,
+    "z": -2.7
+   },
+   "lands": [
+    [
+     -1.39,
+     -2.8
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Giao dài: vuốt nửa phải màn hình để ngắm sâu vào ô sáng rồi chạm Giao cầu."
+   ],
+   "hits": [
+    "near serveLong 147km/h"
+   ],
+   "aim": {
+    "x": 1.29,
+    "z": -5.6
+   },
+   "lands": [
+    [
+     1.45,
+     -5.93
+    ]
+   ],
+   "panel": "Hoàn thành bài 2 · Đã mở bài 3 · Đạt · Sớm"
+  }
+ ],
+ "faults": [],
+ "panel": "Hoàn thành bài 2 · Đã mở bài 3 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 20 ms · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 4/36 sao",
+ "correct": 10,
+ "saved": {
+  "academy": {
+   "1": 1,
+   "2": 3
+  },
+  "academyBest": {
+   "2": {
+    "correct": 10,
+    "smashKmh": 0
+   }
+  }
+ },
+ "errors": []
+}

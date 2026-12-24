@@ -1,0 +1,213 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "log": [
+  {
+   "hint": [
+    "Phông cầu cao: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near clear 103km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.07,
+     -5.83
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nâng cầu thấp: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near lift 105km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.06,
+     -5.94
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phông cầu cao: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near clear 101km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.14,
+     -5.83
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nâng cầu thấp: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near lift 105km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.1,
+     -5.98
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phông cầu cao: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near clear 103km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.09,
+     -5.85
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nâng cầu thấp: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near lift 105km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     0.01,
+     -5.93
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phông cầu cao: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near clear 104km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.22,
+     -5.97
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nâng cầu thấp: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near lift 103km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.08,
+     -5.81
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Phông cầu cao: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near clear 104km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     -0.11,
+     -5.89
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Nâng cầu thấp: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng rồi thả."
+   ],
+   "hits": [
+    "near lift 104km/h"
+   ],
+   "aim": {
+    "x": 0,
+    "z": -4.3
+   },
+   "lands": [
+    [
+     0.01,
+     -5.87
+    ]
+   ],
+   "panel": "Hoàn thành bài 3 · Đã mở bài 4 · Đạt · Sớm"
+  }
+ ],
+ "faults": [],
+ "panel": "Hoàn thành bài 3 · Đã mở bài 4 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 27 ms · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 5/36 sao",
+ "correct": 10,
+ "saved": {
+  "academy": {
+   "1": 1,
+   "2": 1,
+   "3": 3
+  },
+  "academyBest": {
+   "3": {
+    "correct": 10,
+    "smashKmh": 0
+   }
+  }
+ },
+ "errors": []
+}

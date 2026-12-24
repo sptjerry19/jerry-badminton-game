@@ -22,13 +22,15 @@ const object=(v:unknown):Record<string,unknown>=>{
  if(v===null||typeof v!=='object'||Array.isArray(v))throw new Error('Invalid wardrobe record');
  return v as Record<string,unknown>;
 };
+/** Coins left, never below 0: two devices may each have spent the full purse before their purchases were merged. */
 export function balanceFor(access:WardrobeAccess):number{
- return 2450-wardrobeItems.reduce((sum,item)=>sum+(access.purchased.includes(item.id)?item.price??0:0),0);
+ return Math.max(0,2450-wardrobeItems.reduce((sum,item)=>sum+(access.purchased.includes(item.id)?item.price??0:0),0));
 }
+const pricedItems=(ids:readonly unknown[])=>wardrobeItems.filter(item=>item.price&&ids.includes(item.id)).map(item=>item.id);
 function parse(raw:string):WardrobeAccess{
  const p=object(JSON.parse(raw));
  if(p.version!==1||!Array.isArray(p.presets)||p.presets.length>MAX_PRESETS)throw new Error('Invalid wardrobe version');
- const purchased=wardrobeItems.filter(item=>item.price&&Array.isArray(p.purchased)&&p.purchased.includes(item.id)).map(item=>item.id);
+ const purchased=pricedItems(Array.isArray(p.purchased)?p.purchased:[]);
  const {outfit:equipped,repaired}=repairOutfit(p.equipped,purchased),ids=new Set<string>([BASIC]);
  const presets:SavedOutfit[]=[starter()];
  for(const row of p.presets){
@@ -43,7 +45,8 @@ function parse(raw:string):WardrobeAccess{
 /** Owns per-guest cosmetic persistence without changing the guest account schema. */
 export class WardrobeStore {
  private readonly cache=new Map<string,WardrobeAccess>();
- constructor(private readonly storage:()=>StoragePort=()=>globalThis.localStorage){}
+ /** `saved` hears of purchases and outfits chosen on this device, not of adopted ones. */
+ constructor(private readonly storage:()=>StoragePort=()=>globalThis.localStorage,private readonly saved:(guest:string)=>void=()=>{}){}
 
  /** Open a wardrobe, reading a saved one again because another tab may have changed it. */
  open(guest:string):WardrobeAccess{
@@ -66,7 +69,7 @@ export class WardrobeStore {
  buy(guest:string,id:string):WardrobeAccess{
   const current=this.open(guest),item=wardrobeItems.find(entry=>entry.id===id);
   if(!item?.price||current.purchased.includes(id)||item.price>balanceFor(current))throw new Error('Invalid purchase');
-  return this.commit(guest,{...current,purchased:[...current.purchased,id]});
+  return this.report(guest,this.commit(guest,{...current,purchased:[...current.purchased,id]}));
  }
 
  /** Commit a valid, entirely owned fitting. Unowned trials never mutate the saved wardrobe. */
@@ -76,7 +79,13 @@ export class WardrobeStore {
    const item=wardrobeItem(slot,outfit[slot]);
    if(!item||(!item.owned&&!current.purchased.includes(item.id)))throw new Error('Outfit includes an unowned item');
   }
-  return this.commit(guest,{...this.open(guest),equipped:{...outfit},repaired:[]});
+  return this.report(guest,this.commit(guest,{...this.open(guest),equipped:{...outfit},repaired:[]}));
+ }
+
+ /** Take purchases and outfit from the account, without spending coins. A null outfit keeps the current one; presets stay. */
+ adopt(guest:string,purchased:readonly string[],equipped:Outfit|null):WardrobeAccess{
+  const current=this.open(guest),owned=pricedItems(purchased);
+  return this.commit(guest,{...current,purchased:owned,equipped:repairOutfit(equipped??current.equipped,owned).outfit,repaired:[]});
  }
 
  /** Store the equipped outfit under a new name, never a transient fitting. */
@@ -98,6 +107,7 @@ export class WardrobeStore {
   return this.apply(guest,preset.outfit);
  }
 
+ private report(guest:string,access:WardrobeAccess):WardrobeAccess{this.saved(guest);return access;}
  private commit(guest:string,value:WardrobeAccess):WardrobeAccess{
   const sk=key(guest);
   try{

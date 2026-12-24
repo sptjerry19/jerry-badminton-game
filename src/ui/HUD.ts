@@ -1,6 +1,6 @@
+import {netConfig} from '../net/NetConfig';
 import type {Grade,Side} from '../game/types';
 import type {TrainingStats} from '../training/TrainingStats';
-import {Vector3,type Camera} from 'three';
 type Call='in'|'out'|'net'|'body'|'serveFault'|'outOfHall'|'wrongReceiver'|'doubleTouch';
 /** Format player timing for the HUD. */
 export function formatGrade(grade:Grade,ms:number):string{
@@ -18,7 +18,9 @@ type TimingAction='soft'|'power'|'leftClick'|'rightRelease'|'smash';
 export function timingPrompt(seconds:number,button:TimingAction):string{
  return button==='smash'&&seconds>=-.05?'Bấm E để đập':seconds>0.04?'Chuẩn bị':seconds< -0.05?'Muộn':button==='soft'?'Bấm chuột phải':button==='leftClick'?'Bấm chuột trái':button==='rightRelease'?'Nhả chuột phải':'Nhả chuột trái';
 }
-export interface HUDState {points?:number;score:Record<Side,number>; labels?:Readonly<Record<Side,string>>; server:Side; stamina:number; flashT:number; training?:ReturnType<TrainingStats['snapshot']>; interval?:boolean; serveReady?:boolean; serveKind?:'short'|'long'; aimHeight?:-1|0|1;}
+const SERVE_LIMIT_S=netConfig.server.serveLimitTicks/netConfig.tickRate;
+export interface HUDState {points?:number;score:Record<Side,number>; labels?:Readonly<Record<Side,string>>; server:Side; stamina:number; flashT:number; training?:ReturnType<TrainingStats['snapshot']>; interval?:boolean; serveReady?:boolean; serveKind?:'short'|'long'; aimHeight?:-1|0|1;
+ /** Online only: round trip, null while unknown. */ pingMs?:number|null;}
 /** Live match and training indicators. */
 export class HUD{
  readonly el=document.createElement('div');
@@ -32,10 +34,10 @@ export class HUD{
  private timer=0;
  private scoreKey='';
  private readonly prompts=document.createElement('aside');
- private readonly guide=document.createElement('div');
- private readonly start=new Vector3();
- private readonly end=new Vector3();
  readonly pause=document.createElement('button');
+ /** Asks for the click that gives the mouse to the game. */
+ readonly lock=document.createElement('button');
+ private readonly net=document.createElement('div');
  private get touch(){return document.body.matches('.jb-touch,.touch-match');}
  constructor(parent:HTMLElement){
   this.el.className='jb-hud';this.top.className='jb-score';this.stamina.max=100;this.stamina.className='jb-stamina';
@@ -47,23 +49,11 @@ export class HUD{
   energy.append(label,this.staminaValue,this.stamina);
   this.pause.className='jb-pause';this.pause.setAttribute('aria-label','Tạm dừng');this.pause.title='Tạm dừng (Esc)';clickAnyFinger(this.pause);
   this.prompts.className='jb-shortcuts';
-  this.prompts.innerHTML='<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Q</kbd> Cứu cầu</span><span><kbd>Space</kbd> Nhảy</span><span><kbd>E</kbd> Đập</span><strong><svg><use href="/ui/controls.svg#mouse"/></svg> Đánh</strong>';
-  this.guide.className='jb-guide';this.guide.hidden=true;
-  this.guide.innerHTML='<svg width="100%" height="100%"><path stroke="white" fill="none" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round"/></svg><i></i>';
-  this.el.append(this.pause,this.prompts,this.guide);
+  this.prompts.innerHTML='<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Q</kbd> Cứu cầu</span><span><kbd>Space</kbd> Nhảy</span><span><kbd>E</kbd> Đập</span><strong><svg><use href="'+import.meta.env.BASE_URL+'ui/controls.svg#mouse"/></svg> Đánh</strong>';
+  this.lock.type='button';this.lock.className='jb-lock';this.lock.textContent='Bấm để điều khiển chuột';this.lock.hidden=true;
+  this.net.className='jb-net';this.net.hidden=true;
+  this.el.append(this.pause,this.prompts,this.lock,this.net);
   this.el.append(this.top,energy,this.center,this.toast,this.cue);parent.append(this.el);
- }
- /** A screen-space aim guide, independent of the actual shuttle simulation. */
- aim(camera:Camera,from:Vector3,target:Vector3,visible:boolean):void{
-  if(!visible){this.guide.hidden=true;return;}
-  const a=this.start.copy(from).project(camera),b=this.end.copy(target).project(camera);
-  this.guide.hidden=a.z>1||b.z>1||Math.abs(b.x)>1||Math.abs(b.y)>1;
-  if(this.guide.hidden)return;
-  const w=innerWidth/2,h=innerHeight/2;
-  const x=(1+a.x)*w,y=(1-a.y)*h,u=(1+b.x)*w,v=(1-b.y)*h;
-  const marker=this.guide.querySelector('i')!;
-  marker.style.left=u+'px';marker.style.top=v+'px';
-  this.guide.querySelector('path')!.setAttribute('d','M'+x+' '+y+'Q'+(x+u)/2+' '+(Math.min(y,v)-h*.35)+' '+u+' '+v);
  }
  /** Update the current display and advance the notification timer. */
  update(s:HUDState,dt=0):void{
@@ -85,12 +75,18 @@ export class HUD{
    cells[s.server==='near'?0:4].classList.add('server');
    cells[5].textContent=(s.points??21)+' điểm'+(height?' · '+height:'');
   }
+  this.net.hidden=s.pingMs===undefined;
+  if(s.pingMs!==undefined){
+   const text=s.pingMs===null?'… ms':Math.max(0,Math.round(s.pingMs))+' ms',level=s.pingMs===null?'':s.pingMs<90?'good':s.pingMs<180?'fair':'poor';
+   if(this.net.textContent!==text){this.net.textContent=text;this.net.setAttribute('aria-label','Độ trễ mạng '+text);}
+   if(this.net.dataset.level!==level)this.net.dataset.level=level;
+  }
   this.stamina.value=s.stamina;this.stamina.classList.toggle('jb-flash',s.flashT>0);
   const value=Math.round(this.stamina.value)+' / 100';
   if(this.staminaValue.textContent!==value)this.staminaValue.textContent=value;
   this.timer=Math.max(0,this.timer-dt);
   if(s.interval)this.hint('Nghỉ giữa ván');
-  else if(s.serveReady&&this.timer===0)this.hint((s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':' · Bấm chuột trái'));
+  else if(s.serveReady&&this.timer===0)this.hint((s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':' · Bấm chuột trái')+(s.pingMs===undefined?'':' · Quá '+SERVE_LIMIT_S+' giây máy sẽ giao hộ'));
   else if(this.timer===0)this.hint('');
  }
  /** Display the predicted timing; a missing window never prompts a swing. */
@@ -108,5 +104,6 @@ export class HUD{
  /** Hide overlay. */ hide():void{this.el.hidden=true;}
  /** Called every frame; an unchanged live region must not be announced again. */
  private hint(s:string):void{if(this.toast.textContent!==s)this.toast.textContent=s;}
+ /** Drop the last stroke's message, so a new match opens without the previous one's. */ clearNotice():void{this.toast.textContent='';this.timer=0;}
  private showNotice(s:string):void{this.toast.textContent=s;this.timer=1.2;}
 }

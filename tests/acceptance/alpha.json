@@ -545,14 +545,14 @@
     "id": "C01-01",
     "priority": "P0",
     "type": "integration",
-    "title": "Ngưỡng chạy và ngắm đa điểm",
-    "pre": "Thiết bị cảm ứng, có bộ ghi PlayerIntent. Đọc ngưỡng chạy r của joystick, chọn độ lệch δ nhỏ để cả hai mẫu r ± δ nằm trong vùng kéo.",
+    "title": "Joystick chỉ đi bộ và ngắm đa điểm",
+    "pre": "Thiết bị cảm ứng, có bộ ghi PlayerIntent. Trên cảm ứng không có chạy nhanh (chủ dự án quyết định 2026-12-23 sau khi thử điện thoại thật).",
     "steps": [
-      "Chạm ngón 1 ở joystick rồi kéo tới r − δ và r + δ. Dùng ngón 2 đổi hướng ngắm.",
+      "Chạm ngón 1 ở joystick rồi kéo nửa hành trình và kéo hết cỡ. Dùng ngón 2 đổi hướng ngắm.",
       "Nhấc ngón 2, giữ ngón 1 thêm một giây rồi thả."
     ],
     "expected": [
-      "Mức đầu đi bộ, mức sau chạy, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.",
+      "Cả hai mức đều không phát lệnh chạy nhanh, kéo xa hơn đi nhanh hơn tới tốc độ đi bộ, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.",
       "Tiếp tục di chuyển khi chỉ thả ngắm. Sau khi thả joystick, vector về 0 và không còn lệnh chạy."
     ],
     "tags": [

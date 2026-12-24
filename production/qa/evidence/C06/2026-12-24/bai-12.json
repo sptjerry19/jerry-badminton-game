@@ -1,0 +1,252 @@
+{
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "log": [
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 51km/h",
+    "far lift 67km/h",
+    "near clear 117km/h"
+   ],
+   "aim": {
+    "x": 0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.26,
+     -6.44
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên trái tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 54km/h",
+    "far lift 72km/h",
+    "near clear 108km/h"
+   ],
+   "aim": {
+    "x": -0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.58,
+     -6.11
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 52km/h",
+    "far lift 67km/h",
+    "near clear 100km/h"
+   ],
+   "aim": {
+    "x": 0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.23,
+     -5.38
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên trái tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 51km/h",
+    "far lift 72km/h",
+    "near clear 108km/h"
+   ],
+   "aim": {
+    "x": -0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     0.34,
+     -6.11
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 51km/h",
+    "far lift 66km/h",
+    "near clear 96km/h"
+   ],
+   "aim": {
+    "x": 0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.22,
+     -5.45
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên trái tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 53km/h",
+    "far lift 74km/h",
+    "near clear 106km/h"
+   ],
+   "aim": {
+    "x": -0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     0.29,
+     -5.91
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 52km/h",
+    "far lift 67km/h",
+    "near clear 107km/h"
+   ],
+   "aim": {
+    "x": 0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.12,
+     -5.66
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên trái tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 53km/h",
+    "far lift 72km/h",
+    "near clear 114km/h"
+   ],
+   "aim": {
+    "x": -0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.08,
+     -6.45
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên phải tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 51km/h",
+    "far lift 66km/h",
+    "near clear 110km/h"
+   ],
+   "aim": {
+    "x": 0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     -0.49,
+     -6.15
+    ]
+   ],
+   "panel": "Lượt đã chấm. · Đạt · Sớm"
+  },
+  {
+   "hint": [
+    "Kéo bot lên: kéo nút Đánh xuống bên trái tới khi vòng ngắm vào vòng xanh rồi thả.",
+    "Bot còn ở gần lưới: kéo nút Đánh lên tới khi vòng ngắm vào vùng sáng cuối sân rồi thả."
+   ],
+   "hits": [
+    "near drop 52km/h",
+    "far lift 76km/h",
+    "near clear 122km/h"
+   ],
+   "aim": {
+    "x": -0.45,
+    "z": -3.7
+   },
+   "lands": [
+    [
+     0.16,
+     -6.24
+    ]
+   ],
+   "panel": "Hoàn thành bài 12 · Đã hết lộ trình 12 bài · Đạt · Sớm"
+  }
+ ],
+ "faults": [],
+ "panel": "Hoàn thành bài 12 · Đã hết lộ trình 12 bài · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 32 ms · Kết quả: 10/10 · 3 sao · Kỷ lục: 10/10 · 3 sao · Tổng: 14/36 sao",
+ "correct": 10,
+ "saved": {
+  "academy": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "7": 1,
+   "8": 1,
+   "9": 1,
+   "10": 1,
+   "11": 1,
+   "12": 3
+  },
+  "academyBest": {
+   "12": {
+    "correct": 10,
+    "smashKmh": 0
+   }
+  }
+ },
+ "errors": []
+}

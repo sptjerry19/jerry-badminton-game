@@ -11,6 +11,7 @@ import { MatchFlow } from '../match/MatchFlow';
 import { MatchRules } from '../match/MatchRules';
 import { RallyReferee } from '../match/RallyReferee';
 import { PlayerController } from '../player/PlayerController';
+import { motionStyles } from '../player/MotionStyle';
 import { ShuttleController, type BodyCapsule } from '../shuttle/ShuttleController';
 import { advanceSimulationFigure } from './AdvanceFigure';
 import { stepMatchTick } from './MatchTick';
@@ -79,11 +80,15 @@ export class HeadlessSingles {
   }
 
   /** Create both actual kinematic figures without mounting them in a scene. */
-  static async create(template: Group, options: HeadlessSinglesOptions): Promise<HeadlessSingles> {
+  static async create(template: Group, options: HeadlessSinglesOptions, farTemplate = template): Promise<HeadlessSingles> {
     const match = new HeadlessSingles(options);
+    for (const side of ['near','far'] as const) {
+      const player = match.players[side];
+      player.motion = motionStyles[options.roster?.seatsOnSide(side)[0]?.characterId ?? player.id];
+    }
     [match.figures.near, match.figures.far] = await Promise.all([
       createSimulationFigure(template, match.players.near, match.shuttle, match.events, match.rng),
-      createSimulationFigure(template, match.players.far, match.shuttle, match.events, match.rng, { Jacket: 0xff6824 }),
+      createSimulationFigure(farTemplate, match.players.far, match.shuttle, match.events, match.rng, { Jacket: 0xff6824 }),
     ]);
     return match;
   }

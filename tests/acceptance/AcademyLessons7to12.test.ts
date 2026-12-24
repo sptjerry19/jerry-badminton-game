@@ -388,7 +388,7 @@ describe('C06 · Kịch bản bài 7–12 chơi được bằng vợt thật', (
       const route = step.route?.[director.part];
       const x = route ? route.x : landing ? landing.x - .35 : step.stand.x + off, z = route ? route.z : landing ? landing.z + .45 : step.stand.z;
       const dx = x - learner.x, dz = z - learner.z, far = Math.hypot(dx, dz);
-      i.aim.set(play.aim.x, 0, play.aim.z); i.sprint = Boolean(route);
+      i.aim.set(play.aim.x, 0, play.aim.z); i.sprint = Boolean(route) && !touch;
       if (far > .05) { i.moveX = dx / far * Math.min(1, far * 4); i.moveY = -dz / far * Math.min(1, far * 4); }
       if (route) return i;
       const button = play.stroke.button;

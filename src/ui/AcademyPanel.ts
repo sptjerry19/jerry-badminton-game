@@ -1,3 +1,4 @@
+import './academy.css';
 import {MenuPanel,menuButton} from './MainMenu';
 import type {AcademyFeedback} from '../training/AcademySession';
 import type {LessonDirector} from '../training/LessonDirector';
@@ -28,7 +29,7 @@ export class AcademyPanel extends MenuPanel{
  private readonly fix:HTMLButtonElement;
  private readonly faults=document.createElement('ul');
  constructor(parent:HTMLElement,actions:AcademyActions){
-  super(parent,'Học viện');
+  super(parent,'Học viện');this.content.classList.add('jb-academy');
   this.status.setAttribute('role','status');this.next=menuButton('Lượt chính thức tiếp theo',actions.next);
   this.official=menuButton('Bắt đầu bài chính thức',actions.official);
   this.fix=menuButton('Tập lại lỗi',actions.fix);

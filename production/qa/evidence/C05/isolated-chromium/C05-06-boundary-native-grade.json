@@ -1,0 +1,190 @@
+{
+  "boundary": {
+    "on": {
+      "success": true
+    },
+    "off": {
+      "success": false,
+      "reason": "out-of-court"
+    },
+    "wrong": {
+      "success": false,
+      "reason": "wrong-direction"
+    },
+    "mirrorOn": {
+      "success": true
+    }
+  },
+  "schedule": [
+    {
+      "lesson": 5,
+      "index": 0,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 1,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "counter-drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 2,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "left",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": 0,
+        "maxX": 2.59
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 3,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "counter-drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "left",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": 0,
+        "maxX": 2.59
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 4,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 5,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "counter-drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 6,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "left",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": 0,
+        "maxX": 2.59
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 7,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "counter-drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "left",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": 0,
+        "maxX": 2.59
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 8,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    {
+      "lesson": 5,
+      "index": 9,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "counter-drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    }
+  ]
+}

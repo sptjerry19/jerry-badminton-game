@@ -5,10 +5,10 @@ import type { SeatId, Side } from './types';
 /** Characters on court; doubles adds one partner on each side. */
 export type CourtPicks = RosterPicks & { readonly partners?: RosterPicks };
 
-/** Give each side a partner from the characters nobody picked. */
-export function withPartners(picks: RosterPicks): CourtPicks {
-  const [near, far] = ROSTER.map(c => c.id).filter(id => id !== picks.near && id !== picks.far);
-  return { near: picks.near, far: picks.far, partners: { near: near!, far: far! } };
+/** Give each side its chosen partner, or one from the characters nobody picked. */
+export function withPartners({ near, far, partners }: RosterPicks & { readonly partners?: Partial<RosterPicks> }): CourtPicks {
+  const free = ROSTER.map(c => c.id).filter(id => ![near, far, partners?.near, partners?.far].includes(id));
+  return { near, far, partners: { near: partners?.near ?? free.shift()!, far: partners?.far ?? free.shift()! } };
 }
 
 /** The lobby lineup: the player and a bot partner (s1, s2) against two bots (s3, s4). */

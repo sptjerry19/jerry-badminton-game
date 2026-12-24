@@ -1,0 +1,295 @@
+{
+ "bai": {
+  "1": {
+   "panel": "Hoàn thành 6/10 · 1 sao",
+   "luu": 1
+  },
+  "2": {
+   "panel": "Hoàn thành bài 2 · Đã mở bài 3 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 20 ms · Kết quả: 6/10 · 1 sao · Kỷ lục: 6/10 · 1 sao · Tổng: 2/36 sao",
+   "luu": 1
+  },
+  "3": {
+   "panel": "Hoàn thành bài 3 · Đã mở bài 4 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 25 ms · Kết quả: 6/10 · 1 sao · Kỷ lục: 6/10 · 1 sao · Tổng: 3/36 sao",
+   "luu": 1
+  },
+  "4": {
+   "panel": "Hoàn thành bài 4 · Đã mở bài 5 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 24 ms · Kết quả: 6/10 · 1 sao · Kỷ lục: 6/10 · 1 sao · Tổng: 4/36 sao",
+   "luu": 1
+  },
+  "5": {
+   "panel": "Hoàn thành bài 5 · Đã mở bài 6 · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 19 ms · Kết quả: 6/10 · 1 sao · Kỷ lục: 6/10 · 1 sao · Tổng: 5/36 sao",
+   "luu": 1
+  },
+  "6": {
+   "panel": "Hoàn thành bài 6 · Đã mở bài 7 · Đạt · Đúng nhịp · Chính thức: 10/10 · Lệch TB: 0 ms · Kết quả: 6/10 · 1 sao · đập nhanh nhất 44 km/h · Kỷ lục: 6/10 · 1 sao · 44 km/h · Tổng: 6/36 sao",
+   "luu": 1
+  },
+  "7": {
+   "panel": "Hoàn thành bài 7 · Đã mở bài 8 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 7 ms · Kết quả: 8/10 · 2 sao · đập nhanh nhất 129 km/h · Kỷ lục: 8/10 · 2 sao · 129 km/h · Tổng: 8/36 sao",
+   "luu": 2
+  },
+  "8": {
+   "panel": "Hoàn thành bài 8 · Đã mở bài 9 · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 45 ms · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 10/36 sao",
+   "luu": 2
+  },
+  "9": {
+   "panel": "Hoàn thành bài 9 · Đã mở bài 10 · Đạt · Muộn · Chính thức: 10/10 · Lệch TB: 11 ms · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 12/36 sao",
+   "luu": 2
+  },
+  "10": {
+   "panel": "Hoàn thành bài 10 · Đã mở bài 11 · Đạt · Đúng nhịp · Chính thức: 10/10 · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 14/36 sao",
+   "luu": 2
+  },
+  "11": {
+   "panel": "Hoàn thành bài 11 · Đã mở bài 12 · Đạt · Đúng nhịp · Chính thức: 10/10 · Lệch TB: 0 ms · Kết quả: 8/10 · 2 sao · đập nhanh nhất 49 km/h · Kỷ lục: 8/10 · 2 sao · 49 km/h · Tổng: 16/36 sao",
+   "luu": 2
+  },
+  "12": {
+   "panel": "Hoàn thành bài 12 · Đã hết lộ trình 12 bài · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 32 ms · Kết quả: 8/10 · 2 sao · Kỷ lục: 8/10 · 2 sao · Tổng: 18/36 sao",
+   "luu": 2
+  }
+ },
+ "dau": [
+  "Bài 01 · Di chuyển và ngắm · Đã mở",
+  "Bài 02 · Giao ngắn và dài · Đang khóa",
+  "Bài 03 · Phông và nâng · Đang khóa",
+  "Bài 04 · Bỏ nhỏ và gài lưới · Đang khóa",
+  "Bài 05 · Tạt và phản tạt · Đang khóa",
+  "Bài 06 · Đập đứng · Đang khóa",
+  "Bài 07 · Nhảy đập · Đang khóa",
+  "Bài 08 · Phòng thủ · Đang khóa",
+  "Bài 09 · Cứu cầu · Đang khóa",
+  "Bài 10 · Di chuyển sáu góc · Đang khóa",
+  "Bài 11 · Liên hoàn ba cú · Đang khóa",
+  "Bài 12 · Chiến thuật với bot · Đang khóa"
+ ],
+ "hoSo": {
+  "version": 1,
+  "id": "default",
+  "name": "Khách",
+  "appearance": {
+   "avatar": "kai",
+   "character": "kai",
+   "outfit": "default",
+   "court": "default"
+  },
+  "settings": {
+   "sensitivity": 0.0022,
+   "invertY": false,
+   "volume": 0.7,
+   "showLanding": null,
+   "leftHanded": false,
+   "buttonSize": 1,
+   "hitX": 0,
+   "hitY": 0,
+   "practiceAssist": true,
+   "graphics": "high",
+   "fps": 60,
+   "showPerf": false
+  },
+  "academy": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "10": 2,
+   "11": 2,
+   "12": 2
+  },
+  "academyBest": {
+   "1": {
+    "correct": 6,
+    "smashKmh": 0
+   },
+   "2": {
+    "correct": 6,
+    "smashKmh": 0
+   },
+   "3": {
+    "correct": 6,
+    "smashKmh": 0
+   },
+   "4": {
+    "correct": 6,
+    "smashKmh": 0
+   },
+   "5": {
+    "correct": 6,
+    "smashKmh": 0
+   },
+   "6": {
+    "correct": 6,
+    "smashKmh": 44
+   },
+   "7": {
+    "correct": 8,
+    "smashKmh": 129
+   },
+   "8": {
+    "correct": 8,
+    "smashKmh": 0
+   },
+   "9": {
+    "correct": 8,
+    "smashKmh": 0
+   },
+   "10": {
+    "correct": 8,
+    "smashKmh": 0
+   },
+   "11": {
+    "correct": 8,
+    "smashKmh": 49
+   },
+   "12": {
+    "correct": 8,
+    "smashKmh": 0
+   }
+  },
+  "recent": []
+ },
+ "errors": [],
+ "taiLaiSau6": {
+  "danhSach": [
+   "Bài 01 · Di chuyển và ngắm · 1 sao",
+   "Bài 02 · Giao ngắn và dài · 1 sao",
+   "Bài 03 · Phông và nâng · 1 sao",
+   "Bài 04 · Bỏ nhỏ và gài lưới · 1 sao",
+   "Bài 05 · Tạt và phản tạt · 1 sao",
+   "Bài 06 · Đập đứng · 1 sao",
+   "Bài 07 · Nhảy đập · Đã mở",
+   "Bài 08 · Phòng thủ · Đang khóa",
+   "Bài 09 · Cứu cầu · Đang khóa",
+   "Bài 10 · Di chuyển sáu góc · Đang khóa",
+   "Bài 11 · Liên hoàn ba cú · Đang khóa",
+   "Bài 12 · Chiến thuật với bot · Đang khóa"
+  ],
+  "panel": "Chính thức: 0/10 · Kỷ lục: 6/10 · 1 sao · 44 km/h · Tổng: 6/36 sao",
+  "luu": {
+   "academy": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1
+   },
+   "academyBest": {
+    "1": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "2": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "3": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "4": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "5": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "6": {
+     "correct": 6,
+     "smashKmh": 44
+    }
+   }
+  },
+  "tong": 6
+ },
+ "taiLaiSau12": {
+  "danhSach": [
+   "Bài 01 · Di chuyển và ngắm · 1 sao",
+   "Bài 02 · Giao ngắn và dài · 1 sao",
+   "Bài 03 · Phông và nâng · 1 sao",
+   "Bài 04 · Bỏ nhỏ và gài lưới · 1 sao",
+   "Bài 05 · Tạt và phản tạt · 1 sao",
+   "Bài 06 · Đập đứng · 1 sao",
+   "Bài 07 · Nhảy đập · 2 sao",
+   "Bài 08 · Phòng thủ · 2 sao",
+   "Bài 09 · Cứu cầu · 2 sao",
+   "Bài 10 · Di chuyển sáu góc · 2 sao",
+   "Bài 11 · Liên hoàn ba cú · 2 sao",
+   "Bài 12 · Chiến thuật với bot · 2 sao"
+  ],
+  "panel": "Chính thức: 0/10 · Kỷ lục: 8/10 · 2 sao · Tổng: 18/36 sao",
+  "luu": {
+   "academy": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 2,
+    "8": 2,
+    "9": 2,
+    "10": 2,
+    "11": 2,
+    "12": 2
+   },
+   "academyBest": {
+    "1": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "2": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "3": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "4": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "5": {
+     "correct": 6,
+     "smashKmh": 0
+    },
+    "6": {
+     "correct": 6,
+     "smashKmh": 44
+    },
+    "7": {
+     "correct": 8,
+     "smashKmh": 129
+    },
+    "8": {
+     "correct": 8,
+     "smashKmh": 0
+    },
+    "9": {
+     "correct": 8,
+     "smashKmh": 0
+    },
+    "10": {
+     "correct": 8,
+     "smashKmh": 0
+    },
+    "11": {
+     "correct": 8,
+     "smashKmh": 49
+    },
+    "12": {
+     "correct": 8,
+     "smashKmh": 0
+    }
+   }
+  },
+  "tong": 18
+ }
+}

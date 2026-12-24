@@ -1,0 +1,254 @@
+{
+ "chrome": "158.0.8127.108",
+ "checks": [
+  {
+   "label": "chuẩn bị: chỉ Jerry Outdoor được lưu, Professional Arena chưa",
+   "pass": true,
+   "observed": [
+    "/assets/AccountPanel-B_jc-Hoq.js",
+    "/assets/CommunityPanel-BOP36DYJ.js",
+    "/assets/SocialApi-r-75kpYj.js",
+    "/assets/community-BOBaG2ZE.js",
+    "/assets/community-Cy8qlG8f.css",
+    "/assets/index-CITnBIK0.css",
+    "/assets/index-CsprZ9ap.js",
+    "/assets/pusher-CyMz_aRn.js",
+    "/assets/rolldown-runtime-Dl_DZoUm.js",
+    "/courts/jerry-outdoor.webp"
+   ]
+  },
+  {
+   "label": "mở Professional Arena khi chưa lưu và mất mạng: không chờ",
+   "pass": true,
+   "observed": {
+    "ms": 2104,
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "professional-arena",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "quay lại Jerry Outdoor vẫn chơi được",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "có mạng lại: tải tiếp phần thiếu, không tải lại phần đã lưu",
+   "pass": true,
+   "observed": [
+    "A ok /sw.js",
+    "A ok /courts/professional-arena.webp",
+    "A ok /courts/training-center.webp",
+    "A ok /icons/icon-192.png",
+    "A ok /icons/icon-512.png",
+    "A ok /",
+    "A ok /manifest.webmanifest",
+    "A ok /models/athlete.glb",
+    "A ok /models/roster/bona.glb",
+    "A ok /models/roster/bona.webp",
+    "A ok /models/roster/jerry.glb",
+    "A ok /models/roster/jerry.webp",
+    "A ok /models/roster/kai.webp",
+    "A ok /models/roster/mai.glb",
+    "A ok /models/roster/mai.webp",
+    "A ok /models/roster/source-manifest.json",
+    "A ok /models/shuttle.glb",
+    "A ok /ui/controls.svg",
+    "A ok /ui/court.png",
+    "A ok /ui/items.png",
+    "A ok /ui/kai.png",
+    "A ok /ui/professional-arena-lobby.webp",
+    "A ok /ui/training-center-lobby.webp",
+    "A stall /models/roster/bona.glb",
+    "A ok /models/roster/bona.glb"
+   ]
+  },
+  {
+   "label": "mất mạng, sau khi lưu đủ: mở professional-arena",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "professional-arena",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "mất mạng, sau khi lưu đủ: mở training-center",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "training-center",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "mất mạng, sau khi lưu đủ: mở jerry-outdoor",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "chọn sân thiếu tệp: báo cần mạng",
+   "pass": true,
+   "observed": {
+    "ms": 431,
+    "text": "Cần có mạng để tải dữ liệu chưa lưu. Những phần đã lưu vẫn chơi được."
+   }
+  },
+  {
+   "label": "sân thiếu ảnh vẫn mở được",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "professional-arena",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "thiếu mô hình Bona, mất mạng: báo lỗi, có nút thoát",
+   "pass": true,
+   "observed": {
+    "ms": 881,
+    "release": "A",
+    "view": "modelLoad",
+    "stage": "failed",
+    "court": "professional-arena",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "về menu, Jerry Outdoor với Mai vẫn chơi được",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "play",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "mạng treo không trả lời: dừng chờ sau khoảng 20 giây",
+   "pass": true,
+   "observed": {
+    "ms": 20151,
+    "release": "A",
+    "view": "modelLoad",
+    "stage": "failed",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "mai"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  },
+  {
+   "label": "có mạng lại: bấm Thử lại thì tải được Bona",
+   "pass": true,
+   "observed": {
+    "release": "A",
+    "view": "modelLoad",
+    "stage": "ready",
+    "court": "jerry-outdoor",
+    "picks": {
+     "near": "kai",
+     "far": "bona"
+    },
+    "score": {
+     "near": 0,
+     "far": 0
+    },
+    "flow": "serving"
+   }
+  }
+ ],
+ "pageErrors": []
+}

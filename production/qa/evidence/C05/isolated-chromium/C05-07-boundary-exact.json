@@ -1,0 +1,290 @@
+[
+  {
+    "trial": {
+      "aim": -0.04752402,
+      "air": false,
+      "target": 0.01,
+      "iteration": 0
+    },
+    "result": {
+      "events": [
+        {
+          "seq": 1,
+          "type": "shuttleHit",
+          "data": {
+            "owner": "near",
+            "pos": {
+              "x": 0.35,
+              "y": 1.9741624364597656,
+              "z": 1.72
+            },
+            "speed": 11.286451604688974,
+            "shot": "halfSmash",
+            "grade": "perfect",
+            "errorMs": -1.3877787807814457e-14,
+            "groundedAtContact": true,
+            "academyAttemptId": 2
+          }
+        },
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 0.010003152292577058,
+              "y": 0.0125,
+              "z": -3.4817782333844876
+            },
+            "lastHitter": "near",
+            "academyAttemptId": 2
+          }
+        }
+      ],
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0.46793705946333936,
+              1.2148337211111948,
+              1.4815260791684808
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            0.010003152292577058,
+            0.0125,
+            -3.4817782333844876
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            6.053280129344171e-9,
+            1.8254757272747575,
+            5.332226301917869
+          ]
+        },
+        "aim": {
+          "point": [
+            -0.04752402,
+            0,
+            -3.5
+          ],
+          "valid": true
+        }
+      },
+      "meta": {
+        "c05Grade": "{\"id\":2,\"mode\":\"official\",\"grade\":{\"success\":true}}",
+        "c05Count": "1"
+      }
+    }
+  },
+  {
+    "trial": {
+      "aim": -0.067377452,
+      "air": false,
+      "target": -0.01,
+      "iteration": 0
+    },
+    "result": {
+      "events": [
+        {
+          "seq": 1,
+          "type": "shuttleHit",
+          "data": {
+            "owner": "near",
+            "pos": {
+              "x": 0.35,
+              "y": 1.9741624364597656,
+              "z": 1.72
+            },
+            "speed": 11.291003451475968,
+            "shot": "halfSmash",
+            "grade": "perfect",
+            "errorMs": -1.3877787807814457e-14,
+            "groundedAtContact": true,
+            "academyAttemptId": 2
+          }
+        },
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": -0.009996850669882618,
+              "y": 0.0125,
+              "z": -3.4817890970737433
+            },
+            "lastHitter": "near",
+            "academyAttemptId": 2
+          }
+        }
+      ],
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0.46793705946333936,
+              1.2149833782044543,
+              1.4815260791684808
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            -0.009996850669882618,
+            0.0125,
+            -3.4817890970737433
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            0,
+            0,
+            2
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            6.042791985329811e-9,
+            1.825475727270302,
+            5.332226302027248
+          ]
+        },
+        "aim": {
+          "point": [
+            -0.067377452,
+            0,
+            -3.5
+          ],
+          "valid": true
+        }
+      },
+      "meta": {
+        "c05Grade": "{\"id\":2,\"mode\":\"official\",\"grade\":{\"success\":false,\"reason\":\"wrong-half\"}}",
+        "c05Count": "1"
+      }
+    }
+  }
+]

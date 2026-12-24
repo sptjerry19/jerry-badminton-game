@@ -1,5 +1,7 @@
 # D06 · Kết nối lại (2026-12-23)
 
+> Kết quả này đo trên máy chủ nhiều tiến trình ở commit `e5dcd97` (nhánh `feature/play-online`). Khi gộp, dự án dùng máy chủ nối với Jbam trong `server/`, nên mã và lệnh nhắc dưới đây chỉ có ở commit đó.
+
 Tự động: `npx vitest run tests/acceptance/MatchServer.test.ts`, gồm D06-01 đến D06-05 trên đồng hồ ảo và một ca cắt TCP thật qua tiến trình thật.
 
 Trình duyệt: hai phiên Chrome riêng, `npm run server` và `npm run dev`, cả hai tự chơi.

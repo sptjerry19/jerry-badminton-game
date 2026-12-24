@@ -1,0 +1,801 @@
+[
+  {
+    "idx": 0,
+    "x": 1,
+    "aimX": -1.4,
+    "pre": {
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              1.469053560411347,
+              1.21854735852261,
+              2.8829542240071713
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            1.34,
+            1.1186387011664205,
+            2.8332156534146717
+          ],
+          "vel": [
+            0,
+            -0.16321172005912732,
+            1.9859004181371913
+          ],
+          "inPlay": true,
+          "held": false,
+          "lastHitter": "far"
+        },
+        "kai": {
+          "pos": [
+            1,
+            0,
+            3.4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            0.341308508151965,
+            1.825475724703208,
+            6.4687497679210075
+          ]
+        },
+        "aim": {
+          "point": [
+            -1.4,
+            0,
+            -4.2
+          ],
+          "valid": true
+        }
+      },
+      "events": []
+    },
+    "post": {
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              1.4679370594633394,
+              1.2202037955572658,
+              2.8815260791684802
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            -1.4729511992389352,
+            0.0125,
+            -4.272590814732557
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            1,
+            0,
+            3.4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            0.9999999999999065,
+            1.825475724703208,
+            6.7322263646601845
+          ]
+        },
+        "aim": {
+          "point": [
+            -1.4,
+            0,
+            -4.2
+          ],
+          "valid": true
+        }
+      },
+      "events": [
+        {
+          "seq": 1,
+          "type": "shuttleHit",
+          "data": {
+            "owner": "near",
+            "pos": {
+              "x": 1.34,
+              "y": 0.9593228471290579,
+              "z": 3.152297280835947
+            },
+            "speed": 22.51542896911163,
+            "shot": "drive",
+            "grade": "perfect",
+            "errorMs": -20.000000000000004,
+            "academyAttemptId": 2
+          }
+        },
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": -1.4729511992389352,
+              "y": 0.0125,
+              "z": -4.272590814732557
+            },
+            "lastHitter": "near",
+            "academyAttemptId": 2
+          }
+        }
+      ],
+      "meta": {
+        "c05Target": "{\"minZ\":-6.7,\"maxZ\":0,\"minX\":-2.59,\"maxX\":0}",
+        "c05Lesson": "5",
+        "c05Count": "1",
+        "c05Records": "[{\"generation\":2,\"grade\":{\"success\":true}}]"
+      }
+    },
+    "definition": {
+      "lesson": 5,
+      "index": 0,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    "hitCount": 1,
+    "landCount": 1,
+    "outcome": {
+      "success": true
+    },
+    "duplicateHit": false,
+    "duplicateLanding": null
+  },
+  {
+    "idx": 3,
+    "x": -1,
+    "aimX": 1.4,
+    "pre": {
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              -0.5320629405366606,
+              1.2147282863379418,
+              2.8815260791684802
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            -0.6599999999999999,
+            1.1196593750000001,
+            2.8166372008362166
+          ],
+          "vel": [
+            0,
+            -0.08175,
+            1.9929282006920415
+          ],
+          "inPlay": true,
+          "held": false,
+          "lastHitter": "far"
+        },
+        "kai": {
+          "pos": [
+            -1,
+            0,
+            3.4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            -0.12846565000284216,
+            1.825475724703208,
+            6.3836126246613585
+          ]
+        },
+        "aim": {
+          "point": [
+            1.4,
+            0,
+            -4.2
+          ],
+          "valid": true
+        }
+      },
+      "events": []
+    },
+    "post": {
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              -0.5320629405366606,
+              1.2218626801898922,
+              2.8815260791684802
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            1.3973176257237467,
+            0.0125,
+            -4.349579706725365
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            -1,
+            0,
+            3.4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            -0.999999999999716,
+            1.825475724703208,
+            6.732226364660107
+          ]
+        },
+        "aim": {
+          "point": [
+            1.4,
+            0,
+            -4.2
+          ],
+          "valid": true
+        }
+      },
+      "events": [
+        {
+          "seq": 1,
+          "type": "shuttleHit",
+          "data": {
+            "owner": "near",
+            "pos": {
+              "x": -0.6599999999999999,
+              "y": 0.9996568829262769,
+              "z": 3.1060196805874716
+            },
+            "speed": 21.463536988816127,
+            "shot": "drive",
+            "grade": "perfect",
+            "errorMs": -28.333333333333336,
+            "academyAttemptId": 2
+          }
+        },
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 1.3973176257237467,
+              "y": 0.0125,
+              "z": -4.349579706725365
+            },
+            "lastHitter": "near",
+            "academyAttemptId": 2
+          }
+        }
+      ],
+      "meta": {
+        "c05Target": "{\"minZ\":-6.7,\"maxZ\":0,\"minX\":0,\"maxX\":2.59}",
+        "c05Lesson": "5",
+        "c05Count": "1",
+        "c05Records": "[{\"generation\":2,\"grade\":{\"success\":true}}]"
+      }
+    },
+    "definition": {
+      "lesson": 5,
+      "index": 3,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "counter-drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "left",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": 0,
+        "maxX": 2.59
+      }
+    },
+    "hitCount": 1,
+    "landCount": 1,
+    "outcome": {
+      "success": true
+    },
+    "duplicateHit": false,
+    "duplicateLanding": null
+  },
+  {
+    "idx": 0,
+    "x": 1,
+    "aimX": 1.4,
+    "pre": {
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              1.4679370594633394,
+              1.2147282863379418,
+              2.8815260791684802
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            1.34,
+            1.1196593750000001,
+            2.8166372008362166
+          ],
+          "vel": [
+            0,
+            -0.08175,
+            1.9929282006920415
+          ],
+          "inPlay": true,
+          "held": false,
+          "lastHitter": "far"
+        },
+        "kai": {
+          "pos": [
+            1,
+            0,
+            3.4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            0.1306417646011947,
+            1.825475724703208,
+            6.3844830705007
+          ]
+        },
+        "aim": {
+          "point": [
+            1.4,
+            0,
+            -4.2
+          ],
+          "valid": true
+        }
+      },
+      "events": []
+    },
+    "post": {
+      "state": {
+        "flow": "serving",
+        "score": {
+          "near": 0,
+          "far": 0
+        },
+        "server": "near",
+        "ready": true,
+        "view": "play",
+        "debug": {
+          "near": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              1.4679370594633394,
+              1.2216826123801046,
+              2.8815260791684802
+            ]
+          },
+          "far": {
+            "state": "ready",
+            "shot": null,
+            "face": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "forceRun": false,
+        "shuttle": {
+          "pos": [
+            1.3467964736802076,
+            0.0125,
+            -4.316264808010356
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "inPlay": false,
+          "held": false,
+          "lastHitter": "near"
+        },
+        "kai": {
+          "pos": [
+            1,
+            0,
+            3.4
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "mai": {
+          "pos": [
+            0,
+            0,
+            -3
+          ],
+          "vel": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 3.141592653589793,
+          "grounded": true,
+          "stamina": 100,
+          "lungeDive": "none",
+          "sprinting": false
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": -0.2,
+          "pos": [
+            0.999999999999813,
+            1.825475724703208,
+            6.732226364660146
+          ]
+        },
+        "aim": {
+          "point": [
+            1.4,
+            0,
+            -4.2
+          ],
+          "valid": true
+        }
+      },
+      "events": [
+        {
+          "seq": 1,
+          "type": "shuttleHit",
+          "data": {
+            "owner": "near",
+            "pos": {
+              "x": 1.34,
+              "y": 0.9996568829262769,
+              "z": 3.1060196805874716
+            },
+            "speed": 19.78678013887891,
+            "shot": "drive",
+            "grade": "perfect",
+            "errorMs": -28.333333333333336,
+            "academyAttemptId": 2
+          }
+        },
+        {
+          "seq": 2,
+          "type": "shuttleLanded",
+          "data": {
+            "pos": {
+              "x": 1.3467964736802076,
+              "y": 0.0125,
+              "z": -4.316264808010356
+            },
+            "lastHitter": "near",
+            "academyAttemptId": 2
+          }
+        }
+      ],
+      "meta": {
+        "c05Target": "{\"minZ\":-6.7,\"maxZ\":0,\"minX\":-2.59,\"maxX\":0}",
+        "c05Lesson": "5",
+        "c05Count": "1",
+        "c05Records": "[{\"generation\":2,\"grade\":{\"success\":false,\"reason\":\"wrong-direction\"}}]"
+      }
+    },
+    "definition": {
+      "lesson": 5,
+      "index": 0,
+      "owner": "near",
+      "feed": "flat",
+      "technique": "drive",
+      "shots": [
+        "drive"
+      ],
+      "feedLane": "right",
+      "target": {
+        "minZ": -6.7,
+        "maxZ": 0,
+        "minX": -2.59,
+        "maxX": 0
+      }
+    },
+    "hitCount": 1,
+    "landCount": 1,
+    "outcome": {
+      "success": false,
+      "reason": "wrong-direction"
+    },
+    "duplicateHit": false,
+    "duplicateLanding": null
+  }
+]

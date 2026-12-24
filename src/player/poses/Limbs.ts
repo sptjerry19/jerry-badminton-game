@@ -40,15 +40,15 @@ const thighQ = new Quaternion(), shinQ = new Quaternion();
 
 /** Two-link leg IK in model metres. Forward points towards the net (-Z).
  * Solve both segments then cancel their rotation at the planted shoe. */
-export function plantLeg(p: Pose, side: 'L' | 'R', forward: number, lateral: number, lift = 0, toe = 0) {
+export function plantLeg(p: Pose, side: 'L' | 'R', forward: number, lateral: number, lift = 0, toe = 0,
+  hipHeight = a.hipY + p.rootOffset.y / p.squash, kneeOut = .12) {
   const { upper, lower, thigh, shin } = limbs[side];
   const sign = side === 'L' ? -1 : 1;
-  const ankleHeight = a.ankleY + (lift - p.rootOffset.y) / p.squash;
-  target.set(lateral, ankleHeight - a.hipY, -forward);
+  target.set(lateral, a.ankleY + lift / p.squash - hipHeight, -forward);
   const distance = Math.min(upper + lower - .0001, target.length());
   target.normalize();
   // Knees point forwards and slightly outwards, including during side steps.
-  pole.set(sign * .12, 0, -1);
+  pole.set(sign * kneeOut, 0, -1);
   pole.addScaledVector(target, -pole.dot(target)).normalize();
   const along = (upper*upper - lower*lower + distance*distance) / (2*distance);
   const height = Math.sqrt(Math.max(0, upper*upper - along*along));

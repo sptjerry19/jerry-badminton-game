@@ -4,6 +4,8 @@ const INCOMPLETE = 'Chưa lưu đủ dữ liệu để chơi khi mất mạng. C
 const MISSING = 'Cần có mạng để tải dữ liệu chưa lưu. Những phần đã lưu vẫn chơi được.';
 const UPDATED = 'Đã tải bản mới. Bản mới được dùng từ lần mở game sau.';
 const APPLY_MS = 2000;
+/** The browser fetches the manifest's icons just after the page loads. */
+const QUIET_MS = 600;
 
 function ask(worker: ServiceWorker, message: object): Promise<boolean> {
   return new Promise(resolve => {
@@ -21,6 +23,10 @@ export async function applyWaitingUpdate(): Promise<void> {
   if (!('serviceWorker' in navigator)) return;
   const waiting = (await navigator.serviceWorker.getRegistration().catch(() => undefined))?.waiting;
   if (!waiting) return;
+  // A version takes over only while the previous one is idle. Asking in the middle of a request can stall
+  // the switch in Chrome for good, so let the page and its icons finish first.
+  if (document.readyState !== 'complete') await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+  await new Promise(resolve => setTimeout(resolve, QUIET_MS));
   const applied = await Promise.race([
     new Promise<boolean>(resolve => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(true), { once: true })),
     ask(waiting, { type: 'apply', until: Date.now() + APPLY_MS }),
@@ -81,7 +87,7 @@ export function keepOffline(): void {
     running = true;
     try {
       if (!quiet) show(SAVING);
-      const registration = await sw.register('/sw.js', { updateViaCache: 'none' });
+      const registration = await sw.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' });
       registration.onupdatefound = () => {
         const next = registration.installing;
         if (registration.active) next?.addEventListener('statechange', () => { if (next.state === 'installed') show(UPDATED); });

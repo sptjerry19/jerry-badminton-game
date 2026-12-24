@@ -1,0 +1,72 @@
+{
+ "part": "phone-trai",
+ "steps": [
+  {
+   "step": "move",
+   "text": "Kéo cần di chuyển để vào vòng vàng.",
+   "wrong": "đi sang trái, ra xa vòng vàng",
+   "stillOnStep": true
+  },
+  {
+   "step": "aim",
+   "text": "Vuốt nửa trái màn hình để đưa vòng ngắm vào vòng xanh.",
+   "wrong": "ngắm sang phải, ngoài vòng xanh",
+   "stillOnStep": true
+  },
+  {
+   "step": "serve",
+   "text": "Vuốt nửa trái màn hình để ngắm ô giao chéo sân rồi chạm Giao cầu.",
+   "wrong": "chỉ vuốt ngắm, không chạm Giao cầu",
+   "stillOnStep": true
+  },
+  {
+   "step": "return",
+   "text": "Đứng đón cầu rồi chạm nút Đánh.",
+   "wrong": "đứng yên, để cầu rơi; máy cấp quả khác",
+   "stillOnStep": true
+  }
+ ],
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "starsBefore": {},
+ "done": "Hướng dẫn hoàn tất. Bạn có thể vào trận đầu. · Tổng: 0/36 sao",
+ "match": {
+  "server": "near",
+  "flow": "serving",
+  "lessonLineHidden": true,
+  "toast": "HOÀN HẢO · 72 km/h",
+  "lessonLineDuringRally": [
+   "ẩn"
+  ],
+  "events": [
+   {
+    "type": "shuttleHit",
+    "owner": "near",
+    "shot": "serveLong",
+    "pos": [
+     1.14,
+     4
+    ]
+   },
+   {
+    "type": "shuttleHit",
+    "owner": "far",
+    "shot": "attackClear",
+    "pos": [
+     -1.48,
+     -4.19
+    ]
+   },
+   {
+    "type": "shuttleLanded",
+    "owner": "far",
+    "pos": [
+     0.26,
+     3.49
+    ]
+   }
+  ]
+ },
+ "starsAfter": {},
+ "errors": []
+}

@@ -45,6 +45,7 @@ bin/
 obj/
 out/
 dist/
+dist-server/
 *.exe
 *.dll
 *.so

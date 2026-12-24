@@ -450,9 +450,9 @@ describe('Hướng dẫn tân thủ không bị kẹt', () => {
     pause(); expect(shown(scene)).toEqual(sample);
   });
 
-  it('trên điện thoại chỉ đúng nút dùng để ngắm lúc đánh', () => {
+  it('trên điện thoại chỉ đúng cách ngắm', () => {
     const { director, learner } = academy(undefined, true);
     director.startAcademy('tutorial'); learner.set(.95, 0, 3); director.stepAcademy(); director.stepAcademy();
-    expect(director.status.textContent).toContain('nút Đánh');
+    expect(director.status.textContent).toContain('Vuốt nửa phải màn hình');
   });
 });

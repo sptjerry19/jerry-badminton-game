@@ -1,0 +1,20 @@
+{
+ "auto": [
+  "Jerry (tự động)",
+  "Bona (tự động)"
+ ],
+ "chosen": [
+  "s1:kai",
+  "s2:mai",
+  "s3:mai",
+  "s4:mai"
+ ],
+ "view": "main",
+ "kept": [
+  "mai",
+  "mai"
+ ],
+ "hiddenInSingles": true,
+ "singles": [],
+ "errors": []
+}

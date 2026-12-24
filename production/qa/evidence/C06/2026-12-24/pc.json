@@ -1,0 +1,33 @@
+{
+ "bai7": [
+  {
+   "hint": "Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.",
+   "hits": [
+    "jumpSmash 175km/h"
+   ],
+   "panel": "Làm thử, không tính lượt. · Đạt · Đúng nhịp"
+  },
+  {
+   "hint": "Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.",
+   "hits": [
+    "jumpSmash 186km/h"
+   ],
+   "panel": "Làm thử, không tính lượt. · Đạt · Đúng nhịp"
+  },
+  {
+   "hint": "Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.",
+   "hits": [
+    "jumpSmash 175km/h"
+   ],
+   "panel": "Làm thử, không tính lượt. · Đạt · Đúng nhịp"
+  },
+  {
+   "hint": "Nhảy đập: vào vòng đón, bấm Space cùng E khi cầu bắt đầu rơi.",
+   "hits": [
+    "jumpSmash 186km/h"
+   ],
+   "panel": "Làm thử, không tính lượt. · Đạt · Đúng nhịp"
+  }
+ ],
+ "errors": []
+}

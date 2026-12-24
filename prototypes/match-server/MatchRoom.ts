@@ -1,1 +1,1 @@
-export * from '../../src/server/MatchRoom';
+export * from '../../server/MatchRoom';

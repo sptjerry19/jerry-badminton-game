@@ -1,0 +1,102 @@
+{
+  "target": {
+    "minX": -2.59,
+    "maxX": 2.59,
+    "minZ": -6.7,
+    "maxZ": -4.6
+  },
+  "schedule": [
+    {
+      "feed": "high",
+      "technique": "clear"
+    },
+    {
+      "feed": "low",
+      "technique": "lift"
+    },
+    {
+      "feed": "high",
+      "technique": "clear"
+    },
+    {
+      "feed": "low",
+      "technique": "lift"
+    },
+    {
+      "feed": "high",
+      "technique": "clear"
+    },
+    {
+      "feed": "low",
+      "technique": "lift"
+    },
+    {
+      "feed": "high",
+      "technique": "clear"
+    },
+    {
+      "feed": "low",
+      "technique": "lift"
+    },
+    {
+      "feed": "high",
+      "technique": "clear"
+    },
+    {
+      "feed": "low",
+      "technique": "lift"
+    }
+  ],
+  "results": [
+    {
+      "trial": "clear",
+      "grade": {
+        "success": true
+      },
+      "duplicateContactIgnored": true,
+      "duplicateLandingIgnored": true
+    },
+    {
+      "trial": "lift",
+      "grade": {
+        "success": true
+      },
+      "duplicateContactIgnored": true,
+      "duplicateLandingIgnored": true
+    },
+    {
+      "trial": "drive",
+      "grade": {
+        "success": false,
+        "reason": "wrong-lift-technique"
+      },
+      "duplicateContactIgnored": true,
+      "duplicateLandingIgnored": true
+    },
+    {
+      "boundaryFixture": true,
+      "point": {
+        "x": 1,
+        "y": 0.0125,
+        "z": -4.609999999999999
+      },
+      "offsetFromTargetEdge": -0.01,
+      "grade": {
+        "success": true
+      }
+    },
+    {
+      "boundaryFixture": true,
+      "point": {
+        "x": 1,
+        "y": 0.0125,
+        "z": -4.59
+      },
+      "offsetFromTargetEdge": 0.01,
+      "grade": {
+        "success": false,
+        "reason": "wrong-backcourt"
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import {TEAM_CALL_LABELS,type TeamCall} from '../ai/DoublesTactics';
 import {clickAnyFinger} from './HUD';
+import './doubles.css';
 
 const CALLS=Object.keys(TEAM_CALL_LABELS) as TeamCall[];
 /** Doubles calls: keys 1–3, or taps on a touch screen, plus who should take the shuttle now. */

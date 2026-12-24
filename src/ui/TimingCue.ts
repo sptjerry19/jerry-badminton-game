@@ -8,6 +8,7 @@ export interface TimingCueInput {
   shuttle: ShuttleState;
   playerPos: Vector3;
   playerYaw: number;
+  hand?: 1 | -1;
   side: Side;
   button?: 'power' | 'soft' | 'auto';
   horizonSeconds?: number;
@@ -81,7 +82,7 @@ export function predictTimingCue(input: TimingCueInput): TimingCue | null {
         if(n<ticks)integrateShuttle(sim,config.shuttle,dt);
         continue;
       }
-      const lateral = c * dx - s * dz, x = Math.abs(lateral), z = s * dx + c * dz, y = p.y - feetY;
+      const lateral = (input.hand ?? 1)*(c * dx - s * dz), x = Math.abs(lateral), z = s * dx + c * dz, y = p.y - feetY;
       const reach = swing.hitRadius;
       const horizontalReach=reach*(input.horizontalScale??1);
       const handX = 0.47;

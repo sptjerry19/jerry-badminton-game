@@ -211,7 +211,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
 ### C · V1.2 · Alpha trên PC và mobile
 
 - [ ] **C01 · Thử điều khiển cảm ứng sớm** (3–5 ngày công · Cần A05)
-  - Tạo TouchInput cùng đầu ra PlayerIntent. Joystick trái có ngưỡng chạy, kéo phải để ngắm, nhấn giữ rồi thả để đánh. Đặt nhảy, đập, đỡ, cứu cầu, bỏ nhỏ trong tầm ngón cái. Thử hai cách ngắm trên sân hiện tại.
+  - Tạo TouchInput cùng đầu ra PlayerIntent. Joystick trái chỉ đi bộ (bỏ chạy nhanh theo quyết định 2026-12-23), kéo phải để ngắm, nhấn giữ rồi thả để đánh. Đặt nhảy, đập, đỡ, cứu cầu, bỏ nhỏ trong tầm ngón cái. Thử hai cách ngắm trên sân hiện tại.
   - **Nghiệm thu** — Không cần khóa chuột. Trên thiết bị thật thực hiện được giao ngắn/dài, chạy và ngắm đồng thời, nhảy đập, đỡ thấp, nhoài.
   - **Ca chuẩn** — [C01-01](./jerry-testcases.md#tc-C01-01) · [C01-02](./jerry-testcases.md#tc-C01-02) · [C01-03](./jerry-testcases.md#tc-C01-03) · [C01-04](./jerry-testcases.md#tc-C01-04) · [C01-05](./jerry-testcases.md#tc-C01-05)
 

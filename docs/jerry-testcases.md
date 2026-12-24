@@ -727,14 +727,14 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 ## C01 · Thử điều khiển cảm ứng sớm
 
 <a id="tc-C01-01"></a>
-### C01-01 · Ngưỡng chạy và ngắm đa điểm
+### C01-01 · Joystick chỉ đi bộ và ngắm đa điểm
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MobileControls.test.ts)
 
-**Chuẩn bị** — Thiết bị cảm ứng, có bộ ghi PlayerIntent. Đọc ngưỡng chạy r của joystick, chọn độ lệch δ nhỏ để cả hai mẫu r ± δ nằm trong vùng kéo.
+**Chuẩn bị** — Thiết bị cảm ứng, có bộ ghi PlayerIntent. Trên cảm ứng không có chạy nhanh (chủ dự án quyết định 2026-12-23 sau khi thử điện thoại thật).
 
-1. Chạm ngón 1 ở joystick rồi kéo tới r − δ và r + δ. Dùng ngón 2 đổi hướng ngắm.
-   - **Cần đạt** — Mức đầu đi bộ, mức sau chạy, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.
+1. Chạm ngón 1 ở joystick rồi kéo nửa hành trình và kéo hết cỡ. Dùng ngón 2 đổi hướng ngắm.
+   - **Cần đạt** — Cả hai mức đều không phát lệnh chạy nhanh, kéo xa hơn đi nhanh hơn tới tốc độ đi bộ, hướng di chuyển không đổi khi xoay tâm ngắm. Không cần khóa chuột.
 2. Nhấc ngón 2, giữ ngón 1 thêm một giây rồi thả.
    - **Cần đạt** — Tiếp tục di chuyển khi chỉ thả ngắm. Sau khi thả joystick, vector về 0 và không còn lệnh chạy.
 
@@ -918,7 +918,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-01"></a>
 ### C04-01 · Tân thủ học đủ bốn thao tác rồi vào trận
 
-**P0** · Đầu cuối
+**P0** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyTouchHints.test.ts)
 
 **Chuẩn bị** — Hồ sơ khách lần đầu trên PC và điện thoại, không có tiến độ.
 
@@ -930,7 +930,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-02"></a>
 ### C04-02 · Bỏ qua, xem mẫu và thử lại không tạo thành tích giả
 
-**P1** · Đầu cuối
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Hồ sơ mới, lần đầu mở hướng dẫn.
 
@@ -942,7 +942,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-03"></a>
 ### C04-03 · Một quả chỉ cho một kết quả dù vung nhiều lần
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Trong bài đập, cấp một quả có mã lượt L1, vùng đích trái, thời hạn đã cấu hình. Ghi sự kiện theo mã lượt.
 
@@ -954,7 +954,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-04"></a>
 ### C04-04 · Phân biệt sớm, muộn và không tiếp xúc
 
-**P1** · Đơn vị
+**P1** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Bộ chấm lưu sai lệch có dấu, quy ước thời điểm đánh trừ thời điểm lý tưởng. Dùng hai lượt có tiếp xúc.
 
@@ -966,7 +966,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-C04-05"></a>
 ### C04-05 · Kiểm tra mốc sao, mở bài và giới hạn lượt
 
-**P0** · Đơn vị
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/AcademyFrame.test.ts)
 
 **Chuẩn bị** — Sử dụng cấu hình Alpha 10 lượt, mốc 6/8/10. Tạo hồ sơ riêng cho từng kết quả.
 
@@ -1535,7 +1535,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-01"></a>
 ### D06-01 · Nối lại sau 5 giây khi đang giữ cầu giao
 
-**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
+**P0** · Tích hợp
 
 **Chuẩn bị** — A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và đang giữ cầu giao. Có nhật ký máy chủ.
 
@@ -1547,7 +1547,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-02"></a>
 ### D06-02 · Nối lại sau 25 giây khi đang đánh giữa pha
 
-**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
+**P0** · Tích hợp
 
 **Chuẩn bị** — A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và đang đánh giữa pha. Có nhật ký máy chủ.
 
@@ -1559,7 +1559,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-03"></a>
 ### D06-03 · Nối lại sau 5 giây khi vừa chốt điểm cuối
 
-**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
+**P0** · Tích hợp
 
 **Chuẩn bị** — A đấu B, thời hạn giữ ghế thử 30 giây theo đồng hồ máy chủ. A ở ghế 1 và vừa chốt điểm cuối. Có nhật ký máy chủ.
 
@@ -1571,7 +1571,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-04"></a>
 ### D06-04 · Quá hạn giữ ghế và bỏ trận chủ động
 
-**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
+**P0** · Tích hợp
 
 **Chuẩn bị** — Trận online A gặp B có lịch sử và nhật ký kết quả. Hai trận thử riêng, hạn 30 giây, chưa có điểm cuối.
 
@@ -1583,7 +1583,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-D06-05"></a>
 ### D06-05 · Sự cố dịch vụ khác với người chơi rời trận
 
-**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MatchServer.test.ts)
+**P0** · Tích hợp
 
 **Chuẩn bị** — Trận online A gặp B có lịch sử và nhật ký kết quả. Không ai chủ động rời, đang hòa 8–8.
 
@@ -1859,7 +1859,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E02-05"></a>
 ### E02-05 · Kiểm tra camera từ bốn ghế
 
-**P1** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesLineup.test.ts)
+**P1** · Thủ công · [Kiểm tra tự động liên quan](../tests/acceptance/DoublesSeatMarkers.test.ts)
 
 **Chuẩn bị** — A1, A2 phía gần đấu B1, B2 phía xa. Ở 0–0, A1 và B1 đứng ô phải theo hướng nhìn của họ. Cả bốn chọn Kai, hai đội có dấu màu khác nhau.
 

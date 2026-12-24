@@ -1,0 +1,110 @@
+{
+  "case": "C05-02",
+  "implementation": "unmodified MovementLesson + GuestProfileSession; deterministic position/aim samples fixture; no new browser run",
+  "fixedHz": 120,
+  "deadline": 360,
+  "trials": [
+    {
+      "label": "T-200ms dwell (fixed 120 Hz)",
+      "id": 1,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 1,
+      "successCount": 1
+    },
+    {
+      "label": "standing correct but wrong aim",
+      "id": 2,
+      "arrive": 336,
+      "aim": "outside",
+      "actual": "wrong-aim",
+      "resultTick": 360,
+      "settledCount": 2,
+      "successCount": 1
+    },
+    {
+      "label": "T-1 tick",
+      "id": 3,
+      "arrive": 359,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 3,
+      "successCount": 2
+    },
+    {
+      "label": "T+1 tick",
+      "id": 4,
+      "arrive": 361,
+      "aim": "inside",
+      "actual": "late",
+      "resultTick": 360,
+      "settledCount": 4,
+      "successCount": 2
+    },
+    {
+      "label": "complete official run",
+      "id": 5,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 5,
+      "successCount": 3
+    },
+    {
+      "label": "complete official run",
+      "id": 6,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 6,
+      "successCount": 4
+    },
+    {
+      "label": "complete official run",
+      "id": 7,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 7,
+      "successCount": 5
+    },
+    {
+      "label": "complete official run",
+      "id": 8,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 8,
+      "successCount": 6
+    },
+    {
+      "label": "complete official run",
+      "id": 9,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 9,
+      "successCount": 7
+    },
+    {
+      "label": "complete official run",
+      "id": 10,
+      "arrive": 336,
+      "aim": "inside",
+      "actual": "success",
+      "resultTick": 360,
+      "settledCount": 10,
+      "successCount": 8
+    }
+  ],
+  "persistedStars": 2,
+  "result": "PASS"
+}

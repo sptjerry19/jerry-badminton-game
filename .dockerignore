@@ -1,0 +1,13 @@
+# Only what the two builds read. Everything else in the repo (large videos, .env files, docs) stays out.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!vite.server.config.ts
+!index.html
+!public
+!src
+!server
+!docker/nginx.conf
+**/.env*

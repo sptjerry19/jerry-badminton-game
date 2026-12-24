@@ -9,11 +9,12 @@ export interface RosterCharacter {
   readonly expression: { readonly readyTilt: number; readonly successTilt: number };
 }
 
-const portrait = (id: CharacterId) => `/models/roster/${id}.webp`;
-const model = (id: Exclude<CharacterId, 'kai'>) => `/models/roster/${id}.glb`;
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+const portrait = (id: CharacterId) => asset(`models/roster/${id}.webp`);
+const model = (id: Exclude<CharacterId, 'kai'>) => asset(`models/roster/${id}.glb`);
 
 export const CHARACTERS: Readonly<Record<CharacterId, RosterCharacter>> = {
-  kai: { id: 'kai', label: 'Kai', model: '/models/athlete.glb', avatar: portrait('kai'),
+  kai: { id: 'kai', label: 'Kai', model: asset('models/athlete.glb'), avatar: portrait('kai'),
     expression: { readyTilt: 0, successTilt: 0 } },
   mai: { id: 'mai', label: 'Mai', model: model('mai'), avatar: portrait('mai'),
     expression: { readyTilt: -.08, successTilt: -.19 } },

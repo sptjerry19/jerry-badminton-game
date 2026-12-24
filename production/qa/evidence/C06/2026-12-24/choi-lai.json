@@ -1,0 +1,80 @@
+{
+ "truoc": {
+  "academy": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "7": 2
+  },
+  "academyBest": {
+   "7": {
+    "correct": 8,
+    "smashKmh": 170
+   }
+  }
+ },
+ "sauLan6": {
+  "panel": "Hoàn thành bài 7 · Đã mở bài 8 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 14 ms · Kết quả: 6/10 · 1 sao · đập nhanh nhất 125 km/h · Kỷ lục: 8/10 · 2 sao · 170 km/h · Tổng: 8/36 sao",
+  "luu": {
+   "academy": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 2
+   },
+   "academyBest": {
+    "7": {
+     "correct": 8,
+     "smashKmh": 170
+    }
+   }
+  }
+ },
+ "sauLan10": {
+  "panel": "Hoàn thành bài 7 · Đã mở bài 8 · Đạt · Sớm · Chính thức: 10/10 · Lệch TB: 8 ms · Kết quả: 10/10 · 3 sao · đập nhanh nhất 129 km/h · Kỷ lục: 10/10 · 3 sao · 170 km/h · Tổng: 9/36 sao",
+  "luu": {
+   "academy": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 3
+   },
+   "academyBest": {
+    "7": {
+     "correct": 10,
+     "smashKmh": 170
+    }
+   }
+  }
+ },
+ "taiLai": {
+  "panel": "Chính thức: 0/10 · Kỷ lục: 10/10 · 3 sao · 170 km/h · Tổng: 9/36 sao",
+  "luu": {
+   "academy": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 3
+   },
+   "academyBest": {
+    "7": {
+     "correct": 10,
+     "smashKmh": 170
+    }
+   }
+  }
+ },
+ "errors": []
+}

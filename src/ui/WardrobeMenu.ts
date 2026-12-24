@@ -113,7 +113,7 @@ export class WardrobeMenu extends MenuPanel{
   this.loading=true;this.retry.hidden=true;this.status.textContent='Đang tải mẫu Kai…';
   try{
    this.viewer??=new FittingViewer(this.canvas,this.angle);
-   const template=await (this.actions.template?this.actions.template():loadCharacterTemplate('/models/athlete.glb'));
+   const template=await (this.actions.template?this.actions.template():loadCharacterTemplate(import.meta.env.BASE_URL+'models/athlete.glb'));
    if(this.disposed)return;
    await this.viewer.load(template);
    if(this.disposed)return;

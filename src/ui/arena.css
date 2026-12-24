@@ -90,3 +90,122 @@
  .jb-social{font-size:.74em}
  .jb-switch{font-size:.88em}
 }
+
+/* Desktop lobby: compact controls, leaving more room for the character. */
+@media (orientation:landscape) and (min-height:600px){
+ .jb-menu.jb-home .jb-card{font-size:calc(1.54 * var(--u))}
+ .jb-home .jb-header{height:6%}
+ .jb-home .jb-dock{top:24%;bottom:30%;width:15%}
+ .jb-home .jb-match{top:22%;height:55%;width:26%;padding:1%}
+ .jb-home .jb-switch,.jb-home .jb-social{height:5.5%}
+ .jb-home .jb-match .jb-primary{font-size:1.76em}
+}
+
+/* Lobby dropdowns: native semantics, game-styled picker on supporting browsers. */
+@supports (appearance:base-select) and selector(select::picker(select)){
+ .jb-home .jb-match label select,.jb-home .jb-match label select::picker(select){appearance:base-select}
+ .jb-home .jb-match label select{align-items:center; padding-right:1.6em;cursor:pointer}
+ .jb-home .jb-match label select::picker-icon{display:none}
+ .jb-home .jb-match label select::picker(select){
+  font:inherit;font-size:inherit;color:white;background:linear-gradient(155deg,#153c68,#061c3d 80%);border:1.5px solid #50dfff;border-radius:.6em;
+  padding:.3em;box-shadow:0 .35em 1em #001633aa,inset 0 0 .4em #37d5ff35;margin:.2em 0;max-height:min(48dvh,19em);overflow:auto;
+ }
+ .jb-home .jb-match label select option{
+  font:inherit;display:flex;align-items:center;gap:.5em;min-height:2.25em;padding:.45em .65em;border-radius:.38em;color:#fff;background:transparent;text-shadow:0 2px 3px #02172e;cursor:pointer;
+ }
+ .jb-home .jb-match label select option:checked{background:linear-gradient(150deg,#007ee6,#004ba7);box-shadow:inset 0 0 0 1px #51ddff}
+ .jb-home .jb-match label select option:hover:not(:disabled),.jb-home .jb-match label select option:focus-visible{background:#1e5686;outline:1px solid #6bf5ff;outline-offset:-1px}
+ .jb-home .jb-match label select option:disabled{opacity:.5;cursor:default}
+ .jb-home .jb-match label select option::checkmark{order:1;margin-left:auto;color:#7cf6ff}
+ .jb-home .jb-match label:has(>img) select option::before{content:'';width:1.65em;height:1.65em;flex:none;background:center/cover no-repeat;border-radius:.3em;border:1px solid #54dfff;}
+ .jb-home .jb-match label:has(>img) select option[value=kai]::before{background-image:url('/models/roster/kai.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=mai]::before{background-image:url('/models/roster/mai.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=jerry]::before{background-image:url('/models/roster/jerry.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=bona]::before{background-image:url('/models/roster/bona.webp')}
+}
+
+/* Selected court controls the lobby background only. */
+.jb-menu.jb-home{background-image:var(--jb-lobby-court,url('/ui/court.webp'))}
+
+.jb-home .jb-hero canvas{cursor:grab}.jb-home .jb-hero canvas:active{cursor:grabbing}
+
+/* Let the animated lobby model use the empty header space without blocking controls. */
+.jb-home .jb-header{pointer-events:none}.jb-home .jb-header :is(button,a,input,select){pointer-events:auto}
+@media (orientation:landscape) and (min-height:600px){.jb-home .jb-hero:has(canvas:not([hidden])){width:43%;height:89%}}
+
+/* The live preview is one scene behind all lobby controls. Fallback artwork remains unchanged. */
+.jb-home .jb-preview-controls{display:none}
+/* It fills the whole screen, notch area included; only the controls keep to the capped, safe card. */
+.jb-home.jb-preview-live .jb-hero:has(canvas:not([hidden])){position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:0}
+.jb-home.jb-preview-live .jb-hero:before{display:none}
+.jb-home.jb-preview-live :is(.jb-dock,.jb-switch,.jb-social,.jb-match,.jb-header){z-index:2}
+.jb-home.jb-preview-live .jb-preview-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.28em;position:absolute;z-index:3;left:44.6%;bottom:10%;transform:translateX(-50%);font-size:.56em;max-width:47%;color:white}
+.jb-preview-controls span{flex-basis:100%;text-align:center;text-shadow:0 2px 4px #021a39}
+.jb-home .jb-preview-controls button{padding:.35em .6em;white-space:nowrap}
+@media(orientation:portrait){.jb-home.jb-preview-live .jb-preview-controls{left:50%;bottom:14%;max-width:88%;font-size:.6em}.jb-home.jb-preview-live .jb-switch{left:50%;bottom:9%}}
+/* Compact lobby shortcuts: shared artwork, icon-only beside settings. */
+.jb-home .jb-header .jb-header-icon{width:2.4em;min-width:2.4em;padding:.12em;aspect-ratio:1;gap:0}
+.jb-home .jb-header-icon .jb-sprite{height:90%;width:auto;aspect-ratio:1}
+.jb-home .jb-dock{grid-template-rows:repeat(2,minmax(0,1fr));height:23%;bottom:auto;gap:8%}
+@media(orientation:landscape) and (min-height:600px){.jb-home .jb-dock{height:18%;bottom:auto}}
+@media(orientation:portrait){.jb-home .jb-dock{height:16%;bottom:auto}.jb-home .jb-header .jb-header-icon{width:1.7em;min-width:1.7em;padding:.05em}.jb-home .jb-header-icon .jb-sprite{width:100%;height:auto}}
+/* Four primary shortcuts; the match form is displayed only in its dialog. */
+.jb-home .jb-dock{height:40%;grid-template-rows:repeat(4,minmax(0,1fr));gap:4%;bottom:auto}
+.jb-home .jb-dock .jb-play-entry{justify-content:center;font-size:1.08em}
+.jb-home .jb-dock .jb-court{font-size:.86em;padding:.25em .45em;overflow:hidden;white-space:normal}
+.jb-home .jb-dock .jb-court img{width:34%;height:85%;object-fit:cover;border-radius:.4em;flex:none}
+.jb-home .jb-dock .jb-court span{display:grid;gap:.22em;text-align:left}
+.jb-home .jb-dock .jb-court small{font-size:.72em;color:#b9defa;line-height:1.05}
+/* Beside the title, so it costs no height. */
+.jb-home dialog .jb-match-summary{margin-left:1em;color:#bfe3ff;font-size:.62em;font-weight:700}
+.jb-home dialog .jb-match{position:static;width:100%;height:auto;min-height:0;transform:none;padding:.7em;display:grid;grid-template-rows:repeat(5,minmax(44px,auto)) 52px;gap:.55em;background:transparent;border:0;box-shadow:none}
+.jb-home dialog .jb-match label{height:44px;padding:0 .65em}
+.jb-home dialog .jb-match label img{width:44px;max-width:44px;height:100%;transform:none}
+.jb-home dialog .jb-match .jb-primary{margin:0;font-size:1.4em}
+.jb-home dialog .jb-match .jb-team{height:44px}
+.jb-home dialog .jb-match label select{width:auto}
+/* Phones on their side: pair the rows, so the start button stays in view. */
+@media(orientation:landscape) and (max-height:480px){
+ .jb-home dialog .jb-match{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(44px,auto)) 52px;padding-block:.2em}
+ .jb-home dialog .jb-match>:is(.jb-team,.jb-partners,.jb-online-about,.jb-primary){grid-column:1/-1}
+ .jb-home dialog .jb-match:has(.jb-online-about:not([hidden]))>.jb-mode{grid-column:1/-1}
+ .jb-home dialog .jb-match>label{min-width:0}
+}
+@media(orientation:portrait){.jb-home .jb-dock{height:38%;top:12%;bottom:auto}}
+.jb-home .jb-social{left:auto;right:2.3%}
+
+/* Shared community modal: readable empty states, no fabricated live records. */
+.jb-community{display:grid;gap:.75em}
+.jb-community-tabs{display:flex;gap:.4em}
+.jb-home dialog .jb-community-tabs button{flex:1;padding:.65em .35em;font-size:.88em}
+.jb-community input[type=search]{width:100%;background:#071c3b;color:white;border:1px solid #4987c5;border-radius:.6em;padding:.75em .9em;outline-offset:3px}
+.jb-community-empty{display:grid;place-items:center;align-content:center;min-height:220px;padding:1.4em;border:1px solid #4987c577;background:linear-gradient(155deg,#143b67,#081a35);border-radius:.9em;text-align:center;gap:.55em}
+.jb-community-art{display:grid;place-items:center;width:4.2em;height:4.2em;border:1px solid #58ddff;border-radius:50%;background:#153c68;color:#87e8ff;font-size:1.1em}
+.jb-community-art :is(.jb-symbol,.jb-sprite){width:2.2em;height:2.2em}
+.jb-community-empty strong{font-size:1.05em}.jb-community-empty p{font-size:.8em;font-style:normal;font-weight:500;color:#b6d5f7;margin:0;max-width:30em}
+.jb-community-tag{font-size:.68em;color:#83b6df;font-style:normal;font-weight:500;border:1px solid #4987c577;border-radius:1em;padding:.28em .65em}
+@media(orientation:portrait){.jb-home .jb-social{display:flex;bottom:2%;right:3%;height:4%;font-size:.68em}}
+/* Non-modal community drawer uses the unused right side of the lobby. */
+.jb-home .jb-community-drawer{position:absolute;z-index:3;right:2.3%;top:17%;bottom:11%;width:min(26%,440px);display:flex;flex-direction:column;gap:.65em;padding:1em;background:linear-gradient(155deg,#163b6af6,#061d41f8 65%,#0a2b54fa);border:2px solid #58ddff;border-radius:.85em;font-size:.55em;box-shadow:0 8px 25px #021b4d99;overflow:auto}
+.jb-community-heading{display:flex;align-items:center;justify-content:space-between;gap:.7em}
+.jb-community-heading h2{margin:0;font-size:1.4em}
+.jb-community-heading button{font-size:1.1em;width:2em;height:2em;padding:0;flex:none}
+.jb-community-drawer .jb-community-tabs button{flex:1;font-size:.85em;padding:.65em .25em;min-height:2.7em}
+.jb-community-drawer .jb-community{flex:1;align-content:start}
+.jb-community-drawer .jb-community-empty{min-height:clamp(120px,27dvh,340px)}
+@media(orientation:portrait){.jb-home .jb-community-drawer{right:3%;top:14%;bottom:9%;width:min(70%,360px);font-size:.8em}}
+/* Jbam account and badges in the lobby. Drawer styles load with the drawers. */
+.jb-home .jb-header .jb-face{position:relative;height:95%;aspect-ratio:1;flex:none;transform:skew(11deg)}
+.jb-home .jb-header .jb-face>*{position:absolute;inset:0;width:100%;height:100%;transform:none}
+.jb-home .jb-header .jb-avatar{display:grid;place-items:center;overflow:hidden;border-radius:50%;border:1px solid #58ddff;background:#1c5b92;font-size:1em}
+.jb-home .jb-header .jb-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-view-box:none;border-radius:0;box-shadow:none;transform:none;background:none}
+.jb-home .jb-header .jb-login{flex:none;font-size:.86em;white-space:nowrap}
+.jb-count{flex:none;min-width:1.5em;padding:0 .4em;border-radius:1em;background:#ffd21f;color:#1c2438;font-size:.85em;font-style:normal;line-height:1.5;text-align:center;text-shadow:none}
+@media(orientation:portrait){
+ .jb-home .jb-header .jb-face{height:auto;width:1.35em}
+ .jb-home .jb-header .jb-profile{position:relative;flex:none;padding-inline:.2em}
+ .jb-home .jb-header .jb-profile .jb-count{position:absolute;top:-.4em;right:-.2em}
+ /* No room in the row: just below it. */
+ .jb-home .jb-header .jb-login{position:absolute;top:118%;right:0;height:80%;padding-inline:1em}
+}
+.jb-menu .jb-pause-unread{margin:.2em 0 0;text-align:center;font-weight:600;color:#ffe27a}

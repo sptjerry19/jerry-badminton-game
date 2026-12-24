@@ -1,5 +1,7 @@
 # Máy chủ nhiều tiến trình (2026-12-23)
 
+> Kết quả này đo trên máy chủ nhiều tiến trình ở commit `e5dcd97` (nhánh `feature/play-online`). Khi gộp, dự án dùng máy chủ nối với Jbam trong `server/`, nên mã và lệnh nhắc dưới đây chỉ có ở commit đó.
+
 Chạy `npm run server` và `npm run dev`, hai trang Chrome tự chơi qua `d03.html`.
 
 - `waiting.png`: mã phòng và liên kết mời. `player-a.png`, `player-b.png`: hai bên sau pha đầu, cùng tỷ số và người giao.

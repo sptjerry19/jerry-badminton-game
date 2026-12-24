@@ -21,6 +21,18 @@ interface SwingOptions {
  allowedShots?:readonly ShotType[]; scatterMul?:number; assist?:boolean; bot?:boolean;
  inputBuffer?:boolean; receiveAssist?:boolean; aimHeight?:-1|0|1; airSmash?:boolean; keyboardSmash?:'ground'|'air';
 }
+/** What a stroke looks like, enough to pose it on another screen. It holds no aim. */
+export interface StrokeView {
+ state:'charging'|'swinging';
+ /** Seconds since the charge or the swing began. */
+ elapsed:number;charge:number;button:Button;
+ family:SwingFamily;hand:Hand;shot:ShotType|null;duration:number;
+ /** Predicted cork in the player's frame. */
+ contact:readonly [number,number,number];
+ human:boolean;
+ /** Phase of the contact, 1 while there was none. */
+ finish:number;
+}
 const UP=new Vector3(0,1,0);
 /** Charge and swing state; contact is evaluated after the animation has applied. */
 export class SwingSystem {
@@ -42,27 +54,62 @@ export class SwingSystem {
  private receiveAssist=false;
  private airSmash=false;
  private keyboardSmash:'ground'|'air'|null=null;
+ /** A bot's smash: the same stroke as E, but the strings must reach the cork without the arcade guidance. */
+ private unguided=false;
  private sampledOwnerY:number|null=null;
  private chargingButton:Button|null=null;
- private buffered:{button:Button;intent:PlayerIntent;charge:number;remaining:number;aimHeight?:-1|0|1;airSmash:boolean;keyboardSmash?:'ground'|'air';startJump?:boolean}|null=null;
+ private buffered:{button:Button;intent:PlayerIntent;charge:number;remaining:number;aimHeight?:-1|0|1;airSmash:boolean;keyboardSmash?:'ground'|'air';startJump?:boolean;settle?:number}|null=null;
  /** Input currently building power, if any. */
  get chargeButton():Button|null{return this.chargingButton;}
+ /** Unwarped stroke phase for the airborne leg switch. */
+ get overheadPhase():number|undefined{
+  if(this.family!=='overhead'||(this.state!=='swinging'&&this.state!=='follow'))return;
+  return Math.min(1,this.elapsed/this.duration);
+ }
  /** Stroke awaiting the cork in the current incoming flight. */
  get bufferedButton():Button|null{return this.buffered?.button??null;}
  /** True while a left release during the jump is pending. */
  get bufferedAirSmash():boolean{return this.buffered?.airSmash??false;}
+ /** Nothing in progress and no stroke waiting. */
+ get idle():boolean{return this.state==='ready'&&!this.buffered;}
  get bufferedKeyboardSmash():'ground'|'air'|null{return this.buffered?.keyboardSmash??null;}
  /** Drop a queued stroke when a flight or phase is replaced. */
  clearBufferedStroke():void{if(this.buffered){this.buffered=null;this.charge=0;}}
  private guidePoint:Vector3|null=null;
  private predicted=new Vector3(); private assist:Quaternion|null=null; private fitPending=false;
+ /** The stroke in progress; null when ready or while a dive owns the arms. */
+ get view():StrokeView|null{
+  if(this.dive||this.state==='ready')return null;
+  const charging=this.state==='charging';
+  return {state:charging?'charging':'swinging',elapsed:charging?this.charge*config.swing.chargeTime:this.elapsed,charge:this.charge,
+   button:this.chargingButton??(this.duration===config.swing.softDuration?'soft':'power'),family:this.family,hand:this.hand,shot:this.shot,
+   duration:this.duration,contact:this.localContact.toArray(),human:this.humanStroke,finish:this.finishStart};
+ }
+ /** Take over a stroke decided elsewhere, at its present moment. Call after placing the player; null drops the stroke. */
+ showStroke(v:StrokeView|null,dt:number):void{
+  if(!v){if(this.state!=='ready'||this.dive)this.reset();return;}
+  const swinging=v.state==='swinging',fresh=swinging&&(this.state==='ready'||this.state==='charging'||v.elapsed<this.elapsed);
+  if(this.dive||fresh)this.reset();
+  this.dt=dt;this.charge=v.charge;this.family=v.family;this.hand=v.hand;this.shot=v.shot;this.humanStroke=v.human;
+  if(!swinging){this.state='charging';this.chargingButton=v.button;return;}
+  this.state=v.elapsed>v.duration*config.swing.activeEnd?'follow':'swinging';
+  this.prior=this.elapsed;this.elapsed=v.elapsed;this.duration=v.duration;this.contactIdeal=v.duration*config.swing.idealPhase;
+  this.serve=v.family==='serve';this.receiveAssist=v.human;
+  this.finishStart=v.finish;this.resolved=v.finish<1;
+  if(!fresh)return;
+  this.fitPending=true;this.localContact.fromArray(v.contact);
+  this.predicted.copy(this.localContact);this.predicted.x*=this.owner.motion.hand;
+  this.predicted.applyAxisAngle(UP,this.owner.facingYaw).add(this.owner.pos);
+ }
+ /** Where a stroke taken over with `showStroke` is meant to go, for predicting its contact. */
+ aimAt(point:Vector3):void{this.aim.copy(point);}
  /** Inject the racket geometry and RNG for deterministic tests. */
- constructor(private owner:PlayerController, private rig:FaceRig & Partial<Pick<ChibiRig,'apply'|'pivots'|'racketFaceLocal'>>, private events:GameEvents, private rng:()=>number){}
+ constructor(private owner:PlayerController, private rig:FaceRig & Partial<Pick<ChibiRig,'apply'|'racketArm'|'racketFaceLocal'>>, private events:GameEvents, private rng:()=>number){}
  /** Clear an unfinished action without emitting a miss at reset or focus loss. */
  reset():void {
   this.state='ready';this.charge=0;this.shot=null;this.serve=false;
   this.elapsed=0;this.prior=0;this.resolved=false;this.owner.swingSpeedMul=1;
-  this.chargingButton=null;this.buffered=null;this.receiveAssist=false;this.airSmash=false;this.keyboardSmash=null;
+  this.chargingButton=null;this.buffered=null;this.receiveAssist=false;this.airSmash=false;this.keyboardSmash=null;this.unguided=false;
   this.dive=false;this.humanStroke=false;this.assist=null;this.fitPending=false;this.guidePoint=null;
  }
  /** The dive animation supplies the racket path. Only physical contact returns the shuttle. */
@@ -88,7 +135,7 @@ export class SwingSystem {
   if(action==='dive'||action==='down'||action==='getUp')return;
   if(intent.cancel&&this.state==='charging'){this.reset();return;}
   let justQueued=false;
-  if(intent.smashPressed&&!intent.cancel&&!opts.bot&&opts.inputBuffer&&opts.receiveAssist&&action==='none'
+  if(intent.smashPressed&&!intent.cancel&&opts.inputBuffer&&(opts.bot||opts.receiveAssist)&&action==='none'
    &&(this.state==='ready'||this.state==='charging')&&this.canKeyboardSmash(shuttle)){
    const startJump=intent.jumpPressed&&this.owner.grounded&&this.owner.jump.phase==='grounded';
    const airSmash=startJump||this.owner.airborne||this.owner.jump.phase==='startup';
@@ -168,10 +215,15 @@ export class SwingSystem {
   const windup=config.swing.powerDuration*config.swing.idealPhase;
   const cue=predictTimingCue({...params,horizonSeconds:windup+this.dt});
   if(!cue)return;
+  const bot=opts.bot===true;
+  // The cue opens at the very top of the smash window. Without the arcade guidance a contact there
+  // is lost by a centimetre, so a bot lets the cork drop into the window first.
+  if(bot&&(pending.settle??=config.bot.attack.contactDelay)>1e-9){pending.settle-=this.dt;return;}
   // Keep aiming through the hold; an early E should not freeze the target.
   const current={...pending.intent,facingYaw:frame.facingYaw,aim:frame.aim};
   this.clearBufferedStroke();this.charge=pending.charge;
-  this.begin('power',current,shuttle,{...opts,airSmash:mode==='air',keyboardSmash:mode,assist:true},undefined,cue.contactSeconds);
+  this.begin('power',current,shuttle,{...opts,bot:false,receiveAssist:!bot&&opts.receiveAssist,airSmash:mode==='air',keyboardSmash:mode,assist:true},undefined,cue.contactSeconds);
+  this.unguided=bot;
  }
  private advanceBufferedStroke(dt:number,shuttle:ShuttleController,opts:SwingOptions,justQueued:boolean,frame:PlayerIntent):void{
   const pending=this.buffered;
@@ -212,7 +264,7 @@ export class SwingSystem {
   const predictAt=delay!==undefined&&delay>=0?Math.min(delay,this.duration*cfg.activeEnd):this.contactIdeal;
   const future=simulateUntil(shuttle.state,config.shuttle,(_p,_v,t)=>t>=predictAt-1e-8,
     predictAt,config.physics.fixedDt)?.pos??shuttle.state.pos;
-  this.humanStroke=!opts.bot&&!forced;
+  this.humanStroke=!opts.bot&&!forced;this.unguided=false;
   this.airSmash=Boolean(this.humanStroke&&opts.airSmash);
   this.keyboardSmash=this.humanStroke?(opts.keyboardSmash??null):null;
   if(this.keyboardSmash)this.contactIdeal=predictAt;
@@ -227,6 +279,7 @@ export class SwingSystem {
    if(this.owner.airborne)this.predicted.y-=Math.max(-this.owner.pos.y,v.y*dt-.5*config.jump.gravity*dt*dt);
   }
   const local=this.localContact.copy(this.predicted).sub(this.owner.pos).applyAxisAngle(UP,-this.owner.facingYaw);
+  local.x*=this.owner.motion.hand;
   const auto=this.humanStroke&&intent.autoStroke&&!this.keyboardSmash;
   this.family=forced?'serve':auto?(zone==='high'?'overhead':'under'):this.humanStroke?(button==='power'?'overhead':'under'):
     zone==='high'?'overhead':zone==='low'?'under':'side';
@@ -261,6 +314,8 @@ export class SwingSystem {
    if(this.airSmash)this.charge=Math.min(this.charge,cfg.airSmashTiredCharge);
    else this.shot='halfSmash';
   }
+  // A standing smash also costs stamina; a tired player still hits it, only softer.
+  if(this.shot==='halfSmash'&&!this.owner.stamina.spend(config.stamina.smash))this.charge=Math.min(this.charge,cfg.airSmashTiredCharge);
   this.reachBonus=this.owner.lungeDive.reachBonus();
   this.assist=null;this.fitPending=true;
   const right=this.hand==='fore'?1:-1;
@@ -271,8 +326,8 @@ export class SwingSystem {
  }
  private strokePose(phase:number,out:Pose):Pose{
   return this.humanStroke
-   ?rallyPose(this.family==='overhead',this.hand,this.shot,phase,this.charge,this.localContact,out,this.assist)
-   :swingPose(this.family,this.hand,phase,this.charge,this.reach,out,this.reachBonus,this.shot);
+   ?rallyPose(this.family==='overhead',this.hand,this.shot,phase,this.charge,this.localContact,out,this.assist,this.owner.motion)
+   :swingPose(this.family,this.hand,phase,this.charge,this.reach,out,this.reachBonus,this.shot,this.owner.motion);
  }
  /** Return the layered charge/swing pose; ready has no upper override. */
  upperPose(out:Pose):Pose|null{
@@ -297,7 +352,7 @@ export class SwingSystem {
  }
  /** Compute one bounded alignment at the intended phase, on the actual rigid arm. */
  private fitReach():void{
-  const r=this.rig,arm=r.pivots?.armR,parent=arm?.parent;
+  const r=this.rig,arm=r.racketArm,parent=arm?.parent;
   if(!arm||!parent||!r.apply||!r.racketFaceLocal)return;
   const pose=this.strokePose(config.swing.idealPhase,createPose());
   r.apply(pose);parent.updateWorldMatrix(true,true);
@@ -305,13 +360,14 @@ export class SwingSystem {
   const delta=this.predicted.clone().sub(face).applyAxisAngle(UP,-this.owner.facingYaw);
   const s=config.swing,b=this.reachBonus;
   const limit=(x:number,n:number)=>Math.max(-n,Math.min(n,x));
-  if(!this.humanStroke)delta.set(limit(delta.x,s.reachX+b),limit(delta.y,s.reachY+b),limit(delta.z,s.reachZ+b));
+  if(!this.humanStroke||this.unguided)delta.set(limit(delta.x,s.reachX+b),limit(delta.y,s.reachY+b),limit(delta.z,s.reachZ+b));
   const desired=parent.worldToLocal(face.add(delta.applyAxisAngle(UP,this.owner.facingYaw))).sub(arm.position);
   const current=r.racketFaceLocal.clone().applyQuaternion(arm.quaternion);
   if(desired.lengthSq()<1e-8||current.lengthSq()<1e-8)return;
   const q=new Quaternion().setFromUnitVectors(current.normalize(),desired.normalize()).multiply(arm.quaternion);
   const adjusted=new Euler().setFromQuaternion(q,'XYZ');
-  const corrected=new Quaternion().setFromEuler(new Euler(-adjusted.x,adjusted.y,-adjusted.z,'XYZ'));
+  const h=this.owner.motion.hand;
+  const corrected=new Quaternion().setFromEuler(new Euler(-adjusted.x,h*adjusted.y,-h*adjusted.z,'XYZ'));
   this.assist=corrected.multiply(new Quaternion().setFromEuler(pose.rot.armR).invert());
  }
 
@@ -319,7 +375,7 @@ export class SwingSystem {
  guide(shuttle:ShuttleController):void{
   this.guidePoint=null;
   if(this.dive||this.serve||this.state!=='swinging'||!shuttle.inPlay||shuttle.lastHitter===this.owner.side)return;
-  if(this.humanStroke&&(!this.receiveAssist||!this.canAssistReceive(shuttle)))return;
+  if(this.humanStroke&&!this.unguided&&(!this.receiveAssist||!this.canAssistReceive(shuttle)))return;
   const phase=this.elapsed/this.duration;
   if(phase<config.swing.activeStart||phase>config.swing.activeEnd)return;
   // Don't steer the longer arm into a chest-height cork during the take-back.
@@ -330,7 +386,7 @@ export class SwingSystem {
   if(compact&&phase<.45)this.guidePoint.lerp(this.hitbox.curr,(.45-phase)/.12);
  }
  private refine(pose:Pose,target:Vector3):void{
-  const rig=this.rig,arm=rig.pivots?.armR,parent=arm?.parent;
+  const rig=this.rig,arm=rig.racketArm,parent=arm?.parent;
   if(!arm||!parent||!rig.apply||!rig.racketFaceLocal)return;
   rig.apply(pose);parent.updateWorldMatrix(true,true);
   const base=rig.racketFaceWorld(new Vector3()),old=pose.rot.armR.clone(),distance=base.distanceToSquared(target);
@@ -345,7 +401,8 @@ export class SwingSystem {
   const fit=new Quaternion().setFromUnitVectors(from.normalize(),desired.normalize()).multiply(initial);
   for(const part of [1,0.65,0.35]){
    const e=new Euler().setFromQuaternion(new Quaternion().slerpQuaternions(initial,fit,part));
-   pose.rot.armR.set(-e.x,e.y,-e.z,'XYZ');rig.apply(pose);
+   const h=this.owner.motion.hand;
+   pose.rot.armR.set(-e.x,h*e.y,-h*e.z,'XYZ');rig.apply(pose);
    const result=rig.racketFaceWorld(new Vector3());
    const moved=result.clone().sub(base).applyAxisAngle(UP,-this.owner.facingYaw);
    if(result.distanceToSquared(target)<distance&&Math.abs(moved.x)<=s.reachX+b&&Math.abs(moved.y)<=s.reachY+b&&Math.abs(moved.z)<=s.reachZ+b)return;
@@ -393,7 +450,7 @@ export class SwingSystem {
     const covered=this.canKeyboardSmash(shuttle)&&(mode==='ground'?this.owner.grounded:this.owner.airborne);
     const net=sweptShuttleNet(before,after.pos,config.shuttle.radius);
     if(!covered||hit&&(!keyboardSmashContact(hit.point,this.owner.pos,this.owner.pos.y,mode,this.owner.side)||net&&hit.t>=net.t))hit=null;
-    if(!hit&&covered&&this.elapsed>=this.contactIdeal){
+    if(!hit&&covered&&!this.unguided&&this.elapsed>=this.contactIdeal){
      // Arcade guidance for the explicit E action only: use the same high-cork
      // window as the cue. No larger hitbox for a mouse stroke or for the bot.
      const t=Math.max(lo,Math.min(hi,(this.contactIdeal-this.prior)/this.dt));

@@ -5,7 +5,7 @@ export const RIG_JOINTS = ['root', 'hips', 'torso', 'head', 'armL', 'armR', 'elb
 export type RigJoint = typeof RIG_JOINTS[number];
 
 /**
- * Pure pose data in the game body frame: forward −z, right +x, up +y (so a lunge `rootOffset.z < 0` goes forward).
+ * Pure pose data in the racket frame: forward −z, racket side +x, up +y (so a lunge `rootOffset.z < 0` goes forward).
  * Positive rotation about +x swings a hanging limb forward (−z); positive about y turns toward −x.
  *  `squash` = 1 is normal: y × squash, xz × 1/√squash (volume kept). */
 export interface Pose {

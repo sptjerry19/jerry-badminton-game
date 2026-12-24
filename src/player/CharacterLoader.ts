@@ -127,7 +127,7 @@ export async function loadCharacterTemplate(url: string): Promise<THREE.Group> {
 }
 
 /** A shared template saves a second download and parse for alternate jerseys. */
-export async function loadCharacter(source: string | THREE.Group, def: RigDef, palette?: Record<string, number>): Promise<LoadedCharacter> {
+export async function loadCharacter(source: string | THREE.Group, def: RigDef, palette?: Record<string, number>, hand: 1 | -1 = 1): Promise<LoadedCharacter> {
   const model = typeof source === 'string' ? await loadCharacterTemplate(source) : source.clone();
   if (model.userData.gameReady) prepareBatches(model, palette);
   else toonify(model, palette);
@@ -135,7 +135,7 @@ export async function loadCharacter(source: string | THREE.Group, def: RigDef, p
   const racket = model.getObjectByName(def.racket);
   racket?.scale.multiplyScalar(config.character.racketScale); // Racket origin sits at the grip
 
-  const rig = new ChibiRig(model, def);
+  const rig = new ChibiRig(model, def, hand);
   if (!model.userData.gameReady) await mergeRigidGroups(rig, model);
 
   // The Blender models face +Z; the game's front is −z. Pose stays in the game body frame (see RigDef).

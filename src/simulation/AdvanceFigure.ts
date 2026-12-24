@@ -18,6 +18,8 @@ export interface FigureStep {
   aimHeight?: -1 | 0 | 1;
   shuttle: ShuttleController;
   bodies: BodyCapsule[];
+  /** Seconds since the last strike when `shuttle` cannot tell. */
+  flightAge?: number;
   /** Presentation observer after the action and its swing transition are committed. */
   onGroundAction?(): void;
 }
@@ -39,19 +41,26 @@ export function advanceSimulationFigure(
   f.yaw = pl.facingYaw;
   const dive = pl.lungeDive;
   // Sample the live trajectory on the Q edge, independent of the optional HUD marker.
-  const target = !bot && i.lungePressed && dive.state === 'none' && shuttle.inPlay &&
+  const target = (!bot || i.sprint) && i.lungePressed && dive.state === 'none' && shuttle.inPlay &&
     !shuttle.held && shuttle.lastHitter === other(pl.side) ? predictLanding(shuttle.state, config.shuttle) : null;
   // Keep the toss and service stroke together. Before the toss Q can still be practised.
   if (server === pl.side && f.serve.state !== 'holding') i.lungePressed = false;
   f.swing.update(dt, server !== null || waiting ? zeroSwing(i) : i, shuttle, {
-    bot, assist: frame.assist, inputBuffer: !bot && server === null && !waiting,
+    bot, assist: frame.assist, inputBuffer: server === null && !waiting,
     receiveAssist: !bot && server === null && !waiting, aimHeight: bot ? undefined : frame.aimHeight,
   });
   pl.step(dt, i, target && target.pos.z * (pl.side === 'near' ? 1 : -1) > 0 ? target : null, bot);
+  poseSimulationFigure(pl, f, i, frame);
+}
+
+/** The second half of a tick: pose an already moved player. Online play moves the players by other means. */
+export function poseSimulationFigure(pl: PlayerController, f: SimulationFigure, i: PlayerIntent, frame: FigureStep): void {
+  const { dt, server, waiting, shuttle } = frame, dive = pl.lungeDive;
   // Racket sampling must see the fixed-tick transform, never a rendered interpolation.
   f.root.position.copy(pl.pos);
   f.root.rotation.y = pl.facingYaw;
   pl.localVelocity(f.local);
+  f.local.x *= pl.motion.hand;
   const speed = Math.hypot(f.local.x, f.local.z), action = pl.lungeDive.state;
   const diving = action === 'dive' || action === 'down' || action === 'getUp';
   if (action !== f.action) {
@@ -64,8 +73,11 @@ export function advanceSimulationFigure(
   }
   if (pl.grounded && action === 'none') f.distance += Math.hypot(pl.pos.x - f.prev.x, pl.pos.z - f.prev.z);
   const ctx = {
+    motion: pl.motion,
     localVel: f.local, speed, grounded: pl.grounded, vy: pl.vel.y, landingT: pl.timeSinceLanding, time: frame.time,
     heightAboveCourt: pl.pos.y, hasPlanarInput: i.moveX !== 0 || i.moveY !== 0,
+    receiveT: shuttle.lastHitter === other(pl.side) ? frame.flightAge ?? shuttle.flightAge : undefined,
+    jumpLoad: pl.jump.load, overheadPhase: f.swing.overheadPhase,
     courtPosition: pl.pos, courtYaw: pl.facingYaw, courtBounds: pl.bounds,
     lunge: action, distance: f.distance, actionT: dive.elapsed, diveDuration: dive.duration, diveSetback: dive.setback,
   };

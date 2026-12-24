@@ -1,11 +1,14 @@
 import { Vector3 } from 'three';
 import { config } from '../game/GameConfig';
 import type { GameEvents } from '../game/GameEvents';
-import { other, type Side } from '../game/types';
+import { other, type CharacterId, type PlayerIntent, type Side } from '../game/types';
 import type { FlowState } from '../match/MatchFlow';
 import { PlayerController } from '../player/PlayerController';
+import { motionStyles } from '../player/MotionStyle';
+import { SwingSystem } from '../shots/SwingSystem';
 import { ShuttleController } from '../shuttle/ShuttleController';
 import { predictLanding } from '../shuttle/ShuttlePhysics';
+import { predictTimingCue } from '../ui/TimingCue';
 import { netConfig } from './NetConfig';
 import {
   applyPlayer, BUTTON, CommandTimeline, encodeCommand, heldOnly, neutralInput, PROTOCOL_VERSION, quantize, toIntent,
@@ -15,12 +18,25 @@ import {
 const DT = 1 / netConfig.tickRate;
 const STROKES = BUTTON.powerPressed | BUTTON.softPressed;
 const RELEASES = BUTTON.powerReleased | BUTTON.softReleased;
+/** How long the server keeps a waiting stroke. */
+const COMBO_TICKS = config.swing.inputBufferSeconds * netConfig.tickRate;
+const SILENT = { emit() {} } as unknown as GameEvents;
 
 export interface NetClientOptions {
   match: string;
   side: Side;
+  /** Own character, whose racket hand and motion the server uses; without it Kai near and Mai far. */
+  character?: CharacterId;
   /** Hand one packet to whatever transport is in use; it may be lost. */
   send(packet: ClientPacket): void;
+}
+
+/** Follows the prediction tick by tick, to animate the own player from the same input. Replays after a correction are not shown to it. */
+export interface PredictionObserver {
+  /** Before the body and shuttle move; the intent is its own copy. */
+  before(intent: PlayerIntent, tick: number): void;
+  /** After both have moved. */
+  after(tick: number): void;
 }
 
 /** What one frame should show; plain copies, safe to keep. */
@@ -48,7 +64,7 @@ export class NetClient {
   /** Predicted own body, before visual smoothing. */
   readonly player: PlayerController;
   /** Predicted shuttle. It never decides a hit or a point. */
-  readonly shuttle = new ShuttleController({ emit() {} } as unknown as GameEvents);
+  readonly shuttle = new ShuttleController(SILENT);
   readonly pending: Command[] = [];
   /** Every rally the server has called, in order. */
   readonly rallies: Extract<MatchEvent, { type: 'rally' }>[] = [];
@@ -58,6 +74,7 @@ export class NetClient {
   /** Predicted server tick; 0 until the clock is known. */
   tick = 0;
   menuOpen = false;
+  observer: PredictionObserver | null = null;
   private local = 0;
   private packet = 0;
   private seq = 0;
@@ -70,12 +87,20 @@ export class NetClient {
   private urgent = false;
   private freezeUntil = 0;
   private frozen: NetView | null = null;
-  private foeTick = -Infinity;
-  private readonly foes: { tick: number; placement: number; pose: Snapshot['foe'] }[] = [];
+  /** Server tick at which the opponent is drawn. */
+  foeTick = -Infinity;
+  /** Recent snapshots, oldest first. */
+  readonly track: Snapshot[] = [];
   private readonly sentAt = new Map<number, number>();
   private readonly issuedAt = new Map<number, number>();
   private readonly upstream: number[] = [];
   private readonly downstream: number[] = [];
+  /** Answers only "may E smash now?", by the server's own rule; it never swings. */
+  private readonly stroke: SwingSystem;
+  /** Space + E: the server holds the jump back until its top meets the shuttle. Tick of the press while waiting. */
+  private comboAt: number | null = null;
+  /** The same press, kept until a snapshot shows the jump, so replays can take it up again. */
+  private combo: number | null = null;
   private readonly playerOffset = new Vector3();
   private readonly shuttleOffset = new Vector3();
   private readonly corrections: number[] = [];
@@ -84,6 +109,8 @@ export class NetClient {
 
   constructor(private readonly options: NetClientOptions) {
     this.player = new PlayerController(options.side === 'near' ? 'kai' : 'mai', options.side);
+    this.player.motion = motionStyles[options.character ?? this.player.id];
+    this.stroke = new SwingSystem(this.player, {} as never, SILENT, () => 0);
     const yaw = this.player.facingYaw;
     this.input = neutralInput(yaw);
     this.sent = quantize(this.input);
@@ -143,8 +170,8 @@ export class NetClient {
     if (this.latest && s.tick <= this.latest.tick) return;
     const placed = this.latest?.placement !== s.placement;
     this.latest = s;
-    this.foes.push({ tick: s.tick, placement: s.placement, pose: s.foe });
-    while (this.foes.length > 32) this.foes.shift();
+    this.track.push(s);
+    while (this.track.length > 32) this.track.shift();
     for (const e of s.events) if (e.id === this.lastEvent + 1) this.accept(e);
     this.reconcile(s, placed);
   }
@@ -153,6 +180,11 @@ export class NetClient {
   view(): NetView {
     if (this.frozen && (this.menuOpen || this.local < this.freezeUntil)) return this.frozen;
     this.frozen = null;
+    return this.live();
+  }
+
+  /** The picture at this moment, whatever is frozen. */
+  live(): NetView {
     const s = this.latest;
     if (!s) throw new Error('No snapshot received yet');
     const foe = this.foePose();
@@ -163,6 +195,9 @@ export class NetClient {
       phase: s.phase, score: s.score, server: s.server, rally: s.rally, winner: s.winner,
     };
   }
+
+  /** Typical round trip of the last seconds, without the server's own waiting; null until there are a few answers. */
+  get rttMs(): number | null { return this.rttTicks.length >= 3 ? quantile(this.rttTicks.slice(-netConfig.client.clockSamples), .5) * 1000 / netConfig.tickRate : null; }
 
   /** Measured sync quality, in milliseconds and metres. */
   stats() {
@@ -213,15 +248,20 @@ export class NetClient {
         this.sent = heldOnly(input);
         if (this.edges) this.urgent = true;
         this.edges = 0;
-        this.predict(input);
+        this.play(input);
         return;
       }
     }
-    this.predict(this.sent);
+    this.play(this.sent);
+  }
+  private play(input: NetInput): void {
+    this.observer?.before(toIntent(input), this.tick);
+    this.predict(input, this.tick);
+    this.observer?.after(this.tick);
   }
 
   /** One tick of the parts the client may guess: own movement and free flight. */
-  private predict(input: NetInput): void {
+  private predict(input: NetInput, tick: number): void {
     const s = this.latest!, pl = this.player, sh = this.shuttle;
     let intent = toIntent(input);
     if (s.phase !== 'serving' && s.phase !== 'rally') intent = toIntent(neutralInput(pl.facingYaw));
@@ -229,11 +269,32 @@ export class NetClient {
     if (s.phase === 'rally') {
       if (input.buttons & STROKES) pl.swingSpeedMul = config.movement.swingSpeedMul;
       if (input.buttons & RELEASES) pl.swingSpeedMul = 1;
-    }
+      this.timeJump(intent, tick);
+    } else this.comboAt = null;
     const target = intent.lungePressed && pl.lungeDive.state === 'none' && sh.inPlay && !sh.held
       && sh.lastHitter === other(pl.side) ? predictLanding(sh.state, config.shuttle) : null;
     pl.step(DT, intent, target && target.pos.z * (pl.side === 'near' ? 1 : -1) > 0 ? target : null);
     sh.step(DT, []);
+  }
+
+  private get grounded(): boolean { return this.player.grounded && this.player.jump.phase === 'grounded'; }
+
+  /** The jump half of SwingSystem's Space + E: hold the press back, then jump when the smash fits. */
+  private timeJump(i: PlayerIntent, tick: number): void {
+    const pl = this.player, free = pl.lungeDive.state === 'none';
+    if (i.smashPressed && !i.cancel && free && this.stroke.canKeyboardSmash(this.shuttle)) {
+      this.combo = this.comboAt = i.jumpPressed && this.grounded ? tick : null;
+      if (this.comboAt !== null) i.jumpPressed = false;
+    } else if (this.comboAt !== null && (i.cancel || i.jumpPressed || i.powerPressed || i.softPressed || !free)) {
+      this.combo = this.comboAt = null;
+    }
+    if (this.comboAt === null) return;
+    if (!this.grounded || tick - this.comboAt > COMBO_TICKS || !this.stroke.canKeyboardSmash(this.shuttle)) { this.comboAt = null; return; }
+    const { startup, height, gravity } = config.jump;
+    // Same horizon as SwingSystem.advanceKeyboardStroke.
+    const horizonSeconds = startup + Math.sqrt(2 * height / gravity) + 0.045;
+    if (predictTimingCue({ shuttle: this.shuttle.state, playerPos: pl.pos, playerYaw: i.facingYaw, side: pl.side,
+      keyboardSmash: 'air', horizonSeconds, jumpStartsAfter: startup })) { i.jumpPressed = true; this.comboAt = null; }
   }
 
   /** Restart from the server's state and re-apply every input it has not used yet. */
@@ -250,8 +311,10 @@ export class NetClient {
     this.shuttle.hold(new Vector3().fromArray(pos));
     if (!held) this.shuttle.release(new Vector3().fromArray(vel));
     this.shuttle.inPlay = live; this.shuttle.lastHitter = hitter;
+    if (this.combo !== null && s.tick >= this.combo && (!this.grounded || s.tick - this.combo > COMBO_TICKS)) this.combo = null;
+    this.comboAt = this.combo !== null && s.tick >= this.combo ? this.combo : null;
     const replay = new CommandTimeline([...this.pending], this.acked);
-    for (let t = s.tick + 1; t <= this.tick; t++) this.predict(replay.take(t, s.rally));
+    for (let t = s.tick + 1; t <= this.tick; t++) this.predict(replay.take(t, s.rally), t);
     this.tick = Math.max(this.tick, s.tick);
     if (placed) { this.playerOffset.set(0, 0, 0); this.shuttleOffset.set(0, 0, 0); return; }
     const moved = before.distanceTo(this.player.pos);
@@ -267,14 +330,14 @@ export class NetClient {
   private foePose(): Snapshot['foe'] {
     const at = this.local + Math.max(...this.downstream) - netConfig.client.interpolationTicks;
     this.foeTick = Math.max(this.foeTick, at);
-    const n = this.foes.findIndex(f => f.tick > this.foeTick);
-    if (n < 0) return this.foes.at(-1)!.pose;
-    if (n === 0) return this.foes[0].pose;
-    const a = this.foes[n - 1], b = this.foes[n];
-    if (a.placement !== b.placement) return a.pose;
-    const f = (this.foeTick - a.tick) / (b.tick - a.tick);
-    const turn = Math.atan2(Math.sin(b.pose[3] - a.pose[3]), Math.cos(b.pose[3] - a.pose[3]));
-    return [lerp(a.pose[0], b.pose[0], f), lerp(a.pose[1], b.pose[1], f), lerp(a.pose[2], b.pose[2], f), a.pose[3] + turn * f];
+    const n = this.track.findIndex(f => f.tick > this.foeTick);
+    if (n < 0) return this.track.at(-1)!.foe;
+    if (n === 0) return this.track[0].foe;
+    const from = this.track[n - 1], to = this.track[n], a = from.foe, b = to.foe;
+    if (from.placement !== to.placement) return a;
+    const f = (this.foeTick - from.tick) / (to.tick - from.tick);
+    const turn = Math.atan2(Math.sin(b[3] - a[3]), Math.cos(b[3] - a[3]));
+    return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f), a[3] + turn * f];
   }
 
   private flush(): void {

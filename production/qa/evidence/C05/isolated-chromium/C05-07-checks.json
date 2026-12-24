@@ -1,0 +1,144 @@
+{
+  "passed": 4,
+  "checks": [
+    {
+      "trial": {
+        "aim": 1,
+        "air": false
+      },
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.35,
+          "y": 1.9741624364597656,
+          "z": 1.72
+        },
+        "speed": 11.415234621560847,
+        "shot": "halfSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14,
+        "groundedAtContact": true,
+        "academyAttemptId": 2
+      },
+      "landing": {
+        "pos": {
+          "x": 1.0652801128223917,
+          "y": 0.0125,
+          "z": -3.482208103259915
+        },
+        "lastHitter": "near",
+        "academyAttemptId": 2
+      },
+      "grade": {
+        "success": true
+      },
+      "count": 1
+    },
+    {
+      "trial": {
+        "aim": 1,
+        "air": true
+      },
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.35,
+          "y": 2.7957428639055273,
+          "z": 1.72
+        },
+        "speed": 50.547819816462614,
+        "shot": "jumpSmash",
+        "grade": "perfect",
+        "errorMs": -8.333333333333345,
+        "groundedAtContact": false,
+        "academyAttemptId": 4
+      },
+      "landing": {
+        "pos": {
+          "x": 1.0067300062260414,
+          "y": 0.0125,
+          "z": -3.612511189913032
+        },
+        "lastHitter": "near",
+        "academyAttemptId": 4
+      },
+      "grade": {
+        "success": false,
+        "reason": "wrong-smash-type"
+      },
+      "count": 1
+    },
+    {
+      "trial": {
+        "aim": -0.04752402,
+        "air": false,
+        "target": 0.01,
+        "iteration": 0
+      },
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.35,
+          "y": 1.9741624364597656,
+          "z": 1.72
+        },
+        "speed": 11.286451604688974,
+        "shot": "halfSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14,
+        "groundedAtContact": true,
+        "academyAttemptId": 2
+      },
+      "landing": {
+        "pos": {
+          "x": 0.010003152292577058,
+          "y": 0.0125,
+          "z": -3.4817782333844876
+        },
+        "lastHitter": "near",
+        "academyAttemptId": 2
+      },
+      "grade": {
+        "success": true
+      },
+      "count": 1
+    },
+    {
+      "trial": {
+        "aim": -0.067377452,
+        "air": false,
+        "target": -0.01,
+        "iteration": 0
+      },
+      "hit": {
+        "owner": "near",
+        "pos": {
+          "x": 0.35,
+          "y": 1.9741624364597656,
+          "z": 1.72
+        },
+        "speed": 11.291003451475968,
+        "shot": "halfSmash",
+        "grade": "perfect",
+        "errorMs": -1.3877787807814457e-14,
+        "groundedAtContact": true,
+        "academyAttemptId": 2
+      },
+      "landing": {
+        "pos": {
+          "x": -0.009996850669882618,
+          "y": 0.0125,
+          "z": -3.4817890970737433
+        },
+        "lastHitter": "near",
+        "academyAttemptId": 2
+      },
+      "grade": {
+        "success": false,
+        "reason": "wrong-half"
+      },
+      "count": 1
+    }
+  ],
+  "scope": "Isolated Vite overlay, trusted Chrome E or Space+E, setup via debug placement/aim only, native E guidance enabled; exact contact and actual floor landing; no event/score injection. Not production Academy integration, no official C05 acceptance."
+}

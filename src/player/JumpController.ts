@@ -22,6 +22,11 @@ export class JumpController {
   private sinceGrounded = 0;
   private startupT = 0;
 
+  /** Normalized knee load during the existing takeoff delay. */
+  get load(): number {
+    return this.phase === 'startup' ? Math.min(1, this.startupT / config.jump.startup) : 0;
+  }
+
   private takeoff(y: number): number {
     const c = config.jump;
     this.phase = 'airborne'; this.jumped = true; this.airTime = 0;

@@ -9,8 +9,9 @@ import type { ShuttleController } from '../shuttle/ShuttleController';
 import { predictLanding } from '../shuttle/ShuttlePhysics';
 import { AcademySession, AcademyTutorial, type AttemptResult } from './AcademySession';
 import { Feeder } from './Feeder';
-import { LESSONS, correction, lessonStep, type LessonStep } from './Lessons';
+import { LESSONS, correction, forHand, lessonStep, type Circle, type LessonStep } from './Lessons';
 import { MovementLesson } from './MovementLesson';
+import { ZoneMarker } from './TargetZones';
 
 /** `fix` replays the failed situations of the finished run and is never graded officially. */
 export type AcademyKind='tutorial'|'sample'|'practice'|'official'|'fix';
@@ -30,6 +31,8 @@ export interface LessonHost {
  /** Live aim point on the opposite court. */
  readonly aim:THREE.Vector3;
  usesTouch():boolean;
+ /** The touch buttons are mirrored for a left-handed player. */
+ leftHanded?():boolean;
  profileId():string;
  receiverBox():Box;
  setTrainingMode(mode:TrainingMode):void;
@@ -43,8 +46,16 @@ export interface LessonHost {
  /** Return to the Academy panel after an attempt. */
  showAcademy():void;
 }
+const within=(p:{readonly x:number;readonly z:number},c:Circle)=>Math.hypot(p.x-c.x,p.z-c.z)<=c.radius;
 const ticks=(seconds:number)=>Math.round(seconds/config.physics.fixedDt);
-const RALLY_SECONDS=5,SERVE_SECONDS=20,SAMPLE_SECONDS=8,STAND_RADIUS=.3,READY_SECONDS=1.5;
+const RALLY_SECONDS=5,SERVE_SECONDS=20,SAMPLE_SECONDS=8,STAND_RADIUS=.3,DROP_RADIUS=.75,READY_SECONDS=1.5;
+
+/** Yellow ring to stand in, lit target to aim at, and the dashed ring to walk to next. */
+interface Marks {readonly stand?:Circle|null;readonly lit?:Box|Circle|null;readonly next?:Circle|null}
+const NO_MARKS:Marks={};
+/** First stand and aim circles of a beginner; lesson 1 mirrors its own pair. */
+const TUTORIAL_STAND:Circle={x:.95,z:3,radius:.52},TUTORIAL_AIM:Circle={x:-1.3,z:-4.15,radius:.75};
+const FIRST_STAND:Circle={x:.8,z:3,radius:.57},FIRST_AIM:Circle={x:-1.3,z:-4.15,radius:.7};
 
 /** Runs the Academy attempts, the beginner tutorial and the movement lesson on top of free practice. */
 export class LessonDirector {
@@ -72,20 +83,18 @@ export class LessonDirector {
  private fixed:AttemptResult[]=[];
  /** Time left to walk to the marked spot before the launcher fires. */
  private feedIn=0;
- private readonly zone:THREE.Mesh;
+ private readonly zone:ZoneMarker;
  private readonly stand:ImpactMarker;
  private readonly target:ImpactMarker;
+ private marks:Marks=NO_MARKS;
  private movement:{practice:boolean;owner:string;engine:MovementLesson;trial:number;wait:number;message:string}|null=null;
 
  constructor(private readonly host:LessonHost){
   this.stand=new ImpactMarker(host.scene,0xffd23f);
   this.target=new ImpactMarker(host.scene,0x56dfff,true);
-  this.zone=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
-   new THREE.MeshBasicMaterial({color:0x56dfff,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));
-  this.zone.rotation.x=-Math.PI/2;this.zone.visible=false;host.scene.add(this.zone);
+  this.zone=new ZoneMarker(host.scene);
   this.status.setAttribute('role','status');this.status.hidden=true;
-  Object.assign(this.status.style,{position:'absolute',left:'50%',top:'11%',transform:'translateX(-50%)',
-   background:'#12213bee',color:'#fff',padding:'8px 12px',zIndex:'12',pointerEvents:'none'});
+  this.status.className='jb-lesson';
  }
  /** An Academy attempt or tutorial is in progress. */
  get academyActive():boolean{return this.kind!==null;}
@@ -136,12 +145,9 @@ export class LessonDirector {
   this.movement?.engine.abort();this.movement=null;
   if(this.kind){this.run.abort();this.kind=null;this.live=null;this.tutorial=null;this.host.events.tagAcademyAttempt(null);}
  }
- /** Lesson markers only show on a live court. */
+ /** Lesson markers only show on a live court, and come back when it does. */
  setCourtVisible(visible:boolean):void{
-  if(!visible){this.stand.group.visible=false;this.target.group.visible=false;this.zone.visible=false;this.status.hidden=true;}
-  else if(this.step)this.markStep(this.step);
-  else if(this.tutorial){this.stand.group.visible=this.tutorial.step==='move';this.target.group.visible=this.tutorial.step==='aim';}
-  else if(this.kind==='sample'||this.movement&&!this.movement.engine.snapshot().finished){this.stand.group.visible=true;this.target.group.visible=true;}
+  this.draw(visible?this.marks:NO_MARKS);if(!visible)this.status.hidden=true;
  }
  /** Clear every lesson before a new match or drill starts. */
  reset():void{
@@ -153,12 +159,12 @@ export class LessonDirector {
  startAcademy(kind:AcademyKind):void{
   this.kind=kind;
   if(kind==='tutorial'){
-   this.tutorial=new AcademyTutorial();this.stand.update(new THREE.Vector3(.95,0,3),.52);
+   this.tutorial=new AcademyTutorial();this.mark({stand:TUTORIAL_STAND});
    return;
   }
   if(this.current===1){
    if(kind!=='sample'){this.kind=null;this.startMovement(kind==='practice');return;}
-   this.stand.update(new THREE.Vector3(.8,0,3),.57);this.target.update(new THREE.Vector3(-1.3,0,-4.15),.7);
+   this.mark({stand:FIRST_STAND,lit:FIRST_AIM});
    this.sampleTicks=ticks(2.5);return;
   }
   const faults=kind==='fix'?this.faults():[];
@@ -188,7 +194,7 @@ export class LessonDirector {
 
  onHit(e:GameEventMap['shuttleHit']):void{
   if(e.academyAttemptId!==undefined){
-   if(e.owner==='far'&&this.hasRival){this.run.returned(e.academyAttemptId);this.answered=true;this.demoTicks=0;this.pass.distance=Infinity;this.sampleTicks=ticks(SAMPLE_SECONDS);}
+   if(e.owner==='far'&&this.hasRival){this.run.returned(e.academyAttemptId);this.answered=true;this.demoTicks=0;this.pass.distance=Infinity;this.sampleTicks=ticks(SAMPLE_SECONDS);if(this.step)this.markStep(this.step);}
    else this.run.contact({attemptId:e.academyAttemptId,owner:e.owner,shot:e.shot,position:e.pos,errorMs:e.errorMs,
     grounded:this.host.learner.y<=0,saving:this.host.saving(),speedKmh:e.speed*3.6,rivalDepth:Math.abs(this.host.rival.z)});
   }
@@ -236,18 +242,18 @@ export class LessonDirector {
    if(this.run.part>part)this.markStep(this.step);
   }
   if(t){
-   if(t.step==='move'&&Math.hypot(learner.x-.95,learner.z-3)<=.52){
-    t.confirm('move');this.stand.update(null);this.target.update(new THREE.Vector3(-1.3,0,-4.15),.75);
+   if(t.step==='move'&&within(learner,TUTORIAL_STAND)){
+    t.confirm('move');this.mark({lit:TUTORIAL_AIM});
    }
-   if(t.step==='aim'&&Math.hypot(aim.x+1.3,aim.z+4.15)<=.75){
-    t.confirm('aim');this.target.update(null);this.host.setTrainingMode('serve');this.host.resetPracticeServe();
+   if(t.step==='aim'&&within(aim,TUTORIAL_AIM)){
+    t.confirm('aim');this.clearMarkers();this.host.setTrainingMode('serve');this.host.resetPracticeServe();
    }
    // A shuttle that hits the learner never lands, so watch the flight itself.
    if(t.step==='return'&&!shuttle.inPlay&&!shuttle.held)this.feedLearner();
-   if(t.step==='move')text=touch?'Kéo cần trái để vào vòng vàng.':'Dùng W/A/S/D để vào vòng vàng.';
-   else if(t.step==='aim')text=touch?'Kéo nút Đánh để đưa dấu ngắm vào vòng xanh.':'Rê chuột để đưa dấu ngắm vào vòng xanh.';
-   else if(t.step==='serve')text=touch?'Chọn ô giao và chạm Giao cầu.':'Chọn ô giao và bấm chuột trái.';
-   else if(t.step==='return')text=touch?'Đón cầu rồi chạm nút đánh.':'Đón cầu rồi bấm chuột phải hoặc trái.';
+   if(t.step==='move')text=touch?'Kéo cần di chuyển để vào vòng vàng.':'Dùng W/A/S/D để vào vòng vàng.';
+   else if(t.step==='aim')text=touch?this.byHand('Vuốt nửa phải màn hình để đưa vòng ngắm vào vòng xanh.'):'Rê chuột để đưa dấu ngắm vào vòng xanh.';
+   else if(t.step==='serve')text=touch?this.byHand('Vuốt nửa phải màn hình để ngắm ô giao chéo sân rồi chạm Giao cầu.'):'Rê chuột ngắm ô giao chéo sân rồi bấm chuột trái.';
+   else if(t.step==='return')text=touch?'Đứng đón cầu rồi chạm nút Đánh.':'Đón cầu rồi bấm chuột phải hoặc trái.';
   }else if(kind==='sample'){
    text='Mẫu đường cầu · không tính lượt.';
    if(this.step)text='Mẫu · '+this.hint(this.step);
@@ -282,17 +288,16 @@ export class LessonDirector {
   }
   const left=lesson.engine.snapshot().remainingTicks;
   const prompt=(lesson.practice?'Làm thử':'Lượt '+lesson.trial+'/10')+' · '+(this.host.usesTouch()
-   ?'Kéo cần trái vào vòng vàng, kéo nút Đánh để ngắm vòng xanh':'Dùng W/A/S/D vào vòng vàng, rê chuột ngắm vòng xanh')+' · '+((left??0)*config.physics.fixedDt).toFixed(1)+' giây';
+   ?this.byHand('Kéo cần di chuyển vào vòng vàng, vuốt nửa phải màn hình để ngắm vòng xanh'):'Dùng W/A/S/D vào vòng vàng, rê chuột ngắm vòng xanh')+' · '+((left??0)*config.physics.fixedDt).toFixed(1)+' giây';
   this.say(left===null?lesson.message:prompt);
  }
 
  private nextMovementTrial():void{
   const lesson=this.movement;if(!lesson)return;
   const sign=lesson.trial%2===0?1:-1;
-  const stand={x:sign*.8,z:3,radius:.57},aim={x:-sign*1.3,z:-4.15,radius:.7};
+  const stand={...FIRST_STAND,x:sign*FIRST_STAND.x},aim={...FIRST_AIM,x:sign*FIRST_AIM.x};
   lesson.trial=lesson.engine.begin({stand,aim,deadlineTicks:ticks(3)});
-  this.stand.update(new THREE.Vector3(stand.x,0,stand.z),stand.radius);
-  this.target.update(new THREE.Vector3(aim.x,0,aim.z),aim.radius);
+  this.mark({stand,lit:aim});
  }
  private finishAcademy(note:string):void{
   this.kind=null;this.live=null;this.tutorial=null;this.host.events.tagAcademyAttempt(null);
@@ -304,18 +309,22 @@ export class LessonDirector {
   const {learner,shuttle}=this.host;
   new Feeder(shuttle).feed('lift',new THREE.Vector3(learner.x+.35,0,learner.z-.45));
  }
- private clearMarkers():void{this.stand.update(null);this.target.update(null);this.zone.visible=false;}
+ private clearMarkers():void{this.mark(NO_MARKS);}
+ private mark(marks:Marks):void{this.marks=marks;this.draw(marks);}
+ private draw({stand,lit,next}:Marks):void{
+  const ring=(marker:ImpactMarker,c?:Circle|null)=>marker.update(c?new THREE.Vector3(c.x,0,c.z):null,c?.radius);
+  ring(this.stand,stand);ring(this.target,next);this.zone.show(lit??null);
+ }
  private markStep(step:LessonStep):void{
   if(step.route){
-   const now=step.route[this.run.part],next=step.route[this.run.part+1];
-   this.stand.update(new THREE.Vector3(now.x,0,now.z),now.radius);
-   this.target.update(next?new THREE.Vector3(next.x,0,next.z):null,next?.radius);return;
+   this.mark({stand:step.route[this.run.part],next:step.route[this.run.part+1]});return;
   }
-  const {minX,maxX,minZ,maxZ}=step.zone;
-  this.zone.position.set((minX+maxX)/2,.02,(minZ+maxZ)/2);this.zone.scale.set(maxX-minX,maxZ-minZ,1);this.zone.visible=true;
-  this.stand.update(step.feed?new THREE.Vector3(step.stand.x,0,step.stand.z):null,STAND_RADIUS);
+  // The rear court only matters once the opponent has been pulled up; until then show where to drop.
+  const pulling=Boolean(step.finish)&&!this.answered;
+  this.mark({stand:step.feed?{...step.stand,radius:STAND_RADIUS}:null,lit:pulling?{...step.aim,radius:DROP_RADIUS}:step.zone});
  }
- private hint(step:LessonStep):string{const s=this.answered&&step.finish||step;return this.host.usesTouch()?s.touch:s.pc;}
+ private hint(step:LessonStep):string{const s=this.answered&&step.finish||step;return this.host.usesTouch()?this.byHand(s.touch):s.pc;}
+ private byHand(hint:string):string{return forHand(hint,Boolean(this.host.leftHanded?.()));}
  private passedSide():'left'|'right'|null{
   const {distance,x}=this.pass;
   return distance===Infinity||distance<=config.academy.standingReach?null:x<0?'left':'right';

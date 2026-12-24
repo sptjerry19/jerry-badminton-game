@@ -1,0 +1,10 @@
+{
+ "control": {
+  "before": "TRƯỢT",
+  "after": "TRƯỢT"
+ },
+ "fixed": {
+  "before": "TRƯỢT",
+  "after": ""
+ }
+}

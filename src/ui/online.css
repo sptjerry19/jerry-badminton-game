@@ -1,0 +1,135 @@
+/* Online play: rooms, queue, connection notices and results. Fixed sizes, so text stays readable at every scale. */
+.jb-menu.jb-online{background:#218ab0 url('/ui/court.webp') center/cover;backdrop-filter:none;font:600 15px/1.4 "Segoe UI",Arial,sans-serif;color:#fff}
+.jb-menu.jb-online::before{content:'';position:absolute;inset:0;backdrop-filter:blur(5px);background:#03163780}
+.jb-menu.jb-online.is-overlay{background:#061530a6}
+.jb-menu.jb-online.is-overlay::before{display:none}
+.jb-online :is(p,h1,h2){margin:0}
+.jb-online-card{position:relative;width:min(820px,calc(100% - 24px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:18px;background:linear-gradient(155deg,#163b6af7,#061d41fa 65%,#0a2b54fc);border:2px solid #58ddff;border-radius:16px;box-shadow:0 8px 25px #021b4d99;scrollbar-width:thin;scrollbar-color:#4987c5 transparent}
+.jb-online-card:is([data-screen=signed-out],[data-screen=failed],[data-screen=queued],[data-screen=offer],[data-screen=pause]){width:min(480px,calc(100% - 24px))}
+.jb-online-card:is([data-screen=over],[data-screen=loading]){width:min(620px,calc(100% - 24px))}
+.jb-online-head{display:flex;align-items:center;gap:12px}
+.jb-online-head h1{flex:1;font:italic 900 26px/1.2 "Segoe UI",Arial,sans-serif;text-shadow:0 2px 4px #001636;overflow-wrap:anywhere}
+/* Focused only by the game, to start reading here. */
+.jb-menu.jb-online h1:focus-visible{outline:none}
+.jb-online :is(button,input){min-height:44px;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
+.jb-online button{padding:8px 16px}
+.jb-online .jb-online-back{width:44px;padding:0;font-size:20px}
+.jb-menu.jb-online .jb-primary{min-height:52px;font:italic 900 19px/1.2 "Segoe UI",Arial,sans-serif}
+.jb-menu.jb-online .jb-online-accent{background:linear-gradient(#0b7fe0,#0050c4);border-color:#7fe9ff}
+.jb-menu.jb-online .jb-online-quiet{background:none;box-shadow:none}
+.jb-menu.jb-online .jb-online-quiet.is-sure{background:#a3203a;border-color:#ff9aac}
+.jb-online-notice{padding:9px 12px;border-radius:9px;background:#0f4a63;border:1px solid #58ddff88}
+.jb-online-notice.is-error{background:#5d1526;border-color:#ff9aac}
+.jb-online-notice:empty{display:none}
+.jb-online-body{display:flex;flex-direction:column;gap:12px}
+.jb-online-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jb-online-panel{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;background:#0a2a55;border:1px solid #4987c5;border-radius:12px}
+.jb-online-panel h2{font:italic 800 18px/1.2 "Segoe UI",Arial,sans-serif}
+.jb-online-panel>p{color:#d6e8fb;font-weight:500}
+.jb-online-segment{display:flex;gap:6px}
+.jb-online-segment button{flex:1}
+.jb-online-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin-top:auto;padding-top:10px;border-top:1px solid #4987c577}
+.jb-online-join label{grid-column:1/-1;font-size:14px;color:#d6e8fb}
+.jb-menu.jb-online input{width:100%;padding:9px 12px;background:#071c3b;border:1px solid #6fa9e0;border-radius:9px;box-shadow:none;cursor:text;font-size:17px}
+.jb-online-join input{text-transform:uppercase;letter-spacing:.12em}
+.jb-online input::placeholder{color:#a9c6e6;opacity:1;letter-spacing:normal;text-transform:none;font-size:15px}
+.jb-menu.jb-online input[aria-invalid=true]{border-color:#ff9aac}
+.jb-online-choice{display:flex;align-items:center;gap:8px;flex:1}
+.jb-online-choice img{height:54px;border-radius:9px;border:1px solid #58ddff;object-fit:cover}
+.jb-online-choice img:first-child{width:54px;background:#197ce8}
+.jb-online-choice img:nth-child(2){width:84px}
+.jb-online-choice p{min-width:0;font-size:14px}
+.jb-online-cancel{align-self:center}
+.jb-online-message{display:grid;justify-items:center;gap:12px;padding:8px 4px;text-align:center;font-size:16px}
+.jb-online-message .jb-symbol{width:44px;height:44px;color:#87e8ff}
+.jb-online-message button{min-width:180px}
+.jb-online-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.jb-online-panel .jb-online-row button,.jb-online-card[data-screen=over] .jb-online-row button{flex:1}
+.jb-online-clock{font:italic 900 36px/1.1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
+.jb-online-code{display:block;text-align:center;font:800 clamp(30px,5.4vw,46px)/1.15 Consolas,"Courier New",monospace;letter-spacing:.14em;margin-right:-.14em;color:#ffe45c;user-select:all}
+.jb-online-invite .jb-primary{margin-top:auto}
+.jb-online-info{text-align:center}
+.jb-online-wait{display:flex;align-items:center;justify-content:center;gap:9px;margin:auto 0}
+.jb-online-spinner{flex:none;width:20px;height:20px;border:3px solid #58ddff55;border-top-color:#58ddff;border-radius:50%;animation:jb-online-spin 1s linear infinite}
+.jb-online-message .jb-online-spinner{width:36px;height:36px;border-width:4px}
+@keyframes jb-online-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.jb-online-spinner{animation-duration:4s}}
+.jb-online-seats{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.jb-online-seat{display:grid;align-content:start;justify-items:center;gap:3px;min-width:0;padding:10px 8px;border:1px solid #4987c577;border-radius:12px;background:#07214699;text-align:center}
+.jb-online-seat strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-online-seat small{font-size:13px;color:#bcd7f3}
+.jb-online-seat.is-empty{border-style:dashed}
+.jb-online-seat.is-empty .jb-avatar{width:52px;height:52px;background:#0a2a55;border-style:dashed}
+.jb-online-seat.is-winner{border:2px solid #ffe45c}
+.jb-online-seat.is-ready small{color:#8dffb0}
+.jb-online-seat.is-failed small{color:#ffb3bf}
+.jb-online-faces{display:flex}
+.jb-online-faces>*{width:52px;height:52px;border-radius:50%}
+.jb-online-face{margin-left:-12px;object-fit:cover;background:#197ce8;border:1px solid #58ddff}
+.jb-online-versus{font:italic 900 20px/1 "Segoe UI",Arial,sans-serif;color:#87e8ff}
+.jb-online-score{text-align:center;font:italic 900 52px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
+/* Waiting room: rules of the host, ready, and Quick Chat once both are in. */
+.jb-online [hidden]{display:none}
+.jb-online-rules{display:flex;flex-wrap:wrap;gap:6px}
+.jb-online-rules>*{flex:1 1 150px}
+.jb-online-rules button{padding:8px 4px;white-space:nowrap}
+.jb-menu.jb-online select{min-height:44px;padding:8px 12px;border:1px solid #6fa9e0;border-radius:9px;background:#071c3b;color:#fff;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
+.jb-online-invite-ways,.jb-online-talk{display:flex;flex-direction:column;gap:10px;flex:1}
+.jb-online-info{color:#d6e8fb}
+.jb-chat[hidden],.jb-chat [hidden]{display:none}
+.jb-chat{display:flex;flex-direction:column;gap:8px;font:700 15px/1.3 "Segoe UI",Arial,sans-serif;text-align:left}
+.jb-chat-phrases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.jb-online-talk .jb-chat-phrases{grid-template-columns:1fr 1fr}
+.jb-chat button{min-height:44px;min-width:44px;padding:6px 10px;touch-action:manipulation}
+.jb-chat p{margin:0;overflow-wrap:anywhere}
+.jb-chat-feed{display:flex;flex-direction:column;gap:3px;min-height:1.3em}
+.jb-chat .is-mine b{color:#8dffb0}
+.jb-chat .is-refused{color:#ffe27a}
+/* On court: top left, above the thumb areas, which must not see these taps. */
+.jb-chat.is-court{position:absolute;left:calc(var(--side) + 3px);top:max(2.8dvh,env(safe-area-inset-top));align-items:flex-start;z-index:2;max-width:min(30vw,300px);font-size:clamp(13px,1.9vh,17px)}
+.jb-chat.is-court button{border:var(--line);border-radius:.6em;background:var(--glass);color:#fff;font:inherit;pointer-events:auto;cursor:pointer}
+.jb-chat.is-court .jb-chat-phrases{grid-template-columns:1fr 1fr}
+.jb-chat.is-court kbd{font:inherit;border:var(--line);border-radius:.35em;background:#ffffff1f;padding:0 .4em}
+.jb-chat.is-court p{width:fit-content;padding:.25em .6em;border-radius:.5em;background:#0a2347c7}
+.jb-touch .jb-chat.is-court kbd{display:none}
+@media(max-width:750px){.jb-chat.is-court{top:calc(max(2.8dvh,env(safe-area-inset-top)) + 56px);max-width:60vw}}
+/* Held upright, the notice in the middle would cover what the other player said. */
+@media(orientation:portrait){
+ .jb-touch .jb-hud:has(.jb-chat.is-court:not([hidden])) .jb-toast{top:25%}
+ .jb-touch .jb-hud:has(.jb-chat.is-court:not([hidden]) .jb-chat-phrases:not([hidden])) .jb-toast{top:40%}
+}
+.jb-card>.jb-chat{margin-top:10px}
+/* The friends drawer can be shown beside the waiting room. */
+.jb-online .jb-community-drawer{position:absolute;z-index:3;right:2.3%;top:5%;bottom:5%;display:flex;flex-direction:column;background:linear-gradient(155deg,#163b6af6,#061d41f8 65%,#0a2b54fa);border:2px solid #58ddff;border-radius:14px;box-shadow:0 8px 25px #021b4d99}
+@media(max-height:500px){
+ .jb-online-card{padding:10px 14px;gap:8px}
+ .jb-online-body,.jb-online-columns{gap:8px}
+ .jb-online-panel{padding:10px 12px;gap:8px}
+ .jb-online-head h1{font-size:21px}
+ .jb-menu.jb-online .jb-primary{min-height:46px;font-size:17px}
+ .jb-online-notice{padding:6px 10px;font-size:14px}
+ .jb-online-seat{padding:7px 6px}
+ .jb-online-score{font-size:34px}
+ /* Result: said lines side by side, so that the buttons stay in view. */
+ [data-screen=over] .jb-chat{gap:4px}
+ [data-screen=over] .jb-chat-feed{flex-flow:row wrap;gap:0 14px;font-size:13px}
+ .jb-online-join{padding-top:8px}
+}
+@media(max-width:600px){
+ .jb-online-columns{grid-template-columns:minmax(0,1fr)}
+}
+/* On court: connection, and a way back to the mouse after a notice covered the match. */
+.jb-hud :is(.jb-lock,.jb-net)[hidden],.jb-touch .jb-lock{display:none}
+.jb-net{position:absolute;right:calc(var(--side) + clamp(42px,6.5vh,76px) + 18px);top:calc(max(2.8dvh,env(safe-area-inset-top)) + 6px);display:flex;align-items:center;gap:.45em;padding:.3em .65em;border:var(--line);border-radius:.6em;background:#0a2347c7;color:#fff;font:700 clamp(12px,1.7vh,17px)/1.2 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.jb-net::before{content:'';width:.6em;height:.6em;border-radius:50%;background:#a7bad6}
+.jb-net[data-level=good]::before{background:#5df08c}
+/* Also told apart by shape. */
+.jb-net[data-level=fair]::before{border-radius:0;background:#ffd23f}
+.jb-net[data-level=poor]::before{border-radius:0;background:#ff6856;rotate:45deg}
+.jb-lock{position:absolute;left:50%;top:76%;transform:translateX(-50%);min-height:48px;padding:.5em 1.2em;border:2px solid #fff0ad;border-radius:.6em;background:linear-gradient(155deg,#ffcd1d,#ff7f0c);color:#131f3f;font:800 18px "Segoe UI",Arial,sans-serif;pointer-events:auto;cursor:pointer}
+.jb-menu .jb-pause-online{margin:0 0 .4em;text-align:center;font-weight:700;color:#ffe27a}
+.jb-match .jb-online-about{grid-row:3/7;align-self:center;margin:0;padding:0 .6em;font-size:.95em;line-height:1.45;color:#d7ecff}
+.jb-match:has(.jb-online-about:not([hidden])) .jb-primary{grid-row:7}
+.jb-home dialog .jb-match .jb-online-about{grid-row:auto}
+.jb-home dialog .jb-match:has(.jb-online-about:not([hidden])) .jb-primary{grid-row:auto}
+.jb-home dialog .jb-match:has(.jb-online-about:not([hidden])){grid-template-rows:repeat(3,minmax(44px,auto)) 52px}

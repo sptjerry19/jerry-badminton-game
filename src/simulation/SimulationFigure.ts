@@ -41,8 +41,9 @@ export async function createSimulationFigure(
   events: GameEvents,
   rng: () => number,
   palette?: Record<string, number>,
+  motion = player.motion,
 ): Promise<SimulationFigure> {
-  const { root, rig } = await loadCharacter(template, ATHLETE_RIG_DEF, palette);
+  const { root, rig } = await loadCharacter(template, ATHLETE_RIG_DEF, palette, motion.hand);
   rig.apply(createPose());
   root.position.copy(player.pos);
   root.rotation.y = player.facingYaw;

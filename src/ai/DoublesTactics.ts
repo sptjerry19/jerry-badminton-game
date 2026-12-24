@@ -36,13 +36,15 @@ export interface ShuttleRecord {
   hitBy: SeatId | null;
   /** Touches by this pair; two is a double-touch fault. */
   contacts: number;
-  /** `whiff`: swung and missed. `outOfReach`: nobody could get there. `left`: could, but never swung. */
-  outcome: 'pending' | 'returned' | 'whiff' | 'outOfReach' | 'left' | 'out';
+  /** `whiff`: swung and missed. `outOfReach`: nobody could get there. `left`: could, but never swung. `short`: it never crossed the net. */
+  outcome: 'pending' | 'returned' | 'whiff' | 'outOfReach' | 'left' | 'out' | 'short';
 }
 
 interface Team {
   /** `column` is front/back (attack), `sides` is left/right (defence). */
   shape: 'column' | 'sides';
+  /** False right after leaving `sides`, when nobody holds the front yet. */
+  settled: boolean;
   front: SeatId;
   left: SeatId;
   call: { by: SeatId; call: TeamCall } | null;
@@ -62,6 +64,7 @@ export class DoublesTactics {
   private receiver: SeatId | null = null;
   private spots: Partial<Record<SeatId, Vector3>> | null = null;
   private live = false;
+  private crossed = false;
   private committed = false;
   private age = 0;
   private wait = 0;
@@ -72,7 +75,7 @@ export class DoublesTactics {
     const team = (side: Side): Team => {
       const [a, b] = this.pair(side);
       if (!a || !b) throw new Error('Doubles tactics require two players on each side');
-      return { shape: 'sides', front: a.id, left: a.id, call: null };
+      return { shape: 'sides', settled: false, front: a.id, left: a.id, call: null };
     };
     this.teams = { near: team('near'), far: team('far') };
   }
@@ -127,15 +130,17 @@ export class DoublesTactics {
     if (e.shot === 'serveLong' || e.shot === 'serveShort') this.spots = null;
     else this.receiver = null;
     if (mine.call?.call === 'mine') mine.call = null;
+    if (e.shot === 'serveShort') mine.front = e.seatId;
+    else this.takeRole(mine, e.seatId, e.pos.z);
     mine.shape = high ? 'sides' : 'column';
-    mine.front = e.shot === 'serveShort' || Math.abs(e.pos.z) < config.bot.doubles.frontDepth ? e.seatId : this.partner(e.seatId).id;
-    if (high) theirs.shape = 'column';
+    // Whoever takes this high shuttle picks front or back afresh; see `assign`.
+    if (high && theirs.shape === 'sides') { theirs.shape = 'column'; theirs.settled = false; }
     else if (SMASH.includes(e.shot)) theirs.shape = 'sides';
     this.splitSides(e.owner); this.splitSides(other(e.owner));
     this.current = { side: other(e.owner), seat: null, reason: 'leave', reachable: [], contact: null,
       changes: [], swings: {}, hitBy: null, contacts: 0, outcome: 'pending' };
     this.log.push(this.current); if (this.log.length > LOG_LIMIT) this.log.shift();
-    this.age = 0; this.committed = false;
+    this.age = 0; this.committed = this.crossed = false;
     this.assign(shuttle);
   }
 
@@ -143,6 +148,7 @@ export class DoublesTactics {
   update(dt: number, shuttle: ShuttleController): void {
     if (!this.current || !shuttle.inPlay) return;
     this.age += dt; this.wait -= dt;
+    this.crossed ||= shuttle.state.pos.z > 0 === (this.current.side === 'near');
     if (!this.committed && this.wait <= 0) this.assign(shuttle);
   }
 
@@ -179,7 +185,7 @@ export class DoublesTactics {
     const c = this.current!, tune = config.bot.doubles, call = this.teams[c.side].call;
     this.wait = tune.rethink;
     const plans = this.pair(c.side).flatMap(seat => {
-      const plan = seat.brain.reach(shuttle.state, seat.player);
+      const plan = seat.brain.reach(shuttle.state, seat.player, Math.max(0, tune.readyDelay - this.age));
       return plan ? [{ id: seat.id, plan, cost: plan.run - (seat.id === c.seat ? tune.switchMargin : 0) }] : [];
     });
     // Too low to play now: keep the player who was already on it.
@@ -197,15 +203,22 @@ export class DoublesTactics {
       c.changes.push({ at: this.age, seat: c.seat, reason });
     }
     const team = this.teams[c.side];
-    if (pick && team.shape === 'column') {
-      team.front = Math.abs(pick.plan.pos.z) < tune.frontDepth ? pick.id : this.partner(pick.id).id;
-    }
+    if (pick && team.shape === 'column') this.takeRole(team, pick.id, pick.plan.pos.z);
+  }
+
+  /** Give the front to whoever hits there. Near the middle a settled pair keeps its roles, or both would cross for nothing. */
+  private takeRole(team: Team, id: SeatId, z: number): void {
+    const tune = config.bot.doubles, depth = Math.abs(z);
+    const band = team.shape === 'column' && team.settled ? tune.roleBand : 0;
+    if (depth < tune.frontDepth - band) team.front = id;
+    else if (depth >= tune.frontDepth + band) team.front = this.partner(id).id;
+    team.settled = true;
   }
 
   private close(): void {
     const c = this.current;
     if (!c) return;
-    c.outcome = c.hitBy ? 'returned' : c.seat && c.swings[c.seat] ? 'whiff'
+    c.outcome = c.hitBy ? 'returned' : !this.crossed ? 'short' : c.seat && c.swings[c.seat] ? 'whiff'
       : !c.seat ? 'out' : c.reachable.length ? 'left' : 'outOfReach';
     this.current = null;
   }

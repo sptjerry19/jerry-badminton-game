@@ -26,6 +26,8 @@ export class ShuttleController {
   private target = new THREE.Quaternion();
   private flipT = Infinity;
   private sinceLaunch = Infinity;
+  /** Seconds since the last strike, for timing the receiver's split step. */
+  get flightAge(): number { return this.inPlay && !this.held ? this.sinceLaunch : Infinity; }
   private restTimer = 0;
   private tapeContact = false;  // already reported touching the tape
   private falling = false;     // dead shuttle (hit a body): keeps dropping to the floor, no more events

@@ -33,7 +33,8 @@ export class AutoPlayer {
       const flight = `${s.rally}/${s.events.at(-1)?.id ?? this.flight.split('/')[1]}`;
       if (flight !== this.flight) {
         this.flight = flight; this.struckAt = -Infinity; this.smash = this.rng() < 0.5;
-        this.aim = { aimX: (this.rng() * 2 - 1) * 2.75, aimZ: -sign * (this.rng() < 0.35 ? 1.2 : 4.6 + this.rng() * 2.3) };
+        // Include tight drops at the legal aim margin to exercise net contacts.
+        this.aim = { aimX: (this.rng() * 2 - 1) * 2.75, aimZ: -sign * (this.rng() < 0.35 ? config.camera.aimNetMargin : 4.6 + this.rng() * 2.3) };
       }
       const at = this.meet(sign);
       if (at) { target = at; incoming = true; }
@@ -55,7 +56,7 @@ export class AutoPlayer {
     let last: Vector3 | null = null;
     for (let t = 0; t < 3 && f.pos.y > 0.3; t += dt) {
       if (f.pos.z * sign > 0.3 && f.pos.y < 1.45) {
-        last = new Vector3(f.pos.x - sign * 0.47, 0, f.pos.z + sign * 0.5);
+        last = new Vector3(f.pos.x - sign * player.motion.hand * 0.47, 0, f.pos.z + sign * 0.5);
         if (last.distanceTo(player.pos) / config.movement.walkSpeed < t - 0.15) return last;
       }
       integrateShuttle(f, config.shuttle, dt);

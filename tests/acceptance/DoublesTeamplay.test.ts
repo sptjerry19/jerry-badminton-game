@@ -174,7 +174,8 @@ describe('E03-04 · Bot phản ứng với ba lệnh phối hợp', () => {
     expect(match.tactics.called(A1)).toBe(call); expect(match.tactics.called(A2)).toBeNull();
     run(match, 1);
     expect(pos(match, A2).z).toBeLessThan(depth);
-    match.shuttle.launch(new Vector3(0, 1, -5), new Vector3(0, -3, 0), 'near', A1);
+    // Low enough that not even a dive can save it.
+    match.shuttle.launch(new Vector3(0, 0.4, -5), new Vector3(0, -3, 0), 'near', A1);
     run(match, 0.5);
     expect(match.flow.state).toBe('pointEnd');
     expect(match.tactics.call(A1, call)).toBe(false);

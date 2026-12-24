@@ -1,0 +1,34 @@
+{
+ "part": "bo-qua",
+ "steps": [],
+ "browser": "158.0.8127.108",
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "skipped": {},
+ "samples": [
+  [
+   "near clear 105km/h"
+  ],
+  "Cần 1 sao ở bài 02 để làm chính thức · Đã xem mẫu, không tính lượt. · Chính thức: 0/10 · Tổng: 0/36 sao",
+  [
+   "near lift 108km/h"
+  ],
+  "Cần 1 sao ở bài 02 để làm chính thức · Đã xem mẫu, không tính lượt. · Chính thức: 0/10 · Tổng: 0/36 sao"
+ ],
+ "wrong": "Cần 1 sao ở bài 02 để làm chính thức · Làm thử, không tính lượt. · Chưa đạt · Sai loại cú · cần phông · Chính thức: 0/10 · Tổng: 0/36 sao",
+ "cleared": null,
+ "retry": "Cần 1 sao ở bài 02 để làm chính thức · Làm thử, không tính lượt. · Đạt · Sớm · Chính thức: 0/10 · Tổng: 0/36 sao",
+ "lessonOne": "Tổng: 0/36 sao",
+ "starsAfterSampleAndPractice": {},
+ "zero": {
+  "line": "Hoàn thành 0/10 · 0 sao",
+  "stars": {
+   "1": 0
+  }
+ },
+ "free": {
+  "mode": "training",
+  "view": "play",
+  "lessonLineHidden": true
+ },
+ "errors": []
+}

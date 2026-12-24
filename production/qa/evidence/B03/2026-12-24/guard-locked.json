@@ -1,0 +1,90 @@
+{
+ "browser": "158.0.8127.108",
+ "locked": [
+  {
+   "input": "keyboard",
+   "items": [
+    {
+     "tag": "BUTTON",
+     "text": "",
+     "title": "",
+     "ariaLabel": "Hộp thư chưa mở",
+     "describedBy": null
+    }
+   ],
+   "tries": [
+    {
+     "tabStops": [
+      "Hồ sơ khách",
+      "Đăng nhập Jbam",
+      "Xu trong cửa hàng",
+      "Trang bị",
+      "Cửa hàng",
+      "Sự kiện",
+      "Cài đặt",
+      "Chơi ngay",
+      "Tập luyện",
+      "Nhân vật",
+      "Chọn sân",
+      "3D court preview: WASD, Space, E, Q, F, R",
+      "❮",
+      "Kai",
+      "❯",
+      "Bạn bè",
+      "Tin nhắn",
+      "Jump",
+      "Smash",
+      "Drive",
+      "Lift",
+      "Clear",
+      "WASD Di chuyểnQ Cứu cầuSpace NhảyE Đập ĐánhBấm để điều khiển chuộtThể lực1 Để tôi2 Tôi thủ3 Lên lướiChat1 Hay lắm2 Xin lỗi3 Cố lên4 GG➤Tinh chinhshuttleterminalVelocitygravityradiuscorkRadiusnetMeshDampingtapeRestitutiontapeRestTimeceilingYflipTimetapeRestSpeedtapePushSpeedselfBodyGracedeadSpeedMulmovementwalkSpeedsprintSpeedgroundAccelgroundDecelairAccelturnSpeedDegswingSpeedMulbackLimitsideLimitnetGapjumpgravityheightstartupinputBuffercoyoteTimelandingTimecamerafovsprintFovBoostdistanceminDistancemaxDistancetargetHeightfadeRadiusfadeOpacityminHeightsensitivityinvertYpitchMinpitchMaxaimMaxDistaimNetMarginaimHeightPitchStepswingpowerDurationsoftDurationidealPhaseactiveStartactiveEndchargeTimeinputBufferSecondsreceiveLandingRadiusreceiveHorizontalScalebufferedPowerContactMaxYbufferedSoftContactMaxYairSmashContactMinYairSmashContactMaxYairSmashMinFootYairSmashMinWorldYairSmashTiredChargeairSmashEdgeLeadhitRadiusreachYreachXreachZperfectMsgoodMsbiasRefMszoneHighzoneLowbackhandSpeedMulbackhandScatterMulnetShotMaxDistshotsclearApexattackClearApexliftApexdropOverNetdropMaxDistfastDropRisenetShotOverNetnetShotMaxDistblockApexblockMaxDistdriveSpeedhalfSmashSpeedjumpSmashSpeedhalfSmashMinDeghalfSmashMaxDegjumpSmashMinDegjumpSmashMaxDegjumpSmashPlayerMaxDegjumpSmashMinSpeedRatiojumpSmashNetMarginjumpSmashAimTolerancescatterPerfectscatterGoodscatterPoorbiasSidebiasDepthbiasApexhighArcChargeRiselowArcChargeRiseserveLongApexmaxLaunchSpeedserveShortOverNetboteasyreactionspeedMultimingSigmaMsscatterMulskillssmashjumpSmashdivebuildUpnormalreactionspeedMultimingSigmaMsscatterMulskillssmashjumpSmashdivebuildUphardreactionspeedMultimingSigmaMsscatterMulskillssmashjumpSmashdivebuildUpattackairContactYgroundContactYheightBandminDepthmaxDepthmaxLeadSecondssettleSecondscontactDelaystandSlackcircleMarginpressRadiuspressSecondslateralMinlateralMaxdepthMindepthMaxrescuelatestSecondsarmReachminRunlineMarginreturnDepthbaseZrallyAssistbaseTargetZminContactYmaxContactYmaxPlanSecondswindupMoveReservearrivalSlacksettledTimingSigmaMscoarseReactiontargetLateralTracktargetDepthTracktargetLateralMaxtargetDepthWindowpressureafterStrokesminLeadSecondslateralMinlateralMaxdriveSharedriveDepthshortDepthdoublesfrontZbackZnetCallZsidesXsidesZfrontDepthfollowXclearanceswitchMarginrethinkreadyDelayroleBandstaminamaxsprintPerSeclungedivesmashjumpSmashregenPerSecregenDelay\n    JERRYBADMINTON\n    Khách!\n    Đăng nhập Jbam\n    2.450\n    \n   \n    Chơi ngayTập luyệnNhân vậtChọn mapJerry Outdoor\n   ❮Kai❯\n   Bạn bèTin nhắn\n   WASD · Space · E/Q/F/RJumpSmashDriveLiftClearTạm dừngTrận online vẫn đang tiếp tục.Tiếp tụcCài đặtVề menuChatHay lắmXin lỗiCố lênGGNhân vậtNhân vật đã sẵn sàng.Thử lạiVào sânVề menu❮Cài đặtKhách\n   ChungĐiều khiểnHình ảnhÂm thanh\n    Âm lượng70%\n    Độ nhạy ngắm23%\n   ↕ Đảo trục dọc\n   ◎ Điểm rơiTheo chế độHiệnẨn\n   ☝︎ Tay thuậnTráiPhải\n   ⤢ Cỡ nút33%\n   ↔ Đưa nút đánh vào trong0%\n   ⇡ Nâng nút đánh0%\n   ✚ Hỗ trợ khi tập\n    Đồ họaThấpVừaCao\n    Khung hình30 FPS60 FPS\n   # Hiện số đo khung hình\n   \n   ⟳　Đặt lại✓　Xong\n  Hồ sơ kháchHọc việnKho đồ · KaiHồ sơ Chọn hồ sơTên khách Tạo kháchĐổi tênDiện mạo và sân mặc địnhẢnh đại diện KaiMaiJerryBonaNhân vật KaiMaiJerryBonaTrang phục Bộ mặc địnhSân mặc định Jerry OutdoorTraining CenterProfessional ArenaLưu diện mạo và sânBài 01 · Di chuyển và ngắmTrận gần đâyQuay lại❮Trang bị↶　KAI↷Thử tải lại mẫuThử đồMặc bộLưu bộ✓　Áp dụngHoàn tácHọc việnBài học Tập lại lỗiHướng dẫn tân thủXem mẫu đường cầuThử / thử lạiBắt đầu bài chính thứcLượt chính thức tiếp theoVào trận đầuBỏ qua / về hồ sơĐiều khiểnW A S DDi chuyểnChuộtRê ngang để chọn hướng, lên xuống để chọn xa gầnShiftChạy nhanhSpaceNhảyE / Space + EVào vòng đón rồi bấm E để đập đứng hoặc Space + E để đập nhảy. Bấm sớm để giữ lệnh; không đập cầu ngang vai hoặc thấp hơn.Space + giữ tráiNhả chuột trái khi đang nhảy để đập xuống. Cần đón cầu cao và ở trong tầm vợt.QNhoài về điểm rơi và tự đỡ cầu nếu với tới. Không cần giữ Shift.Chuột tráiVung từ trên xuống. Đập cầu cao, tạt thuận tay ngang người. Giữ rồi nhả để tăng lực.Ngắm gần lưới + tráiBỏ nhỏ, chém khi ngắm chéo hoặc xoa cầu khi đứng sát lưới.Chuột phảiVung từ dưới lên. Bấm nhanh để thủ; giữ rồi nhả để tăng lực.Page Up / Page DownNâng/hạ góc nhìn và chọn Bổng / Tự động / Thấp. Điểm rơi vẫn ngắm bằng chuột.Đỡ cầuVào vòng đứt nét rồi đón cầu trong tầm vợt. Có thể nhả chuột sớm tối đa 2 giây khi cầu đang bay tới.Giữ S khi đánhChuột trái phông cầu cao, chuột phải bung cầu.Giao cầuBấm trái một lần. Ngắm trong 1 m đầu ô chéo để giao thấp trái tay, ngắm sâu hơn để giao cao thuận tay.T / R / BBắn cầu / đặt lại / tự bắn1–5Đổi bài tậpEscTạm dừngQuay lạiKết quảĐấu lạiVề menu❮ChatHay lắmXin lỗiCố lênGG"
+     ]
+    }
+   ],
+   "modeValues": [
+    "bot",
+    "bot",
+    "bot",
+    "bot",
+    "quick"
+   ],
+   "view": "main",
+   "sessions": 0,
+   "picksChanged": true,
+   "requests": [],
+   "shot": "locked-keyboard.png",
+   "errors": []
+  },
+  {
+   "input": "touch",
+   "items": [
+    {
+     "tag": "BUTTON",
+     "text": "",
+     "title": "",
+     "ariaLabel": "Hộp thư chưa mở",
+     "describedBy": null
+    }
+   ],
+   "tries": [
+    {
+     "tapped": "Hộp thư chưa mở",
+     "textChanged": false
+    }
+   ],
+   "modeValues": [
+    "bot",
+    "bot",
+    "bot",
+    "bot",
+    "quick"
+   ],
+   "view": "main",
+   "sessions": 0,
+   "picksChanged": true,
+   "requests": [],
+   "shot": "locked-touch.png",
+   "errors": []
+  }
+ ]
+}

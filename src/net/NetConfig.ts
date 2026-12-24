@@ -39,6 +39,8 @@ export const netConfig = {
     packetBurst: 60,
     /** Without any packet for this long a seat's held buttons are released. */
     inputTimeoutTicks: 60,
+    /** A server who still holds the shuttle after this long (15 s) has it served for them, so nobody can stall a match. */
+    serveLimitTicks: 1800,
     aimLimitMetres: 8,
     echoesPerSnapshot: 4,
   },

@@ -3,11 +3,22 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
+/** The game is served under this path on Jbam's origin. */
+const BASE = '/badminton/';
+
+/** Jbam's API and the match server, for `vite` and `vite preview`. */
+const proxy = {
+  '/api': { target: process.env.JBAM_API_TARGET || 'http://localhost:8080', changeOrigin: true },
+  '/badminton/ws': { target: process.env.MATCH_SERVER_TARGET || 'ws://127.0.0.1:5195', ws: true },
+};
+
 /** Stamp index.html with a version and write sw.js listing every built file with its hash. */
 function offlineBuild(): Plugin {
+  let base = '/';
   return {
     name: 'jerry-offline',
     apply: 'build',
+    configResolved(config) { base = config.base; },
     // public/ is already copied into the output folder when this runs.
     writeBundle({ dir }) {
       const out = dir!;
@@ -19,15 +30,16 @@ function offlineBuild(): Plugin {
       const page = join(out, 'index.html');
       writeFileSync(page, readFileSync(page, 'utf8').replace('<head>', `<head>\n  <meta name="app-version" content="${version}" />`));
       const assets = Object.fromEntries(files.map(file =>
-        [file === 'index.html' ? '/' : '/' + file.split(sep).join('/'), hash(file)]));
+        [file === 'index.html' ? base : base + file.split(sep).join('/'), hash(file)]));
       writeFileSync(join(out, 'sw.js'), `const VERSION = ${JSON.stringify(version)};\nconst ASSETS = ${JSON.stringify(assets, null, 1)};\n${worker}`);
     },
   };
 }
 
 export default defineConfig({
+  base: BASE,
+  server: { port: 5181, proxy },
+  preview: { proxy },
   plugins: [offlineBuild()],
-  // The online service from `npm run server`.
-  server: { proxy: { '/api': 'http://127.0.0.1:8080', '/match/': { target: 'ws://127.0.0.1:8080', ws: true } } },
   test: { environment: 'node', include: ['tests/**/*.test.ts'], pool: 'forks' },
 } as never);
