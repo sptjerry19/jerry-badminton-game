@@ -1,9 +1,10 @@
 /** Every switch and every room, queue and connection tunable of the match server. Times are milliseconds. */
 export const lobbyConfig = {
-  /** Switches of the operator (ONLINE_PLAY, MATCHMAKING, QUICK_CHAT): all online play, the search for strangers, all chat. */
+  /** Switches of the operator (ONLINE_PLAY, MATCHMAKING, QUICK_CHAT, ROOM_CHAT): all online play, the search for strangers, Quick Chat, free text in rooms. */
   online: true,
   matchmaking: true,
   chat: true,
+  text: true,
   /** A socket must say a valid `hello` within this time. */
   authMs: 10_000,
   /** Tokens being checked with Jbam at once; more are refused. */
@@ -37,8 +38,8 @@ export const lobbyConfig = {
   readyMs: 5_000,
   /** A playing client sends about 30 packets a second; silence this long counts as a lost connection. */
   silentMs: 5_000,
-  /** After the last point, wait at most this long for both clients to confirm the result. */
-  settleMs: 3_000,
+  /** After the last point, wait at most this long for both clients to confirm the result. The match itself ends 2 s after that point (`config.match.resetDelay`). Keep it below `silentMs`. */
+  settleMs: 4_000,
   /** A longer stall of the process is skipped, never replayed in a burst. */
   maxStallMs: 250,
   /** When the process stood still for longer than this, every deadline moves by the lost time: it was nobody's fault. */
@@ -53,7 +54,7 @@ export const lobbyConfig = {
   /** Failed room codes per account: a burst, then one more each refill period. */
   joinBurst: 10,
   joinRefillMs: 6_000,
-  /** Chat: this many messages, phrases and text together, per account in any window of this length. */
+  /** Quick phrases and free text together: this many per account in any window of this length. */
   chatCount: 3,
   chatWindowMs: 10_000,
   /** Message budget per socket. An input costs 1, anything else `requestCost`. */

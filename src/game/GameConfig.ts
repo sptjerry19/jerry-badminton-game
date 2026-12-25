@@ -93,7 +93,15 @@ export const config = {
     /** Vùng đích sáng trên sân: nền, viền (mét; rimShare là phần bán kính của vòng tròn) và bốn cột, để nhìn rõ từ cuối sân bên kia. */
     zone: { color: 0x35e4ff, floorOpacity: 0.6, edgeOpacity: 1, edgeWidth: 0.14, rimShare: 0.16, postWidth: 0.12, postHeight: 0.9 },
   },
-  fx: { hitStopPerfectSmash: 0.05, hitStopPerfect: 0.025, showLanding: true },
+  fx: {
+    hitStopPerfectSmash: 0.05, hitStopPerfect: 0.025, showLanding: true,
+    /** Ba công tắc trong Cài đặt. Chỉ quyết định vẽ hay không; mô phỏng và nhịp dừng khi đánh không đọc chúng. */
+    trail: true, smash: true, celebration: true,
+    /** Vệt cầu mua trong cửa hàng: bề rộng (mét) và độ đậm ở đầu dải. */
+    ribbon: { width: 0.11, opacity: 0.95 },
+    /** Pháo giấy trên đầu người thắng pha: mét, mét/giây, giây. */
+    confetti: { count: 36, height: 1.5, spread: 1.1, rise: 2.6, fall: 4.2, life: 1.5, colors: [0xffd23f, 0xff5a7a, 0x35bfff, 0x5be08a, 0xffffff] },
+  },
   character: { scale: 1.4, racketScale: 1.25 },
 };
 

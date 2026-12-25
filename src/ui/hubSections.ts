@@ -38,10 +38,7 @@ export interface HubSection {
  */
 export const hubSections: readonly HubSection[] = [
   { id: 'me', title: 'Hồ sơ online', load: () => import('./ProfilePanel') },
-  { id: 'quests', title: 'Nhiệm vụ', load: () => import('./QuestPanel') },
-  { id: 'mail', title: 'Hộp thư', load: () => import('./MailPanel') },
   { id: 'ranking', title: 'Xếp hạng', load: () => import('./RankingPanel') },
   { id: 'clubs', title: 'Câu lạc bộ', load: () => import('./ClubPanel') },
-  { id: 'tournaments', title: 'Giải đấu', load: () => import('./TournamentPanel') },
-  { id: 'channel', title: 'Kênh chung', load: () => import('./ChannelPanel'), offered: async api => { const { common, reviews } = await api.get<ChannelRights>('/channels'); return common || reviews; } },
+  { id: 'reports', title: 'Báo cáo', load: () => import('./ChannelPanel'), offered: async api => (await api.get<ChannelRights>('/channels')).reviews },
 ];

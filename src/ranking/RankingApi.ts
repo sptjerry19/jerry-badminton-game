@@ -53,7 +53,7 @@ export interface ProfileMatches { matches: ProfileMatch[]; more: boolean }
 export interface Title { tournament: number; name: string; format: RankedFormat; club: string | null }
 /** Answer of `GET /profiles/:id`. A private part of somebody else is only named in `hidden`. */
 export interface OnlineProfilePage {
-  id: number; name: string; avatar: string | null; level: number;
+  id: number; name: string; avatar: string | null;
   /** Label of the open season; null between two seasons. */
   season: string | null;
   /** Null until placement is finished. */

@@ -1,0 +1,71 @@
+{
+ "name": "d02-05-nang-cap",
+ "seconds": 34,
+ "results": [
+  {
+   "id": "D02-05",
+   "what": "kho cũ: chưa có bảng nào của game, 2 hồ sơ, 3 món, 1 trận",
+   "ok": true,
+   "detail": {
+    "oldMigrations": 30,
+    "newMigrations": [
+     "2026_12_23_000000_create_game_progress_table",
+     "2026_12_25_000000_create_badminton_profiles_table"
+    ]
+   }
+  },
+  {
+   "id": "D02-05",
+   "what": "nâng cấp lần 1: thêm bảng mới, không bảng cũ nào đổi một dòng",
+   "ok": true,
+   "detail": {
+    "tables": [
+     58,
+     60
+    ],
+    "changed": []
+   }
+  },
+  {
+   "id": "D02-05",
+   "what": "nâng cấp lần 2: không còn gì để làm, dữ liệu y hệt lần 1",
+   "ok": true,
+   "detail": "\u001b[37;44m INFO \u001b[39;49m Nothing to migrate."
+  },
+  {
+   "id": "D02-05",
+   "what": "không có bản ghi mồ côi",
+   "ok": true,
+   "detail": {
+    "keys": 75,
+    "found": []
+   }
+  },
+  {
+   "id": "D02-05",
+   "what": "kho nâng cấp: đăng nhập cả hai, mỗi người đọc đúng đồ và trận của mình",
+   "ok": true,
+   "detail": [
+    {
+     "id": "1",
+     "items": [
+      "Giày của An",
+      "Vợt cũ của An"
+     ],
+     "match": [
+      "001 won Binh 11–7"
+     ]
+    },
+    {
+     "id": "2",
+     "items": [
+      "Áo của Bình"
+     ],
+     "match": [
+      "001 lost An 7–11"
+     ]
+    }
+   ]
+  }
+ ]
+}

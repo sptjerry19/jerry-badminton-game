@@ -1,4 +1,4 @@
-import { CHAT_MAX, chatText, QUICK_PHRASES, TEAM_PHRASES, type ChatChannel, type QuickPhrase } from '../net/LobbyProtocol';
+import { chatText, QUICK_PHRASES, ROOM_TEXT_MAX, TEAM_PHRASES, type ChatChannel, type QuickPhrase } from '../net/LobbyProtocol';
 import type { ChatEvent, OnlineSession, OnlineState } from '../online/OnlineSession';
 import { problemText } from '../online/texts';
 import { button, h, isComposing } from '../social/dom';
@@ -30,6 +30,7 @@ export class QuickChat {
   readonly el = h('div', 'jb-chat');
   private readonly feed = h('div');
   private readonly phrases = h('div', 'jb-chat-phrases');
+  private readonly opener = button('Nhắn tin', () => this.write(), 'jb-chat-write');
   private readonly field = h('input');
   private readonly to = button('', () => { this.team = !this.team; this.address(); this.field.focus({ preventScroll: true }); }, 'jb-chat-to');
   private readonly form = h('form', 'jb-chat-form', this.field, this.to, h('button', '', 'Gửi'));
@@ -57,10 +58,10 @@ export class QuickChat {
     for (const phrase of PHRASES) this.phrases.append(button(QUICK_PHRASES[phrase], () => this.phrase(phrase)));
     if (court) {
       for (const b of this.phrases.children) b.prepend(h('kbd'), ' ');
-      this.phrases.append(button('Nhắn tin', () => this.write(), 'jb-chat-write'));
-      this.phrases.lastElementChild!.prepend(h('kbd', '', 'Enter'), ' ');
+      this.phrases.append(this.opener);
+      this.opener.prepend(h('kbd', '', 'Enter'), ' ');
     }
-    Object.assign(this.field, { type: 'text', autocomplete: 'off', maxLength: CHAT_MAX, enterKeyHint: 'send', ariaLabel: 'Tin nhắn' });
+    Object.assign(this.field, { type: 'text', autocomplete: 'off', maxLength: ROOM_TEXT_MAX, enterKeyHint: 'send', ariaLabel: 'Tin nhắn' });
     // The box keeps to its lower end by itself (column-reverse), also after it was hidden or put on another screen.
     this.el.append(this.toggle, this.phrases, this.form, this.people, h('div', 'jb-chat-feed', this.feed));
     for (const b of this.phrases.children) this.reach(b as HTMLButtonElement);
@@ -86,22 +87,23 @@ export class QuickChat {
   /** Handle a key press; false when it is not for the chat. */
   key(code: string): boolean {
     if (this.el.hidden) return false;
-    if (code === 'Enter' || code === 'NumpadEnter') { this.write(); return true; }
-    const phrase = PHRASES[Number(/^Digit(\d)$/.exec(code)?.[1]) - this.firstKey];
+    if (code === 'Enter' || code === 'NumpadEnter') { if (this.off('text')) return false; this.write(); return true; }
+    const phrase = this.off('chat') ? undefined : PHRASES[Number(/^Digit(\d)$/.exec(code)?.[1]) - this.firstKey];
     if (phrase) this.phrase(phrase);
     return Boolean(phrase);
   }
-  /** Show it for a new match or room, with nothing said yet. Switched off on the server, it says so in a menu and stays away from the court. */
+  /** Show it for a new match or room, with nothing said yet. What the server switched off is gone; a menu says so. */
   start(): void {
-    const { state } = this.session, off = state.service.includes('chat');
+    const off = (['chat', 'text'] as const).filter(name => this.off(name)), none = off.length > 1;
     this.clear(); this.close();
     this.field.value = this.sent = ''; this.team = false; this.address();
-    this.toggle.hidden = off || !this.folds; this.open(!off && !this.folds);
-    this.form.hidden = off || this.court;
-    this.el.hidden = off && this.court;
+    for (const b of this.phrases.children) (b as HTMLElement).hidden = this.off(b === this.opener ? 'text' : 'chat');
+    this.toggle.hidden = none || !this.folds; this.open(!none && !this.folds);
+    this.form.hidden = this.court || this.off('text');
+    this.el.hidden = none && this.court;
     if (this.court) PHRASES.forEach((_, n) => { this.phrases.children[n]!.firstElementChild!.textContent = String(n + this.firstKey); });
-    if (off) this.feed.append(h('p', '', problemText('chat-off')));
-    this.follow(state);
+    if (!this.court) this.feed.append(...off.map(name => h('p', '', problemText(`${name}-off`))));
+    this.follow(this.session.state);
   }
   hide(): void { this.close(); this.clear(); this.el.hidden = true; }
   /** On court: give the keyboard back to the player. What was written stays for the next time. */
@@ -112,6 +114,7 @@ export class QuickChat {
   }
   dispose(): void { for (const stop of this.stops) stop(); this.clear(); this.el.remove(); }
 
+  private off(name: 'chat' | 'text'): boolean { return this.session.state.service.includes(name); }
   /** Only where thumbs need the room. */
   private get folds(): boolean { return this.court && document.body.classList.contains('jb-touch'); }
   private get doubles(): boolean { return this.session.state.room?.format === 'doubles'; }
@@ -127,7 +130,7 @@ export class QuickChat {
   }
   private phrase(phrase: QuickPhrase): void { if (this.folds) this.open(false); this.sent = ''; this.session.chat(phrase, this.court ? 'match' : 'room'); }
   private submit(): void {
-    const text = chatText(this.field.value);
+    const text = chatText(this.field.value, ROOM_TEXT_MAX);
     if (text) { this.session.say(text, this.channel); this.sent = text; }
     this.field.value = '';
     this.close();
@@ -140,8 +143,8 @@ export class QuickChat {
   /** On court: a tap with any finger, and no focus, or the jump key would press the button. */
   private reach(b: HTMLButtonElement): void { clickAnyFinger(b); if (this.court) b.onpointerdown = event => event.preventDefault(); }
   /** One switch for every other person in the room. The court has no free mouse for it; the pause menu does. */
-  private follow({ room, user, muted, service }: OnlineState): void {
-    const others = this.court || service.includes('chat') ? [] : room?.players.filter(p => !p.bot && p.id !== user?.id) ?? [], key = JSON.stringify([others.map(p => [p.id, p.name]), muted]);
+  private follow({ room, user, muted }: OnlineState): void {
+    const others = this.court || this.off('chat') && this.off('text') ? [] : room?.players.filter(p => !p.bot && p.id !== user?.id) ?? [], key = JSON.stringify([others.map(p => [p.id, p.name]), muted]);
     if (key === this.listed) return;
     this.listed = key;
     const focused = [...this.people.children].indexOf(document.activeElement!);

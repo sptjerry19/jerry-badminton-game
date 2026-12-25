@@ -22,7 +22,7 @@ describe('F03 bảng xếp hạng', () => {
     expect(all.map(r => r.place)).toEqual(Array.from({ length: 20 }, (_, n) => n + 1));
     expect(first.rows[9]).toMatchObject({ id: 16, value: 1890, place: 10 }); expect(second.rows[0]).toMatchObject({ id: 15, value: 1890, place: 11 });
     expect([await page(1), await page(1, 'page=2')]).toEqual([first, second]);
-    for (const { me } of [first, second]) expect(me).toMatchObject({ place: 25, id: 1, name: 'Người 1', value: 1725, tier: 'Vàng' });
+    for (const { me } of [first, second]) expect(me).toMatchObject({ place: 25, id: 1, name: 'Người 1', value: 1725, tier: 'Bạch Kim' });
     expect(second.rows.at(-1)!.place).toBe(20);
     // Somebody comes back to a page that is gone, such as after others hid their speed.
     expect(await page(1, 'page=3')).toEqual(second);

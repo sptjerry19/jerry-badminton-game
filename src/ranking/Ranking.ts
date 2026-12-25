@@ -5,7 +5,7 @@ import type { Side } from '../game/types';
 /** Singles and doubles are rated apart: a match in one never touches the other. */
 export type RankedFormat = 'singles' | 'doubles';
 
-/** Every ranking tunable. All are trial values until the owner fixes them for season one. */
+/** Every ranking tunable. The owner chose `tiers` and `placementFactor` on 2026-12-25; the rest are trial values until season one. */
 export const rankingConfig = {
   /** Rating before the first match. */
   startRating: 1500,
@@ -14,14 +14,16 @@ export const rankingConfig = {
   scale: 400,
   /** Valid matches of a season, per format, before the rating and tier are public. */
   placementMatches: 5,
+  /** A player still in placement gains and loses this many times as much, so that five matches say more. The opponent does not. */
+  placementFactor: 2,
   /** Highest first; a tier holds everybody from `from` up to the next one. The tier follows the rating at once, also downwards. */
   tiers: [
-    { name: 'Huyền Thoại', from: 3500 },
-    { name: 'Cao Thủ', from: 3000 },
-    { name: 'Kim Cương', from: 2500 },
-    { name: 'Bạch Kim', from: 2000 },
-    { name: 'Vàng', from: 1500 },
-    { name: 'Bạc', from: 1000 },
+    { name: 'Huyền Thoại', from: 2000 },
+    { name: 'Cao Thủ', from: 1875 },
+    { name: 'Kim Cương', from: 1750 },
+    { name: 'Bạch Kim', from: 1625 },
+    { name: 'Vàng', from: 1475 },
+    { name: 'Bạc', from: 1300 },
     { name: 'Đồng', from: -Infinity },
   ],
   /** Share of the distance from `startRating` that goes along into a new season. */
@@ -48,8 +50,8 @@ export type RankedEnding = { end: 'score'; winner: Side } | { end: 'left' | 'tim
 export interface RankedOutcome {
   /** Null when the match was cancelled. */
   winner: Side | null;
-  /** What every member of the side gained or lost. */
-  change: Record<Side, number>;
+  /** What each member of the side gained or lost, in the order given. */
+  change: Record<Side, number[]>;
   /** The players after the match, in the order given. */
   ranks: Record<Side, PlayerRank[]>;
 }
@@ -79,13 +81,15 @@ export function teamRating(format: RankedFormat, team: readonly PlayerRank[]): n
 export function rateMatch(format: RankedFormat, teams: RankedTeams, ending: RankedEnding): RankedOutcome {
   const { teamSize } = rankingConfig.queues[format];
   if (teams.near.length !== teamSize || teams.far.length !== teamSize) throw new Error(`A ranked ${format} side has ${teamSize} player(s)`);
-  if (ending.end === 'service') return { winner: null, change: { near: 0, far: 0 }, ranks: { near: [...teams.near], far: [...teams.far] } };
+  if (ending.end === 'service') return { winner: null, change: { near: teams.near.map(() => 0), far: teams.far.map(() => 0) }, ranks: { near: [...teams.near], far: [...teams.far] } };
   const winner = ending.end === 'score' ? ending.winner : ending.gone === 'near' ? 'far' : 'near', loser = winner === 'near' ? 'far' : 'near';
-  // Rounded once for both sides, so what one gains is exactly what the other loses.
+  // Rounded once for both sides, so among placed players what one gains is exactly what the other loses.
   const gain = roundAway(rankingConfig.maxChange * (1 - winChance(teamRating(format, teams[winner]) - teamRating(format, teams[loser]))));
-  const change = { [winner]: gain, [loser]: 0 - gain } as Record<Side, number>;
-  const after = (side: Side) => teams[side].map(player =>
-    ({ ...player, [format]: { rating: player[format].rating + change[side], played: player[format].played + 1 } }));
+  const { placementMatches, placementFactor } = rankingConfig;
+  const changes = (side: Side, base: number) => teams[side].map(player => base * (player[format].played < placementMatches ? placementFactor : 1));
+  const change = { [winner]: changes(winner, gain), [loser]: changes(loser, 0 - gain) } as Record<Side, number[]>;
+  const after = (side: Side) => teams[side].map((player, n) =>
+    ({ ...player, [format]: { rating: player[format].rating + change[side][n], played: player[format].played + 1 } }));
   return { winner, change, ranks: { near: after('near'), far: after('far') } };
 }
 

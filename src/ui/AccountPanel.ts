@@ -1,10 +1,14 @@
 import { avatar, button, Drawer, h } from '../social/dom';
 import { errorText, JbamError } from '../social/JbamClient';
 import type { JbamSession } from '../social/JbamSession';
-import type { ProgressSync, SyncStatus } from '../social/ProgressSync';
+import type { PlayerProfile } from '../social/PlayerProfile';
+import type { GuestPreview, ProgressSync, SyncStatus } from '../social/ProgressSync';
+import { lessonName } from '../training/Lessons';
+import { wardrobeItems } from '../wardrobe/WardrobeCatalog';
+import { PlayerCard } from './PlayerCard';
 import './community.css';
 
-export interface AccountDeps { session: JbamSession; sync: ProgressSync }
+export interface AccountDeps { session: JbamSession; sync: ProgressSync; player: PlayerProfile }
 export interface AccountActions {
   /** Open the profile kept on this device: appearance, settings and match history. */
   localProfile?(): void;
@@ -21,17 +25,26 @@ const SYNC_TEXT: Record<SyncStatus, string> = {
   outdated: 'Tài khoản đang dùng bản game mới hơn. Hãy tải lại trang để đồng bộ.',
 };
 
-/** Sign in, register or sign out of the Jbam account the game shares with the web. */
+/** The parts of a guest's progress, a line each. */
+const previewLines = ({ lessons, items, matches }: GuestPreview): string[] => [
+  ...lessons.map(([id, stars]) => `${lessonName(Number(id))}: ${stars} sao`), ...items.map(id => wardrobeItems.find(item => item.id === id)?.name ?? 'Một món đồ'),
+  ...(matches ? [`${matches} trận gần đây`] : [])];
+
+/** Sign in, register or sign out of the Jbam account the game shares with the web, and the member's game profile. */
 export class AccountPanel extends Drawer {
   private mode: Mode = 'login';
   private leaving = false;
   private userId: number | null | undefined;
+  /** Kept while the drawer is open, so news about the session does not touch a name being typed. */
+  private card?: PlayerCard;
+  private readonly head = h('div', 'jb-account-part');
+  private readonly foot = h('div', 'jb-account-part');
   private readonly cleanup: (() => void)[] = [];
 
   constructor(parent: HTMLElement, private readonly deps: AccountDeps, private readonly actions: AccountActions = {}) {
     super(() => actions.closed?.());
     parent.append(this.el);
-    this.cleanup.push(deps.session.subscribe(() => this.refresh()), deps.sync.subscribe(() => { if (deps.session.user) this.refresh(); }));
+    this.cleanup.push(deps.session.subscribe(() => this.refresh()), ...[deps.sync, deps.player].map(source => source.subscribe(() => { if (deps.session.user) this.refresh(); })));
   }
   /** Show the account, or the sign-in form for guests. */
   open(mode: Mode = 'login'): void {
@@ -39,11 +52,13 @@ export class AccountPanel extends Drawer {
     this.say('');
     this.reveal();
     this.refresh();
+    // Another device may have changed the profile.
+    void this.deps.player.load();
   }
   toggle(): void { if (this.isOpen) this.close(); else this.open(); }
   override dispose(): void { for (const stop of this.cleanup) stop(); super.dispose(); }
   /** Forget typed passwords. */
-  protected override closed(): void { this.body.replaceChildren(); }
+  protected override closed(): void { this.card = undefined; this.body.replaceChildren(); }
 
   private refresh(): void {
     if (!this.isOpen) return;
@@ -51,32 +66,37 @@ export class AccountPanel extends Drawer {
     // A half-filled form must survive unrelated session news.
     if (status === 'signed-out' && this.userId === null) return;
     const focused = this.body.contains(document.activeElement);
-    if (id !== this.userId) this.leaving = false;
+    if (id !== this.userId) { this.leaving = false; this.card = undefined; }
     this.userId = status === 'checking' ? undefined : id;
     this.body.className = 'jb-social-body jb-account-body';
     if (user) { this.mode = 'login'; this.showAccount(); } else if (status === 'checking') this.body.replaceChildren(h('p', 'jb-social-busy', 'Đang tải…')); else this.showForm();
     if (focused && !this.body.contains(document.activeElement)) this.el.querySelector('h2')!.focus({ preventScroll: true });
   }
   private showAccount(): void {
-    const { session, sync } = this.deps, user = session.user!;
+    const { session, sync, player: { current } } = this.deps, user = session.user!, { name, avatar: picture } = current ?? user;
     this.setTitle('Tài khoản Jbam');
-    const sections: HTMLElement[] = [h('div', 'jb-account-who', avatar(user.name, user.avatar), h('div', 'jb-person-text', h('strong', 'jb-person-name', user.name), h('small', '', user.email)))];
+    const card = this.card ??= new PlayerCard(this.deps.player, text => this.say(text));
+    const sections: HTMLElement[] = [h('div', 'jb-account-who', avatar(name, picture), h('div', 'jb-person-text', h('strong', 'jb-person-name', name),
+      current && h('small', 'jb-account-level', `Cấp ${current.level} · ${current.xp.toLocaleString('vi-VN')} XP`), h('small', '', user.email)))];
     const saved = SYNC_TEXT[sync.status];
     if (saved) sections.push(h('p', 'jb-account-sync', saved));
     if (sync.guestOffer) sections.push(this.guestOffer());
-    if (this.leaving) sections.push(h('div', 'jb-account-card', h('p', '', 'Đăng xuất ở đây cũng đăng xuất khỏi Jbam trên trình duyệt này.'), h('div', 'jb-person-actions',
+    this.head.replaceChildren(...sections);
+    if (this.leaving) this.foot.replaceChildren(h('div', 'jb-account-card', h('p', '', 'Đăng xuất ở đây cũng đăng xuất khỏi Jbam trên trình duyệt này.'), h('div', 'jb-person-actions',
       button('Đăng xuất', () => void this.logout(), 'jb-social-danger'), button('Ở lại', () => { this.leaving = false; this.refresh(); }))));
-    else sections.push(h('div', 'jb-account-actions', ...(this.actions.localProfile ? [button('Hồ sơ và diện mạo', () => this.actions.localProfile!())] : []),
+    else this.foot.replaceChildren(h('div', 'jb-account-actions', ...(this.actions.localProfile ? [button('Hồ sơ và diện mạo', () => this.actions.localProfile!())] : []),
       button('Đăng xuất', () => { this.leaving = true; this.refresh(); })));
-    this.body.replaceChildren(...sections);
+    card.refresh();
+    if (card.el.parentElement !== this.body) this.body.replaceChildren(this.head, card.el, this.foot);
   }
   private guestOffer(): HTMLElement {
     const { sync } = this.deps, card = h('div', 'jb-account-card', h('strong', '', 'Chép tiến trình khách vào tài khoản?'),
-      h('p', '', 'Máy này có sao Học viện, trận đấu hoặc trang phục của hồ sơ khách. Chỉ chép nếu đó là của bạn. Xu và đồ khách đã mua không chép theo. Hồ sơ khách vẫn được giữ.'));
+      h('p', '', 'Hồ sơ khách trên máy này có:'), h('ul', '', ...previewLines(sync.guestPreview!).map(line => h('li', '', line))),
+      h('p', '', 'Chỉ chép nếu đó là của bạn. Bài nào đã có thì giữ kết quả tốt hơn, đồ chỉ đổi nếu tài khoản chưa chọn bộ nào. Xu và món đã mua của khách không chép sang. Hồ sơ khách vẫn được giữ.'));
     const answer = async (accept: boolean) => {
       for (const node of card.querySelectorAll('button')) node.disabled = true;
       await sync.answerGuestOffer(accept);
-      this.say(accept ? 'Đã chép tiến trình khách vào tài khoản.' : '');
+      this.say(!accept ? '' : sync.status === 'saved' ? 'Đã chép tiến trình khách vào tài khoản.' : 'Đã chép trên máy này. Sẽ tự gửi lên tài khoản khi nối lại được.');
       this.refresh();
     };
     card.append(h('div', 'jb-person-actions', button('Chép vào tài khoản', () => void answer(true), 'jb-social-accent'), button('Không, bỏ qua', () => void answer(false))));

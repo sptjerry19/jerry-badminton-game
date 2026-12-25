@@ -24,7 +24,7 @@
 .jb-channel-feed .is-mine b{color:#8dffb0}
 .jb-menu.jb-online .jb-channel-more{width:44px;padding:0}
 .jb-channel-menu{grid-column:1/-1;display:grid;gap:6px;padding:8px;border-radius:9px;background:#0a2a55}
-.jb-channel-report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px}
+.jb-hub-section .jb-channel-report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px}
 .jb-menu.jb-online .jb-hub-section select{min-height:44px;padding:4px 8px;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
 .jb-channel-state:empty,.jb-channel-muted:empty{display:none}
 .jb-channel-state{color:#ffe27a;font-size:14px}
@@ -38,4 +38,4 @@
 .jb-report-acts p{flex:3 1 200px}
 .jb-menu.jb-online .jb-report-acts :is(button,select){flex:1 1 90px}
 @media(max-height:500px){.jb-channel-feed{max-height:150px}}
-@media(max-width:600px){.jb-channel-report{grid-template-columns:1fr}}
+@media(max-width:600px){.jb-hub-section .jb-channel-report{grid-template-columns:1fr}}

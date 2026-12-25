@@ -1,0 +1,118 @@
+{
+ "part": "phone",
+ "seconds": 49,
+ "results": [
+  {
+   "id": "D07-03",
+   "what": "Các câu có sẵn không che giữa sân hay nút cảm ứng (844×390)",
+   "ok": true
+  },
+  {
+   "id": "D07-04",
+   "what": "Chạm một câu Quick Chat trên điện thoại (giả lập): B nhận một lần",
+   "ok": true,
+   "detail": [
+    "nice"
+   ]
+  },
+  {
+   "id": "D07-03",
+   "what": "Đang giữ cần chạy mà mở ô nhập bằng ngón kia: nhân vật dừng",
+   "ok": true,
+   "detail": {
+    "diChuyen": "0.892"
+   }
+  },
+  {
+   "id": "D07-03",
+   "what": "Ô nhập có con trỏ ngay sau khi chạm \"Viết tin\"",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Ô nhập không che giữa sân hay nút cảm ứng (844×390)",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Chạm \"Gửi\": B nhận đúng câu một lần, A không nhúc nhích",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Ba dòng dài nhất gửi liền nhau không che giữa sân hay nút cảm ứng (844×390)",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Các câu có sẵn mở cùng lúc với dòng dài cũng không che (844×390)",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Ô nhập cùng các dòng dài nhất không che giữa sân hay nút cảm ứng (844×390)",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Bảng tạm dừng: dòng mới nhất nằm trong màn hình 844×390",
+   "ok": true,
+   "detail": {
+    "x": 174.390625,
+    "y": 323.921875,
+    "width": 495.21875,
+    "height": 16.890625
+   }
+  },
+  {
+   "id": "D07-03",
+   "what": "Nhắn từ bảng tạm dừng: B nhận một lần, A đứng yên",
+   "ok": true
+  },
+  {
+   "id": "D07-01",
+   "what": "Màn kết quả (trạng thái dựng tay): ô nhập và nút Đấu lại đều nằm trong màn hình 844×390",
+   "ok": true,
+   "detail": [
+    {
+     "what": "INPUT",
+     "x": 425,
+     "y": 226,
+     "w": 238,
+     "h": 44
+    },
+    {
+     "what": "jb-chat-submit",
+     "x": 669,
+     "y": 226,
+     "w": 47,
+     "h": 44
+    },
+    {
+     "what": "jb-online-quiet",
+     "x": 128,
+     "y": 316,
+     "w": 289,
+     "h": 46
+    },
+    {
+     "what": "jb-primary",
+     "x": 425,
+     "y": 316,
+     "w": 291,
+     "h": 46
+    }
+   ]
+  },
+  {
+   "id": "-",
+   "what": "trang A không có lỗi JavaScript",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "trang B không có lỗi JavaScript",
+   "ok": true
+  }
+ ]
+}

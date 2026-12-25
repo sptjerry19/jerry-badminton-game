@@ -7,11 +7,13 @@
     "pre": "Bật luật thử 5 trận đầu. Kai chưa có điểm công khai.",
     "steps": [
       "Ghi 4 trận đơn xếp hạng hợp lệ và 1 trận hủy.",
-      "Ghi trận đơn hợp lệ thứ năm và một trận đôi hợp lệ."
+      "Ghi trận đơn hợp lệ thứ năm và một trận đôi hợp lệ.",
+      "Cho người mới 1500 điểm thắng người đã phân hạng 1500 điểm, rồi tính lại khi cả hai đã phân hạng."
     ],
     "expected": [
       "Đếm 4/5 trận đơn, 0/5 trận đôi. Kai chưa có bậc đơn chính thức.",
-      "Hiện bậc đơn theo điểm sau trận thứ năm. Bậc đôi vẫn ở trạng thái phân hạng 1/5."
+      "Hiện bậc đơn theo điểm sau trận thứ năm. Bậc đôi vẫn ở trạng thái phân hạng 1/5.",
+      "Trận đầu: người mới lên 1532, đối thủ còn 1484. Khi cả hai đã phân hạng: 1516 và 1484."
     ],
     "tags": [
       "rank",
@@ -82,8 +84,8 @@
     "title": "Biên của cả bảy bậc xếp hạng",
     "pre": "Nạp bảng ngưỡng thử trong roadmap, dùng người chơi đã hoàn tất phân hạng.",
     "steps": [
-      "Tra lần lượt 999, 1499, 1999, 2499, 2999, 3499 điểm.",
-      "Tra lần lượt 1000, 1500, 2000, 2500, 3000, 3500 điểm."
+      "Tra lần lượt 1299, 1474, 1624, 1749, 1874, 1999 điểm.",
+      "Tra lần lượt 1300, 1475, 1625, 1750, 1875, 2000 điểm."
     ],
     "expected": [
       "Theo thứ tự trả về Đồng, Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ.",
@@ -99,7 +101,7 @@
     "priority": "P0",
     "type": "integration",
     "title": "Phân biệt bỏ trận với lỗi máy chủ",
-    "pre": "Mô phỏng hai tài khoản 1500 điểm. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.",
+    "pre": "Mô phỏng hai tài khoản 1500 điểm, đã phân hạng. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.",
     "steps": [
       "Ngắt A trong 31 giây khi máy chủ khỏe và B còn kết nối.",
       "Khởi tạo lại cặp 1500 điểm và mô phỏng lỗi dịch vụ làm cả hai mất kết nối 31 giây."
@@ -194,7 +196,7 @@
     "priority": "P0",
     "type": "integration",
     "title": "Ghi kết quả đúng một lần khi lỗi và thử lại",
-    "pre": "Trận R1 có A, B đều 1500 điểm, luật thử K = 32. A thắng. Kho thử có thể giả lập giao dịch lỗi.",
+    "pre": "Trận R1 có A, B đều 1500 điểm và đã phân hạng, luật thử K = 32. A thắng. Kho thử có thể giả lập giao dịch lỗi.",
     "steps": [
       "Làm giao dịch chốt R1 lỗi trước khi cập nhật lịch sử.",
       "Gửi lại cùng kết quả ba lần, hai lần đồng thời."

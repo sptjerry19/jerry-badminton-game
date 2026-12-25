@@ -34,9 +34,16 @@
 .jb-person-text{min-width:0;display:grid;text-align:left}
 .jb-person-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .jb-person-text small,.jb-account-sync{font-size:13px;font-weight:500;color:#bcd7f3;overflow:hidden;text-overflow:ellipsis}
+.jb-presence{display:flex;align-items:center;gap:6px}
+.jb-presence::before{content:'';width:9px;height:9px;border-radius:50%;border:2px solid #9db8d6}
+.jb-person-text .jb-presence.is-on{color:#8df5b0}
+.jb-presence.is-on::before{background:#36d873;border-color:#36d873}
+.jb-requests-sent{display:grid;gap:7px;margin-top:14px}
+.jb-requests-sent h3{margin:0;font:700 14px/1.3 "Segoe UI",Arial,sans-serif;color:#cfe3f9}
 .jb-person-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px}
 .jb-person-actions button{flex:1}
-.jb-social-drawer .jb-person-remove{background:none;border-color:transparent;box-shadow:none;font-size:19px;color:#cfe3f9}
+.jb-social-drawer .jb-person-options{background:none;border-color:transparent;box-shadow:none;font-size:12px;color:#cfe3f9}
+.jb-social-drawer .is-confirming .jb-person-actions button{padding-inline:5px}
 .jb-person-question{grid-column:1/-1;overflow-wrap:anywhere}
 .jb-social-drawer .jb-conversation{width:100%;justify-content:start;gap:10px;padding:8px;text-align:left;background:#0a2a55;border:1px solid #4987c577;border-radius:11px;box-shadow:none}
 .jb-conversation .jb-person-text{flex:1}
@@ -69,6 +76,27 @@
 .jb-chat-attach .jb-symbol{width:22px;height:22px}
 .jb-chat-preview{flex-basis:100%;display:flex;align-items:center;gap:10px}
 .jb-chat-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+/* The sound of new messages: struck out while it is off. */
+.jb-sound .jb-symbol{width:22px;height:22px}
+.jb-social-drawer .jb-sound{position:relative;display:grid;place-items:center}
+.jb-sound[aria-pressed=false]{opacity:.75}
+.jb-sound[aria-pressed=false]::after{content:'';position:absolute;width:30px;height:3px;border-radius:2px;background:#ff9aac;box-shadow:0 0 0 2px #0b2a55;rotate:-45deg}
+/* Shared channel and its reports. */
+.jb-channel-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+.jb-channel-row.is-mine{justify-content:flex-end}
+.jb-channel-row .jb-avatar{width:32px;height:32px;font-size:14px}
+.jb-channel-row .jb-bubble{flex:0 1 auto;max-width:calc(100% - 88px)}
+.jb-channel-author{display:block;font-size:13px;color:#a8f1ff;overflow-wrap:anywhere}
+.jb-social-drawer .jb-channel-report{padding:0;width:44px;background:none;border-color:transparent;box-shadow:none;color:#bcd7f3}
+.jb-channel-report .jb-symbol{width:18px;height:18px}
+.jb-channel-reasons{flex-basis:100%;padding:8px;border:1px solid #4987c5;border-radius:11px;background:#0a2a55}
+.jb-channel-reasons p{flex-basis:100%;font-size:14px}
+.jb-channel-reasons button{flex-basis:40%}
+.jb-channel-composer{flex-wrap:nowrap}
+.jb-channel-composer input{flex:1;min-width:0}
+.jb-channel-card{grid-template-columns:minmax(0,1fr);gap:4px}
+.jb-channel-card small{font-size:13px;color:#bcd7f3;overflow-wrap:anywhere}
+.jb-channel-quote{overflow-wrap:anywhere}
 .jb-media{margin-top:6px}
 .jb-media button:has(img){display:block;padding:0;border:0;background:none;box-shadow:none}
 .jb-media :is(img,video){display:block;max-width:100%;max-height:240px;border-radius:8px}
@@ -83,7 +111,24 @@
 .jb-account-who .jb-avatar{width:60px;height:60px;font-size:26px}
 .jb-account-who .jb-person-name{font-size:18px}
 .jb-account-card{display:grid;gap:8px;padding:12px;border:1px solid #58ddff;border-radius:11px;background:#0a2a55;font-size:14px}
+.jb-account-card ul{margin:0;padding-left:20px;max-height:132px;overflow-y:auto}
 .jb-account-card p,.jb-account-note{font-weight:500;color:#d6e8fb;font-size:14px}
+.jb-account-part{display:grid;gap:10px}
+.jb-account-part:empty{display:none}
+.jb-social-drawer .jb-account-level{color:#ffe27a;font-weight:700}
+.jb-friend-code{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px}
+.jb-friend-code strong{flex:1;font:800 19px/1.2 Consolas,monospace;letter-spacing:.06em;color:#ffe27a;user-select:text}
+.jb-social-results>.jb-friend-code{margin-top:8px;padding:8px 10px;border:1px solid #4987c577;border-radius:11px;background:#0a2a55}
+.jb-player-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.jb-social-drawer .jb-player-face{flex-direction:column;gap:3px;padding:5px 2px;background:#071c3b;border:2px solid transparent;box-shadow:none}
+.jb-player-face img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-view-box:inset(27% 17% 0 17%);background:#197ce8}
+.jb-social-drawer .jb-player-face[aria-pressed=true]{border-color:#ffd21f;background:#0f3f78}
+.jb-player-name{display:flex;gap:7px}
+.jb-social-drawer .jb-player-name input{flex:1;width:0}
+.jb-player-name button{flex:none}
+.jb-player [aria-invalid=true]{border-color:#ff9aac!important}
+.jb-social-drawer .jb-player-hide{display:flex;align-items:center;justify-content:start;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.jb-social-drawer .jb-player-hide input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;padding:0;accent-color:#ffd21f;cursor:pointer}
 .jb-account-actions,.jb-account-form{display:grid;gap:9px}
 .jb-account-form label{display:grid;gap:4px;font-size:14px;justify-content:stretch;align-items:stretch}
 .jb-social-drawer .jb-account-form .jb-primary{font-size:16px}

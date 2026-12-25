@@ -1,0 +1,149 @@
+{
+ "name": "d06-service",
+ "seconds": 151,
+ "results": [
+  {
+   "id": "D06-06",
+   "what": "kết quả gửi hai lần: mỗi người thấy một trận cùng mã, đúng đối thủ, điểm, pha dài, cú đập, thời lượng",
+   "ok": true,
+   "detail": {
+    "An": {
+     "rows": [
+      "Thắng | Binh | 11 – 7 | Loạt cầu dài nhất 9 chạm · Đập nhanh nhất 155 km/h · Thời gian 3:00 · 09:03 25/12/26"
+     ],
+     "summary": "Đã đấu 1 trận · Thắng 1 · Chuỗi thắng 1 · Đập nhanh nhất 155 km/h"
+    },
+    "Binh": {
+     "rows": [
+      "Thua | An | 7 – 11 | Loạt cầu dài nhất 9 chạm · Đập nhanh nhất 141 km/h · Thời gian 3:00 · 09:03 25/12/26"
+     ],
+     "summary": "Đã đấu 1 trận · Thắng 0 · Chuỗi thắng 0 · Đập nhanh nhất 141 km/h"
+    }
+   }
+  },
+  {
+   "id": "D06-06",
+   "what": "phiên cũ hết hiệu lực sau khi đăng xuất, nên lần xem sau là bằng phiên mới",
+   "ok": true,
+   "detail": [
+    401,
+    401
+   ]
+  },
+  {
+   "id": "D06-06",
+   "what": "đăng xuất rồi đăng nhập lại: vẫn đúng một trận, thành tích không cộng thêm",
+   "ok": true,
+   "detail": {
+    "An": "Đã đấu 1 trận · Thắng 1 · Chuỗi thắng 1 · Đập nhanh nhất 155 km/h",
+    "Binh": "Đã đấu 1 trận · Thắng 0 · Chuỗi thắng 0 · Đập nhanh nhất 141 km/h"
+   }
+  },
+  {
+   "id": "D06-06",
+   "what": "không lỗi trang",
+   "ok": true
+  },
+  {
+   "id": "D06-05",
+   "what": "trước sự cố: A thắng hai trận liền",
+   "ok": true,
+   "detail": [
+    {
+     "played": 2,
+     "won": 2,
+     "streak": 2,
+     "smashKmh": 155
+    },
+    {
+     "played": 2,
+     "won": 0,
+     "streak": 0,
+     "smashKmh": 141
+    }
+   ]
+  },
+  {
+   "id": "D06-05",
+   "what": "hai người đang hòa 8–8, không ai rời",
+   "ok": true,
+   "detail": {
+    "near": 8,
+    "far": 8
+   }
+  },
+  {
+   "id": "D06-05",
+   "what": "tiến trình máy chủ bị giết ngay (không kịp ghi gì)",
+   "ok": true
+  },
+  {
+   "id": "D06-05",
+   "what": "máy chủ chạy lại: trận được ghi hủy do dịch vụ, 8–8, không ai thua",
+   "ok": true,
+   "detail": [
+    {
+     "end": "service",
+     "winner": null,
+     "gone": null,
+     "score": [
+      8,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D06-05",
+   "what": "hai máy tự nối lại và được báo trận đã dừng, không ai bị báo thua",
+   "ok": true,
+   "detail": [
+    "Phòng đã đóng trong lúc bạn mất kết nối.",
+    "Phòng đã đóng trong lúc bạn mất kết nối."
+   ]
+  },
+  {
+   "id": "D06-05",
+   "what": "lịch sử của cả hai có trận bị hủy; số trận, thắng, chuỗi thắng không đổi",
+   "ok": true,
+   "detail": {
+    "A": "Đã hủy | B | 8 – 8 | Máy chủ gặp sự cố, không tính thắng thua · Loạt cầu dài nhất 2 chạm · Đập nhanh nhất 254 km/h · Thời gian 1:26 · 04:53 25/12/26",
+    "summary": "Đã đấu 2 trận · Thắng 2 · Chuỗi thắng 2 · Đập nhanh nhất 155 km/h"
+   }
+  },
+  {
+   "id": "D06-05",
+   "what": "điểm xếp hạng Jbam của hai người vẫn bằng 0",
+   "ok": true,
+   "detail": [
+    {
+     "points": "0",
+     "matches": "0",
+     "wins": "0"
+    },
+    {
+     "points": "0",
+     "matches": "0",
+     "wins": "0"
+    }
+   ]
+  },
+  {
+   "id": "D06-05",
+   "what": "cả hai tìm được trận mới và vào sân",
+   "ok": true
+  },
+  {
+   "id": "D06-05",
+   "what": "máy chủ dừng có trật tự: cũng ghi hủy do dịch vụ, báo rõ cho hai người",
+   "ok": true,
+   "detail": "Trận bị hủy vì máy chủ gặp sự cố. Không ai bị xử thua."
+  },
+  {
+   "id": "D06-05",
+   "what": "không lỗi trang",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

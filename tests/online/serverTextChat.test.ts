@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_MAX, chatText } from '../../src/net/LobbyProtocol';
+import { CHAT_MAX, chatText, ROOM_TEXT_MAX } from '../../src/net/LobbyProtocol';
 import { MatchRoom } from '../../server/MatchRoom';
 import { athlete, doublesMatch, OnlineTable, privateMatch, Seat, SEED, waitingRoom } from './onlineTable';
 
@@ -18,6 +18,10 @@ describe('D07 · chat chữ trong phòng và trận', () => {
     b.session.leave(); await table.run(.1); a.session.say('P-02'); await table.run(.1);
     expect(said(b)).toHaveLength(1);
     b.session.join(a.room!.code, 'mai'); await table.run(.1); expect(b.of('chat')).toHaveLength(1);
+    // Someone away at that moment does not get it later either.
+    b.lose(); await table.run(.2); a.session.say('P-03'); await table.run(.1);
+    b.online = true; await table.until(() => b.state.status === 'room', 5);
+    expect(b.of('chat')).toHaveLength(1);
   });
 
   it('D07-03: chữ tiếng Việt tới đúng một lần, đúng nguyên văn, trong trận không thành lệnh đánh', async () => {
@@ -48,13 +52,22 @@ describe('D07 · chat chữ trong phòng và trận', () => {
     await table.run(11); expect(b.of('chat')).toHaveLength(4);
   });
 
-  it('công tắc QUICK_CHAT tắt cả chữ, nhưng lời gọi đội vẫn chỉ đạo được bot', async () => {
-    const table = new OnlineTable({ chat: false }), { seats: [a, b], match } = await doublesMatch(table, 2);
+  it('tắt cả QUICK_CHAT lẫn ROOM_CHAT: không ai nhắn được, nhưng lời gọi đội vẫn chỉ đạo được bot', async () => {
+    const table = new OnlineTable({ chat: false, text: false }), { seats: [a, b], match } = await doublesMatch(table, 2);
     for (const s of [a, b]) s.auto = false;
     a.session.say('có ai không'); await table.run(.1);
-    expect(a.of('error').at(-1)!.code).toBe('chat-off'); expect(b.of('chat')).toEqual([]);
+    expect(a.of('error').at(-1)!.code).toBe('text-off'); expect(b.of('chat')).toEqual([]);
     a.session.chat('defend', 'team'); await table.run(.1);
     expect(match.doubles!.tactics.called('s1')).toBe('defend'); expect(b.of('chat')).toEqual([]); expect(a.of('error')).toHaveLength(1);
+  });
+
+  it('trong phòng tối đa 100 ký tự; tin rỗng hay quá dài bị từ chối và không tốn lượt', async () => {
+    const table = new OnlineTable(), { a, b } = await waitingRoom(table);
+    for (const text of ['', ' \n ', '\u200b', 5, null, 'x'.repeat(ROOM_TEXT_MAX + 1)]) a.wire.send(JSON.stringify({ type: 'chat', channel: 'room', text }));
+    await table.run(.1);
+    expect(a.of('error').map(m => m.code)).toEqual(Array(6).fill('bad-request'));
+    for (let n = 0; n < 3; n++) a.session.say('🏸'.repeat(ROOM_TEXT_MAX));
+    await table.run(.1); expect(b.of('chat')).toHaveLength(3);
   });
 
   it('chữ không bao giờ vào nhật ký máy chủ hay bản ghi trận', async () => {

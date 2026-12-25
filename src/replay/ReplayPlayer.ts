@@ -160,7 +160,7 @@ export class ReplayPlayer {
       scene.score = e.score; this.won = { side: e.winner, at: e.tick };
       if (aloud && e.at) fx.emit('shuttleLanded', { pos: new Vector3(e.at[0], 0, e.at[1]), lastHitter: null });
       fx.flush();
-      if (aloud) this.feedback.pointScored();
+      if (aloud) this.feedback.pointScored(this.seats.filter(s => s.player.side === e.winner).map(s => s.player.pos));
     }
     fx.flush();
   }

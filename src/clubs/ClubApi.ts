@@ -14,16 +14,14 @@ export interface OwnClub { id: number; name: string; role: ClubRole; max: number
 /** Answer of `GET /clubs/mine`. `requests`: clubs the caller asked to join. */
 export interface MyClub { club: OwnClub | null; requests: ClubRow[] }
 
-/** Longest text a channel keeps is `CHAT_MAX` of `LobbyProtocol`. The name of the common channel in paths; a club's channel has the club's id. */
-export const COMMON_CHANNEL = 'common';
-/** Answer of `GET /channels`: what the caller may open. Off and "not for you" look the same. */
-export interface ChannelRights { common: boolean; /** The caller answers reports. */ reviews: boolean }
+/** Answer of `GET /channels`. */
+export interface ChannelRights { /** The caller answers reports. */ reviews: boolean }
 export interface ChannelMessage { id: number; author: ClubPerson; text: string; /** Milliseconds since 1970. */ at: number }
-/** Answer of `GET /channels/:channel/messages?after`. Oldest first. `hidden`: ids an operator took away; `silencedUntil`: the caller cannot write before. */
+/** Answer of `GET /channels/:channel/messages?after`; the channel is the club's id, and its longest text is `CHAT_MAX` of `LobbyProtocol`. Oldest first. `hidden`: ids an operator took away; `silencedUntil`: the caller cannot write before. */
 export interface ChannelPage {
   messages: ChannelMessage[]; hidden: number[]; silencedUntil: number | null;
-  /** A club's channel: what the caller is there now, and the accounts that wait to be let in, null for who may not answer them. */
-  club: { role: ClubRole; waiting: number[] | null } | null;
+  /** What the caller is in the club now, and the accounts that wait to be let in, null for who may not answer them. */
+  club: { role: ClubRole; waiting: number[] | null };
 }
 
 export const REPORT_REASONS = ['spam', 'abuse', 'content', 'privacy', 'other'] as const;
@@ -34,8 +32,8 @@ export const SILENCE_HOURS = [1, 24, 168] as const;
 /** A report as operators see it. Text, author and channel are as they were when it was sent. */
 export interface Report {
   id: number; message: number; reporter: ClubPerson; author: ClubPerson; text: string; sentAt: number;
-  /** Name of the club; null for the common channel. */
-  club: string | null;
+  /** Name of the club. */
+  club: string;
   reason: ReportReason; note: string | null; at: number;
   /** When the author can write again, whichever report that came from; null when they can now. */
   silencedUntil: number | null;

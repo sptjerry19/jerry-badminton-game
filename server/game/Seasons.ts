@@ -3,18 +3,15 @@ import { SEASON_LABEL_MAX, type MatchUndone, type RatedMatch, type RatedPlayer, 
 import { newRank, rankingConfig, startSeason, type RankedFormat } from '../../src/ranking/Ranking';
 import { ApiError, type Call, type GameApi } from './GameApi';
 import type { GameStore } from './GameStore';
-import { mailConfig, type Mail } from './Mail';
+import type { Gifts } from './Gifts';
 import type { Ranked, Season } from './Ranked';
 
 /** Season tunables. The rewards are trial values until the owner fixes them. */
 export const seasonConfig = {
   /** Coins for a place in a final table, singles and doubles each: the first row that reaches as far as the place. Nobody in placement has one. */
   rewards: [{ to: 1, coins: 100 }, { to: 3, coins: 60 }, { to: 10, coins: 30 }, { to: Infinity, coins: 10 }],
-  /**
-   * How long a reward waits in the inbox: nearly as long as a mail may stay. Its end is written on the mail. A full inbox lets go of it
-   * only after 100 newer gifts that were not collected either, and a season sends two at most.
-   */
-  mailDays: mailConfig.days - 1,
+  /** How long a reward waits in the inbox. Its end is written on the mail. */
+  mailDays: 365,
   /** Newest seasons an operator sees. */
   shown: 12,
 };
@@ -48,7 +45,7 @@ const bad = () => new ApiError(400, 'bad-request');
 
 /** Ending a season with its rewards, and taking a rated match back. For operators only. */
 export class Seasons {
-  constructor(private readonly store: GameStore, api: GameApi, private readonly options: { ranked: Ranked; mail: Mail }) {
+  constructor(private readonly store: GameStore, api: GameApi, private readonly options: { ranked: Ranked; gifts: Gifts }) {
     store.migrate('seasons', [TABLES]);
     const only = <T extends object>(run: (call: Call) => T) => (call: Call): T => { if (!api.operator(call.user)) throw missing(); return run(call); };
     api.route('GET', '/operator/seasons', only(() => this.list()))
@@ -73,7 +70,7 @@ export class Seasons {
    * A match of the old season that turns up later still pays its coins and stays in the history, but is never rated; the log says `ranked-outside-season`.
    */
   close(id: number, next: string, operator: number, now: number): boolean {
-    const { ranked, mail } = this.options, { store } = this;
+    const { ranked, gifts } = this.options, { store } = this;
     // Has transactions of its own.
     const waiting = store.retry();
     return store.transaction(() => {
@@ -83,7 +80,7 @@ export class Seasons {
       if (waiting) throw new ApiError(409, 'matches-waiting');
       for (const format of FORMATS) for (const { place, account, name, rating, played, coins } of this.table(id, format)) {
         store.sql('INSERT INTO season_results (season, format, place, account, name, rating, played, coins) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(id, format, place, account, name, rating, played, coins);
-        if (coins) mail.send(account, `season:${id}:${format}`, { title: 'Thưởng ' + season.label, coins, until: now + seasonConfig.mailDays * DAY,
+        if (coins) gifts.send(account, `season:${id}:${format}`, { title: 'Thưởng ' + season.label, coins, until: now + seasonConfig.mailDays * DAY,
           text: `Bạn đứng hạng ${place} ${FORMAT_NAMES[format]} của ${season.label} với ${rating} điểm. Hãy nhận quà trước khi thư hết hạn.` });
       }
       store.sql("UPDATE seasons SET state = 'closed', ends = ? WHERE id = ?").run(now, id);
@@ -131,8 +128,7 @@ export class Seasons {
       const { id, label, starts, ends } = season, open = season.state === 'open';
       const tables = FORMATS.map(format => open ? this.table(id, format) : this.store.sql<Place>('SELECT coins FROM season_results WHERE season = ? AND format = ?').all(id, format));
       const paid = tables.flat().filter(row => row.coins > 0);
-      const { claimed } = this.store.sql<{ claimed: number }>(`SELECT count(claimed_at) AS claimed FROM season_results r JOIN mails m ON m.account = r.account AND m.key = 'season:' || r.season || ':' || r.format WHERE r.season = ?`).get(id)!;
-      return { id, label, starts, ends, open, places: { singles: tables[0].length, doubles: tables[1].length }, rewards: paid.length, coins: paid.reduce((sum, row) => sum + row.coins, 0), claimed };
+      return { id, label, starts, ends, open, places: { singles: tables[0].length, doubles: tables[1].length }, rewards: paid.length, coins: paid.reduce((sum, row) => sum + row.coins, 0) };
     }) };
   }
   private season(id: number): Season { return this.options.ranked.seasons().find(s => s.id === id)!; }

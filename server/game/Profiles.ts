@@ -2,14 +2,12 @@ import { matchOutcome, type MatchResult } from '../../src/net/MatchResult';
 import type { HistoryMatch } from '../../src/online/history';
 import { publicRank, rankingConfig, type RankedFormat } from '../../src/ranking/Ranking';
 import { PROFILE_PARTS, type AchievementId, type OnlineProfilePage, type Placement, type Privacy, type ProfileMatches, type ProfilePerson, type ProfileStatistics, type Title } from '../../src/ranking/RankingApi';
-import { levelOf } from '../../src/wardrobe/Wallet';
 import { avatarUrl } from '../JbamAuth';
 import type { User } from '../Lobby';
 import type { MatchHistory } from '../MatchHistory';
 import { ApiError, type GameApi } from './GameApi';
 import type { GameStore } from './GameStore';
 import type { Ranked } from './Ranked';
-import type { Wallet } from './Wallet';
 
 /** Profile tunables. */
 export const profileConfig = {
@@ -28,7 +26,7 @@ export const profileConfig = {
   /** Stands for somebody who hides their history, in the history of somebody else. */
   hiddenName: 'Người chơi ẩn tên',
 };
-interface Options { ranked: Ranked; wallet: Pick<Wallet, 'balance'>; history: Pick<MatchHistory, 'page' | 'finished'>; /** Tournaments an account has won. */ titles?(account: number): Title[] }
+interface Options { ranked: Ranked; history: Pick<MatchHistory, 'page' | 'finished'>; /** Tournaments an account has won. */ titles?(account: number): Title[] }
 
 /**
  * `appearances`: every finished match of an account; `won` is null when it says nothing about the player, because it was
@@ -43,14 +41,13 @@ const TABLES = `
   CREATE TABLE profiles (account INTEGER PRIMARY KEY REFERENCES members(id), avatar TEXT, history TEXT, achievements TEXT, statistics TEXT) STRICT;`;
 const missing = () => new ApiError(404, 'not-found');
 
-/** What members see of each other: picture, level, public ranks, and what each of them agreed to show. */
+/** What members see of each other: picture, public ranks, and what each of them agreed to show. */
 export class Profiles {
   private readonly ranked: Ranked;
-  private readonly wallet: Options['wallet'];
   private readonly history: Options['history'];
   private readonly titles: NonNullable<Options['titles']>;
-  constructor(private readonly store: GameStore, api: GameApi, { ranked, wallet, history, titles = () => [] }: Options) {
-    this.ranked = ranked; this.wallet = wallet; this.history = history; this.titles = titles;
+  constructor(private readonly store: GameStore, api: GameApi, { ranked, history, titles = () => [] }: Options) {
+    this.ranked = ranked; this.history = history; this.titles = titles;
     store.migrate('profiles', [TABLES]);
     this.takeOver();
     store.onMatch('profiles', (result, { players, endedAt }) => this.count(result, players.map(p => p.id), endedAt));
@@ -95,7 +92,7 @@ export class Profiles {
     };
     const avatar = this.store.sql<{ avatar: string | null }>('SELECT avatar FROM profiles WHERE account = ?').get(id)?.avatar ?? null;
     return {
-      id, name, avatar, level: levelOf(this.wallet.balance(id).xp), season: this.ranked.season()?.label ?? null,
+      id, name, avatar, season: this.ranked.season()?.label ?? null,
       ranks: { singles: publicRank(singles), doubles: publicRank(doubles) },
       hidden: PROFILE_PARTS.filter(part => !shown(part)),
       ...(shown('history') && { history: this.matches(id, viewer, shown('statistics')) }),

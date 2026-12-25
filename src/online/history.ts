@@ -30,5 +30,3 @@ export interface HistoryMatch {
 export interface HistorySummary { played: number; won: number; /** Matches won in a row up to now. */ streak: number; smashKmh: number }
 /** Answer of `GET /badminton/matches`, newest match first. `more`: older ones follow, asked for with `before` = the last id. */
 export interface HistoryPage { summary: HistorySummary; matches: HistoryMatch[]; more: boolean }
-/** Answer of `GET /badminton/api/me`: the member as others see them, and their totals. */
-export interface OnlineProfile { name: string; avatar: string | null; summary: HistorySummary }

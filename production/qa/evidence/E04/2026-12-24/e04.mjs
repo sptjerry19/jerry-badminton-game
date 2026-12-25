@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const out = name => path.join('production/qa/evidence/E04/2026-12-24', name), parts = (process.env.PARTS || 'guest,room,typing,match,lost,singles').split(',');
-const API = 5881, MATCH = 5882, dir = await mkdtemp(path.join(tmpdir(), 'e04-')), wrong = [];
+const API = Number(process.env.PORT) + 100, MATCH = API + 1, dir = await mkdtemp(path.join(tmpdir(), 'e04-')), wrong = [];
 // Chạy đủ thì viết lại từ đầu; chạy vài phần thì chỉ thay kết quả của phần đó.
 const report = process.env.PARTS ? await readFile(out('e04.json'), 'utf8').then(JSON.parse, () => ({})) : {};
 const check = (name, ok, seen) => { report[name] = ok ? 'đạt' : { hỏng: seen ?? null }; if (!ok) wrong.push(name); console.log(ok ? 'đạt ' : 'HỎNG', name, ok ? '' : JSON.stringify(seen)); };
@@ -172,8 +172,8 @@ try {
         check('844×390: ô chat và nút gọi đồng đội không bị che', !hit.length, hit);
         await b.locator('.jb-chat.is-court input').fill('Từ điện thoại'); await b.locator('.jb-chat.is-court').getByRole('button', { name: 'Gửi', exact: true }).tap(); await c.locator('.jb-chat.is-court').getByText('Từ điện thoại').waitFor();
         // Ba dòng dài nhất có thể, khi nút gọi đồng đội đang hiện.
-        await a.waitForTimeout(10_100); const long = n => (n + ' Cầu này sâu quá, bạn lùi về giữ cuối sân giúp mình nhé, mình lên lưới bắt bỏ nhỏ. '.repeat(4)).slice(0, 200);
-        for (const [p, text] of [[c, long(1)], [d, long(2)], [c, 'W'.repeat(200)]]) await p.evaluate(text => window.__game.online.session.say(text, 'match'), text);
+        await a.waitForTimeout(10_100); const long = n => (n + ' Cầu này sâu quá, bạn lùi về giữ cuối sân giúp mình nhé, mình lên lưới bắt bỏ nhỏ. '.repeat(4)).slice(0, 100);
+        for (const [p, text] of [[c, long(1)], [d, long(2)], [c, 'W'.repeat(100)]]) await p.evaluate(text => window.__game.online.session.say(text, 'match'), text);
         await Promise.all([a, b].map(p => until(p, () => document.querySelectorAll('.jb-chat.is-court .jb-chat-feed p').length === 3))); await a.waitForTimeout(200);
         const three = await Promise.all([a, b].map(onLines)); await shot(a, 'ba-dong-dai-1280x720'); await shot(b, 'ba-dong-dai-844x390');
         await a.keyboard.press('Enter'); await b.getByRole('button', { name: 'Chat', exact: true }).tap(); await b.getByRole('button', { name: 'Nhắn tin' }).tap(); await a.waitForTimeout(200); three.push(...await Promise.all([a, b].map(onLines)));
@@ -231,10 +231,10 @@ try {
       await b.locator('.jb-online-card[data-screen=over]').waitFor(); await a.locator('.jb-online-card[data-screen=over]').waitFor(); { const last = await reads(a, b, 'Trận hay quá'); check('kết quả trận đơn 844×390: tin mới đọc được ngay', last.ok, last); } await shot(b, 'ket-qua-don-844x390'); check('kết quả trận đơn 844×390: Đấu lại trong tầm mắt', await inSight(b, 'Đấu lại'));
       check('trận đơn: hai nhân vật, không có vòng hay nút của trận đôi', await a.evaluate(() => !window.__game.doubles && document.querySelector('.jb-calls').hidden));
     }
-    const errors = [...new Set(four.flatMap(p => p.errors))]; check('không lỗi trang (' + parts.join(',') + ')', !errors.length, errors);
+    const errors = [...new Set(four.flatMap(p => p.errors))].filter(e => e !== '401 /api/me'); check('không lỗi trang (' + parts.join(',') + ')', !errors.length, errors);
     } catch (error) {
       // Ảnh lúc hỏng, chỉ để tìm lỗi.
-      for (const [n, p] of pages.entries()) if (process.env.DEBUG_DIR && !p.isClosed()) await p.screenshot({ path: path.join(process.env.DEBUG_DIR, `hong-${n}.jpg`), type: 'jpeg', timeout: 5000 }).catch(e => console.log(n, String(e).slice(0, 200)));
+      for (const [n, p] of pages.entries()) if (process.env.DEBUG_DIR && !p.isClosed()) await p.screenshot({ path: path.join(process.env.DEBUG_DIR, `hong-${n}.jpg`), type: 'jpeg', timeout: 5000 }).catch(e => console.log(n, String(e).slice(0, 100)));
       console.log(pages.map(p => p.errors)); throw error;
     }
   });

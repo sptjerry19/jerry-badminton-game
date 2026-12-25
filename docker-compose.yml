@@ -24,7 +24,7 @@ services:
       JBAM_API_URL: http://api:80/api
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://jbam.id.vn,https://www.jbam.id.vn}
       MATCH_HISTORY_FILE: /data/matches.jsonl
-      # Coins, ratings, clubs and everything else online play keeps. Without it they are lost on restart.
+      # Ratings, clubs and everything else online play keeps; coins and items are Jbam's. Without it they are lost on restart.
       GAME_DB_FILE: /data/game.db
       # Jbam account ids that run this server, separated by commas.
       OPERATOR_IDS: ${OPERATOR_IDS:-}
@@ -32,23 +32,24 @@ services:
       SERVER_NAME: ${SERVER_NAME:-Jerry}
       # Recordings for watching a match again. They go after 14 days; without this folder none are made.
       MATCH_REPLAY_DIR: /data/replays
+      # Signs the reports of finished matches that pay XP and coins. The same value as in Jbam's backend; empty pays nothing.
+      BADMINTON_SERVER_KEY: ${BADMINTON_SERVER_KEY:-}
       # Switches, on or off; a change needs a restart, which stops running matches. Playing bots never needs this server.
-      # QUICK_CHAT covers the phrases in rooms and matches; private messages belong to Jbam.
+      # QUICK_CHAT covers the phrases in rooms and matches, ROOM_CHAT the free text there; no chat at all needs both off.
+      # Private messages and the shared channel belong to Jbam.
       ONLINE_PLAY: ${ONLINE_PLAY:-on}
       MATCHMAKING: ${MATCHMAKING:-on}
       QUICK_CHAT: ${QUICK_CHAT:-on}
-      # Off until the owner has fixed the rank thresholds.
+      ROOM_CHAT: ${ROOM_CHAT:-on}
+      # Off until the first season is opened.
       RANKED: ${RANKED:-off}
-      # Common channel for everybody signed in: off, on, or the account ids of a test group, separated by commas.
-      # Its stored messages stay: after a change from a group to on, everybody can read what the group wrote.
-      COMMON_CHAT: ${COMMON_CHAT:-off}
       # Public table of Academy lessons. The player's own browser reports the result, so it can be made up.
       ACADEMY_BOARD: ${ACADEMY_BOARD:-off}
     volumes: [match-history:/data]
     networks: [jb_net]
 
 volumes:
-  # The only copy of every finished match and of the accounts' coins and ratings; recordings for a while. Back it up.
+  # The only copy of every finished match and of ratings and clubs; recordings for a while. Back it up.
   match-history:
 
 networks:

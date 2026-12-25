@@ -26,14 +26,14 @@ class Screen {
   readonly figures = {} as Record<SeatId, SimulationFigure>;
   readonly struck: { own: boolean; by: PlayerKey; gap: number; swinging: boolean }[] = [];
   readonly jumps: number[] = [];
-  calls = 0; placed: PlayerKey[] = []; match!: OnlineMatch;
+  calls = 0; cheers = 0; placed: PlayerKey[] = []; match!: OnlineMatch;
   private last: Vector3 | null = null;
   constructor(readonly seat: SeatId, readonly client: NetClient) {}
   async open(): Promise<void> {
     for (const id of ALL) this.figures[id] = await createSimulationFigure(await athlete(), this.players[id], this.shuttle, this.events, () => .5);
     const session = { pump() {}, client: this.client, alpha: 1 } as unknown as OnlineSession;
     this.match = new OnlineMatch(session, seatSide('doubles', this.seat), {
-      player: key => this.players[key as SeatId], figure: key => this.figures[key as SeatId], shuttle: this.shuttle, effects: {},
+      player: key => this.players[key as SeatId], figure: key => this.figures[key as SeatId], shuttle: this.shuttle, effects: { confetti: () => { this.cheers++; } },
       placed: () => { this.last = null; this.placed.push(this.client.latest!.serverSeat!); }, missed() {}, landed() {}, called: () => { this.calls++; },
       struck: ({ own, by }) => {
         const f = this.figures[by as SeatId];
@@ -83,6 +83,8 @@ describe('E04 · một trận đôi trên màn hình của từng người', () 
         expect(s.struck.map(h => h.by)).toEqual(hits.slice(0, s.struck.length).map(h => h.seat));
         for (const h of s.struck) expect(h.own).toBe(h.by === id);
         expect(Math.abs(s.calls - rallies.length)).toBeLessThanOrEqual(1);
+        // Over both winners.
+        expect(s.cheers).toBe(2 * s.calls);
         const median = (list: number[]) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0, p99 = [...s.jumps].sort((a, b) => a - b)[Math.floor(s.jumps.length * .99)];
         report[id] = { own: own.length, swinging: `${theirs.filter(h => h.swinging).length}/${theirs.length}`, gap: median(theirs.map(h => h.gap)).toFixed(2), ownGap: median(own.map(h => h.gap)).toFixed(2), p99: p99.toFixed(0), corr: clients[id].stats().correctionP95Metres.toFixed(3) };
         expect(theirs.filter(h => h.swinging).length / theirs.length).toBeGreaterThan(.9);

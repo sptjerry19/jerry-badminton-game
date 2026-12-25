@@ -25,6 +25,16 @@ describe('D08-04 · tắt riêng từng phần', () => {
     expect(host.of('error').map(m => m.code)).toEqual(['chat-off']); expect(guest.of('chat')).toEqual([]);
   }, 30_000);
 
+  it('ROOM_CHAT tắt riêng chữ tự do, QUICK_CHAT tắt riêng bốn câu', async () => {
+    for (const [limits, off, passes] of [[{ text: false }, 'text', 'nice'], [{ chat: false }, 'chat', 'chào']] as const) {
+      const { a, b } = await waitingRoom(new OnlineTable(limits));
+      expect(a.state.service).toEqual([off]);
+      a.session.say('chào'); a.session.chat('nice'); await a.table.run(.2);
+      expect(a.of('error').map(m => m.code)).toEqual([off + '-off']); expect(b.of('chat').map(m => 'text' in m ? m.text : m.phrase)).toEqual([passes]);
+    }
+    expect(problemText('text-off')).not.toBe(problemText('chat-off'));
+  });
+
   it('tắt ghép trận: từ chối với lý do riêng, phòng riêng và chat vẫn dùng được', async () => {
     const table = new OnlineTable({ matchmaking: false }), { a, b } = await privateMatch(table);
     a.session.chat('nice'); await table.run(.2);
@@ -60,7 +70,7 @@ describe('D08-04 · tắt riêng từng phần', () => {
   it('tắt online: người còn chạy bản cũ được báo tải lại, không nhận mã lỗi mà bản đó chưa biết', () => {
     const table = new OnlineTable({ online: false }), got: { code?: string }[] = [];
     const client = table.lobby.open({ send: text => { got.push(JSON.parse(text)); }, close: () => {}, buffered: 0 });
-    table.lobby.receive(client, JSON.stringify({ type: 'hello', v: 2, token: 'user-1' }));
+    table.lobby.receive(client, JSON.stringify({ type: 'hello', v: 3, token: 'user-1' }));
     expect(got.map(m => m.code)).toEqual(['version']);
   });
 
@@ -92,10 +102,19 @@ describe('D08-04 · hỏi trạng thái dịch vụ', () => {
     ['máy chủ bản cũ', 404, '{"ok":false}', []], ['trả lời thiếu', 200, '{"ok":true}', []],
   ])('%s', async (_, status, body, expected) => { expect(await askService(async () => new Response(body, { status }))).toEqual(expected); });
 
+  it.each([
+    ['tài khoản ngừng', 502, 'account-down'], ['tài khoản lỗi', 500, 'account-down'], ['tài khoản trả lời, chưa đăng nhập', 401, ['chat']],
+  ])('D02-04: máy chủ trận còn chạy, %s', async (_, status, expected) => {
+    const asked: string[] = [];
+    const service = await askService(async url => { asked.push(String(url)); return String(url) === '/api/me' ? new Response('', { status }) : new Response('{"off":["chat"]}'); });
+    expect(service).toEqual(expected); expect(asked).toEqual(['/badminton/ws', '/api/me']);
+    expect(await askService(async url => { if (String(url) === '/api/me') throw new TypeError('no network'); return new Response('{}'); })).toBe('account-down');
+  });
+
   it('mỗi trạng thái có một câu riêng, và luôn nói rõ vẫn đấu máy được khi không chơi online được', () => {
     expect(serviceProblem([], true)).toBeNull(); expect(serviceProblem(['chat'], true)).toBeNull();
     expect(serviceProblem(['matchmaking'])).toBeNull(); expect(serviceProblem(['matchmaking'], true)).toBe('matchmaking-off');
-    expect(serviceProblem(['online', 'matchmaking'], true)).toBe('online-off'); expect(serviceProblem('down')).toBe('lost');
-    for (const problem of ['online-off', 'lost'] as const) expect(problemText(problem)).toContain('đấu máy');
+    expect(serviceProblem(['online', 'matchmaking'], true)).toBe('online-off'); expect(serviceProblem('down')).toBe('lost'); expect(serviceProblem('account-down')).toBe('auth-unavailable');
+    for (const problem of ['online-off', 'lost', 'auth-unavailable'] as const) expect(problemText(problem)).toContain('đấu máy');
   });
 });

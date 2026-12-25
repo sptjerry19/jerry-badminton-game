@@ -46,17 +46,16 @@ describe('F03 hồ sơ', () => {
   });
   it('F03-05 chủ hồ sơ thấy đủ; người lạ không nhận được gì đã ẩn trong phản hồi', async () => {
     t = await rankedServer();
-    // Level 9 starts at 3,600 XP.
-    t.store.seen(member(1)); t.wallet.grant(1, 'test:xp', { xp: 3600 });
+    t.store.seen(member(1));
     rate(t.store, 1, 'singles', 2100);
     t.play(match('bi-mat-712', [1], [2], { kind: 'quick', smash: [233, 0] }));
     expect((await hide(1, { history: 'private', achievements: 'private' })).status).toBe(200);
     const own = await profile(1);
-    expect(own).toMatchObject({ id: 1, name: 'Người 1', avatar: 'https://jbam.test/a/1.png', level: 9, season: 'Mùa 1', hidden: [], achievements: ['first-win', 'smash-200'], ranks: { singles: { rating: 2100, tier: 'Bạch Kim' }, doubles: null },
+    expect(own).toMatchObject({ id: 1, name: 'Người 1', avatar: 'https://jbam.test/a/1.png', season: 'Mùa 1', hidden: [], achievements: ['first-win', 'smash-200'], ranks: { singles: { rating: 2100, tier: 'Huyền Thoại' }, doubles: null },
       own: { privacy: { history: 'private', achievements: 'private', statistics: 'public' }, placement: { singles: null, doubles: { played: 0, of: 5 } } } });
     expect(own.history!.matches.map(m => m.match)).toEqual(['bi-mat-712']);
     const raw = await (await t.game.fetch('3', '/profiles/1')).text();
-    expect(JSON.parse(raw)).toEqual({ id: 1, name: 'Người 1', avatar: 'https://jbam.test/a/1.png', level: 9, season: 'Mùa 1', ranks: { singles: { rating: 2100, tier: 'Bạch Kim' }, doubles: null },
+    expect(JSON.parse(raw)).toEqual({ id: 1, name: 'Người 1', avatar: 'https://jbam.test/a/1.png', season: 'Mùa 1', ranks: { singles: { rating: 2100, tier: 'Huyền Thoại' }, doubles: null },
       hidden: ['history', 'achievements'], statistics: { played: 1, won: 1, streak: 1, bestStreak: 1, smashKmh: 233 } });
     expect(await t.game.call('3', 'GET', '/profiles/1/matches')).toEqual({ status: 404, body: { error: 'not-found' } });
     await hide(1, { statistics: 'private' });

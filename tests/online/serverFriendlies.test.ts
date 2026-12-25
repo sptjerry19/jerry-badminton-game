@@ -73,8 +73,8 @@ describe('G03-04 giao hữu liên câu lạc bộ', () => {
     expect((await accept(guest, id, [guest, guest + 2])).status).toBe(200);
     expect(await accept(guest, id, [guest, guest + 1])).toEqual(error(409, 'friendly-over'));
     // Named by somebody else, so told by mail; and the owner of the invited club is told of the invitation.
-    expect((await t.call(guest + 2, 'GET', '/mail')).body.mails).toHaveLength(1);
-    expect((await t.call(guest, 'GET', '/mail')).body.mails).toHaveLength(1);
+    expect(t.mails(guest + 2)).toHaveLength(1);
+    expect(t.mails(guest)).toHaveLength(1);
   });
   it('lời mời hết hạn, bị từ chối, hoặc mất khi một câu lạc bộ giải tán', async () => {
     const [, y] = await clubs();

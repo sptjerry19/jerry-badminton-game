@@ -13,7 +13,7 @@ export async function mount(host: HTMLElement, { api, user, params: { id = Strin
   const total = (label: string, value: string) => h('div', '', h('dt', '', label), h('dd', '', value));
   const rank = (format: 'singles' | 'doubles') => { const r = page.ranks[format], placement = own?.placement[format]; return r ? `${r.tier} · ${r.rating}` : placement ? placementText(placement) : 'Chưa có hạng'; };
   if (board.by) host.append(button('❮ Bảng xếp hạng', () => open('ranking', board), 'jb-rank-back'));
-  host.append(h('div', 'jb-hub-member', avatar(name, page.avatar), h('strong', '', name), h('span', 'jb-rank-level', 'Cấp ' + page.level)));
+  host.append(h('div', 'jb-hub-member', avatar(name, page.avatar), h('strong', '', name)));
   if (page.season) host.append(h('h2', '', 'Xếp hạng · ' + page.season), h('dl', 'jb-hub-totals', total('Đơn', rank('singles')), total('Đôi', rank('doubles'))));
   if (statistics) {
     const { played, won, streak, bestStreak, smashKmh } = statistics;
@@ -23,7 +23,7 @@ export async function mount(host: HTMLElement, { api, user, params: { id = Strin
   if (achievements) host.append(h('h2', '', PART_NAMES.achievements), achievements.length ? h('ul', 'jb-rank-badges', ...achievements.map(key => h('li', '', ACHIEVEMENT_NAMES[key]))) : h('p', 'jb-rank-note', own ? 'Chưa có thành tích nào.' : 'Không có thành tích nào được hiện.'));
   if (history) host.append(h('h2', '', PART_NAMES.history), matches(history));
   if (page.hidden.length) host.append(h('p', 'jb-online-info', `Người chơi này ẩn: ${page.hidden.map(part => PART_NAMES[part].toLowerCase()).join(', ')}.`));
-  if (own) host.append(h('h2', '', 'Ai xem được hồ sơ của bạn?'), privacy(own.privacy), h('p', 'jb-rank-note', 'Tên, ảnh, cấp và hạng luôn công khai. Trong lịch sử đấu của bạn, người khác chỉ thấy tên những ai cũng để lịch sử công khai.'));
+  if (own) host.append(h('h2', '', 'Ai xem được hồ sơ của bạn?'), privacy(own.privacy), h('p', 'jb-rank-note', 'Tên, ảnh và hạng luôn công khai. Trong lịch sử đấu của bạn, người khác chỉ thấy tên những ai cũng để lịch sử công khai.'));
 
   function matches(first: ProfileMatches): HTMLElement {
     const list = h('ul', 'jb-online-history'), empty = h('p', 'jb-rank-note', first.matches.length ? '' : 'Chưa có trận online nào.');

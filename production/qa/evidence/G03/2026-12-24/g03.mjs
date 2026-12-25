@@ -25,14 +25,13 @@ let server;
 /** Khởi động; trả về false nếu máy chủ tự dừng. */
 const boot = async common => {
   let logs = '';
-  server = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(process.env.SERVER_DIR ?? 'dist-server', 'main.js')], { env: { ...process.env, PORT: MATCH, HOST: '127.0.0.1', JBAM_API_URL: `http://127.0.0.1:${API}/api`, GAME_DB_FILE: path.join(dir, 'game.db'), OPERATOR_IDS: '3', COMMON_CHAT: common }, stdio: ['ignore', 'pipe', 'pipe'] });
+  server = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(process.env.SERVER_DIR ?? 'dist-server', 'main.js')], { env: { ...process.env, PORT: MATCH, HOST: '127.0.0.1', JBAM_API_URL: `http://127.0.0.1:${API}/api`, GAME_DB_FILE: path.join(dir, 'game.db'), OPERATOR_IDS: '3' }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', d => { logs += d; }); server.stderr.on('data', d => { logs += d; });
   for (let n = 0; !logs.includes('listening'); n++) { if (server.exitCode !== null) return logs; if (n > 100) throw new Error('máy chủ trận không chạy: ' + logs); await new Promise(r => setTimeout(r, 100)); }
   return true;
 };
 const halt = () => new Promise(done => { server.once('exit', done); server.kill('SIGTERM'); });
-for (const bad of ['co', '1,x', ',']) { const seen = await boot(bad); check(`COMMON_CHAT=${bad}: máy chủ không khởi động, nói rõ`, seen !== true && seen.includes('COMMON_CHAT must be'), seen); if (seen === true) await halt(); }
-await boot('1,2');
+await boot();
 /** Gọi thẳng máy chủ như một tài khoản. */
 const raw = (id, method, route, body = {}) => fetch(`http://127.0.0.1:${MATCH}/badminton/api${route}`, { method, headers: { authorization: 'Bearer ' + sign(id), 'content-type': 'application/json' }, ...(method !== 'GET' && { body: JSON.stringify(body) }) }).then(async r => [r.status, await r.json()]);
 
@@ -140,54 +139,24 @@ try {
     check('hủy giải tán: không đổi gì', (await raw(1, 'GET', '/clubs/mine'))[1].club?.name === CLUB);
     await a.getByRole('button', { name: 'Giải tán câu lạc bộ' }).click(); await a.getByRole('button', { name: 'Giải tán hẳn' }).click(); await said(a, 'Đã giải tán');
     check('giải tán: không tìm được nữa', !(await raw(2, 'GET', '/clubs'))[1].clubs.length && (await main(a)).includes('Chưa có câu lạc bộ nào'));
-    // Kênh chung và hàng đợi.
-    await go(a, click, 'Kênh chung'); await go(b, tap, 'Kênh chung');
-    await a.getByRole('textbox', { name: 'Tin nhắn' }).fill('Bán vợt giá rẻ, nhắn mình'); await a.keyboard.press('Enter'); await b.getByText('Bán vợt').waitFor();
-    check('844x390 kênh chung: nút đủ lớn, không tràn ngang; không có hàng đợi', !(await small(b)).length && !await wide(b) && !(await main(b)).includes('Báo cáo\n'), await small(b));
-    await tap(b.getByRole('button', { name: /^Ẩn hoặc báo cáo/ })); await tap(b.getByRole('button', { name: 'Gửi báo cáo' })); await said(b, 'Đã gửi báo cáo');
-    const c = await open(desktop); await signIn(c, click, 3); await go(c, click, 'Kênh chung');
-    await c.getByText('có thẻ lạ').waitFor(); const queue = await main(c);
-    check('người vận hành thấy hai báo cáo, cả từ câu lạc bộ đã giải tán', ['Nội dung phản cảm', 'Câu lạc bộ ' + CLUB, HTML, 'Bình báo lúc', 'Bán vợt', 'Quảng cáo'].every(t => queue.includes(t)), queue);
-    await c.locator('.jb-report-list').scrollIntoViewIfNeeded(); await c.screenshot(out('hang-doi-1280x720.jpg'));
-    check('1280x720 hàng đợi: nút đủ lớn, không tràn ngang', !(await small(c)).length && !await wide(c), await small(c));
-    await c.locator('.jb-report-list li', { hasText: 'Bán vợt' }).getByRole('button', { name: 'Ẩn tin' }).click(); await said(c, 'Đã ẩn tin');
-    await b.waitForFunction(() => !document.querySelector('.jb-channel-feed')?.textContent.includes('Bán vợt'));
-    check('ẩn tin: mất trên màn hình đang mở của B', true);
+    // Hàng đợi báo cáo của người vận hành.
+    await a.getByLabel('Tên mới').fill('Nhóm Hai'); await a.keyboard.press('Enter'); await said(a, 'Đã lập');
     await a.getByRole('textbox', { name: 'Tin nhắn' }).fill('đang gõ dở');
+    const entry = p => p.locator('.jb-hub nav').getByRole('button', { name: 'Báo cáo' });
+    const c = await open(desktop); await signIn(c, click, 3); await go(c, click, 'Báo cáo'); await c.getByText('có thẻ lạ').waitFor(); const queue = await main(c);
+    check('người vận hành thấy báo cáo từ câu lạc bộ đã giải tán', ['Nội dung phản cảm', 'Câu lạc bộ ' + CLUB, HTML, 'Bình báo lúc'].every(t => queue.includes(t)), queue);
+    await c.screenshot(out('hang-doi-1280x720.jpg'));
+    check('1280x720 hàng đợi: nút đủ lớn, không tràn ngang', !(await small(c)).length && !await wide(c), await small(c));
+    check('người chơi thường không có mục Báo cáo', !await entry(a).count() && !await entry(b).count());
     await c.locator('.jb-report-list').getByLabel('Thời gian cấm nhắn').selectOption('24'); await c.getByRole('button', { name: 'Cấm nhắn' }).click(); await said(c, /Cấm nhắn 1 ngày.*Hết cấm lúc/);
     await a.getByText('Bạn bị tạm dừng nhắn tin đến').waitFor();
     check('bị cấm khi đang gõ: phím không tới trò chơi', await inHub(a));
-    await c.getByRole('button', { name: 'Đã xử lý' }).click(); await c.locator('.jb-report-list').getByText('Cấm nhắn 1 ngày · Chi').waitFor(); const done = await c.locator('.jb-report-list').innerText();
-    check('đã xử lý: đủ hai báo cáo, ai làm gì, không còn nút', done.includes('Đã ẩn tin · Chi') && done.includes('đang bị cấm nhắn đến') && !await c.locator('.jb-report-list').getByRole('button', { name: 'Ẩn tin' }).count(), done);
-    await c.screenshot(out('da-xu-ly-1280x720.jpg'));
-    check('người bị cấm: máy chủ từ chối', (await raw(1, 'POST', '/channels/common/messages', { text: 'nữa', client: 'thu-them-1' }))[1].error === 'silenced');
+    await c.getByRole('button', { name: 'Đã xử lý' }).click(); await c.locator('.jb-report-list').getByText('Cấm nhắn 1 ngày · Chi').waitFor(); await c.screenshot(out('da-xu-ly-1280x720.jpg'));
     await c.locator('.jb-report-list').getByRole('button', { name: 'Cho nhắn lại' }).first().click(); await said(c, 'nhắn lại được rồi');
     await a.getByRole('textbox', { name: 'Tin nhắn' }).waitFor();
     check('bỏ cấm: ô nhắn trở lại, chữ đang viết còn đó', await a.getByRole('textbox', { name: 'Tin nhắn' }).inputValue() === 'đang gõ dở');
-    // Hàng đợi không tải được: kênh không được hỏi tiếp ở mục khác.
-    await go(c, click, 'Xếp hạng'); await c.route('**/api/reports?*', r => r.abort()); await c.locator('.jb-hub nav').getByRole('button', { name: 'Kênh chung' }).click(); await c.getByRole('button', { name: 'Thử lại' }).waitFor();
-    const left = polls(c); await go(c, click, 'Xếp hạng'); await c.waitForTimeout(4000);
-    check('hàng đợi không tải được: kênh không hỏi máy chủ sau lưng', left.n === 0, left.n);
-    // Dũng ở ngoài nhóm thử.
-    await c.close(); const d = await open(phone), entry = p => p.locator('.jb-hub nav').getByRole('button', { name: 'Kênh chung' });
-    await signIn(d, tap, 4); await d.waitForTimeout(600);
-    check('ngoài nhóm thử: menu không có Kênh chung, các mục khác còn đủ', !await entry(d).count() && await d.locator('.jb-hub nav').getByRole('button', { name: 'Câu lạc bộ' }).isVisible());
-    await d.screenshot(out('ngoai-nhom-844x390.jpg'));
-    // Tắt kênh chung khi A đang gõ, rồi mở lại khu online.
-    await halt(); await boot('off'); await a.getByText('Kênh chung chưa mở').waitFor({ timeout: 20000 });
-    check('kênh chung đóng khi đang gõ: phím không tới trò chơi', await inHub(a) && !(await main(a)).includes('Bán vợt'));
-    await a.keyboard.press('Escape'); await a.locator('.jb-hub').waitFor({ state: 'detached' });
-    check('Escape vẫn rời được khu online', true);
-    await a.locator('.jb-hub-open').click(); await a.locator('.jb-hub nav').waitFor(); await a.waitForTimeout(600);
-    check('COMMON_CHAT=off: mở lại thì không còn Kênh chung', !await entry(a).count() && await a.locator('.jb-hub-body>.jb-hub-section').count() === 1);
-    // Không hỏi được quyền: mục này không hiện, mục khác vẫn chạy.
-    await halt(); await boot('on'); await d.keyboard.press('Escape'); await d.route('**/api/channels', r => r.abort()); await tap(d.locator('.jb-hub-open')); await go(d, tap, 'Câu lạc bộ');
-    check('không hỏi được quyền xem kênh: các mục khác vẫn chạy', !await entry(d).count());
-    await d.unroute('**/api/channels'); await d.keyboard.press('Escape'); await tap(d.locator('.jb-hub-open')); await entry(d).waitFor();
-    await d.keyboard.press('Escape'); await tap(d.locator('.jb-hub-open'));
-    check('đã biết là có: mở lại thì Kênh chung hiện ngay', await entry(d).isVisible());
     const fine = /^404 .*\/channels\/(1|common)\/messages$|^400 .*\/clubs$|^409 .*\/clubs$|^50[0-9] .*\/badminton\/|ERR_FAILED/;
-    for (const [name, p] of [['Ánh', a], ['Bình', b], ['Dũng', d]]) { const noise = p.errors.filter(e => !fine.test(e)); check(`${name}: không lỗi trang`, !noise.length, noise); }
+    for (const [name, p] of [['Ánh', a], ['Bình', b], ['Chi', c]]) { const noise = p.errors.filter(e => !fine.test(e)); check(`${name}: không lỗi trang`, !noise.length, noise); }
   });
 } catch (error) { wrong.push(String(error)); report['dừng giữa chừng'] = String(error.stack).slice(0, 900); }
 finally { if (server.exitCode === null) await halt(); api.close(); await rm(dir, { recursive: true }); }

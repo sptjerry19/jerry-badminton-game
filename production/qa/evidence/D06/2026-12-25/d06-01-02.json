@@ -1,0 +1,103 @@
+{
+ "name": "d06-01-02",
+ "seconds": 74,
+ "results": [
+  {
+   "id": "D06-01",
+   "what": "A ở ghế 1 (near) và đang giữ cầu giao",
+   "ok": true
+  },
+  {
+   "id": "D06-01",
+   "what": "máy chủ báo A mất kết nối, giữ ghế 1; B vẫn trong trận",
+   "ok": true,
+   "detail": {
+    "toldAfterMs": 59
+   }
+  },
+  {
+   "id": "D06-01",
+   "what": "nối lại sau 5 giây: đúng trận, ghế, tỷ số, A vẫn giữ cầu",
+   "ok": true,
+   "detail": {
+    "backAfterMs": 2653
+   }
+  },
+  {
+   "id": "D06-01",
+   "what": "không sinh lượt giao nào khi vắng",
+   "ok": true
+  },
+  {
+   "id": "D06-01",
+   "what": "A giao một lần, đúng một cú giao và một điểm",
+   "ok": true
+  },
+  {
+   "id": "D06-01",
+   "what": "không lỗi trang, chưa có kết quả nào được ghi",
+   "ok": true
+  },
+  {
+   "id": "D06-02",
+   "what": "máy chủ nhận ra A im lặng, giữ ghế 1, dừng trận; B vẫn trong trận",
+   "ok": true,
+   "detail": {
+    "noticedAfterMs": 5008
+   }
+  },
+  {
+   "id": "D06-02",
+   "what": "trong lúc chờ trận đứng yên, không điểm nào được cộng",
+   "ok": true,
+   "detail": {
+    "score": {
+     "near": 0,
+     "far": 3
+    }
+   }
+  },
+  {
+   "id": "D06-02",
+   "what": "nối lại sau 25 giây: đúng trận và ghế 1",
+   "ok": true,
+   "detail": {
+    "secondsAway": 27.2
+   }
+  },
+  {
+   "id": "D06-02",
+   "what": "tỷ số và mã pha không lùi, cầu của pha đã xong không sống lại",
+   "ok": true,
+   "detail": {
+    "atLoss": [
+     2,
+     {
+      "near": 0,
+      "far": 2
+     }
+    ],
+    "atReturn": [
+     3,
+     {
+      "near": 0,
+      "far": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "D06-02",
+   "what": "trận chơi tiếp, hai máy có cùng danh sách điểm, mỗi pha một lần",
+   "ok": true,
+   "detail": {
+    "rallies": 5
+   }
+  },
+  {
+   "id": "D06-02",
+   "what": "không lỗi trang, chưa có kết quả nào được ghi",
+   "ok": true
+  }
+ ]
+}

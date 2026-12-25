@@ -1,0 +1,86 @@
+import { createHmac } from 'node:crypto';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import type { MatchResult } from '../src/net/MatchResult';
+
+/** Report tunables, in milliseconds. The wait after a failure doubles each time, up to the largest. */
+export const reportConfig = { timeoutMs: 5_000, retryMs: 1_000, maxRetryMs: 5 * 60_000 };
+export interface RewardReporterOptions {
+  /** Jbam's API, such as `http://api/api`. */
+  apiUrl: string;
+  /** Shared with Jbam (BADMINTON_SERVER_KEY); every report is signed with it. */
+  key: string;
+  /** Holds the reports Jbam has not taken yet, so they survive a restart; null keeps them in memory only. */
+  file: string | null;
+  log?(event: string, detail: Record<string, unknown>): void;
+  request?: typeof fetch;
+}
+
+/** Tells Jbam about each finished match, one at a time and until it is taken, so the players get their XP and coins. Jbam pays a match once, however often it hears of it. */
+export class RewardReporter {
+  private readonly waiting: MatchResult[] = [];
+  private readonly url: string;
+  private readonly log: NonNullable<RewardReporterOptions['log']>;
+  private timer?: ReturnType<typeof setTimeout>;
+  private failures = 0;
+  private sending = false;
+  private closed = false;
+
+  constructor(private readonly options: RewardReporterOptions) {
+    this.url = `${options.apiUrl.replace(/\/+$/, '')}/badminton/match-reports`;
+    this.log = options.log ?? (() => {});
+    try { if (options.file) this.waiting.push(...JSON.parse(readFileSync(options.file, 'utf8')) as MatchResult[]); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') this.log('report-queue-failed', { error: String(error) }); }
+    void this.send();
+  }
+  /** Report a match. One the server had to stop pays nothing, so it is left out. Never throws. */
+  add(result: MatchResult): void {
+    if (result.end === 'service') return;
+    // shortcut: Jbam's reports know two players and one winner, so doubles pay nothing; send them when its API takes teams.
+    if (result.players.length !== 2) return this.log('report-left-out', { match: result.match });
+    this.waiting.push(result);
+    this.save();
+    void this.send();
+  }
+  /** Stop sending; what is left goes out after the next start. */
+  close(): void { this.closed = true; clearTimeout(this.timer); }
+
+  private async send(): Promise<void> {
+    if (this.sending) return;
+    clearTimeout(this.timer);
+    this.sending = true;
+    while (this.waiting.length && !this.closed) {
+      const { match } = this.waiting[0], problem = await this.report(this.waiting[0]);
+      if (problem === 'HTTP 422') this.log('report-refused', { match });
+      else if (problem) {
+        this.log('report-failed', { match, waiting: this.waiting.length, error: problem });
+        if (!this.closed) this.timer = setTimeout(() => void this.send(), Math.min(reportConfig.maxRetryMs, reportConfig.retryMs * 2 ** this.failures++));
+        break;
+      }
+      this.failures = 0;
+      this.waiting.shift();
+      this.save();
+    }
+    this.sending = false;
+  }
+  /** What went wrong, or null when Jbam took it. */
+  private async report(result: MatchResult): Promise<string | null> {
+    // Jbam reads version 1, which had no seats and named the winner only by account.
+    const { won: _, ...rest } = result, body = JSON.stringify({ ...rest, v: 1, players: result.players.map(({ seat: _, ...player }) => player) }), { key, request = fetch } = this.options;
+    try {
+      const response = await request(this.url, { method: 'POST', body, redirect: 'error', signal: AbortSignal.timeout(reportConfig.timeoutMs),
+        headers: { accept: 'application/json', 'content-type': 'application/json', 'x-badminton-signature': createHmac('sha256', key).update(body).digest('hex') } });
+      return response.ok ? null : `HTTP ${response.status}`;
+    } catch (error) { return String(error); }
+  }
+  private save(): void {
+    const { file } = this.options;
+    if (!file) return;
+    try {
+      mkdirSync(dirname(file), { recursive: true });
+      // Written beside it first, so a crash leaves the old list or the new one.
+      writeFileSync(`${file}.new`, JSON.stringify(this.waiting), { mode: 0o600 });
+      renameSync(`${file}.new`, file);
+    } catch (error) { this.log('report-queue-failed', { error: String(error) }); }
+  }
+}

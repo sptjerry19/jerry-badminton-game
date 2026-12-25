@@ -70,7 +70,7 @@ export class Ranked {
     for (const own of ['near', 'far'] as const) side(own).forEach(({ id }, n) => {
       const before = teams[own][n][format].rating, { rating: after, played } = ranks[own][n][format];
       this.store.sql('INSERT INTO rating_changes (match, account, season, format, before, change, after, won, reason, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(match, id, season, format, before, change[own], after, Number(own === winner), end, at);
+        .run(match, id, season, format, before, change[own][n], after, Number(own === winner), end, at);
       // A match counted late must not make somebody have been there earlier.
       this.store.sql(`INSERT INTO ratings (season, format, account, rating, played, reached) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET
         rating = excluded.rating, played = excluded.played, reached = iif(excluded.rating = rating, reached, max(reached, excluded.reached))`).run(season, format, id, after, played, at);

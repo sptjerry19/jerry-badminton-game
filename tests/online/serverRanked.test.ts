@@ -11,6 +11,8 @@ import { changes, match, member, rankedServer, rate, type RankedServer } from '.
 let t: RankedServer;
 beforeEach(async () => { t = await rankedServer(); });
 afterEach(() => t.close());
+/** Both have finished placement, so a match between them counts once. */
+const placed = (...ids: number[]) => { for (const id of ids) rate(t.store, id, 'singles', 1500); };
 const both = (format: 'singles' | 'doubles', ...ids: number[]) => ids.map(id => t.ranked.rating(id, format).rating);
 
 describe('F02 ghi điểm', () => {
@@ -18,18 +20,19 @@ describe('F02 ghi điểm', () => {
     let broken = true;
     t.store.onMatch('later', () => { if (broken) throw new Error('disk'); });
     const r1 = match('r1', [1], [2]);
+    placed(1, 2);
     expect(t.play(r1)).toBe(false);
     expect(changes(t.store)).toEqual([]);
     expect(both('singles', 1, 2)).toEqual([1500, 1500]);
     const seen = (await t.game.call('1', 'GET', '/profiles/1')).body;
-    expect([seen.history, seen.statistics.played, seen.own.placement.singles]).toEqual([{ matches: [], more: false }, 0, { played: 0, of: 5 }]);
+    expect([seen.history, seen.statistics.played, seen.ranks.singles.rating]).toEqual([{ matches: [], more: false }, 0, 1500]);
     broken = false;
     const answers = [await Promise.all([1, 2].map(async () => t.play(structuredClone(r1)))), t.play(r1)].flat();
     // The first call retries the waiting match, so none of them is the one that counted it.
     expect(answers).toEqual([false, false, false]);
     const at = Date.parse(r1.endedAt), row = { match: 'r1', season: 1, format: 'singles', before: 1500, reason: 'score', at };
     expect(changes(t.store)).toEqual([{ ...row, account: 1, change: 16, after: 1516, won: 1 }, { ...row, account: 2, change: -16, after: 1484, won: 0 }]);
-    expect([t.ranked.rating(1, 'singles'), t.ranked.rating(2, 'singles')]).toEqual([{ rating: 1516, played: 1 }, { rating: 1484, played: 1 }]);
+    expect([t.ranked.rating(1, 'singles'), t.ranked.rating(2, 'singles')]).toEqual([{ rating: 1516, played: 6 }, { rating: 1484, played: 6 }]);
     expect((await t.game.call('1', 'GET', '/profiles/1')).body.history.matches.map((m: { match: string }) => m.match)).toEqual(['r1']);
   });
   it('F02-05 sau khi khởi động lại, hoặc từ hai kết nối tới cùng tệp, trận đã tính không tính lại', () => {
@@ -38,19 +41,21 @@ describe('F02 ghi điểm', () => {
     let two: ReturnType<typeof open> | undefined;
     try {
       two = open();
+      for (const id of [1, 2]) rate(one.store, id, 'singles', 1500);
       expect([one.store.finish(match('r1', [1], [2]), players), two.store.finish(match('r1', [1], [2]), players)]).toEqual([true, false]);
-      expect(two.ranked.rating(1, 'singles')).toEqual({ rating: 1516, played: 1 });
+      expect(two.ranked.rating(1, 'singles')).toEqual({ rating: 1516, played: 6 });
       expect(two.store.sql('SELECT id, label, state FROM seasons').all()).toEqual([{ id: 1, label: 'Mùa 1', state: 'open' }]);
       expect(changes(two.store)).toHaveLength(2);
     } finally { one.store.close(); two?.store.close(); rmSync(dir, { recursive: true }); }
   });
-  it('F02-05 bỏ trận và quá hạn ghi đúng lý do; đôi trừ cả đội và chỉ đụng điểm đôi', () => {
+  it('F02-05 bỏ trận và quá hạn ghi đúng lý do; đôi trừ cả đội và chỉ đụng điểm đôi; ai còn phân hạng thì tính gấp đôi, đồng đội thì không', () => {
+    placed(1, 2); for (const id of [2, 3]) rate(t.store, id, 'doubles', 1500);
     t.play(match('r1', [1], [2], { end: 'left', gone: 2 }));
     t.play(match('r2', [1, 3], [2, 4], { end: 'timeout', won: 'far', gone: 3 }));
     expect(changes(t.store).map(c => [c.match, c.account, c.format, c.change, c.won, c.reason])).toEqual([
       ['r1', 1, 'singles', 16, 1, 'left'], ['r1', 2, 'singles', -16, 0, 'left'],
-      ['r2', 1, 'doubles', -16, 0, 'timeout'], ['r2', 3, 'doubles', -16, 0, 'timeout'], ['r2', 2, 'doubles', 16, 1, 'timeout'], ['r2', 4, 'doubles', 16, 1, 'timeout']]);
-    expect([both('singles', 1, 2), both('doubles', 1, 3, 2, 4)]).toEqual([[1516, 1484], [1484, 1484, 1516, 1516]]);
+      ['r2', 1, 'doubles', -32, 0, 'timeout'], ['r2', 3, 'doubles', -16, 0, 'timeout'], ['r2', 2, 'doubles', 16, 1, 'timeout'], ['r2', 4, 'doubles', 32, 1, 'timeout']]);
+    expect([both('singles', 1, 2), both('doubles', 1, 3, 2, 4)]).toEqual([[1516, 1484], [1468, 1484, 1516, 1532]]);
   });
   it('F02-06 bot, phòng riêng, đấu thường, câu lạc bộ, giải đấu và trận rank bị hủy không đổi điểm hay sổ', () => {
     rate(t.store, 1, 'singles', 1540); rate(t.store, 1, 'doubles', 1420);
@@ -83,6 +88,6 @@ describe('F02 ghi điểm', () => {
     t.play(match('late', [1], [2], { minute: 59 }));
     t.play(match('r2', [1], [2], { minute: 60 }));
     expect(changes(t.store).map(c => [c.match, c.season])).toEqual([['r1', 1], ['r1', 1], ['r2', 2], ['r2', 2]]);
-    expect(t.ranked.rating(1, 'singles')).toEqual({ rating: 1516, played: 1 });
+    expect(t.ranked.rating(1, 'singles')).toEqual({ rating: 1532, played: 1 });
   });
 });

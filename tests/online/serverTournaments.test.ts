@@ -31,7 +31,7 @@ const pairs = async (change: object = {}) => {
   return id;
 };
 const match = async (id: number, no: number, viewer = OPERATOR) => (await t.page(id, viewer)).matches[no - 1];
-const coins = (...ids: number[]) => ids.map(id => t.wallet.balance(id).coins);
+const coins = (...ids: number[]) => ids.map(id => t.mails(id).reduce((sum, mail) => sum + Number(mail.coins), 0));
 
 describe('G04-01 đăng ký và chốt danh sách', () => {
   it('G04-01 A tự đăng ký rồi thì câu lạc bộ không đăng ký lại được; B có một suất ghi câu lạc bộ', async () => {
@@ -45,8 +45,8 @@ describe('G04-01 đăng ký và chốt danh sách', () => {
     expect(await t.call(2, 'POST', `/tournaments/${id}/entries`, { people: [2] })).toEqual(error(409, 'already-entered'));
     expect((await t.page(id)).entries.map(e => [e.people.map(p => p.id), e.club])).toEqual([[[1], null], [[2], 'Đội X']]);
     // Told by mail, because somebody else did it.
-    expect((await t.call(2, 'GET', '/mail')).body.mails).toMatchObject([{ title: 'Bạn có tên trong Giải Thử' }]);
-    expect((await t.call(1, 'GET', '/mail')).body.mails).toEqual([]);
+    expect(t.mails(2)).toMatchObject([{ title: 'Bạn có tên trong Giải Thử' }]);
+    expect(t.mails(1)).toEqual([]);
   });
   it('G04-01 đủ 6 người thì chốt: C không vào được, A không đổi được, hạt giống giữ nguyên', async () => {
     t = await tournamentServer();
@@ -220,9 +220,9 @@ describe('G04-03 giải đôi tám cặp', () => {
     expect(await pair(1, 1, 77)).toEqual(error(409, 'not-your-partner'));
     expect((await t.call(1, 'GET', '/tournaments/partners')).body.people).toEqual([{ id: 2, name: 'Người 2' }]);
     expect((await pair(1, 1, 2)).status).toBe(200);
-    expect((await t.call(2, 'GET', '/mail')).body.unread).toBe(1);
+    expect(t.mails(2)).toHaveLength(1);
     expect((await t.call(2, 'DELETE', `/tournaments/${id}/entries/${(await t.page(id, 2)).me.entry}`)).status).toBe(200);
-    expect((await t.call(1, 'GET', '/mail')).body.mails[0].title).toContain('đã rút');
+    expect(t.mails(1)[0].title).toContain('đã rút');
     await t.found('Đội X', 3, 4);
     expect((await pair(3, 3, 4)).body.entries).toMatchObject([{ club: null }]);
   });
@@ -269,7 +269,7 @@ describe('G04-04 điểm danh', () => {
     id = await running(4);
     for (let n = 0; n < 4; n++) past(10 * MINUTE);
     expect(await t.page(id)).toMatchObject({ state: 'finished', champion: null });
-    expect(coins(1, 2, 3, 4)).toEqual([120, 0, 0, 20]);
+    expect(coins(1, 2, 3, 4)).toEqual([100, 0, 0, 0]);
   });
   it('điểm danh: không phải trận của mình, chưa biết đối thủ, làm lại; giải chưa bắt đầu', async () => {
     t = await tournamentServer();
@@ -309,8 +309,7 @@ describe('G04-05 khiếu nại', () => {
     expect(t.reserved.has(`tournament:${id}:3`)).toBe(false);
     report(id, 3, 'too-soon', [1], [2]);
     expect((await match(id, 3)).winner).toBeNull();
-    // The matches themselves pay as any other; the tournament has not.
-    expect(t.rows("SELECT account FROM ledger WHERE source LIKE 'tournament:%'")).toEqual([]);
+    expect(t.rows('SELECT account FROM gifts WHERE coins > 0')).toEqual([]);
     expect(await decide(id, 4, 4)).toEqual(error(403, 'not-allowed'));
     expect((await decide(id, OPERATOR, 4)).status).toBe(200);
     const view = await t.page(id);
@@ -415,8 +414,7 @@ describe('G04-06 vô địch và phần thưởng', () => {
     t = await tournamentServer({ file });
     const id = await pairs();
     await t.win(id, 1, 1); await t.win(id, 2, 2); past(DISPUTE); await t.checkIn(id, 3);
-    // Only what the tournament pays counts here, not the reward of each match.
-    const paid = () => t.rows("SELECT account, coins FROM ledger WHERE source LIKE 'tournament:%' ORDER BY account");
+    const paid = () => t.rows('SELECT account, coins FROM gifts WHERE coins > 0 ORDER BY account');
     expect([report(id, 3, 'final', [1, 2], [3, 4]), report(id, 3, 'final', [1, 2], [3, 4])]).toEqual([true, false]);
     expect(paid()).toEqual([]);
     past(DISPUTE); t.tournaments.tick();
@@ -431,7 +429,7 @@ describe('G04-06 vô địch và phần thưởng', () => {
     expect(paid()).toEqual(winners);
     for (const [one, titles] of [[1, 1], [2, 1], [3, 0], [4, 0]]) expect((await t.call(50, 'GET', '/profiles/' + one)).body.titles).toHaveLength(titles);
     expect((await t.call(1, 'GET', '/profiles/1')).body.titles).toEqual([{ tournament: id, name: 'Giải Thử', format: 'doubles', club: null }]);
-    expect((await t.call(1, 'GET', '/mail')).body.mails.filter((m: { title: string }) => m.title.startsWith('Vô địch'))).toHaveLength(1);
+    expect(t.mails(1).filter(m => String(m.title).startsWith('Vô địch'))).toHaveLength(1);
     await t.call(1, 'PUT', '/profile/privacy', { achievements: 'private' });
     expect((await t.call(50, 'GET', '/profiles/1')).body).not.toHaveProperty('titles');
   });
@@ -493,7 +491,7 @@ describe('G04 tổ chức giải', () => {
     expect(await t.call(OPERATOR, 'DELETE', '/tournaments/' + id, {})).toEqual(error(400, 'bad-reason'));
     expect((await t.call(OPERATOR, 'DELETE', '/tournaments/' + id, { reason: 'Mất điện' })).body.state).toBe('cancelled');
     expect(t.released).toEqual([`tournament:${id}:1`]);
-    expect((await t.call(3, 'GET', '/mail')).body.mails[0]).toMatchObject({ title: 'Giải Thử đã hủy' });
+    expect(t.mails(3)[0]).toMatchObject({ title: 'Giải Thử đã hủy' });
     report(id, 1, 'after', [1], [4]);
     past(DISPUTE * 5);
     expect((await match(id, 1)).winner).toBeNull();

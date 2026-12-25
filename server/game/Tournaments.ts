@@ -9,11 +9,10 @@ import type { Clubs } from './Clubs';
 import { eventOf, readTeam, roomCode, teamOutcome, type EventRooms, type Team } from './EventRooms';
 import { ApiError, type Call, type GameApi } from './GameApi';
 import type { GameStore } from './GameStore';
-import type { Mail } from './Mail';
-import type { Wallet } from './Wallet';
+import type { Gifts } from './Gifts';
 
 interface Options {
-  clubs: Clubs; wallet: Pick<Wallet, 'grant'>; mail: Pick<Mail, 'send'>; rooms: EventRooms; friends: Friends;
+  clubs: Clubs; gifts: Pick<Gifts, 'send'>; rooms: EventRooms; friends: Friends;
   log?(event: string, detail: Record<string, unknown>): void;
   /** Wall clock, in milliseconds since 1970. */
   now?(): number;
@@ -139,8 +138,8 @@ export class Tournaments {
     this.store.sql('INSERT INTO tournament_log (tournament, no, at, account, what, reason, before, after) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING').run(id, no, at, by, what, reason, before, after);
   }
   /** `topic`: one mail about it per person and tournament. */
-  private tell(t: Row, accounts: readonly number[], topic: string, title: string, text: string): void {
-    for (const account of accounts) this.options.mail.send(account, `tournament:${t.id}:${topic}`, { title, text, until: this.now() + tournamentConfig.mailDays * DAY });
+  private tell(t: Row, accounts: readonly number[], topic: string, title: string, text: string, coins = 0): void {
+    for (const account of accounts) this.options.gifts.send(account, `tournament:${t.id}:${topic}`, { title, text, coins, until: this.now() + tournamentConfig.mailDays * DAY });
   }
   private organiser(t: Row, account: number): boolean { return this.api.operator({ id: account }) || t.club !== null && this.leads(t.club, account); }
   private leads(club: number, account: number): boolean { const role = this.options.clubs.role(club, account); return role === 'owner' || role === 'manager'; }
@@ -299,11 +298,8 @@ export class Tournaments {
     this.note(t.id, now, 'finished', { after: champion });
     if (champion === null) return;
     const team = this.team(state, champion);
-    for (const account of team) {
-      this.store.sql('INSERT INTO tournament_titles (tournament, account, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING').run(t.id, account, now);
-      if (t.prize) this.options.wallet.grant(account, 'tournament:' + t.id, { coins: t.prize });
-    }
-    this.tell(t, team, 'won', 'Vô địch ' + t.name, `Chúc mừng bạn! ${t.prize ? `${t.prize} xu đã vào ví và huy hiệu` : 'Huy hiệu'} vô địch đã có trong hồ sơ online.`);
+    for (const account of team) this.store.sql('INSERT INTO tournament_titles (tournament, account, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING').run(t.id, account, now);
+    this.tell(t, team, 'won', 'Vô địch ' + t.name, `Chúc mừng bạn! Huy hiệu vô địch đã có trong hồ sơ online.${t.prize ? ` Thư này kèm ${t.prize} xu.` : ''}`, t.prize);
   }
   /** The match hook. Must not throw: that would keep the match from counting for everything else. */
   private count(result: MatchResult): void {

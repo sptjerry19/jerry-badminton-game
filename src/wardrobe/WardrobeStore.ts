@@ -1,63 +1,60 @@
-import {defaultOutfit,forSale,presetLimits,repairOutfit,wearable,wardrobeItems,wardrobeItem,wardrobeSlots,type Outfit,type WardrobeSlot} from './WardrobeCatalog';
+import {defaultOutfit,repairOutfit,wardrobeItems,wardrobeItem,wardrobeSlots,type Outfit,type WardrobeSlot} from './WardrobeCatalog';
+import {isAccountProfile} from '../profile/GuestProfileStore';
 
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
-type Warning='corrupt'|'session-only'|'offline';
+type Warning='corrupt'|'session-only';
 export interface SavedOutfit {readonly id:string;readonly label:string;readonly outfit:Outfit}
 export interface WardrobeAccess {
  readonly purchased:readonly string[];
  readonly equipped:Outfit;
  readonly presets:readonly SavedOutfit[];
+ /** Members only: the coins Jbam last told of, null before it has. Guests have a purse on this device; see `balanceFor`. */
+ readonly coins?:number|null;
  readonly repaired:readonly WardrobeSlot[];
  readonly persisted:boolean;
  readonly warning?:Warning;
- /** Balance of a member by the match server, null until it was heard once. Absent for guests, whose purse is worked out here. */
- readonly coins?:number|null;
-}
-/** A wardrobe as the game uses it: a guest's on this device, or a member's on the match server. Failed changes throw or reject. */
-export interface Wardrobe{
- open(id:string):WardrobeAccess;
- buy(id:string,item:string):WardrobeAccess|Promise<WardrobeAccess>;
- apply(id:string,outfit:Outfit):WardrobeAccess|Promise<WardrobeAccess>;
- savePreset(id:string,name:string):WardrobeAccess|Promise<WardrobeAccess>;
- restore(id:string,preset:string):WardrobeAccess|Promise<WardrobeAccess>;
- /** The player has seen what `repaired` says. A guest's repairs are told until the outfit is saved. */
- told?(id:string):void;
 }
 const PREFIX='badminton.wardrobe.';
 const BASIC='starter-a';
+const MAX_PRESETS=8;
 const key=(id:string)=>{if(!/^[a-zA-Z0-9_-]{1,48}$/.test(id))throw new Error('Invalid guest ID');return PREFIX+id;};
-/** The built-in outfit that heads every list of saved ones. */
-export const starter=():SavedOutfit=>({id:BASIC,label:'Bộ A · Mặc định',outfit:defaultOutfit()});
-const state=():WardrobeAccess=>({purchased:[],equipped:defaultOutfit(),presets:[starter()],repaired:[],persisted:false});
+const starter=():SavedOutfit=>({id:BASIC,label:'Bộ A · Mặc định',outfit:defaultOutfit()});
+const state=(id:string):WardrobeAccess=>({purchased:[],equipped:defaultOutfit(),presets:[starter()],repaired:[],persisted:false,...(isAccountProfile(id)&&{coins:null})});
+/** Every slot of the catalogue. An outfit may leave out those that are not in `wardrobeSlots`. */
+export const outfitSlots:readonly WardrobeSlot[]=[...new Set([...wardrobeSlots,...wardrobeItems.map(item=>item.slot)])];
+/** Whether an outfit may leave this slot empty. */
+export const optionalSlot=(slot:WardrobeSlot):boolean=>!(wardrobeSlots as readonly string[]).includes(slot);
 const clone=(r:WardrobeAccess):WardrobeAccess=>({...r,purchased:[...r.purchased],equipped:{...r.equipped},presets:r.presets.map(p=>({...p,outfit:{...p.outfit}})),repaired:[...r.repaired]});
 const object=(v:unknown):Record<string,unknown>=>{
  if(v===null||typeof v!=='object'||Array.isArray(v))throw new Error('Invalid wardrobe record');
  return v as Record<string,unknown>;
 };
-/** Coins left, never below 0; null while a member's balance is not known. */
+/** Coins left; null while a member's are not known. A guest's purse starts full and only shrinks by purchases on this device. */
 export function balanceFor(access:WardrobeAccess):number|null{
- return access.coins!==undefined?access.coins:Math.max(0,2450-wardrobeItems.reduce((sum,item)=>sum+(access.purchased.includes(item.id)?item.price??0:0),0));
+ if(access.coins!==undefined)return access.coins;
+ return Math.max(0,2450-wardrobeItems.reduce((sum,item)=>sum+(access.purchased.includes(item.id)?item.price??0:0),0));
 }
 const pricedItems=(ids:readonly unknown[])=>wardrobeItems.filter(item=>item.price&&ids.includes(item.id)).map(item=>item.id);
-function parse(raw:string):WardrobeAccess{
+function parse(raw:string,member:boolean):WardrobeAccess{
  const p=object(JSON.parse(raw));
- if(p.version!==1||!Array.isArray(p.presets)||p.presets.length>presetLimits.count)throw new Error('Invalid wardrobe version');
+ if(p.version!==1||!Array.isArray(p.presets)||p.presets.length>MAX_PRESETS)throw new Error('Invalid wardrobe version');
  const purchased=pricedItems(Array.isArray(p.purchased)?p.purchased:[]);
  const {outfit:equipped,repaired}=repairOutfit(p.equipped,purchased),ids=new Set<string>([BASIC]);
  const presets:SavedOutfit[]=[starter()];
  for(const row of p.presets){
   const {id,label,outfit}=object(row);
   if(typeof id!=='string'||!/^preset-[0-9]{1,6}$/.test(id)||ids.has(id)||
-   typeof label!=='string'||!label.trim()||label.length>presetLimits.label)throw new Error('Invalid outfit preset');
+   typeof label!=='string'||!label.trim()||label.length>40)throw new Error('Invalid outfit preset');
   ids.add(id);presets.push({id,label,outfit:repairOutfit(outfit,purchased).outfit});
  }
- return {purchased,equipped,presets,repaired,persisted:true};
+ return {purchased,equipped,presets,repaired,persisted:true,...(member&&{coins:Number.isInteger(p.coins)?p.coins as number:null})};
 }
 
-/** Owns per-guest cosmetic persistence without changing the guest account schema. A member's record here is from before the match server kept it, and is only read. */
-export class WardrobeStore implements Wardrobe {
+/** Owns per-guest cosmetic persistence without changing the guest account schema. A member's record repeats what Jbam said last. */
+export class WardrobeStore {
  private readonly cache=new Map<string,WardrobeAccess>();
- constructor(private readonly storage:()=>StoragePort=()=>globalThis.localStorage){}
+ /** `saved` hears of outfits chosen and of a guest's purchases on this device, not of adopted ones. */
+ constructor(private readonly storage:()=>StoragePort=()=>globalThis.localStorage,private readonly saved:(guest:string)=>void=()=>{}){}
 
  /** Open a wardrobe, reading a saved one again because another tab may have changed it. */
  open(guest:string):WardrobeAccess{
@@ -72,31 +69,40 @@ export class WardrobeStore implements Wardrobe {
   const storageKey=key(guest);
   let raw:string|null;
   try{raw=this.storage().getItem(storageKey);}
-  catch{return this.remember(guest,{...state(),warning:'session-only'});}
-  try{return this.remember(guest,raw===null?state():parse(raw));}
-  catch{return this.remember(guest,{...state(),warning:'corrupt'});}
+  catch{return this.remember(guest,{...state(guest),warning:'session-only'});}
+  try{return this.remember(guest,raw===null?state(guest):parse(raw,isAccountProfile(guest)));}
+  catch{return this.remember(guest,{...state(guest),warning:'corrupt'});}
  }
 
+ /** Buy from a guest's purse. Members buy through Jbam. */
  buy(guest:string,id:string):WardrobeAccess{
   const current=this.open(guest),item=wardrobeItems.find(entry=>entry.id===id);
-  if(!forSale(item)||current.purchased.includes(id)||item.price>balanceFor(current)!)throw new Error('Invalid purchase');
-  return this.commit(guest,{...current,purchased:[...current.purchased,id]});
+  if(current.coins!==undefined||!item?.price||current.purchased.includes(id)||item.price>balanceFor(current)!)throw new Error('Invalid purchase');
+  return this.report(guest,this.commit(guest,{...current,purchased:[...current.purchased,id]}));
  }
 
  /** Commit a valid, entirely owned fitting. Unowned trials never mutate the saved wardrobe. */
  apply(guest:string,outfit:Outfit):WardrobeAccess{
   const current=this.open(guest);
-  for(const slot of wardrobeSlots){
-   if(!wearable(wardrobeItem(slot,outfit[slot]),current.purchased))throw new Error('Outfit includes an unowned item');
+  for(const slot of outfitSlots){
+   if(outfit[slot]===undefined&&optionalSlot(slot))continue;
+   const item=wardrobeItem(slot,outfit[slot]);
+   if(!item||(!item.owned&&!current.purchased.includes(item.id)))throw new Error('Outfit includes an unowned item');
   }
-  return this.commit(guest,{...this.open(guest),equipped:{...outfit},repaired:[]});
+  return this.report(guest,this.commit(guest,{...this.open(guest),equipped:{...outfit},repaired:[]}));
+ }
+
+ /** Take items, outfit and coins from the account. A null outfit keeps the current one; presets stay. */
+ adopt(guest:string,purchased:readonly string[],equipped:Outfit|null,coins:number):WardrobeAccess{
+  const current=this.open(guest),owned=pricedItems(purchased);
+  return this.commit(guest,{...current,purchased:owned,coins,equipped:repairOutfit(equipped??current.equipped,owned).outfit,repaired:[]});
  }
 
  /** Store the equipped outfit under a new name, never a transient fitting. */
  savePreset(guest:string,name:string):WardrobeAccess{
   const current=this.open(guest),label=name.trim();
-  if(!label||label.length>presetLimits.label)throw new Error('Invalid outfit name');
-  if(current.presets.length>presetLimits.count)throw new Error('Wardrobe is full');
+  if(!label||label.length>40)throw new Error('Invalid outfit name');
+  if(current.presets.length>MAX_PRESETS)throw new Error('Wardrobe is full');
   if(current.presets.some(p=>p.label.toLowerCase()===label.toLowerCase()))throw new Error('Duplicate outfit name');
   let n=1;
   while(current.presets.some(p=>p.id==='preset-'+n))n++;
@@ -111,10 +117,11 @@ export class WardrobeStore implements Wardrobe {
   return this.apply(guest,preset.outfit);
  }
 
+ private report(guest:string,access:WardrobeAccess):WardrobeAccess{this.saved(guest);return access;}
  private commit(guest:string,value:WardrobeAccess):WardrobeAccess{
   const sk=key(guest);
   try{
-   this.storage().setItem(sk,JSON.stringify({version:1,purchased:value.purchased,equipped:value.equipped,presets:value.presets.filter(p=>p.id!==BASIC)}));
+   this.storage().setItem(sk,JSON.stringify({version:1,purchased:value.purchased,equipped:value.equipped,coins:value.coins,presets:value.presets.filter(p=>p.id!==BASIC)}));
    return this.remember(guest,{...value,persisted:true,warning:undefined});
   }catch{return this.remember(guest,{...value,persisted:false,warning:'session-only'});}
  }

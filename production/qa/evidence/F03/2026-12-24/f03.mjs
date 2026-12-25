@@ -45,7 +45,6 @@ sql("UPDATE seasons SET state = 'closed', ends = ?", T); sql("INSERT INTO season
 const rating = (season, format, id, value, reached, played = 6) => sql('INSERT INTO ratings (season, format, account, rating, played, reached) VALUES (?, ?, ?, ?, ?, ?)', season, format, id, value, played, reached);
 for (let place = 1; place <= 25; place++) rating(2, 'singles', place === 25 ? 1 : place < 3 ? 4 - place : place + 1, 2110 - (place === 11 ? 10 : place) * 25, T - 1000 + place);
 rating(1, 'singles', 2, 1700, 1); rating(1, 'singles', 3, 1650, 2); rating(2, 'doubles', 4, 1800, 3); rating(2, 'doubles', 3, 1700, 4);
-sql("INSERT INTO ledger (account, source, coins, xp, at) VALUES (2, 'test:xp', 0, 3600, 0)");
 const seat = (id, n, side, score, smashKmh) => ({ id, seat: 's' + n, side, character: 'kai', score, smashKmh });
 const play = (id, minute, change) => { const at = new Date(T + minute * 1000).toISOString(); return JSON.stringify({ result: { v: 2, match: id, points: 21, court: 'jerry-outdoor', end: 'score', gone: null, winner: null, longestRally: 14, seconds: 420, startedAt: at, endedAt: at, ...change }, players: change.players.map(p => ({ id: p.id, name: nameOf(p.id) })) }) + '\n'; };
 const four = won => [seat(2, 1, 'near', won === 'near' ? 21 : 15, 170), seat(3, 2, 'near', won === 'near' ? 21 : 15, 215), seat(4, 3, 'far', won === 'far' ? 21 : 15, 230), seat(5, 4, 'far', won === 'far' ? 21 : 15, 0)];
@@ -75,7 +74,7 @@ try {
     // A trên máy tính.
     await signIn(pc, click, 2);
     let text = await section(pc);
-    check('F03-05 A thấy cấp 9, hạng, thống kê, thành tích và đủ lịch sử', ['Nguyễn Hoàng Ánh', 'Cấp 9', '3/4', '75%', '170 km/h', 'Thắng trận online đầu tiên'].every(t => text.includes(t)) && await pc.locator('.jb-online-history li').count() === 4, text);
+    check('F03-05 A thấy hạng, thống kê, thành tích và đủ lịch sử', ['Nguyễn Hoàng Ánh', '3/4', '75%', '170 km/h', 'Thắng trận online đầu tiên'].every(t => text.includes(t)) && await pc.locator('.jb-online-history li').count() === 4, text);
     check('F03-05 A có ảnh đại diện', await pc.locator('.jb-hub-member img').evaluate(i => i.complete && i.naturalWidth > 0));
     check('F03-03 chuỗi hiện tại 1, tốt nhất 2', text.includes('Chuỗi hiện tại\n1') && text.includes('Chuỗi tốt nhất\n2'), text);
     await pc.screenshot(out('ho-so-minh-1280x720.jpg'));
@@ -111,7 +110,7 @@ try {
     await tap(ph.locator('.jb-rank-list').getByRole('button', { name: 'Nguyễn Hoàng Ánh' })); const raw = await (await answer).text();
     await ph.getByText('Người chơi này ẩn').waitFor(); text = await section(ph);
     check('F03-05 B mở hồ sơ A: phản hồi không có lịch sử, thành tích', JSON.parse(raw).hidden.join() === 'history,achievements' && !/doi-0|first-win|"history":|"achievements":|own|privacy/.test(raw), raw);
-    check('F03-05 màn hình chỉ có phần công khai', text.includes('Cấp 9') && text.includes('75%') && !text.includes('Thắng trận online đầu tiên') && !await ph.locator('.jb-online-history').count(), text);
+    check('F03-05 màn hình chỉ có phần công khai', text.includes('75%') && !text.includes('Thắng trận online đầu tiên') && !await ph.locator('.jb-online-history').count(), text);
     await ph.screenshot(out('ho-so-nguoi-khac-844x390.jpg'));
     await tap(ph.getByRole('button', { name: 'Bảng xếp hạng' })); await settled(ph);
 

@@ -1,11 +1,10 @@
 import { Clubs } from '../../server/game/Clubs';
 import type { ReservedRoom } from '../../server/game/EventRooms';
 import { Friendlies } from '../../server/game/Friendlies';
-import { Mail } from '../../server/game/Mail';
+import { Gifts } from '../../server/game/Gifts';
 import { Profiles } from '../../server/game/Profiles';
 import { Ranked } from '../../server/game/Ranked';
 import { Tournaments } from '../../server/game/Tournaments';
-import { Wallet } from '../../server/game/Wallet';
 import { MatchHistory } from '../../server/MatchHistory';
 import type { MatchResult } from '../../src/net/MatchResult';
 import type { TournamentPage } from '../../src/tournaments/TournamentApi';
@@ -28,11 +27,11 @@ export async function tournamentServer({ file = null, now: at = START, friends =
     release(key: string) { released.push(key); reserved.delete(key); },
   };
   const log = (event: string, detail: Record<string, unknown> = {}) => { game.logged.push([event, detail]); };
-  const wallet = new Wallet(store, api, { now }), mail = new Mail(store, api, wallet, { now }), ranked = new Ranked(store, { now });
-  new Profiles(store, api, { ranked, wallet, history: new MatchHistory(null), titles: id => tournaments.titles(id) });
+  const gifts = new Gifts(store, { now }), ranked = new Ranked(store, { now });
+  new Profiles(store, api, { ranked, history: new MatchHistory(null), titles: id => tournaments.titles(id) });
   const clubs = new Clubs(store, api);
-  const tournaments = new Tournaments(store, api, { clubs, wallet, mail, rooms, friends: async id => ({ ids: friends[id] ?? [], more: false }), log, now });
-  const friendlies = new Friendlies(store, api, { clubs, ranked, mail, rooms, log, now });
+  const tournaments = new Tournaments(store, api, { clubs, gifts, rooms, friends: async id => ({ ids: friends[id] ?? [], more: false }), log, now });
+  const friendlies = new Friendlies(store, api, { clubs, ranked, gifts, rooms, log, now });
   await game.start({ authenticate: async token => ({ user: member(Number(token)) }) });
   // The monotonic clock goes on, so the rate limit is not what is tested.
   const call = (id: number, method: string, path: string, body: object = {}) => { game.drift += 500; return game.call(String(id), method, path, body); };
@@ -70,7 +69,9 @@ export async function tournamentServer({ file = null, now: at = START, friends =
     const view = await page(id), [a, b] = seeds(view, no);
     report(`tournament:${id}:${no}`, `win-${id}-${no}-${++played}`, people(view, a), people(view, b), { won: winner === a ? 'near' : 'far' });
   };
+  /** Mails for an account, the newest first. */
+  const mails = (id: number) => rows('SELECT title, coins FROM gifts WHERE account = ? ORDER BY at DESC, key DESC', id);
   const rows = (sql: string, ...values: (number | string)[]) => store.sql(sql).all(...values).map(row => ({ ...row }));
-  return { game, store, wallet, mail, ranked, clubs, tournaments, friendlies, reserved, released, lobby, call, found, create, page, enter, people, seeds, checkIn, report, win, rows, close: () => game.close() };
+  return { game, store, mails, ranked, clubs, tournaments, friendlies, reserved, released, lobby, call, found, create, page, enter, people, seeds, checkIn, report, win, rows, close: () => game.close() };
 }
 export type TournamentServer = Awaited<ReturnType<typeof tournamentServer>>;

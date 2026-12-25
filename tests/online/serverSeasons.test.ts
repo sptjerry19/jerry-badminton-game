@@ -5,14 +5,14 @@ import { START } from './gameServer';
 import { changes, match, member, rate } from './rankedServer';
 import { OPERATOR, seasonServer, type SeasonServer } from './seasonServer';
 
-const NOON = START, DAY = 86_400_000;
+const NOON = START + 3600_000, DAY = 86_400_000;
 let t: SeasonServer;
 beforeEach(async () => { t = await seasonServer(); });
 afterEach(() => t.stop());
 
 const board = async (season: number, format = 'singles') => { const { rows, me, placement } = (await t.call(1, 'GET', `/ranking?season=${season}&format=${format}`)).body; return { rows: rows.map((r: { place: number; id: number; value: number }) => [r.place, r.id, r.value]), me, placement }; };
 const results = () => t.rows('SELECT season, format, place, account, name, rating, played, coins FROM season_results ORDER BY season, format, place');
-const mails = () => t.rows('SELECT account, key, coins FROM mails ORDER BY id');
+const mails = () => t.rows('SELECT account, key, coins FROM gifts ORDER BY account, key');
 const undo = (id: string, note: unknown = 'kiểm thử') => t.call(OPERATOR, 'POST', `/operator/matches/${id}/undo`, { note });
 /** Account 1 above 2 above 3 in singles, all with placement done; 4 is still in it. */
 const table = () => { rate(t.store, 1, 'singles', 1600); rate(t.store, 2, 'singles', 1550); rate(t.store, 3, 'singles', 1400); rate(t.store, 4, 'singles', 1900, { played: 4 }); };
@@ -47,15 +47,12 @@ describe('F06-01 chốt mùa', () => {
     // 1614 and 1536 went half the way back to 1500; only the match of S2 came on top.
     expect(changes(t.store).filter(c => c.season === 2).map(c => [c.match, c.account, c.before])).toEqual([['s2-1', 1, 1557], ['s2-1', 2, 1518]]);
   });
-  it('F06-01 người đứng đầu nhận 100 xu đúng một lần qua hộp thư; bảng vận hành đếm thư đã nhận', async () => {
+  it('F06-01 thư thưởng ghi hạng và số xu; chốt lại không thêm thư, bảng vận hành đếm thư', async () => {
     table(); await t.close(1, 'S2');
-    const { mails: inbox } = (await t.call(1, 'GET', '/mail')).body;
-    expect(inbox).toMatchObject([{ title: 'Thưởng Mùa 1', coins: 100, claimed: false }]);
-    expect(inbox[0].text).toContain('hạng 1');
-    expect((await t.call(1, 'POST', `/mail/${inbox[0].id}/claim`)).status).toBe(200);
-    expect((await t.call(1, 'POST', `/mail/${inbox[0].id}/claim`)).body).toEqual({ error: 'claimed' });
-    expect(t.wallet.balance(1).coins).toBe(100);
-    expect((await t.close(1, 'S2')).seasons[1]).toMatchObject({ rewards: 3, claimed: 1, coins: 220, places: { singles: 3, doubles: 0 } });
+    const first = () => t.rows("SELECT title, text, coins, until FROM gifts WHERE account = 1");
+    expect(first()).toMatchObject([{ title: 'Thưởng Mùa 1', text: expect.stringContaining('hạng 1'), coins: 100, until: t.game.now + seasonConfig.mailDays * DAY }]);
+    expect((await t.close(1, 'S2')).seasons[1]).toMatchObject({ rewards: 3, coins: 220, places: { singles: 3, doubles: 0 } });
+    expect(first()).toHaveLength(1);
   });
   it('người còn phân hạng không có hạng, không có thưởng, nhưng vẫn mang điểm sang mùa mới; đơn và đôi tính riêng', async () => {
     table(); rate(t.store, 1, 'doubles', 1300); await t.close(1, 'S2');
@@ -81,7 +78,7 @@ describe('F06-01 chốt mùa', () => {
     expect(results()[0]).toMatchObject({ account: 1, played: 6 });
   });
   it('lỗi giữa chừng: không khóa, không thư, không mùa mới; chốt lại thì đủ', async () => {
-    table(); const spy = vi.spyOn(t.mail, 'send'); let sent = 0;
+    table(); const spy = vi.spyOn(t.gifts, 'send'); let sent = 0;
     spy.mockImplementation(() => { if (++sent === 2) throw new Error('disk'); return true; });
     expect((await t.call(OPERATOR, 'POST', '/operator/seasons/1/close', { next: 'S2' })).status).toBe(500);
     spy.mockRestore();
@@ -93,14 +90,6 @@ describe('F06-01 chốt mùa', () => {
     table(); await t.close(1, 'S2');
     for (const sql of ['UPDATE season_results SET rating = 1', 'DELETE FROM season_results', "INSERT INTO season_results VALUES (1, 'singles', 9, 4, 'x', 1, 1, 0)", 'UPDATE ratings SET rating = 1 WHERE season = 1',
       'DELETE FROM ratings WHERE season = 1', "INSERT INTO ratings VALUES (1, 'doubles', 4, 1, 1, 1)"]) expect(() => t.store.sql(sql).run(), sql).toThrow(/closed|append-only/);
-  });
-  it('thưởng mùa không mất lặng lẽ: thư ở lại gần một năm và hộp thư đầy bỏ thư khác trước', async () => {
-    table(); await t.close(1, 'S2');
-    for (let n = 0; n < 150; n++) t.mail.send(1, 'news:' + n, { title: 'Tin', text: 'Tin', until: t.game.now + 30 * DAY });
-    t.game.now += 360 * DAY;
-    const { mails: inbox } = (await t.call(1, 'GET', '/mail')).body;
-    expect(inbox.map((m: { title: string }) => m.title)).toEqual(['Thưởng Mùa 1']);
-    expect((await t.call(1, 'POST', `/mail/${inbox[0].id}/claim`)).status).toBe(200);
   });
   it('tên mùa mới bắt buộc, có giới hạn; mùa không có là 404', async () => {
     for (const next of [undefined, '', '   ', 7, 'x'.repeat(41)]) expect((await t.call(OPERATOR, 'POST', '/operator/seasons/1/close', { next })).body).toEqual({ error: 'bad-request' });
@@ -116,6 +105,7 @@ describe('F06-01 chốt mùa', () => {
 
 describe('F06-02 hoàn tác trận xếp hạng', () => {
   it('F06-02 1516 và 1484 về 1500; lịch sử còn R1 và bù trừ với ai, lúc nào, vì sao, trước và sau; lặp lại không bù lần hai', async () => {
+    for (const id of [1, 2]) rate(t.store, id, 'singles', 1500);
     t.play('r1', [1], [2]); const original = changes(t.store);
     t.game.now += 3600_000; const at = t.game.now;
     const { status, body } = await undo('r1');
@@ -123,7 +113,7 @@ describe('F06-02 hoàn tác trận xếp hạng', () => {
     expect(body).toMatchObject({ match: 'r1', format: 'singles', season: 'Mùa 1', closed: false, later: 0, done: true, undone: { by: 'Người 9', at, note: 'kiểm thử' } });
     expect(body.players).toEqual([{ id: 1, name: 'Người 1', before: 1500, change: 16, after: 1516, rating: 1500, undone: { before: 1516, change: -16, after: 1500 } },
       { id: 2, name: 'Người 2', before: 1500, change: -16, after: 1484, rating: 1500, undone: { before: 1484, change: 16, after: 1500 } }]);
-    expect([t.ranked.rating(1, 'singles'), t.ranked.rating(2, 'singles')]).toEqual([{ rating: 1500, played: 0 }, { rating: 1500, played: 0 }]);
+    expect([t.ranked.rating(1, 'singles'), t.ranked.rating(2, 'singles')]).toEqual([{ rating: 1500, played: 5 }, { rating: 1500, played: 5 }]);
     const ledger = changes(t.store);
     expect(ledger.slice(0, 2)).toEqual(original);
     expect(ledger.slice(2).map(({ account, before, change, after, reason, at }) => ({ account, before, change, after, reason, at }))).toEqual([{ account: 1, before: 1516, change: -16, after: 1500, reason: 'undo', at }, { account: 2, before: 1484, change: 16, after: 1500, reason: 'undo', at }]);
@@ -146,7 +136,8 @@ describe('F06-02 hoàn tác trận xếp hạng', () => {
     const now = t.ranked.rating(1, 'singles').rating, r2 = changes(t.store).filter(c => c.match === 'r2');
     expect((await t.call(OPERATOR, 'GET', '/operator/matches/r1')).body).toMatchObject({ later: 2, undone: null });
     expect((await undo('r1')).body).toMatchObject({ later: 2, done: true });
-    expect(t.ranked.rating(1, 'singles')).toEqual({ rating: now - 16, played: 1 });
+    // Won in placement, where a match counts twice.
+    expect(t.ranked.rating(1, 'singles')).toEqual({ rating: now - 32, played: 1 });
     expect(changes(t.store).filter(c => c.match === 'r2')).toEqual(r2);
     t.play('r4', [1], [2]);
     expect((await t.call(OPERATOR, 'GET', '/operator/matches/r1')).body.later).toBe(2);
@@ -160,7 +151,7 @@ describe('F06-02 hoàn tác trận xếp hạng', () => {
   });
   it('mùa đã chốt thì từ chối; trận không tính điểm hay không có là 404; ghi chú bắt buộc và có giới hạn', async () => {
     t.play('r1', [1], [2]); t.play('q', [1], [2], { kind: 'quick' });
-    for (const note of [undefined, '', '  ', 5, 'x'.repeat(201)]) expect((await undo('r1', note)).body).toEqual({ error: 'bad-request' });
+    for (const note of [null, '', '  ', 5, 'x'.repeat(201)]) expect((await undo('r1', note)).body).toEqual({ error: 'bad-request' });
     for (const id of ['q', 'none']) expect((await undo(id)).status).toBe(404);
     await t.close(1, 'S2');
     expect(await undo('r1')).toEqual({ status: 409, body: { error: 'season-closed' } });
@@ -179,7 +170,7 @@ describe('F06-04 công tắc xếp hạng, phần của máy chủ', () => {
     expect([t.switches.ranked, (await t.call(1, 'GET', '/ranking')).body.open]).toEqual([false, false]);
     // A casual match still counts, and leaves the rating alone.
     expect(t.play('q', [1], [2], { kind: 'quick' })).toBe(true);
-    expect([t.wallet.balance(1).coins > 0, changes(t.store)]).toEqual([true, []]);
+    expect(changes(t.store)).toEqual([]);
     t.game.now += 1000; await set(true);
     expect([heard, t.switches.ranked]).toEqual([[false, true], true]);
     expect((await set('off')).status).toBe(400);

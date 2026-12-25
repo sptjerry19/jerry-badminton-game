@@ -1,0 +1,50 @@
+{
+ "problems": [],
+ "failed": {
+  "view": "main",
+  "sessions": 0,
+  "court": "jerry-outdoor",
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "hud": 0,
+  "message": "Chưa vào được sân |  | Không mở được sân Professional Arena. Bấm Chơi ngay để thử lại, hoặc chọn sân khác. |  | Đóng"
+ },
+ "retried": {
+  "view": "play",
+  "sessions": 1,
+  "court": "professional-arena",
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "hud": 1
+ },
+ "changed": {
+  "view": "play",
+  "sessions": 2,
+  "court": "jerry-outdoor",
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "hud": 1
+ },
+ "afterLoad": {
+  "view": "main",
+  "sessions": 2,
+  "court": "jerry-outdoor",
+  "score": {
+   "near": 0,
+   "far": 0
+  },
+  "hud": 0,
+  "message": "Chưa vào được sân |  | Không mở được sân Training Center. Bấm Chơi ngay để thử lại, hoặc chọn sân khác. |  | Đóng",
+  "loadScreen": false
+ },
+ "errors": [
+  "console: Court failed to open Error: thử: dựng sân lỗi",
+  "console: Court failed to open Error: thử: dựng sân lỗi"
+ ]
+}

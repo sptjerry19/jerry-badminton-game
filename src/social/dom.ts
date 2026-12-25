@@ -34,6 +34,19 @@ export function avatar(name: string, picture: string | null): HTMLElement {
   }
   return node;
 }
+/** Copy text; false when the browser does not allow it. */
+export async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* Not offered on pages without HTTPS; the older way still works there. */ }
+  const field = h('textarea', 'jb-sr', text), focused = document.activeElement;
+  // Inside the open menu, or the browser would not select it.
+  (focused?.parentElement ?? document.body).append(field);
+  field.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch { /* Left to the player. */ }
+  field.remove();
+  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  return copied;
+}
 /** Key press that belongs to an input method, such as Enter accepting a Vietnamese word. */
 export const isComposing = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229;
 

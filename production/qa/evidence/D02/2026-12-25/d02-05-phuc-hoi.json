@@ -1,0 +1,74 @@
+{
+ "name": "d02-05-phuc-hoi",
+ "seconds": 22,
+ "results": [
+  {
+   "id": "D02-05",
+   "what": "bản sao phục hồi vào kho khác rồi nâng cấp: đúng từng dòng và chủ sở hữu",
+   "ok": true,
+   "detail": {
+    "backupBytes": 76848,
+    "database": "jbqa_99732_938726",
+    "changed": []
+   }
+  },
+  {
+   "id": "D02-05",
+   "what": "không có bản ghi mồ côi",
+   "ok": true,
+   "detail": {
+    "keys": 75,
+    "found": []
+   }
+  },
+  {
+   "id": "D02-05",
+   "what": "kho phục hồi: đăng nhập cả hai, mỗi người đọc đúng đồ và trận của mình",
+   "ok": true,
+   "detail": [
+    {
+     "id": "1",
+     "items": [
+      "Giày của An",
+      "Vợt cũ của An"
+     ],
+     "match": [
+      "001 won Binh 11–7"
+     ]
+    },
+    {
+     "id": "2",
+     "items": [
+      "Áo của Bình"
+     ],
+     "match": [
+      "001 lost An 7–11"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D02-05",
+   "what": "hồ sơ game tạo cho mỗi người một mã, gọi lại không đổi",
+   "ok": true
+  },
+  {
+   "id": "D02-05",
+   "what": "An đăng nhập trong game và thấy đúng trận cũ",
+   "ok": true,
+   "detail": {
+    "id": "1",
+    "row": "Thắng Binh 11 – 7 Loạt cầu dài nhất 9 chạm · Đập nhanh nhất 155 km/h · Thời gian 3:00 · 17:03 20/12/26"
+   }
+  },
+  {
+   "id": "D02-05",
+   "what": "Binh đăng nhập trong game và thấy đúng trận cũ",
+   "ok": true,
+   "detail": {
+    "id": "2",
+    "row": "Thua An 7 – 11 Loạt cầu dài nhất 9 chạm · Đập nhanh nhất 141 km/h · Thời gian 3:00 · 17:03 20/12/26"
+   }
+  }
+ ]
+}

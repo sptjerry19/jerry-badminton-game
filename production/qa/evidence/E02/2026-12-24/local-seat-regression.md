@@ -1,0 +1,5 @@
+# E02 local seat regression — 24/12/2026
+
+Fix: choose the stable first near/far seats for the initial server/receiver rather than indexing the local-first lineup. Four independent headless Chromium contexts on one Windows host rendered four separate local controllers. Each began 0–0 with s1/s3; a seeded shuttle drop exercised the native MatchFlow award/reset, yielding 0–1 with s4/s2. Receiver read using a scratch-only observer of DoublesRules.receiverSeat. No page errors; camera followed each local seat, own/partner/rival/server markers and 19 shadow-casting meshes per figure observed. This is not four physical devices and does not reprove teammate fade; E02 remains open.
+
+Original three target test files: 37/37. Full existing suite: 866/866 (90 files, `npm run test -- --maxWorkers=2`); initial concurrent run and isolated rerun had different 5-second test timeouts, no timeout or testcase changes. Typecheck, `test:plan` (207 cases, 44 tasks), production build passed. No roadmap checkbox changed.

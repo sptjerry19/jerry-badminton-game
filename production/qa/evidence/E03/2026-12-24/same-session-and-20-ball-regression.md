@@ -1,0 +1,7 @@
+# Supplemental original E03-01/03 evidence — 24/12/2026
+
+Isolated source archive at c19cd7a (before cfae08f). Headless Chromium with three bots and a scripted local player, one browser context: 11-point 5–11 result, back to lobby, 21-point start 0–0, result 21–19. 16 + 40 service states, each with server and receiver. No page errors. This is scripted dev simulation, not a human or phone trial.
+
+Reproduce only in scratch: archive src/public/tests/index.html/vite.config.ts/package.json/tsconfig.json at c19cd7a, use existing node_modules, add read-only diagnostic field `receiverSeatId:this.doubles?.rules.receiverSeat()??null` beside `serverSeatId` in scratch Game.ts __dev roster, run Vite on loopback 127.0.0.1:5391 with JBAM_API_TARGET=http://127.0.0.1:9 and MATCH_SERVER_TARGET=ws://127.0.0.1:9. Run same-session.mjs from scratch (existing local playwright-core dependency, all API requests mocked 401, guest). Remove no production code; no user-account access.
+
+E03-03 uses original 20-ball fixture with shared HeadlessDoubles collision and tactics. 10 left/10 right, both far bots reachable each time, exactly one responsibility change, one swing, one return, no duplicate contacts or whiffs. Six close fixtures replay sampled every 10 ticks. Run balls.mjs twice from scratch, preserving first balls.json as balls-first.json; both SHA256 5812EFBCD995F2F480E89C48A2C3A34E1F6C5E248C92AABA2BA12FFF5C48CC99. No production diagnostic changes, testcase or plan edits. E03 milestone remains open (E02 dependency and full acceptance review).

@@ -1,10 +1,10 @@
 import './club.css';
-import { COMMON_CHANNEL, REPORT_REASONS, SILENCE_HOURS, type ChannelMessage, type ChannelPage, type ChannelRights, type Report, type ReportAction, type ReportList, type ReportReason } from '../clubs/ClubApi';
+import { REPORT_REASONS, SILENCE_HOURS, type ChannelMessage, type ChannelPage, type Report, type ReportAction, type ReportList, type ReportReason } from '../clubs/ClubApi';
 import { createLocalRecordId } from '../core/localRecordId';
 import { CHAT_MAX, chatText } from '../net/LobbyProtocol';
 import { gameErrorCode, gameErrorText } from '../online/gameApi';
 import { button, h, isComposing } from '../social/dom';
-import type { HubContext, Mounted } from './hubSections';
+import type { HubContext } from './hubSections';
 
 /** `pollMs`: how often an open channel asks for news while the page is visible. `retryMs`: after a failed try. `lines`: messages kept on screen. */
 export const channelViewConfig = { pollMs: 3000, retryMs: 10_000, lines: 100 };
@@ -35,7 +35,7 @@ const mutes = {
  * `closed`: the member may not read it any more. What is shown goes right after it, so move the focus out of `el`.
  * `heard`: called with every answer, after it is shown.
  */
-export function channelView({ api, user, say }: Pick<HubContext, 'api' | 'user' | 'say'>, channel: string | number, closed: () => void, heard?: (page: ChannelPage) => void): { el: HTMLElement; dispose(): void } {
+export function channelView({ api, user, say }: Pick<HubContext, 'api' | 'user' | 'say'>, channel: number, closed: () => void, heard?: (page: ChannelPage) => void): { el: HTMLElement; dispose(): void } {
   const path = `/channels/${channel}/messages`, el = h('div', 'jb-channel'), feed = h('ol', 'jb-channel-feed'), state = h('p', 'jb-channel-state'), people = h('div', 'jb-channel-muted');
   const field = h('input'), send = h('button', '', 'Gửi'), form = h('form', 'jb-channel-form', field, send);
   const muted = mutes.read(user.id), shown = new Map<number, { item: HTMLElement; author: number }>();
@@ -143,21 +143,8 @@ export function channelView({ api, user, say }: Pick<HubContext, 'api' | 'user' 
   return { el, dispose };
 }
 
-/** "Kênh chung": the common channel for those who have it, and the reports for operators. */
-export async function mount(host: HTMLElement, context: HubContext): Promise<Mounted> {
-  const { common, reviews } = await context.api.get<ChannelRights>('/channels'), closed = () => h('p', 'jb-online-info', 'Kênh chung chưa mở cho tài khoản của bạn.');
-  // First, because the view starts to ask at once and a section that fails to load is never disposed.
-  const reports = reviews ? await queue(context) : null;
-  let view: ReturnType<typeof channelView> | null = null;
-  if (common) {
-    const heading = h('h2', '', 'Kênh chung');
-    heading.tabIndex = -1;
-    view = channelView(context, COMMON_CHANNEL, () => { if (view!.el.contains(document.activeElement)) heading.focus({ preventScroll: true }); view!.el.replaceWith(closed()); context.say('Kênh chung đã đóng với tài khoản của bạn.', true); });
-    host.append(heading, h('p', 'jb-channel-note', 'Ai có kênh này cũng đọc được tin bạn gửi. Đừng gửi thông tin riêng.'), view.el);
-  } else host.append(closed());
-  if (reports) host.append(reports);
-  return { dispose() { view?.dispose(); } };
-}
+/** "Báo cáo": messages of club channels that members reported, for operators. */
+export async function mount(host: HTMLElement, context: HubContext): Promise<void> { host.append(await queue(context)); }
 
 /** Reports for operators: the waiting ones, or those already answered. */
 async function queue({ api, say }: HubContext): Promise<HTMLElement> {
@@ -197,7 +184,7 @@ async function queue({ api, say }: HubContext): Promise<HTMLElement> {
     };
     const hours = h('select', '', ...SILENCE_HOURS.map(n => new Option(hoursText(n), String(n))));
     hours.ariaLabel = 'Thời gian cấm nhắn';
-    return h('li', '', h('p', '', h('b', '', REASONS[reason]), ` · ${club === null ? 'Kênh chung' : 'Câu lạc bộ ' + club}`), h('blockquote', '', h('b', '', author.name), ' ', time(sentAt), h('span', '', text)),
+    return h('li', '', h('p', '', h('b', '', REASONS[reason]), ' · Câu lạc bộ ' + club), h('blockquote', '', h('b', '', author.name), ' ', time(sentAt), h('span', '', text)),
       h('p', 'jb-channel-note', `${reporter.name} báo lúc ${clock.format(at)}`, note && `: ${note}`),
       until && h('div', 'jb-report-acts', h('p', 'jb-channel-note', until), button('Cho nhắn lại', () => void lift())),
       resolved ? h('p', 'jb-channel-note', done(resolved)) : h('div', 'jb-report-acts', button('Bỏ qua', () => void resolve('none')), button('Ẩn tin', () => void resolve('hide')), hours, button('Cấm nhắn', () => void resolve('silence', Number(hours.value)))));

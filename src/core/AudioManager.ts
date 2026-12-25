@@ -61,6 +61,8 @@ export class AudioManager {
   }
   /** Perfect-timing accent. */
   ting(): void { this.tone(1800, 0.12, 0.2); }
+  /** A new private message: short, rising, unlike any sound of play. */
+  message(): void { this.tone(660, 0.22, 0.16, 990); }
   /** Low smash accent. */
   smashBoom(speed: number): void { this.tone(90, 0.24, 0.12 + 0.22 * Math.min(1, Math.max(0, speed / 52)), 51); }
   /** A muted soft racket contact. */

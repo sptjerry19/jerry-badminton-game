@@ -18,8 +18,6 @@ export interface SeasonRow {
   places: Record<RankedFormat, number>;
   /** Rewards by mail, and the coins in all of them together; for the open season as `places`. */
   rewards: number; coins: number;
-  /** Rewards already collected. */
-  claimed: number;
 }
 /** Answer of `GET /operator/seasons`, newest first. `waiting`: finished matches not counted yet, which keep a season from closing. */
 export interface SeasonList { seasons: SeasonRow[]; waiting: number }

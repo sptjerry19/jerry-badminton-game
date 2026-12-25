@@ -117,6 +117,7 @@ const TEXT: Record<LobbyErrorCode, string> = {
   'online-off': 'Chơi online đang tạm tắt.',
   'matchmaking-off': 'Tìm trận đang tạm tắt.',
   'chat-off': 'Quick Chat đang tạm tắt.',
+  'text-off': 'Nhắn chữ trong phòng đang tạm tắt.',
 };
 
 const isCourt = (v: unknown): v is CourtVisualId => typeof v === 'string' && Object.hasOwn(COURTS, v);
@@ -194,8 +195,16 @@ export class Lobby {
   /** Counts for the health page. */
   get stats() { return { sockets: this.clients.size, players: this.online.size, rooms: this.rooms.size, queue: this.queue.length, offers: this.offers.size }; }
 
+  /** Matches without a record yet, as the records they get if the server fails now. */
+  get running(): { result: MatchResult; players: User[] }[] {
+    return [...this.rooms.values()].filter(room => room.match && !room.recorded).map(room => {
+      const won = room.match!.decided;
+      return { result: this.describe(room, won ? 'score' : 'service', won), players: room.players.map(p => p.user) };
+    });
+  }
+
   /** What the operator has switched off. */
-  get off(): Switch[] { return (['online', 'matchmaking', 'chat'] as const).filter(name => !this.limits[name]); }
+  get off(): Switch[] { return (['online', 'matchmaking', 'chat', 'text'] as const).filter(name => !this.limits[name]); }
 
   /** Register a new socket. It must say hello before anything else. */
   open(conn: Connection): Client {
@@ -594,12 +603,14 @@ export class Lobby {
     this.pair();
   }
 
+  /** Pass on to whoever may hear it in this room now. Nothing of it is stored or logged. */
   private chat(client: Client, seat: ReturnType<Lobby['seatOf']>, channel: ChatChannel, said: ChatSay): void {
     if (!seat || channel === 'team' && seat.room.format !== 'doubles') return this.fail(client, 'bad-request');
     const { room, player } = seat, call = said.phrase && Object.hasOwn(TEAM_PHRASES, said.phrase) ? said.phrase as TeamCall : null;
     // A call also steers a bot partner. That is play, not chat, so neither the switch nor the limit of messages holds it back.
     const heard = Boolean(call && room.running && room.match?.call?.(keyOf(room, player), call));
-    if (!this.limits.chat) return heard ? undefined : this.fail(client, 'chat-off');
+    const name = said.phrase ? 'chat' : 'text';
+    if (!this.limits[name]) return heard ? undefined : this.fail(client, `${name}-off`);
     // Both reach everybody here; which one it is depends on what is going on when it arrives.
     if (channel !== 'team') channel = room.state === 'playing' ? 'match' : 'room';
     const message = this.chats.say(player.user.id, channel, said, this.options.now());
@@ -762,21 +773,26 @@ export class Lobby {
     // Repeated commands are part of the protocol; anything else is worth a line, one for the whole match.
     const { duplicate: _, ...reasons } = match.rejected ?? {};
     if (Object.keys(reasons).length) this.options.log?.('rejected', { match: room.round, reasons });
-    const winner = end === 'score' ? match.decided : gone ? other(gone.side) : null, { score, stats } = match, doubles = room.format === 'doubles';
-    const played = [...room.players.map(p => ({ id: p.user.id, seat: p.seat, character: p.character, key: keyOf(room, p) })),
-      ...[...room.bots].map(([seat, b]) => ({ id: 0, seat, character: b.character, key: seat, bot: true as const }))];
-    if (doubles) played.sort((a, b) => a.seat.localeCompare(b.seat));
-    const now = this.date(), result: MatchResult = { v: 2, match: room.round, kind: room.quick ? 'quick' : 'private', points: room.points, court: room.court,
-      end, won: winner, winner: doubles ? null : room.players.find(p => p.side === winner)?.user.id ?? null, gone: gone?.user.id ?? null,
-      players: played.map(({ key, ...p }) => { const side = seatSide(room.format, p.seat); return { ...p, side, score: score[side], smashKmh: stats?.smashKmh[key] ?? 0 }; }),
-      longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
-      startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(now).toISOString() };
+    const winner = end === 'score' ? match.decided : gone ? other(gone.side) : null, { score } = match, result = this.describe(room, end, winner, gone);
     if (winner) room.result = { winner, score, record: result };
     // Without its recording a match still counts.
     let replay: string | undefined;
     try { replay = match.replay?.() || undefined; } catch (error) { this.options.log?.('replay-failed', { match: room.round, error: String(error) }); }
     try { this.options.record?.(result, room.players.map(p => p.user), replay); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
     for (const p of room.players) if (p.client) this.send(p.client, { type: 'result', result }); else this.keep(p.user.id, result);
+  }
+
+  /** The record of a room's match if it ends now. */
+  private describe(room: Room, end: MatchEnd, winner: Side | null, gone?: Player): MatchResult {
+    const { score, stats } = room.match!, doubles = room.format === 'doubles';
+    const played = [...room.players.map(p => ({ id: p.user.id, seat: p.seat, character: p.character, key: keyOf(room, p) })),
+      ...[...room.bots].map(([seat, b]) => ({ id: 0, seat, character: b.character, key: seat, bot: true as const }))];
+    if (doubles) played.sort((a, b) => a.seat.localeCompare(b.seat));
+    return { v: 2, match: room.round, kind: room.quick ? 'quick' : 'private', points: room.points, court: room.court,
+      end, won: winner, winner: doubles ? null : room.players.find(p => p.side === winner)?.user.id ?? null, gone: gone?.user.id ?? null,
+      players: played.map(({ key, ...p }) => { const side = seatSide(room.format, p.seat); return { ...p, side, score: score[side], smashKmh: stats?.smashKmh[key] ?? 0 }; }),
+      longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
+      startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(this.date()).toISOString() };
   }
 
   /** Remember a result for a player who is away. */

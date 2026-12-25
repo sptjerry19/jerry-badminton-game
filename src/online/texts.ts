@@ -16,7 +16,7 @@ const PROBLEMS: Record<OnlineProblem, string> = {
   version: 'Game đã có bản mới. Hãy tải lại trang để chơi online.',
   auth: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
   'signed-out': 'Bạn cần đăng nhập Jbam để chơi online.',
-  'auth-unavailable': 'Chưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút.',
+  'auth-unavailable': 'Chưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút. Bạn vẫn đấu máy được.',
   'bad-request': 'Không thực hiện được lúc này. Hãy thử lại.',
   'no-room': 'Không tìm thấy phòng. Có thể mã sai hoặc phòng đã đóng.',
   'room-full': 'Phòng này đã đủ người.',
@@ -28,7 +28,8 @@ const PROBLEMS: Record<OnlineProblem, string> = {
   lost: 'Không kết nối được máy chủ trận đấu. Hãy kiểm tra mạng rồi thử lại. Bạn vẫn đấu máy được.',
   'online-off': 'Chơi online đang tạm tắt. Bạn vẫn đấu máy được.',
   'matchmaking-off': 'Tìm trận đang tạm tắt. Bạn vẫn chơi được trong phòng riêng.',
-  'chat-off': 'Chat đang tạm tắt.',
+  'chat-off': 'Quick Chat đang tạm tắt.',
+  'text-off': 'Nhắn chữ trong phòng đang tạm tắt.',
   policy: 'Máy chủ đã ngắt kết nối. Hãy tải lại trang rồi thử lại.',
 };
 /** What went wrong, for the player. */

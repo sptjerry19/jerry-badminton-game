@@ -1,15 +1,31 @@
 import { createLocalRecordId } from '../core/localRecordId';
+import type { CharacterId } from '../game/types';
+import { CHARACTERS } from '../player/CharacterCatalog';
 import type { JbamClient } from './JbamClient';
 import { inviteText } from './links';
 
 export interface Person { readonly id: number; readonly name: string; readonly avatar: string | null }
 export interface Page<T> { readonly items: T[]; readonly more: boolean }
-/** Friendship seen from the signed-in member. */
-export type Friendship = 'none' | 'friends' | 'sent' | 'received';
-export type RelationshipAction = 'request' | 'cancel' | 'accept' | 'reject' | 'unfriend';
+/** Friendship seen from the signed-in member. `blocked`: by this member; a block by the other one is never told. */
+export type Friendship = 'none' | 'friends' | 'sent' | 'received' | 'blocked';
+export type RelationshipAction = 'request' | 'cancel' | 'accept' | 'reject' | 'unfriend' | 'block' | 'unblock';
+/** A member as the game shows them: `name` and `avatar` are the ones chosen for the game, or else Jbam's. */
+export interface Player extends Person {
+  readonly jbamName: string; readonly level: number; readonly relation: Friendship;
+  /** Null for someone who is not a friend; a friend who hides it looks offline. */
+  readonly online: boolean | null;
+}
+/** The signed-in member's own profile, with the parts nobody else gets. */
+export interface OwnPlayer extends Player {
+  readonly username: string | null; readonly character: CharacterId | null;
+  readonly friendCode: string; readonly xp: number; readonly hidePresence: boolean;
+}
+export interface PlayerChange { username?: string; character?: CharacterId; hidePresence?: boolean }
+/** Lists about the signed-in member; `received` and `sent` are waiting friend requests. */
+export type PeopleList = 'friends' | 'received' | 'sent' | 'blocked';
 export interface Conversation {
   readonly id: number; readonly status: 'pending' | 'accepted'; readonly requestedBy: number; readonly peer: Person;
-  readonly blocked: boolean; readonly myRead: number; readonly peerRead: number; readonly unread: number;
+  readonly blocked: boolean; /** This member did it; a block by the other one is not told. */ readonly blockedByMe: boolean; readonly myRead: number; readonly peerRead: number; readonly unread: number;
 }
 export interface Media {
   readonly id: string; readonly kind: 'image' | 'video'; readonly status: 'ready' | 'processing' | 'failed';
@@ -35,7 +51,7 @@ export function parseServerTime(value: unknown): number | null {
 }
 const conversation = (value: any): Conversation => ({
   id: Number(value.id), status: value.status === 'accepted' ? 'accepted' : 'pending', requestedBy: Number(value.requested_by), peer: person(value.peer),
-  blocked: Boolean(value.blocked), myRead: Number(value.my_read_id) || 0, peerRead: Number(value.peer_read_id) || 0, unread: Number(value.unread) || 0,
+  blocked: Boolean(value.blocked), blockedByMe: Boolean(value.blocked_by_me), myRead: Number(value.my_read_id) || 0, peerRead: Number(value.peer_read_id) || 0, unread: Number(value.unread) || 0,
 });
 const media = (value: any): Media => ({
   id: text(value?.id), kind: text(value?.mime).startsWith('video/') ? 'video' : 'image',
@@ -45,20 +61,37 @@ const message = (value: any): Message => ({
   id: Number(value.id), userId: Number(value.user_id), body: text(value.body), clientId: text(value.client_message_id),
   at: parseServerTime(value.created_at), media: list(value.media).map(media),
 });
-const people = (value: any): Page<Person> => ({ items: list(value?.data).map(person), more: Boolean(value?.has_more) });
+const RELATIONS: readonly unknown[] = ['friends', 'sent', 'received', 'blocked'];
+const characterOf = (value: any): CharacterId | null => Object.hasOwn(CHARACTERS, text(value?.character)) ? value.character : null;
+const player = (value: any): Player => {
+  const { id, name, avatar } = person(value), character = characterOf(value);
+  return { id, name: text(value?.username) || name, jbamName: name, avatar: character ? CHARACTERS[character].avatar : avatar, level: Number(value?.level) || 1,
+    relation: RELATIONS.includes(value?.relation) ? value.relation : 'none', online: typeof value?.online === 'boolean' ? value.online : null };
+};
+const ownPlayer = (value: any): OwnPlayer => ({
+  ...player(value), username: text(value?.username) || null, character: characterOf(value),
+  friendCode: text(value?.friend_code), xp: Number(value?.xp) || 0, hidePresence: value?.hide_presence === true,
+});
 
 /** Jbam's friends and messages as typed calls. */
 export class SocialApi {
   constructor(private readonly client: Pick<JbamClient, 'get' | 'post' | 'put' | 'upload'>) {}
 
-  async friends(me: number, page = 1, search = ''): Promise<Page<Person>> {
-    return people(await this.client.get(`/profiles/${me}/people/friends`, { page, search: search || undefined }));
+  /** One page of a list, online friends first. `search` narrows it by name. */
+  async people(which: PeopleList | 'search', page = 1, search = ''): Promise<Page<Player>> {
+    const answer = await this.client.get<any>('/badminton/people/' + which, { page, search: search.slice(0, 100) || undefined });
+    return { items: list(answer?.data).map(player), more: Boolean(answer?.has_more) };
   }
-  /** People who asked to be friends and wait for an answer. */
-  async requests(me: number, page = 1): Promise<Page<Person>> { return people(await this.client.get(`/profiles/${me}/people/requests`, { page })); }
-  /** Find members by name or username. */
-  async search(name: string, page = 1): Promise<Page<Person>> { return people(await this.client.get('/people', { search: name.slice(0, 100), page })); }
-  async friendship(id: number): Promise<Friendship> { return friendshipWith(id, await this.client.get(`/profiles/${id}`)); }
+  /** Find members by a part of their name, or by their whole friend code. */
+  search(name: string, page = 1): Promise<Page<Player>> { return this.people('search', page, name); }
+  /** The signed-in member's own game profile. */
+  async player(me: number): Promise<OwnPlayer> { return ownPlayer(await this.client.get('/badminton/players/' + me)); }
+  /** Change parts of the own game profile. A name in use by someone else is a `conflict`. */
+  async savePlayer(me: number, { username, character, hidePresence }: PlayerChange): Promise<OwnPlayer> {
+    return ownPlayer(await this.client.put('/badminton/players/' + me, { username, avatar: character, hide_presence: hidePresence }));
+  }
+  /** Report this page as open, and return after how many milliseconds to report again. */
+  async beat(): Promise<number> { return Number((await this.client.put<any>('/badminton/presence'))?.beat_seconds) * 1000 || 0; }
   /** Change a friendship and return the result. */
   async relate(id: number, action: RelationshipAction): Promise<Friendship> {
     return friendshipWith(id, await this.client.post(`/profiles/${id}/relationship`, { action }));
@@ -84,6 +117,8 @@ export class SocialApi {
   /** A fresh signed address for private media. */
   async media(id: string): Promise<Media> { return media(await this.client.get(`/social-media/${id}/access`)); }
   async accept(id: number): Promise<void> { await this.client.put(`/conversations/${id}/accept`); }
+  /** Take back an own block of a member. */
+  async unblock(id: number): Promise<void> { await this.client.post(`/profiles/${id}/relationship`, { action: 'unblock' }); }
   async read(id: number, messageId: number): Promise<void> { await this.client.put(`/conversations/${id}/read`, { message_id: messageId }); }
 
   /** Invite a member to a match room with an ordinary Jbam message. */
@@ -93,5 +128,5 @@ export class SocialApi {
 }
 function friendshipWith(id: number, profile: any): Friendship {
   const relation = profile?.friendship;
-  return !relation ? 'none' : relation.status === 'accepted' ? 'friends' : Number(relation.requested_by) === id ? 'received' : 'sent';
+  return profile?.blocked_by_me ? 'blocked' : !relation ? 'none' : relation.status === 'accepted' ? 'friends' : Number(relation.requested_by) === id ? 'received' : 'sent';
 }

@@ -29,7 +29,6 @@
 .jb-rank-below .jb-online-row{align-items:center}
 .jb-hub-section [aria-disabled=true]{opacity:.5}
 .jb-menu.jb-online .jb-rank-back{align-self:flex-start;padding:4px 14px}
-.jb-rank-level{margin-left:auto;flex:none;padding:4px 12px;border:1px solid #ffe45c;border-radius:9px;font-size:16px;font-weight:800;color:#ffe45c}
 .jb-rank-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .jb-rank-badges li{padding:6px 12px;border:1px solid #ffe45c88;border-radius:9px;background:#3d3a1699}
 .jb-rank-matches{display:grid;gap:8px}

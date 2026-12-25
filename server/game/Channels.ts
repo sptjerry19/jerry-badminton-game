@@ -1,4 +1,4 @@
-import { COMMON_CHANNEL, REPORT_REASONS, SILENCE_HOURS, type ChannelMessage, type ChannelPage, type ChannelRights, type ClubRole, type Report, type ReportAction, type ReportList } from '../../src/clubs/ClubApi';
+import { REPORT_REASONS, SILENCE_HOURS, type ChannelMessage, type ChannelPage, type ChannelRights, type ClubRole, type Report, type ReportAction, type ReportList } from '../../src/clubs/ClubApi';
 import { chatText } from '../../src/net/LobbyProtocol';
 import { RateWindow } from '../RateWindow';
 import type { User } from '../Lobby';
@@ -21,8 +21,6 @@ export const channelConfig = {
 };
 export interface ChannelOptions {
   clubs: Pick<Clubs, 'role' | 'name' | 'waiting' | 'onJoin' | 'onDissolve'>;
-  /** Who has the common channel: nobody, every member, or a test group of account ids. Operators belong to any group. */
-  common: 'off' | 'on' | readonly number[];
   /** Everybody who answers reports. */
   operators: readonly number[];
   log?(event: string, detail: Record<string, unknown>): void;
@@ -30,10 +28,8 @@ export interface ChannelOptions {
   clock?(): number;
 }
 
-/** The common channel in the tables; clubs count from 1. */
-const COMMON = 0;
 /**
- * `client`: the sender's own id of a message, so a repeated one is found. `channel_since`: newest message when somebody joined
+ * `channel`: id of the club. `client`: the sender's own id of a message, so a repeated one is found. `channel_since`: newest message when somebody joined
  * their club, which they do not see. Reports copy what they are about, because the message and even the club may go.
  */
 const TABLES = `
@@ -42,7 +38,7 @@ const TABLES = `
   CREATE INDEX channel_messages_order ON channel_messages (channel, id);
   CREATE TABLE channel_since (account INTEGER PRIMARY KEY REFERENCES members(id), message INTEGER NOT NULL) STRICT;
   CREATE TABLE channel_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, message INTEGER NOT NULL, reporter INTEGER NOT NULL REFERENCES members(id),
-    channel INTEGER NOT NULL, club TEXT, author INTEGER NOT NULL REFERENCES members(id), author_name TEXT NOT NULL, text TEXT NOT NULL, sent INTEGER NOT NULL,
+    channel INTEGER NOT NULL, club TEXT NOT NULL, author INTEGER NOT NULL REFERENCES members(id), author_name TEXT NOT NULL, text TEXT NOT NULL, sent INTEGER NOT NULL,
     reason TEXT NOT NULL, note TEXT, at INTEGER NOT NULL, action TEXT, hours INTEGER, resolver INTEGER REFERENCES members(id), resolved INTEGER, UNIQUE (reporter, message)) STRICT;
   CREATE INDEX channel_reports_queue ON channel_reports (resolved, id);
   CREATE TABLE channel_silences (account INTEGER PRIMARY KEY REFERENCES members(id), until INTEGER NOT NULL, lifter INTEGER REFERENCES members(id), lifted INTEGER) STRICT;`;
@@ -51,20 +47,19 @@ const missing = () => new ApiError(404, 'not-found');
 const bad = () => new ApiError(400, 'bad-request');
 const number = (value: string | null): number | null => value !== null && /^\d{1,15}$/.test(value) ? Number(value) : null;
 
-/** What members write to their club and to everybody, and the reports about it. */
+/** What members write to their club, and the reports about it. The common channel belongs to Jbam. */
 export class Channels {
   private readonly rate = new RateWindow(channelConfig.rateCount, channelConfig.rateMs);
   private readonly reportRate = new RateWindow(channelConfig.reportCount, channelConfig.reportMs);
   private readonly clock: () => number;
   constructor(private readonly store: GameStore, private readonly api: GameApi, private readonly options: ChannelOptions) {
-    const { clubs, common, clock = () => performance.now() } = options;
-    if (Array.isArray(common) && !common.length) throw new Error('COMMON_CHAT must be on, off or account ids separated by commas');
+    const { clubs, clock = () => performance.now() } = options;
     this.clock = clock;
     store.migrate('channels', [TABLES]);
     clubs.onJoin((_, account) => store.sql(`INSERT INTO channel_since (account, message) SELECT ?, coalesce(max(id), 0) FROM channel_messages WHERE true
       ON CONFLICT DO UPDATE SET message = excluded.message`).run(account));
     clubs.onDissolve(club => store.sql('DELETE FROM channel_messages WHERE channel = ?').run(club));
-    api.route('GET', '/channels', ({ user }): ChannelRights => ({ common: this.inGroup(user), reviews: api.operator(user) }))
+    api.route('GET', '/channels', ({ user }): ChannelRights => ({ reviews: api.operator(user) }))
       .route('GET', '/channels/:channel/messages', call => this.read(call))
       .route('POST', '/channels/:channel/messages', call => store.transaction(() => this.write(call)))
       .route('POST', '/channels/:channel/messages/:message/reports', call => store.transaction(() => this.report(call)))
@@ -79,13 +74,8 @@ export class Channels {
     }
   }
 
-  private inGroup(user: Pick<User, 'id'>): boolean {
-    const { common } = this.options;
-    return common === 'on' || common !== 'off' && (common.includes(user.id) || this.api.operator(user));
-  }
   /** The channel in a path, and the newest message in it that the caller must not see. Throws the same 404 for one they are not in as for one that is not there. */
-  private enter({ user, params }: Call): { channel: number; since: number; role: ClubRole | null } {
-    if (params.channel === COMMON_CHANNEL) { if (this.inGroup(user)) return { channel: COMMON, since: 0, role: null }; throw missing(); }
+  private enter({ user, params }: Call): { channel: number; since: number; role: ClubRole } {
     const channel = number(params.channel), role = channel ? this.options.clubs.role(channel, user.id) : null;
     if (!channel || !role) throw missing();
     return { channel, role, since: this.store.sql<{ message: number }>('SELECT message FROM channel_since WHERE account = ?').get(user.id)?.message ?? 0 };
@@ -101,7 +91,7 @@ export class Channels {
       messages: rows.map(({ id, author, name, avatar, text, at }): ChannelMessage => ({ id, author: { id: author, name, avatar }, text, at })),
       hidden: this.store.sql<{ id: number }>('SELECT id FROM channel_messages WHERE channel = ? AND id > ? AND hidden').all(channel, since).map(row => row.id),
       silencedUntil: this.silencedUntil(call.user.id, call.now),
-      club: role && { role, waiting: role === 'member' ? null : this.options.clubs.waiting(channel) },
+      club: { role, waiting: role === 'member' ? null : this.options.clubs.waiting(channel) },
     };
   }
   private write(call: Call): void {
@@ -127,7 +117,7 @@ export class Channels {
     if (store.sql('SELECT 1 FROM channel_reports WHERE reporter = ? AND message = ?').get(user.id, id)) return;
     if (this.reportRate.take(user.id, this.clock())) throw new ApiError(429, 'reports-too-fast');
     store.sql('INSERT INTO channel_reports (message, reporter, channel, club, author, author_name, text, sent, reason, note, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, user.id, channel, channel ? this.options.clubs.name(channel) : null, message.author, message.name, message.text, message.at, reason as string, said, now);
+      .run(id, user.id, channel, this.options.clubs.name(channel), message.author, message.name, message.text, message.at, reason as string, said, now);
   }
   /** Nobody judges themself while another operator could. */
   private notOwn(user: Pick<User, 'id'>, account: number): void {
@@ -165,7 +155,7 @@ export class Channels {
     if (this.store.sql('UPDATE channel_silences SET until = ?, lifter = ?, lifted = ? WHERE account = ? AND until > ?').run(now, user.id, now, account, now).changes) this.options.log?.('silence-lifted', { operator: user.id, account, at: now });
   }
   private reports(where: string, now: number, ...values: number[]): Report[] {
-    return this.store.sql<Record<'id' | 'message' | 'reporter' | 'author' | 'sent' | 'at' | 'hours' | 'resolved', number> & Record<'reporter_name' | 'author_name' | 'text' | 'resolver_name', string> & { club: string | null; reason: Report['reason']; note: string | null; action: ReportAction | null }>(`
+    return this.store.sql<Record<'id' | 'message' | 'reporter' | 'author' | 'sent' | 'at' | 'hours' | 'resolved', number> & Record<'reporter_name' | 'author_name' | 'text' | 'resolver_name' | 'club', string> & { reason: Report['reason']; note: string | null; action: ReportAction | null }>(`
       SELECT r.*, a.name AS reporter_name, b.name AS resolver_name FROM channel_reports r JOIN members a ON a.id = reporter LEFT JOIN members b ON b.id = resolver WHERE ${where}`).all(...values).map(r => ({
       id: r.id, message: r.message, reporter: { id: r.reporter, name: r.reporter_name, avatar: null }, author: { id: r.author, name: r.author_name, avatar: null },
       text: r.text, sentAt: r.sent, club: r.club, reason: r.reason, note: r.note, at: r.at, silencedUntil: this.silencedUntil(r.author, now),

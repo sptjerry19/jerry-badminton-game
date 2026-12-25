@@ -1,5 +1,5 @@
 import type { LessonBest } from '../profile/GuestProfileStore';
-import { clothingSlots, defaultOutfit, type Outfit } from '../wardrobe/WardrobeCatalog';
+import { wardrobeSlots, defaultOutfit, type Outfit } from '../wardrobe/WardrobeCatalog';
 
 /** A finished match; `at` is when it was first seen, in Unix milliseconds. */
 export interface SyncedMatch { readonly id: string; readonly for: number; readonly against: number; readonly at: number }
@@ -10,9 +10,9 @@ export interface ProgressData {
   readonly academyBest: Readonly<Record<string, LessonBest>>;
   /** Newest first. */
   readonly recent: readonly SyncedMatch[];
-  /** From before the match server kept items and outfits. Older games still write these three; this one only passes them on. */
+  /** Bought with an older game, like the outfit below; `Economy` has taken over both. */
   readonly purchased: readonly string[];
-  /** Null when the member never changed an outfit. */
+  /** Null until the member changes an outfit. */
   readonly equipped: Outfit | null;
   readonly outfitAt: number;
 }
@@ -32,7 +32,7 @@ export function progress(part: Partial<ProgressData>): ProgressData {
     academyBest: byKey(Object.fromEntries(Object.entries(academyBest).map(([id, { correct, smashKmh }]) => [id, { correct, smashKmh }]))),
     recent: recent.map(match => ({ id: match.id, for: match.for, against: match.against, at: match.at ?? 0 })),
     purchased: [...new Set(purchased)].sort(),
-    equipped: equipped && Object.fromEntries(clothingSlots.map(slot => [slot, equipped[slot]])) as Outfit, outfitAt,
+    equipped: equipped && Object.fromEntries(wardrobeSlots.map(slot => [slot, equipped[slot]])) as Outfit, outfitAt,
   };
 }
 export const sameProgress = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -44,7 +44,7 @@ export function parseProgress(value: unknown): ProgressData | null {
   const lessons = <T>(raw: unknown, valid: (v: any) => boolean) =>
     Object.fromEntries(Object.entries(record(raw)).filter(([id, v]) => isLesson(id) && valid(v))) as Record<string, T>;
   const ids = new Set<string>(), equipped = record(source.equipped);
-  const dressed = clothingSlots.every(slot => isId(equipped[slot]));
+  const dressed = wardrobeSlots.every(slot => isId(equipped[slot]));
   return progress({
     academy: lessons<number>(source.academy, stars => whole(stars, 3)),
     academyBest: lessons<LessonBest>(source.academyBest, best => whole(best?.correct, 10) && whole(best?.smashKmh, 400)),
@@ -83,7 +83,7 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
 }
 export const isDefaultOutfit = (outfit: Outfit | null): boolean => {
   const basic = defaultOutfit();
-  return !outfit || clothingSlots.every(slot => outfit[slot] === basic[slot]);
+  return !outfit || wardrobeSlots.every(slot => outfit[slot] === basic[slot]);
 };
 /** Whether there is anything worth saving or importing. */
 export const hasProgress = (data: ProgressData): boolean => Object.keys(data.academy).length > 0 || Object.keys(data.academyBest).length > 0

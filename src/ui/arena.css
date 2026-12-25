@@ -144,11 +144,13 @@
 .jb-home .jb-preview-controls button{padding:.35em .6em;white-space:nowrap}
 @media(orientation:portrait){.jb-home.jb-preview-live .jb-preview-controls{left:50%;bottom:14%;max-width:88%;font-size:.6em}.jb-home.jb-preview-live .jb-switch{left:50%;bottom:9%}}
 /* Compact lobby shortcuts: shared artwork, icon-only beside settings. */
+.jb-header .jb-tools :is(.jb-mail,.jb-events){position:relative}
+.jb-header .jb-tools .jb-count{position:absolute;top:-.35em;right:-.35em;z-index:1}
 .jb-home .jb-header .jb-header-icon{width:2.4em;min-width:2.4em;padding:.12em;aspect-ratio:1;gap:0}
 .jb-home .jb-header-icon .jb-sprite{height:90%;width:auto;aspect-ratio:1}
 .jb-home .jb-dock{grid-template-rows:repeat(2,minmax(0,1fr));height:23%;bottom:auto;gap:8%}
 @media(orientation:landscape) and (min-height:600px){.jb-home .jb-dock{height:18%;bottom:auto}}
-@media(orientation:portrait){.jb-home .jb-dock{height:16%;bottom:auto}.jb-home .jb-header .jb-header-icon{width:1.7em;min-width:1.7em;padding:.05em}.jb-home .jb-header-icon .jb-sprite{width:100%;height:auto}}
+@media(orientation:portrait){.jb-home .jb-dock{height:16%;bottom:auto}.jb-home .jb-header .jb-header-icon{width:1.7em;min-width:1.7em;padding:.05em}.jb-home .jb-header-icon .jb-sprite{width:100%;height:auto}.jb-home .jb-header .jb-tools{gap:.1em}.jb-home .jb-header .jb-money{font-size:.75em;padding-inline:.3em}}
 /* Four primary shortcuts; the match form is displayed only in its dialog. */
 .jb-home .jb-dock{height:40%;grid-template-rows:repeat(4,minmax(0,1fr));gap:4%;bottom:auto}
 .jb-home .jb-dock .jb-play-entry{justify-content:center;font-size:1.08em}

@@ -19,7 +19,7 @@ try {
   let rank = newRank(), tier = '', matches = 0;
   for (;;) {
     const { change, ranks } = rateMatch('singles', { near: [rank], far: [newRank()] }, { end: 'score', winner: 'near' });
-    if (!change.near) break;
+    if (!change.near[0]) break;
     [rank] = ranks.near; matches++;
     const now = publicRank(rank.singles)?.tier;
     if (now && now !== tier) console.log(`${matches} trận: ${rank.singles.rating} điểm, ${tier = now}`);

@@ -1,0 +1,148 @@
+{
+ "name": "d02",
+ "seconds": 31,
+ "results": [
+  {
+   "id": "D02-03",
+   "what": "chuẩn bị: khách có bài 1 hai sao và một áo; tài khoản B chưa có gì",
+   "ok": true
+  },
+  {
+   "id": "D02-03",
+   "what": "bản xem trước nêu bài học và áo",
+   "ok": true,
+   "detail": [
+    "Bài 01: 2 sao",
+    "Áo Nắng Hè"
+   ]
+  },
+  {
+   "id": "D02-03",
+   "what": "đóng bản xem trước: khách, B trên máy này và B trên máy chủ đều nguyên",
+   "ok": true
+  },
+  {
+   "id": "D02-03",
+   "what": "mất phản hồi: máy chủ đã ghi, game báo chưa lưu được và giữ dữ liệu",
+   "ok": true,
+   "detail": [
+    {
+     "sent": 0,
+     "status": 200,
+     "dropped": true
+    },
+    {
+     "sent": 0,
+     "status": 409,
+     "dropped": false
+    }
+   ]
+  },
+  {
+   "id": "D02-03",
+   "what": "gửi lại: một bản ghi, một áo, bài 1 hai sao",
+   "ok": true,
+   "detail": {
+    "rows": 1,
+    "version": "1",
+    "purchased": [
+     "shirt-preview"
+    ],
+    "academy": {
+     "1": 2
+    },
+    "puts": [
+     {
+      "sent": 0,
+      "status": 200,
+      "dropped": true
+     },
+     {
+      "sent": 0,
+      "status": 409,
+      "dropped": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "D02-03",
+   "what": "tải lại trang: không hỏi lại, không ghi thêm",
+   "ok": true
+  },
+  {
+   "id": "D02-03",
+   "what": "máy thứ hai của B nhận đúng một áo và bài 1 hai sao",
+   "ok": true
+  },
+  {
+   "id": "D02-03",
+   "what": "tài khoản khác trên cùng máy không được mời chép nữa",
+   "ok": true
+  },
+  {
+   "id": "D02-04",
+   "what": "Jbam ngừng, khách chọn Phòng bạn bè: sảnh báo chưa chơi online được",
+   "ok": true,
+   "detail": "Chưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút. Bạn vẫn đấu máy được."
+  },
+  {
+   "id": "D02-04",
+   "what": "màn chơi online nói rõ lý do, không đòi đăng nhập",
+   "ok": true,
+   "detail": "❮\nChưa kết nối được\n\nChưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút. Bạn vẫn đấu máy được.\n\nTHỬ LẠI"
+  },
+  {
+   "id": "D02-04",
+   "what": "Jbam ngừng, khách chọn Đấu thường: sảnh báo chưa chơi online được",
+   "ok": true,
+   "detail": "Chưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút. Bạn vẫn đấu máy được."
+  },
+  {
+   "id": "D02-04",
+   "what": "màn chơi online nói rõ lý do, không đòi đăng nhập",
+   "ok": true,
+   "detail": "❮\nChưa kết nối được\n\nChưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút. Bạn vẫn đấu máy được.\n\nTHỬ LẠI"
+  },
+  {
+   "id": "D02-04",
+   "what": "đủ trận 11 điểm với bot khi Jbam vẫn ngừng, có màn kết quả",
+   "ok": true,
+   "detail": {
+    "result": "Kai 8 : 11 Mai · Đập nhanh nhất: 173 km/h · Thắng trực tiếp: 8 · Tự đánh hỏng: 0 · Lệch trung bình: 24ms",
+    "scores": 20
+   }
+  },
+  {
+   "id": "D02-04",
+   "what": "trận được lưu vào hồ sơ khách",
+   "ok": true
+  },
+  {
+   "id": "D02-04",
+   "what": "Jbam chạy lại: đăng nhập B được",
+   "ok": true
+  },
+  {
+   "id": "D02-04",
+   "what": "điểm, số trận, bảng xếp hạng và lịch sử online của B không đổi",
+   "ok": true,
+   "detail": {
+    "points": "0",
+    "matches": "0",
+    "wins": "0"
+   }
+  },
+  {
+   "id": "D02-04",
+   "what": "chơi online dùng lại được",
+   "ok": true
+  },
+  {
+   "id": "D02-04",
+   "what": "không có lỗi trên các trang",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

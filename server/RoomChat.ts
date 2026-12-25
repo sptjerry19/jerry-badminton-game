@@ -1,4 +1,4 @@
-import { chatText, QUICK_PHRASES, TEAM_PHRASES, type ChatChannel, type ChatSay, type LobbyMessage } from '../src/net/LobbyProtocol';
+import { chatText, QUICK_PHRASES, ROOM_TEXT_MAX, TEAM_PHRASES, type ChatChannel, type ChatSay, type LobbyMessage } from '../src/net/LobbyProtocol';
 import type { LobbyConfig } from './LobbyConfig';
 import { RateWindow } from './RateWindow';
 
@@ -8,7 +8,7 @@ const CHANNELS: Record<ChatChannel, true> = { room: true, match: true, team: tru
 export function parseChat({ channel, phrase, text }: Record<string, unknown>): ({ channel: ChatChannel } & ChatSay) | null {
   if (typeof channel !== 'string' || !Object.hasOwn(CHANNELS, channel)) return null;
   const to = { channel: channel as ChatChannel };
-  if (text !== undefined) { const clean = phrase === undefined ? chatText(text) : null; return clean === null ? null : { ...to, text: clean }; }
+  if (text !== undefined) { const clean = phrase === undefined ? chatText(text, ROOM_TEXT_MAX) : null; return clean === null ? null : { ...to, text: clean }; }
   if (typeof phrase !== 'string' || !(Object.hasOwn(QUICK_PHRASES, phrase) || channel === 'team' && Object.hasOwn(TEAM_PHRASES, phrase))) return null;
   return { ...to, phrase: phrase as keyof typeof QUICK_PHRASES };
 }

@@ -1,0 +1,16 @@
+.jb-home dialog:has(.jb-rewards){grid-template-rows:auto minmax(0,1fr) auto}
+.jb-rewards{grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+.jb-rewards .jb-community-tabs button{gap:.4em}
+.jb-rewards-said:empty{display:none}
+.jb-rewards-said{margin:0;color:#ffe27a}
+.jb-rewards-list{display:grid;gap:.6em;align-content:start;overflow:auto;min-height:8em}
+.jb-rewards-list>p{margin:.4em 0}
+.jb-rewards-money{display:flex;align-items:center;gap:.3em;font-weight:800}
+.jb-rewards-money .jb-sprite,.jb-rewards-row button .jb-sprite{width:1.4em;height:1.4em}
+.jb-rewards-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8em;padding:.7em .9em;border:1px solid #4987c577;border-radius:.8em;background:linear-gradient(155deg,#143b67,#081a35);overflow-wrap:anywhere}
+.jb-rewards-row strong,.jb-rewards-row small{display:block}
+.jb-rewards-row small{color:#8fe9ff;font-size:.8em}
+.jb-rewards-row p{margin:.2em 0 0;color:#cfe4fb;font-size:.86em;white-space:pre-line}
+.jb-home dialog .jb-rewards-row button{min-width:7em;min-height:44px;gap:.3em}
+.jb-home dialog .jb-rewards button:disabled{opacity:.55}
+.jb-rewards-note{color:#b6d5f7;font-size:.8em}

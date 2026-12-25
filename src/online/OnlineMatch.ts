@@ -312,7 +312,7 @@ export class OnlineMatch implements PredictionObserver {
         this.fx.emit('shuttleLanded', { pos, lastHitter: null }); this.fx.flush();
         this.stage.landed(pos);
       }
-      this.feedback.pointScored();
+      this.feedback.pointScored([this.me, ...this.others].filter(key => this.sideOf(key) === e.winner).map(key => this.stage.player(key).pos));
       this.stage.called(e.fault ?? e.call);
     }
   }

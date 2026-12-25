@@ -64,6 +64,8 @@ export class GuestProfileMenu extends MenuPanel{
   const current=this.profiles.current(),list=this.profiles.guests(),profile=current.profile,member=this.profiles.onAccount;
   this.content.querySelector('h1')!.textContent=member?'Hồ sơ · '+profile.name:'Hồ sơ khách';
   for(const node of this.guestControls)node.hidden=member;
+  // A member's picture belongs to the account and is chosen in its drawer.
+  if(this.appearanceControls.avatar)this.appearanceControls.avatar.parentElement!.hidden=member;
   this.list.replaceChildren(...list.profiles.map(p=>new Option(p.name,p.id)));
   this.list.value=profile.id;this.name.value=profile.name;
   for(const field of fields){

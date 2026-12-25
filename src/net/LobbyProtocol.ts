@@ -9,7 +9,7 @@ import type { ClientPacket, Snapshot } from './Protocol';
  * Bump on any change the other end cannot live with; a client with another version is told to reload, so roll client and server back together.
  * That includes new court and character ids: a client fails on one it does not know. New optional fields and error codes need no bump.
  */
-export const LOBBY_VERSION = 4;
+export const LOBBY_VERSION = 5;
 /** Room codes: no 0/O/1/I, so they can be read aloud. */
 export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 /**
@@ -29,8 +29,8 @@ export type QuickPhrase = keyof typeof QUICK_PHRASES;
 export const TEAM_PHRASES = TEAM_CALL_LABELS;
 /** `room` and `match` reach everybody in the room and differ only by whether a match is on; `team` the own side as it is at that moment. */
 export type ChatChannel = 'room' | 'match' | 'team';
-/** Longest text of one message, in characters. */
-export const CHAT_MAX = 200;
+/** Longest text of one message, in characters: in a room, where it lies over the court, and anywhere else. */
+export const ROOM_TEXT_MAX = 100, CHAT_MAX = 200;
 /** One message: a known phrase or free text, never both. */
 export type ChatSay = { phrase: QuickPhrase | TeamCall; text?: undefined } | { text: string; phrase?: undefined };
 /** Control characters, marks that turn the writing direction, and letters that show nothing. What joins emoji (U+200D, U+FE0F) stays. */
@@ -38,14 +38,14 @@ const UNSEEN = /(?![\u200D\uFE0F])[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}\
 /** Marks on one letter, beyond what any language needs: they would pile up over the lines around. */
 const PILE = /(\p{M}{4})\p{M}+/gu;
 /** Text as it may be shown: one line of what can be seen; null when nothing or too much is left. */
-export function chatText(raw: unknown): string | null {
+export function chatText(raw: unknown, max = CHAT_MAX): string | null {
   // The bound comes first, so nobody can make the clean-up itself expensive.
-  if (typeof raw !== 'string' || raw.length > CHAT_MAX * 8) return null;
+  if (typeof raw !== 'string' || raw.length > max * 8) return null;
   const text = raw.replace(/\s+/g, ' ').replace(UNSEEN, '').normalize('NFC').replace(PILE, '$1').trim();
-  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(text) && [...text].length <= CHAT_MAX ? text : null;
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(text) && [...text].length <= max ? text : null;
 }
-/** What the operator can switch off: all online play, the search for strangers, Quick Chat. */
-export type Switch = 'online' | 'matchmaking' | 'chat';
+/** What the operator can switch off: all online play, the search for strangers, Quick Chat, free text in rooms. */
+export type Switch = 'online' | 'matchmaking' | 'chat' | 'text';
 /** Answer of a plain GET on the socket's own address; needs no sign-in. */
 export interface ServiceStatus { off: readonly Switch[] }
 

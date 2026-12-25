@@ -68,10 +68,10 @@ export async function mount(host: HTMLElement, { api, say, open }: HubContext): 
   };
 
   const paintSeasons = ({ seasons: all, waiting }: SeasonList) => {
-    const row = ({ id, label, starts, ends, open: on, places, rewards, coins, claimed }: SeasonRow) => {
+    const row = ({ id, label, starts, ends, open: on, places, rewards, coins }: SeasonRow) => {
       const table = `Đơn ${places.singles} hạng, đôi ${places.doubles} hạng`;
       return h('li', '', h('strong', '', label), h('small', '', on ? `Từ ${clock.format(starts)}, đang diễn ra` : `${clock.format(starts)} – ${clock.format(ends!)}`),
-        h('small', '', on ? table : `${table} · đã nhận ${claimed}/${rewards} thư thưởng, tổng ${number(coins)} xu`), !on && button('Xem bảng', () => open('ranking', { season: String(id) })));
+        h('small', '', on ? table : `${table} · ${rewards} thư thưởng, tổng ${number(coins)} xu`), !on && button('Xem bảng', () => open('ranking', { season: String(id) })));
     };
     const now = all.find(s => s.open);
     const next = now && form('Tên mùa mới', 'Chốt mùa…', SEASON_LABEL_MAX, (label, opener) => ask(opener, [
@@ -138,6 +138,6 @@ export async function mount(host: HTMLElement, { api, say, open }: HubContext): 
 
   paintRanked(first); paintSeasons(list); paintMatch(); paintFilter(list); paintNumbers(numbers);
   metrics.append(heading('Số liệu'), h('div', 'jb-operator-filter', season, time, button('Làm mới', () => void refresh())), rows);
-  host.append(ranked, seasons, match, metrics, heading('Báo cáo'), button('Mở danh sách báo cáo', () => open('channel'), 'jb-club-small'));
+  host.append(ranked, seasons, match, metrics, heading('Báo cáo'), button('Mở danh sách báo cáo', () => open('reports'), 'jb-club-small'));
   return { dispose() { gone = true; } };
 }

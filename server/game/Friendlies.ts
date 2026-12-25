@@ -5,11 +5,11 @@ import type { Clubs } from './Clubs';
 import { eventOf, readTeam, roomCode, teamOutcome, type EventRooms } from './EventRooms';
 import { ApiError, type Call, type GameApi } from './GameApi';
 import type { GameStore } from './GameStore';
-import type { Mail } from './Mail';
+import type { Gifts } from './Gifts';
 import type { Ranked } from './Ranked';
 
 interface Options {
-  clubs: Clubs; ranked: Pick<Ranked, 'season' | 'seasonAt'>; mail: Pick<Mail, 'send'>; rooms: EventRooms;
+  clubs: Clubs; ranked: Pick<Ranked, 'season' | 'seasonAt'>; gifts: Pick<Gifts, 'send'>; rooms: EventRooms;
   log?(event: string, detail: Record<string, unknown>): void;
   /** Wall clock, in milliseconds since 1970. */
   now?(): number;
@@ -88,7 +88,7 @@ export class Friendlies {
       if (account !== by) this.tell(account, id, 'Bạn có tên trong một trận giao hữu', text);
     });
   }
-  private tell(account: number, id: number, title: string, text: string): void { this.options.mail.send(account, key(id), { title, text, until: this.now() + 30 * 24 * HOUR }); }
+  private tell(account: number, id: number, title: string, text: string): void { this.options.gifts.send(account, key(id), { title, text, until: this.now() + 30 * 24 * HOUR }); }
 
   private invite(by: number, home: number, { club: away, format, points, people: sent }: Call['body'], now: number): void {
     const { clubs } = this.options;

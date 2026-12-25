@@ -3,7 +3,6 @@ import type { GameStore } from '../../server/game/GameStore';
 import { Leaderboard } from '../../server/game/Leaderboard';
 import { Profiles } from '../../server/game/Profiles';
 import { Ranked } from '../../server/game/Ranked';
-import { Wallet } from '../../server/game/Wallet';
 import type { Friends } from '../../server/JbamFriends';
 import { MatchHistory } from '../../server/MatchHistory';
 import type { MatchResult, MatchResultPlayer } from '../../src/net/MatchResult';
@@ -31,11 +30,11 @@ export function rate(store: GameStore, account: number, format: RankedFormat, ra
 export const changes = (store: GameStore) => store.sql('SELECT match, account, season, format, before, change, after, won, reason, at FROM rating_changes ORDER BY id').all().map(row => ({ ...row }));
 
 interface Options { friends?: Friends; lessons?: boolean; history?: MatchHistory }
-/** The real match server with wallet, ranking, profiles and tables, as `server/main.ts` puts them together. */
+/** The real match server with ranking, profiles and tables, as `server/main.ts` puts them together. */
 export async function rankedServer({ friends = async () => ({ ids: [], more: false }), lessons = false, history = new MatchHistory(null) }: Options = {}) {
   const game = new GameServer(), { store, api } = game, now = () => game.now;
-  const wallet = new Wallet(store, api, { now }), ranked = new Ranked(store, { now });
-  const profiles = new Profiles(store, api, { ranked, wallet, history });
+  const ranked = new Ranked(store, { now });
+  const profiles = new Profiles(store, api, { ranked, history });
   new Leaderboard(store, api, { ranked, friends, server: 'Máy chủ X', open: () => true, lessons: lessons ? new Academy(store, api) : undefined });
   await game.start({ authenticate: async token => ({ user: member(Number(token)) }) });
   /** What the server does with every match that ended. */
@@ -46,6 +45,6 @@ export async function rankedServer({ friends = async () => ({ ids: [], more: fal
     for (const player of players) profiles.remember(player);
     return fresh;
   };
-  return { game, store, wallet, ranked, profiles, history, play, close: () => game.close() };
+  return { game, store, ranked, profiles, history, play, close: () => game.close() };
 }
 export type RankedServer = Awaited<ReturnType<typeof rankedServer>>;

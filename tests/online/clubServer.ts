@@ -1,18 +1,17 @@
-import { Channels, type ChannelOptions } from '../../server/game/Channels';
+import { Channels } from '../../server/game/Channels';
 import { Clubs } from '../../server/game/Clubs';
 import { Profiles } from '../../server/game/Profiles';
 import { Ranked } from '../../server/game/Ranked';
-import { Wallet } from '../../server/game/Wallet';
 import { MatchHistory } from '../../server/MatchHistory';
 import type { ClubList, MyClub } from '../../src/clubs/ClubApi';
 import { GameServer } from './gameServer';
 import { member } from './rankedServer';
 
 /** The real match server with clubs and channels; everybody signs in with their own id as the token. */
-export async function clubServer({ common = 'off', operators = [] }: { common?: ChannelOptions['common']; operators?: number[] } = {}) {
+export async function clubServer(operators: number[] = []) {
   const game = new GameServer(operators), { store, api } = game, now = () => game.now;
-  new Profiles(store, api, { ranked: new Ranked(store, { now }), wallet: new Wallet(store, api, { now }), history: new MatchHistory(null) });
-  const clubs = new Clubs(store, api), channels = new Channels(store, api, { clubs, common, operators, clock: now, log: (event, detail) => game.logged.push([event, detail]) });
+  new Profiles(store, api, { ranked: new Ranked(store, { now }), history: new MatchHistory(null) });
+  const clubs = new Clubs(store, api), channels = new Channels(store, api, { clubs, operators, clock: now, log: (event, detail) => game.logged.push([event, detail]) });
   await game.start({ authenticate: async token => ({ user: member(Number(token)) }) });
   const call = (id: number, method: string, path: string, body: object = {}) => game.call(String(id), method, path, body);
   const mine = async (id: number): Promise<MyClub> => (await call(id, 'GET', '/clubs/mine')).body;
