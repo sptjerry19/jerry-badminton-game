@@ -37,6 +37,9 @@ export class JbamRealtime {
   private readonly deps: Required<RealtimeDeps>;
   private readonly listeners = new Set<(event: RealtimeEvent) => void>();
   private readonly countListeners = new Set<(counts: SocialCounts) => void>();
+  private readonly arrivalListeners = new Set<() => void>();
+  /** The unread messages of this member are known, so more of them are new ones. */
+  private counted = false;
   private readonly stop = new AbortController();
   private userId: number | null = null;
   private generation = 0;
@@ -66,6 +69,11 @@ export class JbamRealtime {
     this.countListeners.add(listener);
     return () => { this.countListeners.delete(listener); };
   }
+  /** Called when somebody else's message has come in: the unread count has grown. Not for what was waiting at sign-in, and not while paused. */
+  onArrival(listener: () => void): () => void {
+    this.arrivalListeners.add(listener);
+    return () => { this.arrivalListeners.delete(listener); };
+  }
   /** Stop polling, for example during a match. An open socket stays open. */
   pause(): void { this.paused = true; clearTimeout(this.poll); }
   /** Poll again, starting now. */
@@ -81,11 +89,15 @@ export class JbamRealtime {
     const generation = this.generation;
     if (this.userId !== null) this.counting = setTimeout(() => {
       this.deps.client.get<SocialCounts>('/me/social-counts').then(answer => {
-        if (generation === this.generation) this.setCounts({ messages: Number(answer?.messages) || 0, notifications: Number(answer?.notifications) || 0 });
+        if (generation !== this.generation) return;
+        const messages = Number(answer?.messages) || 0, arrived = this.counted && !this.paused && messages > this.counts.messages;
+        this.counted = true;
+        this.setCounts({ messages, notifications: Number(answer?.notifications) || 0 });
+        if (arrived) for (const listener of [...this.arrivalListeners]) listener();
       }).catch(() => { /* Keep the last counts; the next poll or event asks again. */ });
     }, COUNT_DELAY_MS);
   }
-  dispose(): void { this.stop.abort(); this.leave(); this.listeners.clear(); this.countListeners.clear(); }
+  dispose(): void { this.stop.abort(); this.leave(); this.listeners.clear(); this.countListeners.clear(); this.arrivalListeners.clear(); }
 
   private follow(): void {
     const { user, status } = this.deps.session.state;
@@ -102,7 +114,7 @@ export class JbamRealtime {
     this.generation++;
     clearTimeout(this.poll); clearTimeout(this.counting);
     this.pusher?.disconnect();
-    this.pusher = undefined; this.connected = false; this.refused = false; this.userId = null;
+    this.pusher = undefined; this.connected = false; this.refused = false; this.counted = false; this.userId = null;
   }
   private async connect(): Promise<void> {
     const { config, load, client } = this.deps, generation = this.generation;

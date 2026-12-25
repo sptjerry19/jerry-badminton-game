@@ -74,7 +74,7 @@ import { ShuttleTrail } from '../fx/ShuttleTrail';
 import { RacketSwoosh } from '../fx/RacketSwoosh';
 import { Particles } from '../fx/Particles';
 import { cameraImpulse } from '../fx/CameraImpulse';
-import { Feedback, type FeedbackHooks } from './Feedback';
+import { Feedback, smashShown, type FeedbackHooks } from './Feedback';
 import { OnlinePlay } from '../online/OnlinePlay';
 import type { OnlineMatchStage } from '../online/OnlineMatch';
 import { feedIntent, onlineRoster, turnPair, turnSide } from '../online/seatView';
@@ -152,9 +152,9 @@ export class Game {
  private readonly profileStore=new GuestProfileStore();
  private readonly profiles=new GuestProfileSession(this.profileStore);
  private readonly profileMenu:GuestProfileMenu;
- private readonly wardrobeStore=new WardrobeStore(undefined,()=>this.progressSaved());
+ private readonly wardrobeStore=new WardrobeStore(undefined,()=>{this.progressSeen=this.progressKey();void this.social.economy.wear();});
  /** Jbam account, friends, messages and progress sync. The game never waits for it. */
- private readonly social=createSocial(localProgress(this.profileStore,this.wardrobeStore),()=>this.profiles.guestId);
+ private readonly social=createSocial(localProgress(this.profileStore,this.wardrobeStore),this.wardrobeStore,()=>this.profiles.guestId);
  /** Progress last shown, to tell news from the account apart from changes made here. */
  private progressSeen='';
  private sectionBack:'main'|'profiles'='main';
@@ -250,7 +250,7 @@ export class Game {
   this.profileMenu=new GuestProfileMenu(this.ui,this.profiles,()=>this.applyProfile(),()=>this.show('main'),
    ()=>this.enter({kind:'training',mode:'free',movementLesson:true},true,this.profileCourt()),profileInventory,
    ()=>{this.sectionBack='profiles';this.show('academy');},()=>{this.sectionBack='profiles';this.wardrobeMenu.shop=false;this.show('wardrobe');});
-  this.wardrobeMenu=new WardrobeMenu(this.ui,this.wardrobeStore,{guest:()=>this.profiles.current().profile.id,
+  this.wardrobeMenu=new WardrobeMenu(this.ui,this.wardrobeStore,{economy:this.social.economy,guest:()=>this.profiles.current().profile.id,
    name:()=>this.profiles.current().profile.name,avatar:()=>this.profiles.current().profile.appearance.avatar,back:()=>this.show(this.sectionBack),template:()=>this.roster.template(CHARACTERS.kai.model)});
   this.academyMenu=new AcademyPanel(this.ui,{
    tutorial:()=>this.enterAcademy('tutorial'),sample:()=>this.enterAcademy('sample'),practice:()=>this.enterAcademy('practice'),
@@ -264,7 +264,8 @@ export class Game {
   this.controls=new ControlsScreen(this.ui,()=>this.show('main'));
   this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.roster.picks??undefined),menu:()=>this.show('main')});
   this.effects={audio:this.audio,hitStop:sec=>{this.hitStop=Math.max(this.hitStop,sec);},
-   shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust')};
+   shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust'),
+   confetti:p=>this.particles.burst(p,'confetti')};
   this.feedback=new Feedback(this.events,this.effects);
   this.kai.pos.set(0,0,3);this.mai.pos.set(0,0,-3);this.mai.facingYaw=Math.PI;
   this.cam.yaw=0;
@@ -274,6 +275,8 @@ export class Game {
   this.input.onPointerLockChange(locked=>{
    // Granted only after the match had gone or a notice had covered it.
    if(locked&&(this.view==='online'||this.view==='main'||this.online.covered)){document.exitPointerLock();return;}
+   // Esc while typing takes the mouse away as well, but it only ends the typing.
+   if(!locked&&this.online.stopTyping())return;
    if(this.online.match&&this.online.covered)return;if(!this.touchInput&&!locked&&this.view==='play'&&!this.runtime.forceRun)this.doPause();});
   // Without the lock the mouse cannot aim or strike, so a bot match must not run on. An online one cannot stop; its HUD offers the lock again.
   this.input.onPointerLockRefused(()=>{if(!this.touchInput&&!this.online.match&&this.view==='play'&&!this.runtime.forceRun)
@@ -310,7 +313,12 @@ export class Game {
   });
   this.social.session.subscribe(()=>this.followAccount());
   this.social.sync.subscribe(()=>this.followProgress());
+  this.social.player.subscribe(()=>this.noteAccount());
+  this.social.economy.subscribe(()=>this.followEconomy());
   this.social.realtime.onCounts(({messages})=>this.pauseMenu.setUnread(messages));
+  this.social.sound.play=()=>this.audio.message();
+  // Browsers let a page make sound only after a press; a member can get messages before any match has started.
+  window.addEventListener('pointerup',()=>{if(this.social.session.user&&this.social.sound.on)void this.audio.unlock();});
   // A stored sign-in is read at once, so the lobby opens on the member's profile; requests answer later.
   void this.social.start();
   // Staying signed out is no change, so nothing was told about it.
@@ -363,7 +371,8 @@ export class Game {
   });
   this.events.on('shuttleBody',e=>{if(this.mode.kind==='match')this.flow.onBody(e.owner);});
   this.events.on('shuttleOutOfHall',()=>{if(this.mode.kind==='match')this.flow.onOutOfHall();});
-  this.events.on('rallyEnded',e=>{this.doubles?.tactics.endRally();this.hud.notifyCall(e.result.fault??e.result.call);this.feedback.pointScored();this.reactionTime=0;});
+  this.events.on('rallyEnded',e=>{this.doubles?.tactics.endRally();this.hud.notifyCall(e.result.fault??e.result.call);
+   this.feedback.pointScored((this.doubles?.seats.map(s=>s.player)??[this.kai,this.mai]).filter(p=>p.side===e.result.winner).map(p=>p.pos));this.reactionTime=0;});
   this.events.on('gameOver',e=>{
    if(e.seatResult)this.archivedResult=e.seatResult;
    const local=this.controlSide()??'near';
@@ -382,9 +391,14 @@ export class Game {
  private followAccount():void{
   const {status,user}=this.social.session.state;
   if(status==='checking')return;
-  this.profiles.setAccount(user&&{id:accountProfileId(user.id),name:user.name});
+  this.noteAccount();
   this.online.account(user?.id??null,false);
   if(this.settleAccount())this.refreshView();
+ }
+ /** Keep the member's local profile under the name and picture of the game profile, or Jbam's name until that is known. */
+ private noteAccount():void{
+  const {user}=this.social.session,own=this.social.player.current;
+  this.profiles.setAccount(user&&{id:accountProfileId(user.id),name:own?.name??user.name,avatar:own?.character??undefined});
  }
  /** Select the signed-in member's profile, or the guest's. A match keeps its figure, settings and owner, so this waits until it is left. */
  private settleAccount():boolean{
@@ -393,8 +407,8 @@ export class Game {
   return true;
  }
  private progressKey():string{
-  const {id,academy,academyBest,recent}=this.profiles.current().profile,{purchased,equipped}=this.wardrobeStore.open(id);
-  return JSON.stringify([id,academy,academyBest,recent,purchased,equipped]);
+  const {id,academy,academyBest,recent}=this.profiles.current().profile,{purchased,equipped,coins}=this.wardrobeStore.open(id);
+  return JSON.stringify([id,academy,academyBest,recent,purchased,equipped,coins]);
  }
  /** Progress was saved by play on this device; the account gets it in the background. */
  private progressSaved():void{this.progressSeen=this.progressKey();this.social.sync.changed();}
@@ -402,6 +416,11 @@ export class Game {
   const key=this.progressKey();
   if(key===this.progressSeen)return;
   this.progressSeen=key;this.refreshView();
+ }
+ /** Jbam told of coins, items or an outfit. The wardrobe takes them in by itself, so that a fitting is not lost. */
+ private followEconomy():void{
+  if(this.ui.dataset.view!=='wardrobe'){this.followProgress();return;}
+  this.progressSeen=this.progressKey();this.wardrobeMenu.refresh();
  }
  /** Redraw the open screen after its profile or progress changed underneath. */
  private refreshView():void{
@@ -421,6 +440,7 @@ export class Game {
    stage:(room,side)=>this.stageOnline(room,side),show:view=>this.showOnline(view),
    lock:()=>{if(this.view==='play')this.lock();},
    unlock:()=>{this.input.state.clear();if(this.input.pointerLocked)document.exitPointerLock();},
+   letGo:()=>{this.input.state.clear();this.pad?.reset();},
    profileId:()=>this.profiles.current().profile.id,
    record:(id,match)=>{this.profiles.recordMatch(id,match);this.progressSaved();},
    openAccount:()=>this.menu.social.openAccount(),openFriends:()=>this.menu.social.toggle('friends'),
@@ -459,6 +479,7 @@ export class Game {
   return alpha??1;
  }
  private show(view:View):void{
+  if(view!=='play')this.online?.stopTyping();
   this.online?.session.setMenuOpen(view!=='play');
   if(view==='main'||view==='profiles'||view==='result')this.lessons.abandon();
   this.lessons.setCourtVisible(view==='play');
@@ -469,6 +490,8 @@ export class Game {
   this.settleAccount();
   if(this.onCourt)this.social.realtime.pause();else this.social.realtime.resume();
   if(view==='pause')this.social.realtime.refreshCounts();
+  // A match may have paid, or another device may have bought something.
+  if(view==='main'||view==='wardrobe')void this.social.economy.refresh();
   this.menu.hide(view==='online');this.pauseMenu.hide();this.settingsMenu.hide();this.controls.hide();this.result.hide();this.hud.hide();
   this.characterLoadMenu.hide();this.profileMenu.hide();this.academyMenu.hide();this.wardrobeMenu.hide();
   if(view==='academy'){
@@ -548,6 +571,7 @@ export class Game {
    this.roster.request(picks);
    return;
   }
+  if(court&&!this.openCourt(court))return;
   this.resetCourt(mode,roster??null,court);
   this.matchRecord=mode.kind==='match'?{profileId:this.profiles.current().profile.id,id:createLocalRecordId()}:null;
   if(mode.kind==='match'&&doubles&&roster)this.setupDoubles(roster,mode);
@@ -571,6 +595,16 @@ export class Game {
   }
   if(mode.kind==='training'&&mode.movementLesson)this.lessons.startMovement();
   if(lock)this.lock();
+ }
+ /** Build the chosen court before anything else changes. One that fails leaves the old court up and the player in the lobby, told what to do. */
+ private openCourt(court:CourtVisualId):boolean{
+  try{this.courtScene.switchTo(court);return true;}
+  catch(error){
+   console.error('Court failed to open',error);
+   this.show('main');
+   this.menu.notice('Chưa vào được sân','Không mở được sân '+COURT_VISUALS[court].name+'. Bấm Chơi ngay để thử lại, hoặc chọn sân khác.');
+   return false;
+  }
  }
  /** Put everything on court back to the start of a session of this kind, before its flow begins. `farCamera`: seen from the end with the scoreboard. */
  private resetCourt(mode:StartMode,roster:MatchRoster|null,court?:CourtVisualId,farCamera=false):void{
@@ -622,7 +656,8 @@ export class Game {
    if(!look.ready){look.dispose();return;}
    this.wardrobeLook={root,look};
   }
-  this.wardrobeLook.look.apply(this.wardrobeStore.open(this.profiles.current().profile.id).equipped);
+  const {equipped}=this.wardrobeStore.open(this.profiles.current().profile.id);
+  this.wardrobeLook.look.apply(equipped);this.trail.wear(equipped.trail);
  }
  private profileCourt():CourtVisualId{
   const id=this.profiles.current().profile.appearance.court;
@@ -745,7 +780,7 @@ export class Game {
   }
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
   if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
-  if(this.view==='play'&&this.online.chatKey(e.code))return;
+  if(this.view==='play'&&this.online.chatKey(e))return;
   if(this.view!=='play'||this.online.match)return;
   if(this.flow.state==='interval')this.flow.skipInterval();
   if(this.doubles&&this.teamCalls.key(e.code))return;
@@ -902,8 +937,11 @@ export class Game {
   if(play&&this.pad)this.pad.update(this.getTouchFrame(),practice&&!this.lessons.active);
   const labels=this.rosterLabels();this.courtScene.updateScore(this.flow.rules.score,practice,labels);
   this.aimRing.update(this.aimPoint,this.aimValid);this.aimRing.setVisible(play&&local!==null);
-  this.shuttle.renderPosition(alpha,this.shuttleRender);this.trail.update(this.shuttleRender,live);
-  if(a)this.swoosh.update(a.swing.hitbox.curr,play&&a.swing.state==='swinging');
+  this.shuttle.renderPosition(alpha,this.shuttleRender);
+  // Only strokes of the player wearing it draw the wardrobe's trail.
+  const ownFlight=local!==null&&this.shuttle.lastHitter===local&&(!d||this.shuttle.lastHitterSeat===d.localId);
+  this.trail.update(this.shuttleRender,live&&config.fx.trail,ownFlight?this.camera.position:undefined);
+  if(a)this.swoosh.update(a.swing.hitbox.curr,play&&a.swing.state==='swinging'&&smashShown(a.swing.shot));
   this.particles.update(dt);
   this.predictionT-=dt;
   if(this.predictionT<=0){

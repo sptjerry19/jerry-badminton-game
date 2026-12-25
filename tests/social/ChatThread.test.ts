@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ChatThread } from '../../src/social/ChatThread';
+import { accessText, ChatThread } from '../../src/social/ChatThread';
 import { JbamError } from '../../src/social/JbamClient';
 import { SocialApi, parseServerTime } from '../../src/social/SocialApi';
 import { inviteText, linkParts, safeMediaUrl } from '../../src/social/links';
@@ -77,6 +77,18 @@ describe('ChatThread', () => {
     const blocked = setup([], conversation({ blocked: true }));
     await blocked.thread.open(5);
     expect(blocked.thread.access).toBe('blocked');
+  });
+  it('D07-02: tells only the one who blocked, and lets them take it back', async () => {
+    const theirs = setup([row(1)], conversation({ blocked: true, blocked_by_me: false }));
+    await theirs.thread.open(5);
+    expect(accessText(theirs.thread.access, 'Bình')).toBe('Không thể gửi tin trong cuộc trò chuyện này.');
+    const state = conversation({ blocked: true, blocked_by_me: true }), { thread, client } = setup([row(1)], state);
+    await thread.open(5);
+    expect(accessText(thread.access, 'Bình')).toContain('Bạn đã chặn Bình');
+    client.post.mockImplementationOnce(async () => { Object.assign(state, { blocked: false, blocked_by_me: false }); return null as never; });
+    await thread.unblock();
+    expect(client.post).toHaveBeenCalledWith('/profiles/2/relationship', { action: 'unblock' });
+    expect(thread.access).toBe('open');
   });
   it('ignores a conversation that answers after another was opened', async () => {
     const { thread, client } = setup(), slow = deferred<any>();

@@ -1,0 +1,126 @@
+{
+ "name": "d06-03-04",
+ "seconds": 82,
+ "results": [
+  {
+   "id": "D06-04",
+   "what": "quá 30 giây: B được báo thắng vì A mất kết nối quá lâu",
+   "ok": true,
+   "detail": {
+    "seconds": 30,
+    "text": "Đối thủ mất kết nối quá lâu. Bạn thắng!"
+   }
+  },
+  {
+   "id": "D06-04",
+   "what": "máy A nói rõ mất kết nối",
+   "ok": true,
+   "detail": "❮ | Chưa kết nối được | Không kết nối được máy chủ trận đấu. Hãy kiểm tra mạng rồi thử lại. Bạn vẫn đấu máy được. | THỬ LẠI"
+  },
+  {
+   "id": "D06-04",
+   "what": "nối lại lần 1: A biết mình thua do quá hạn, không vào lại trận",
+   "ok": true,
+   "detail": "Bạn mất kết nối quá lâu nên bị xử thua."
+  },
+  {
+   "id": "D06-04",
+   "what": "nối lại lần 2 (tải lại trang): vẫn không có trận cũ",
+   "ok": true
+  },
+  {
+   "id": "D06-04",
+   "what": "đúng một kết quả, xử thua A do quá hạn",
+   "ok": true,
+   "detail": {
+    "end": "timeout",
+    "records": 1
+   }
+  },
+  {
+   "id": "D06-04",
+   "what": "hủy ở cảnh báo: trận không dừng, không kết quả nào được ghi",
+   "ok": true,
+   "detail": "Chắc chắn rời? Bạn sẽ bị xử thua"
+  },
+  {
+   "id": "D06-04",
+   "what": "xác nhận rời: một bản ghi bỏ trận chủ động, B thắng",
+   "ok": true,
+   "detail": "Đối thủ đã rời trận. Bạn thắng!"
+  },
+  {
+   "id": "D06-04",
+   "what": "lịch sử hai trận tách biệt, lý do khác nhau",
+   "ok": true
+  },
+  {
+   "id": "D06-04",
+   "what": "không lỗi trang",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "D06-03",
+   "what": "A mất mạng đúng lúc chốt điểm cuối, chưa thấy điểm đó",
+   "ok": true,
+   "detail": {
+    "seen": {
+     "near": 10,
+     "far": 0
+    }
+   }
+  },
+  {
+   "id": "D06-03",
+   "what": "B có kết quả, ghế và người thắng đã chốt",
+   "ok": true,
+   "detail": {
+    "near": 11,
+    "far": 0
+   }
+  },
+  {
+   "id": "D06-03",
+   "what": "nối lại sau 5 giây: màn kết quả đúng trận, đúng tỷ số",
+   "ok": true,
+   "detail": [
+    "Bạn thắng!",
+    "11 – 0"
+   ]
+  },
+  {
+   "id": "D06-03",
+   "what": "một bản ghi, mỗi người một trận, không có trận mới",
+   "ok": true,
+   "detail": {
+    "summary": [
+     {
+      "played": 1,
+      "won": 1,
+      "streak": 1,
+      "smashKmh": 0
+     },
+     {
+      "played": 1,
+      "won": 0,
+      "streak": 0,
+      "smashKmh": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "D06-06",
+   "what": "thành tích trong bản ghi khớp các cú đập đã thấy",
+   "ok": true,
+   "detail": {
+    "record": [
+     0,
+     0
+    ],
+    "seen": 0
+   }
+  }
+ ]
+}

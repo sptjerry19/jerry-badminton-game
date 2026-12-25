@@ -8,8 +8,16 @@ export interface Outgoing {
   readonly uuid: string; readonly body: string; readonly file: File | null;
   mediaId?: string; state: 'sending' | 'sent' | 'failed'; error: string;
 }
-/** What the member may do here. `first-message`: one message until the other side accepts; `waiting`: it was sent. */
-export type ThreadAccess = 'open' | 'first-message' | 'waiting' | 'must-accept' | 'blocked';
+/** What the member may do here. `first-message`: one message until the other side accepts; `waiting`: it was sent; `own-block`: this member blocked the other. */
+export type ThreadAccess = 'open' | 'first-message' | 'waiting' | 'must-accept' | 'blocked' | 'own-block';
+/** Why this member cannot simply write, or an empty text. Somebody who was blocked is not told so. */
+export const accessText = (access: ThreadAccess, name: string): string => ({
+  open: '', 'first-message': `${name} chưa chấp nhận trò chuyện. Bạn gửi được một tin; muốn nhắn tiếp phải chờ ${name} chấp nhận.`,
+  waiting: `Yêu cầu nhắn tin đã gửi. Bạn nhắn tiếp được khi ${name} chấp nhận.`,
+  'must-accept': `${name} muốn nhắn tin với bạn. Chấp nhận để trả lời.`,
+  blocked: 'Không thể gửi tin trong cuộc trò chuyện này.',
+  'own-block': `Bạn đã chặn ${name}. Bỏ chặn để nhắn tin lại.`,
+})[access];
 
 /** One open conversation of one signed-in member. */
 export class ChatThread {
@@ -32,7 +40,7 @@ export class ChatThread {
   get outgoing(): Outgoing | null { return this.id === null ? null : this.unsent.get(this.id) ?? null; }
   get access(): ThreadAccess {
     const c = this.conversation;
-    if (!c || c.blocked) return 'blocked';
+    if (!c || c.blocked) return c?.blockedByMe ? 'own-block' : 'blocked';
     if (c.status === 'accepted') return 'open';
     if (c.requestedBy !== this.me) return 'must-accept';
     return this.messages.length || (this.outgoing && this.outgoing.state !== 'failed') ? 'waiting' : 'first-message';
@@ -136,6 +144,8 @@ export class ChatThread {
 
   /** Accept a stranger's request to chat. Rejects when it could not be accepted. */
   async accept(): Promise<void> { await this.api.accept(this.id!); await this.sync(); }
+  /** Take back the own block. Rejects when that fails. */
+  async unblock(): Promise<void> { await this.api.unblock(this.conversation!.peer.id); await this.sync(); }
   /** Tell the server the newest message was seen. */
   async markRead(): Promise<boolean> {
     const last = this.messages.at(-1)?.id, conversation = this.conversation;

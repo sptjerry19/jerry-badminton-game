@@ -94,11 +94,8 @@ export class MatchRoom {
     return this.match.stage === 'result' && SIDES.every(s => this.seats[s].seenEvent === this.seats[s].events.length);
   }
 
-  /** The winning side once the match has ended. */
-  get winner(): Side | null {
-    const last = this.log.at(-1);
-    return last?.type === 'over' ? last.winner : null;
-  }
+  /** The winning side from the last point on. The match itself ends, and clients are told, a moment later with the `over` event. */
+  get winner(): Side | null { return this.match.flow.rules.winner(); }
 
   /** Performance so far, for the result record. */
   get stats(): { longestRally: number; smashKmh: Record<Side, number>; seconds: number } {
@@ -203,10 +200,10 @@ export class MatchRoom {
     const { players, shuttle, flow } = this.match, { score, server } = flow.rules;
     const other = seat.side === 'near' ? 'far' : 'near', foe = players[other], { figures } = this.match;
     const ownStroke = encodeStroke(figures[seat.side].swing.view, this.tick, false), foeStroke = encodeStroke(figures[other].swing.view, this.tick, true);
-    const echoes = seat.echoes; seat.echoes = [];
+    const echoes = seat.echoes, last = this.log.at(-1); seat.echoes = [];
     return {
       v: PROTOCOL_VERSION, match: seat.match, tick: this.tick, ack: seat.timeline.ack,
-      phase: flow.state, rally: this.rally, score: { ...score }, server, winner: this.winner,
+      phase: flow.state, rally: this.rally, score: { ...score }, server, winner: last?.type === 'over' ? last.winner : null,
       placement: this.placement, own: encodePlayer(players[seat.side]),
       foe: [...round(foe.pos), Math.round(foe.facingYaw * 1e3) / 1e3] as Snapshot['foe'],
       foeMove: encodeMotion(foe), ...(ownStroke && { ownStroke }), ...(foeStroke && { foeStroke }),

@@ -87,13 +87,23 @@
 .jb-chat-feed{display:flex;flex-direction:column;gap:3px;min-height:1.3em}
 .jb-chat .is-mine b{color:#8dffb0}
 .jb-chat .is-refused{color:#ffe27a}
+.jb-chat-field{display:flex;gap:6px}
+/* 16px, or an iPhone zooms in on it. */
+.jb-chat-field input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid #6fa9e0;border-radius:9px;background:#071c3b;color:#fff;font:500 16px/1.3 "Segoe UI",Arial,sans-serif;cursor:text}
+.jb-chat-field input::placeholder{color:#a9c6e6;opacity:1}
 /* On court: top left, above the thumb areas, which must not see these taps. */
 .jb-chat.is-court{position:absolute;left:calc(var(--side) + 3px);top:max(2.8dvh,env(safe-area-inset-top));align-items:flex-start;z-index:2;max-width:min(30vw,300px);font-size:clamp(13px,1.9vh,17px)}
 .jb-chat.is-court button{border:var(--line);border-radius:.6em;background:var(--glass);color:#fff;font:inherit;pointer-events:auto;cursor:pointer}
 .jb-chat.is-court .jb-chat-phrases{grid-template-columns:1fr 1fr}
 .jb-chat.is-court kbd{font:inherit;border:var(--line);border-radius:.35em;background:#ffffff1f;padding:0 .4em}
+.jb-chat.is-court .jb-chat-write{grid-column:1/-1}
+.jb-chat.is-court .jb-chat-field{width:min(30vw,300px);pointer-events:auto}
 .jb-chat.is-court p{width:fit-content;padding:.25em .6em;border-radius:.5em;background:#0a2347c7}
 .jb-touch .jb-chat.is-court kbd{display:none}
+/* Clear of the middle third, and two rows at most, so that everything stays above the stick. */
+.jb-touch .jb-chat.is-court,.jb-touch .jb-chat.is-court .jb-chat-field{max-width:28vw}
+.jb-touch .jb-chat.is-court .jb-chat-phrases{grid-template-columns:repeat(3,auto)}
+.jb-touch .jb-chat.is-court .jb-chat-write{grid-column:span 2}
 @media(max-width:750px){.jb-chat.is-court{top:calc(max(2.8dvh,env(safe-area-inset-top)) + 56px);max-width:60vw}}
 /* Held upright, the notice in the middle would cover what the other player said. */
 @media(orientation:portrait){
@@ -125,9 +135,17 @@
  .jb-online-notice{padding:6px 10px;font-size:14px}
  .jb-online-seat{padding:7px 6px}
  .jb-online-score{font-size:34px}
- /* Result: said lines side by side, so that the buttons stay in view. */
- [data-screen=over] .jb-chat{gap:4px}
- [data-screen=over] .jb-chat-feed{flex-flow:row wrap;gap:0 14px;font-size:13px}
+ /* Over a match: two of the longest lines end above the stick, and only part of the last one while the phrases are open. */
+ .jb-touch .jb-chat.is-court p:nth-last-child(n+3),.jb-touch .jb-chat-phrases:not([hidden])~.jb-chat-feed p:nth-last-child(n+2){display:none}
+ .jb-touch .is-court .jb-chat-phrases:not([hidden])~.jb-chat-feed p{max-height:3.1em;overflow:hidden}
+ /* In menus the oldest lines go first, so that the newest and the buttons stay in view. */
+ .jb-chat:not(.is-court) .jb-chat-feed{justify-content:flex-end;max-height:4.1em;overflow:hidden}
+ .jb-online-talk h2{display:none}
+ .jb-online-talk .jb-chat-phrases{grid-template-columns:repeat(4,1fr)}
+ [data-screen=over] .jb-chat,.jb-card>.jb-chat{flex-flow:row wrap;gap:4px 6px}
+ :is([data-screen=over],.jb-card>.jb-chat) :is(.jb-chat-phrases,.jb-chat-field){flex:1 1 0;min-width:0}
+ :is([data-screen=over],.jb-card>.jb-chat) .jb-chat-phrases button{padding:6px 2px;font-size:13px}
+ :is([data-screen=over],.jb-card>.jb-chat) .jb-chat-feed{flex:0 0 100%;max-height:2.7em;font-size:13px}
  .jb-online-join{padding-top:8px}
 }
 @media(max-width:600px){

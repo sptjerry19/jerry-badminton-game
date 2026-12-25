@@ -2071,6 +2071,8 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
    - **Cần đạt** — Đếm 4/5 trận đơn, 0/5 trận đôi. Kai chưa có bậc đơn chính thức.
 2. Ghi trận đơn hợp lệ thứ năm và một trận đôi hợp lệ.
    - **Cần đạt** — Hiện bậc đơn theo điểm sau trận thứ năm. Bậc đôi vẫn ở trạng thái phân hạng 1/5.
+3. Cho người mới 1500 điểm thắng người đã phân hạng 1500 điểm, rồi tính lại khi cả hai đã phân hạng.
+   - **Cần đạt** — Trận đầu: người mới lên 1532, đối thủ còn 1484. Khi cả hai đã phân hạng: 1516 và 1484.
 
 <a id="tc-F01-02"></a>
 ### F01-02 · Elo đơn cho hai đối thủ ngang trình
@@ -2115,9 +2117,9 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 
 **Chuẩn bị** — Nạp bảng ngưỡng thử trong roadmap, dùng người chơi đã hoàn tất phân hạng.
 
-1. Tra lần lượt 999, 1499, 1999, 2499, 2999, 3499 điểm.
+1. Tra lần lượt 1299, 1474, 1624, 1749, 1874, 1999 điểm.
    - **Cần đạt** — Theo thứ tự trả về Đồng, Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ.
-2. Tra lần lượt 1000, 1500, 2000, 2500, 3000, 3500 điểm.
+2. Tra lần lượt 1300, 1475, 1625, 1750, 1875, 2000 điểm.
    - **Cần đạt** — Theo thứ tự trả về Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ, Huyền Thoại.
 
 <a id="tc-F01-06"></a>
@@ -2125,7 +2127,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 
 **P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/Ranking.test.ts)
 
-**Chuẩn bị** — Mô phỏng hai tài khoản 1500 điểm. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.
+**Chuẩn bị** — Mô phỏng hai tài khoản 1500 điểm, đã phân hạng. Bật luật thử giữ chỗ 30 giây, bỏ trận tính thua, K = 32.
 
 1. Ngắt A trong 31 giây khi máy chủ khỏe và B còn kết nối.
    - **Cần đạt** — A còn 1484, B đạt 1516, lý do kết thúc là bỏ trận, chỉ có một kết quả.
@@ -2188,7 +2190,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 
 **P0** · Tích hợp
 
-**Chuẩn bị** — Trận R1 có A, B đều 1500 điểm, luật thử K = 32. A thắng. Kho thử có thể giả lập giao dịch lỗi.
+**Chuẩn bị** — Trận R1 có A, B đều 1500 điểm và đã phân hạng, luật thử K = 32. A thắng. Kho thử có thể giả lập giao dịch lỗi.
 
 1. Làm giao dịch chốt R1 lỗi trước khi cập nhật lịch sử.
    - **Cần đạt** — Không có bản ghi kết quả công khai hoặc biến động dở dang. Cả hai vẫn 1500.
@@ -2387,7 +2389,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-F05-05"></a>
 ### F05-05 · Ngoại hình không làm thay đổi điểm chạm
 
-**P0** · Tích hợp
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/CosmeticReplay.test.ts)
 
 **Chuẩn bị** — Bản ghi 10 pha có đập nhảy, phòng thủ, cứu sát biên và chạm lưới. Cố định tick, đầu vào, seed và phiên bản.
 

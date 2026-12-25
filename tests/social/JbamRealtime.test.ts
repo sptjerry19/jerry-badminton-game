@@ -117,6 +117,23 @@ describe('JbamRealtime', () => {
     await t.session.logout();
     expect(t.realtime.counts).toEqual({ messages: 0, notifications: 0 });
   });
+  it('D07-02: tells of a new message once, never of what was waiting at sign-in, of reading, or during a match', async () => {
+    const t = setup(), arrived = vi.fn();
+    t.realtime.onArrival(arrived);
+    await t.signIn(1);
+    const channel = FakePusher.made[0]!.channels['private-users.1']!, hear = async (event: string, messages: number) => {
+      t.server.messages = messages; channel.emit(event, { conversation_id: 1 }); await vi.advanceTimersByTimeAsync(1000);
+    };
+    channel.emit('pusher:subscription_succeeded'); await vi.advanceTimersByTimeAsync(1000);
+    expect([t.realtime.counts.messages, arrived.mock.calls.length]).toEqual([2, 0]);
+    await hear('MessageSent', 3); expect(arrived).toHaveBeenCalledTimes(1);
+    // An own message, or one from a blocked member, leaves the count as it is.
+    await hear('MessageSent', 3); await hear('MessageRead', 0);
+    t.realtime.pause(); await hear('MessageSent', 1); t.realtime.resume(); await vi.advanceTimersByTimeAsync(1000);
+    expect([t.realtime.counts.messages, arrived.mock.calls.length]).toEqual([1, 1]);
+    await t.signIn(2); await vi.advanceTimersByTimeAsync(1000);
+    expect([t.realtime.counts.messages, arrived.mock.calls.length]).toEqual([1, 1]);
+  });
   it('does not connect for a member who signed out while the library loaded', async () => {
     const library = deferred<any>(), t = setup({ load: () => library.promise });
     await t.signIn(1); await t.session.logout();

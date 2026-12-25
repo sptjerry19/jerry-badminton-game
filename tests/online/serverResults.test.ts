@@ -54,6 +54,22 @@ describe('D06 · một bản ghi cho mỗi trận', () => {
     expect(table.records.map(r => [r.match, r.end])).toEqual([[match.id, 'score'], [table.match.id, 'left']]);
   });
 
+  // Two seconds pass between the last point and the end of the match.
+  it.each([['mất kết nối', false], ['rời trận', true]] as const)('D06-03: %s ngay sau điểm quyết định: tính theo tỷ số, không xử thua', async (_, leaves) => {
+    const table = new OnlineTable(), { a, b, match } = await privateMatch(table);
+    const last = () => match.log.at(-1), decided = () => { const e = last(); return e?.type === 'rally' && Math.max(e.score.near, e.score.far) >= 11 && Math.abs(e.score.near - e.score.far) >= 2; };
+    await table.until(decided, 400);
+    const { score } = match, winner = score.near > score.far ? 1 : 2, [won, other] = winner === 1 ? [a, b] : [b, a];
+    if (leaves) won.session.leave(); else won.lose();
+    await table.run(35);
+    expect(table.records).toMatchObject([{ match: match.id, end: 'score', winner, gone: null, players: [{ score: score.near }, { score: score.far }] }]);
+    if (leaves) return;
+    expect(other.state.room).toMatchObject({ state: 'over', result: { winner: winner === 1 ? 'near' : 'far', score } });
+    won.online = true; won.session.connect();
+    await table.until(() => won.state.room?.state === 'over', 8);
+    expect(won.state.room).toEqual(other.state.room); expect(table.records).toHaveLength(1);
+  }, 30_000);
+
   it('D06-04: quá hạn giữ ghế, đúng một kết quả dù nối lại hai lần', async () => {
     const { table, a, b, match } = await running(), { score } = match;
     a.lose(); await table.run(35);

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {loadCharacterTemplate} from '../player/CharacterLoader';
-import {defaultOutfit,wardrobeItem,wardrobeItems,wardrobeLabels,wardrobeSlots,type Outfit,type WardrobeSlot} from '../wardrobe/WardrobeCatalog';
-import {balanceFor,WardrobeStore,type WardrobeAccess} from '../wardrobe/WardrobeStore';
+import {defaultOutfit,wardrobeItem,wardrobeItems,wardrobeLabels,type Outfit,type WardrobeItem,type WardrobeSlot} from '../wardrobe/WardrobeCatalog';
+import {balanceFor,optionalSlot,outfitSlots,WardrobeStore,type WardrobeAccess} from '../wardrobe/WardrobeStore';
+import {economyText,type Economy} from '../economy/Economy';
+import {config} from '../game/GameConfig';
 import {MenuPanel,menuButton} from './MainMenu';
 
 import {icon,sprite,topbar,account,coins} from './Visuals';
@@ -9,9 +11,14 @@ const art:Record<string,number>={
  'racket-a':6,'racket-b':7,'racket-c':7,'racket-d':7,'shirt-a':8,'shirt-b':9,'shirt-preview':10,'shirt-c':11,
  'shoes-a':12,'shoes-b':13,'shoes-c':13,'pants-a':14,'pants-b':15,'pants-c':15,
 };
+/** Clothes in the order of the tabs; slots an outfit may leave empty come last. */
+const tabSlots:readonly WardrobeSlot[]=['shirt','pants','shoes','racket',...outfitSlots.filter(optionalSlot)];
+const picture=(item:WardrobeItem):string=>item.id in art?sprite(art[item.id]!):'<i class="jb-item-icon" style="color:'+item.swatch+'">'+icon(item.slot)+'</i>';
 import { FittingViewer } from './FittingViewer';
 /** Allow the existing game to supply a cached canonical GLB and its guest selection. */
 export interface WardrobeMenuActions{
+ /** Sells to members; guests buy from the purse on this device. */
+ economy:Economy;
  guest():string;
  name():string;
  avatar():string;
@@ -28,6 +35,8 @@ export class WardrobeMenu extends MenuPanel{
  private readonly dialog=document.createElement('dialog');
  private readonly buyButton=menuButton('',()=>this.confirmPurchase());
  private trialFromShop=false;
+ private buying=false;
+ private message='';
  back(){
   if(this.trialFromShop){
    this.trialFromShop=false;this.shop=true;this.select(this.selected);
@@ -98,6 +107,13 @@ export class WardrobeMenu extends MenuPanel{
   super.show();this.render(this.notice());
   if(!this.ready)void this.startViewer();
  }
+ /** Take in what Jbam told of the member while the menu is open, keeping what is being tried on. */
+ refresh():void{
+  const {equipped}=this.access,access=this.store.open(this.owner);
+  for(const slot of outfitSlots)if(this.draft[slot]===equipped[slot])this.draft=this.dressed(this.draft,slot,access.equipped[slot]);
+  this.access=access;
+  this.render(this.actions.economy.failed?'':this.message);
+ }
 
  /** Release the fitting renderer independently of the match renderer. */
  dispose():void{this.disposed=true;this.viewer?.dispose();}
@@ -106,7 +122,17 @@ export class WardrobeMenu extends MenuPanel{
   if(this.access.repaired.length)return 'Đã dùng mặc định ở ô không còn trong danh mục: '+this.access.repaired.map(slot=>wardrobeLabels[slot]).join(', ')+'.';
   if(this.access.warning==='corrupt')return 'Bản lưu kho đồ lỗi. Đang hiển thị bộ mặc định.';
   if(this.access.warning==='session-only')return 'Không thể lưu vào trình duyệt. Bộ đồ chỉ giữ trong phiên này.';
+  if(this.actions.economy.member&&this.actions.economy.failed)return 'Chưa kết nối được với Jbam. Bộ đồ lưu trên máy này và sẽ tự gửi sau.';
   return '';
+ }
+ private dressed(outfit:Outfit,slot:WardrobeSlot,id:string|undefined):Outfit{
+  const {[slot]:_,...rest}=outfit;
+  return (id===undefined?rest:{...rest,[slot]:id}) as Outfit;
+ }
+ /** Price today, or undefined when the item is not for sale. Jbam sets a member's prices. */
+ private price(item:WardrobeItem):number|undefined{
+  const {state}=this.actions.economy;
+  return state&&item.price?state.catalogue.prices[item.id]:item.price;
  }
  private async startViewer():Promise<void>{
   if(this.disposed||this.ready||this.loading)return;
@@ -123,53 +149,67 @@ export class WardrobeMenu extends MenuPanel{
   }finally{this.loading=false;}
  }
  private render(message=''):void{
+  this.message=message;
   // Rebuilding the lists drops the focused button, so give keyboard focus back to its replacement.
   const lists=[this.tabs,this.choices],held=lists.map(list=>[...list.children].indexOf(document.activeElement!));
   this.viewer?.fit(this.draft);
   this.el.classList.toggle('jb-shop',this.shop);
   this.content.querySelector('h1')!.innerHTML=this.shop?sprite(3)+'Cửa hàng':sprite(2)+'Trang bị';
   const balance=balanceFor(this.access);
-  account(this.content.querySelector('.jb-account')!,this.actions.name(),this.actions.avatar(),this.shop?balance:undefined);
+  account(this.content.querySelector('.jb-account')!,this.actions.name(),this.actions.avatar(),this.shop?balance??'…':undefined);
   this.tabs.replaceChildren();
   if(this.shop){
-   const featured=menuButton('★ Nổi bật',()=>{this.featured=true;this.render();});
+   const featured=menuButton('',()=>{this.featured=true;this.render();});
+   featured.innerHTML='★<span>Nổi bật</span>';featured.title='Nổi bật';featured.setAttribute('aria-label','Nổi bật');
    featured.setAttribute('aria-pressed',String(this.featured));this.tabs.append(featured);
   }
-  for(const slot of ['shirt','pants','shoes','racket'] as const){
+  for(const slot of tabSlots){
    const tab=menuButton('',()=>{
     this.slot=slot;this.featured=false;
     if(this.shop)this.select(wardrobeItems.find(item=>item.slot===slot&&item.price)!);
     else this.render();
    });
-   tab.innerHTML=icon(slot)+wardrobeLabels[slot];tab.dataset.slot=slot;
+   tab.innerHTML=icon(slot)+'<span>'+wardrobeLabels[slot]+'</span>';tab.dataset.slot=slot;
+   tab.title=wardrobeLabels[slot];tab.setAttribute('aria-label',wardrobeLabels[slot]);
    tab.setAttribute('aria-pressed',String((!this.shop||!this.featured)&&this.slot===slot));this.tabs.append(tab);
   }
   const owned=(id:string)=>this.access.purchased.includes(id);
-  const choices=wardrobeItems.filter(item=>this.shop?item.price&&(this.featured||item.slot===this.slot):item.slot===this.slot);
-  this.choices.replaceChildren(...choices.map(item=>{
+  const choices=wardrobeItems.filter(item=>this.shop?item.price&&(this.featured||item.slot===this.slot)&&(owned(item.id)||this.price(item)):item.slot===this.slot);
+  this.choices.replaceChildren(...(this.shop||!optionalSlot(this.slot)?[]:[this.emptyChoice()]),...choices.map(item=>{
     const button=menuButton('',()=>this.select(item));
     const wearing=this.access.equipped[item.slot]===item.id;
     const active=this.shop?this.selected.id===item.id:this.draft[item.slot]===item.id;
     button.dataset.item=item.id;button.setAttribute('aria-pressed',String(active));
     const price=item.price&&!owned(item.id);
-    const info=this.shop?(price?coins(item.price!):'Đã sở hữu'):wearing?'Đang mặc':active?'Đang thử':price?icon('lock'):'';
-    button.innerHTML=sprite(art[item.id])+'<span>'+item.name.split(' · ').at(-1)+'</span><small>'+info+'</small>';
+    const info=this.shop?(price?coins(this.price(item)!):'Đã sở hữu'):wearing?'Đang mặc':active?'Đang thử':price?icon('lock'):'';
+    button.innerHTML=picture(item)+'<span>'+item.name.split(' · ').at(-1)+'</span><small>'+info+'</small>';
     return button;
   }));
   lists.forEach((list,i)=>(list.children[held[i]!] as HTMLElement|undefined)?.focus({preventScroll:true}));
-  const price=this.selected.price!;
-  this.buyButton.disabled=owned(this.selected.id)||balance<price;
-  this.buyButton.innerHTML=owned(this.selected.id)?'Đã mua':balance<price?'Thiếu xu':'Mua '+coins(price);
+  const price=this.price(this.selected),missing=price===undefined||balance===null;
+  this.buyButton.disabled=this.buying||owned(this.selected.id)||missing||balance<price;
+  this.buyButton.innerHTML=owned(this.selected.id)?'Đã mua':this.buying?'Đang mua…':missing?'Chưa mua được':balance<price?'Thiếu xu':'Mua '+coins(price);
   const currentPreset=this.preset.value;
   this.preset.replaceChildren(...this.access.presets.map(p=>new Option(p.label,p.id)));
   if(this.access.presets.some(p=>p.id===currentPreset))this.preset.value=currentPreset;
-  const forbidden=wardrobeSlots.some(slot=>!wardrobeItem(slot,this.draft[slot])?.owned&&!owned(this.draft[slot]));
-  const pending=wardrobeSlots.some(slot=>this.draft[slot]!==this.access.equipped[slot]);
+  const forbidden=outfitSlots.some(slot=>{const id=this.draft[slot];return id!==undefined&&!wardrobeItem(slot,id)?.owned&&!owned(id);});
+  const pending=outfitSlots.some(slot=>this.draft[slot]!==this.access.equipped[slot]);
   this.appliedButton.disabled=!this.ready||forbidden||!pending;
   this.saveButton.disabled=!this.ready||pending;
   this.el.dataset.trial=String(pending);
-  this.status.textContent=this.shop?(message||this.notice()):forbidden?'Món chưa sở hữu. Chỉ có thể mặc thử.':
+  // The player switched shuttle trails off, so trying one on shows nothing.
+  const hidden=this.draft['trail' as WardrobeSlot]!==undefined&&(this.shop?this.selected.slot:this.slot)==='trail' as WardrobeSlot&&(config.fx as {trail?:boolean}).trail===false;
+  if(!message&&hidden)message='Vệt cầu đang tắt trong Cài đặt nên không hiện ở đây.';
+  this.status.textContent=this.shop?(message||this.notice()):forbidden&&!hidden?'Món chưa sở hữu. Chỉ có thể mặc thử.':
    message||(!this.ready?'Đang tải mẫu Kai…':pending?'Đang mặc thử, chưa đổi trang bị.':this.notice());
+ }
+ /** Wear nothing in this slot. */
+ private emptyChoice():HTMLButtonElement{
+  const button=menuButton('',()=>{this.draft=this.dressed(this.draft,this.slot,undefined);this.render();});
+  const active=this.draft[this.slot]===undefined;
+  button.dataset.item='';button.setAttribute('aria-pressed',String(active));
+  button.innerHTML='<i class="jb-item-icon">'+icon(this.slot)+'</i><span>Không dùng</span><small>'+(this.access.equipped[this.slot]===undefined?'Đang chọn':active?'Đang thử':'')+'</small>';
+  return button;
  }
  private select(item:typeof this.selected):void{
   if(this.shop)this.selected=item;
@@ -177,15 +217,24 @@ export class WardrobeMenu extends MenuPanel{
   this.render();
  }
  private confirmPurchase(){
-  const item=this.selected;
+  const item=this.selected,price=this.price(item)!;
   const question=document.createElement('p');
-  question.textContent='Mua '+item.name+' với '+item.price?.toLocaleString('vi-VN')+' xu trong game?';
+  question.textContent='Mua '+item.name+' với '+price.toLocaleString('vi-VN')+' xu trong game?';
   this.dialog.replaceChildren(question,menuButton('Hủy',()=>this.dialog.close()),menuButton('Xác nhận',()=>{
-   this.dialog.close();
-   this.access=this.store.buy(this.owner,item.id);
-   this.render(this.notice()||'Đã mua. Chọn Thử đồ để trang bị.');
+   this.dialog.close();void this.purchase(item,price);
   }));
   this.dialog.showModal();
+ }
+ private async purchase(item:WardrobeItem,price:number):Promise<void>{
+  const {owner}=this,{economy}=this.actions;
+  let result='Đã mua. Chọn Thử đồ để trang bị.';
+  this.buying=true;this.render();
+  try{if(economy.member)await economy.buy(item.id,price);else this.store.buy(owner,item.id);}
+  catch(error){result=economyText(error);}
+  this.buying=false;
+  // The member may have signed out meanwhile.
+  if(owner!==this.owner)return;
+  this.access=this.store.open(owner);this.render((economy.failed?'':this.notice())||result);
  }
  private applyDraft():void{
   if(this.appliedButton.disabled)return;

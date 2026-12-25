@@ -1,7 +1,13 @@
-/** Visual-only equipment slots. Inventory does not provide physics attributes. */
+/** Visual-only equipment slots that every outfit fills. Inventory does not provide physics attributes. */
 export const wardrobeSlots=['racket','shoes','pants','shirt'] as const;
-export type WardrobeSlot=(typeof wardrobeSlots)[number];
-export type Outfit=Readonly<Record<WardrobeSlot,string>>;
+/** Slots an outfit may leave out. A missing slot means nothing is worn there, so outfits saved before these existed stay valid. */
+export const accessorySlots=['wristband','headband','socks','trail'] as const;
+type RequiredSlot=(typeof wardrobeSlots)[number];
+export type AccessorySlot=(typeof accessorySlots)[number];
+export type WardrobeSlot=RequiredSlot|AccessorySlot;
+export type Outfit=Readonly<Record<RequiredSlot,string>&Partial<Record<AccessorySlot,string>>>;
+/** Label of the default choice in every accessory slot. */
+export const noAccessoryLabel='Không dùng';
 export interface WardrobeItem {
  readonly id:string;
  readonly slot:WardrobeSlot;
@@ -12,9 +18,12 @@ export interface WardrobeItem {
  readonly price?:number;
  readonly dye?:number;
  readonly visibleHeadScale?:number;
+ /** Second colour of an accessory, beside `dye`. */
+ readonly trim?:number;
 }
 export const wardrobeLabels:Readonly<Record<WardrobeSlot,string>>={
  racket:'Vợt',shoes:'Giày',pants:'Quần',shirt:'Áo',
+ wristband:'Băng tay',headband:'Băng đầu',socks:'Tất',trail:'Vệt cầu',
 };
 
 /** Starter wardrobe; every character shares the body meshes of athlete.glb. */
@@ -33,10 +42,14 @@ export const wardrobeItems:readonly WardrobeItem[]=[
  {id:'pants-c',slot:'pants',name:'Quần Cam',description:'Cam sáng',swatch:'#ff8120',owned:false,dye:0xff7615,price:600},
  {id:'shirt-c',slot:'shirt',name:'Áo Lửa',description:'Đỏ tươi',swatch:'#df1837',owned:false,dye:0xe31223,price:850},
  {id:'racket-d',slot:'racket',name:'Vợt Bạc',description:'Trắng bạc',swatch:'#f0f5ff',owned:false,dye:0xeefaff,price:1400},
+ {id:'wristband-a',slot:'wristband',name:'Băng tay Đỏ',description:'Đôi băng tay đỏ, viền trắng',swatch:'#d81f3f',owned:false,dye:0xd81f3f,trim:0xf8fbff,price:300},
+ {id:'headband-a',slot:'headband',name:'Băng đầu Đỏ',description:'Băng thấm mồ hôi đỏ, viền trắng',swatch:'#d81f3f',owned:false,dye:0xd81f3f,trim:0xf8fbff,price:400},
+ {id:'socks-a',slot:'socks',name:'Tất cao cổ',description:'Tất trắng cao gần gối, hai sọc đỏ',swatch:'#f8fbff',owned:false,dye:0xf8fbff,trim:0xd81f3f,price:350},
+ {id:'trail-a',slot:'trail',name:'Vệt Sao băng',description:'Dải sáng theo cầu sau cú đánh của bạn',swatch:'#ffc21a',owned:false,dye:0xffc21a,trim:0xff2f7d,price:900},
 ];
 const defaultTemplate:Outfit={racket:'racket-a',shoes:'shoes-a',pants:'pants-a',shirt:'shirt-a'};
 
-/** Create a fresh default outfit. No profiles share mutable outfit state. */
+/** Create a fresh default outfit, without accessories. No profiles share mutable outfit state. */
 export function defaultOutfit():Outfit{return {...defaultTemplate};}
 
 /** Resolve only an item in the requested slot. */
@@ -44,14 +57,14 @@ export function wardrobeItem(slot:WardrobeSlot,id:unknown):WardrobeItem|undefine
  return wardrobeItems.find(item=>item.slot===slot&&item.id===id);
 }
 
-/** Repair only missing, invalid or no-longer-owned slots in a saved outfit. */
+/** Repair only missing, invalid or no-longer-owned slots in a saved outfit. An accessory that cannot be worn is taken off. */
 export function repairOutfit(value:unknown,purchased:readonly string[]=[]):{outfit:Outfit;repaired:WardrobeSlot[]}{
  const source=value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
- const outfit={...defaultTemplate},repaired:WardrobeSlot[]=[];
- for(const slot of wardrobeSlots){
+ const outfit:{-readonly [K in keyof Outfit]:Outfit[K]}={...defaultTemplate},repaired:WardrobeSlot[]=[];
+ for(const slot of [...wardrobeSlots,...accessorySlots]){
   const item=wardrobeItem(slot,source[slot]);
   if(item&&(item.owned||purchased.includes(item.id)))outfit[slot]=item.id;
-  else repaired.push(slot);
+  else if(slot in defaultTemplate||source[slot]!=null)repaired.push(slot);
  }
  return {outfit,repaired};
 }

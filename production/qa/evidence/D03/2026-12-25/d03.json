@@ -1,0 +1,381 @@
+{
+ "name": "d03",
+ "seconds": 147,
+ "results": [
+  {
+   "id": "D03-02",
+   "what": "mỗi pha: hai máy trùng máy chủ về mã pha, điểm, người giao",
+   "ok": true,
+   "detail": {
+    "rallies": 14,
+    "wrong": 0
+   }
+  },
+  {
+   "id": "D03-02",
+   "what": "mỗi pha đúng một điểm, không mã pha nào lặp",
+   "ok": true
+  },
+  {
+   "id": "D03-02",
+   "what": "bảng điểm trên cả hai màn hình đi đúng từng bước đó",
+   "ok": true
+  },
+  {
+   "id": "D03-02",
+   "what": "cùng người thắng, tỷ số và mã trận ở hai máy, máy chủ, lịch sử",
+   "ok": true,
+   "detail": {
+    "score": {
+     "near": 11,
+     "far": 3
+    },
+    "winner": "near",
+    "text": [
+     [
+      "Bạn thắng!",
+      "11 – 3"
+     ],
+     [
+      "Bạn thua",
+      "3 – 11"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "D03-02",
+   "what": "màn kết quả ghi đúng",
+   "ok": true
+  },
+  {
+   "id": "D03-02",
+   "what": "không còn lệnh chờ, một kết nối và một NetClient suốt trận",
+   "ok": true,
+   "detail": {
+    "pending": [
+     0,
+     0
+    ],
+    "sockets": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "D03-02",
+   "what": "tốc độ đập trong bản ghi khớp các cú đập đã thấy",
+   "ok": true,
+   "detail": {
+    "record": [
+     199,
+     253
+    ],
+    "seen": [
+     199,
+     253
+    ]
+   }
+  },
+  {
+   "id": "D03-02",
+   "what": "trận có giao, đập, chạm lưới và cầu sát biên",
+   "ok": true,
+   "detail": {
+    "hits": 46,
+    "smashes": 16,
+    "nets": 1,
+    "nearLine": 2
+   }
+  },
+  {
+   "id": "D03-02",
+   "what": "không có lỗi trên trang",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "D03-02",
+   "what": "số liệu",
+   "ok": true,
+   "detail": {
+    "net": {
+     "rttMs": 100,
+     "jitterMs": 20,
+     "lossPercent": 1
+    },
+    "seconds": 97,
+    "fps": 165,
+    "A": {
+     "rttMs": 125,
+     "inputAckP95Ms": 317,
+     "corrections": 107,
+     "correctionP95Metres": 0.37,
+     "correctionMaxMetres": 0.5,
+     "commands": 1550,
+     "held": "51/4766"
+    },
+    "B": {
+     "rttMs": 125,
+     "inputAckP95Ms": 325,
+     "corrections": 129,
+     "correctionP95Metres": 0.4,
+     "correctionMaxMetres": 0.56,
+     "commands": 2048,
+     "held": "50/4772"
+    }
+   }
+  },
+  {
+   "id": "D03-03",
+   "what": "mỗi pha: hai máy trùng máy chủ về mã pha, điểm, người giao",
+   "ok": true,
+   "detail": {
+    "rallies": 20,
+    "wrong": 0
+   }
+  },
+  {
+   "id": "D03-03",
+   "what": "mỗi pha đúng một điểm, không mã pha nào lặp",
+   "ok": true
+  },
+  {
+   "id": "D03-03",
+   "what": "bảng điểm trên cả hai màn hình đi đúng từng bước đó",
+   "ok": true
+  },
+  {
+   "id": "D03-03",
+   "what": "cùng người thắng, tỷ số và mã trận ở hai máy, máy chủ, lịch sử",
+   "ok": true,
+   "detail": {
+    "score": {
+     "near": 11,
+     "far": 9
+    },
+    "winner": "near",
+    "text": [
+     [
+      "Bạn thắng!",
+      "11 – 9"
+     ],
+     [
+      "Bạn thua",
+      "9 – 11"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "D03-03",
+   "what": "màn kết quả ghi đúng",
+   "ok": true
+  },
+  {
+   "id": "D03-03",
+   "what": "không còn lệnh chờ, một kết nối và một NetClient suốt trận",
+   "ok": true,
+   "detail": {
+    "pending": [
+     0,
+     0
+    ],
+    "sockets": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "D03-03",
+   "what": "tốc độ đập trong bản ghi khớp các cú đập đã thấy",
+   "ok": true,
+   "detail": {
+    "record": [
+     253,
+     186
+    ],
+    "seen": [
+     253,
+     186
+    ]
+   }
+  },
+  {
+   "id": "D03-03",
+   "what": "trận có giao, đập, chạm lưới và cầu sát biên",
+   "ok": true,
+   "detail": {
+    "hits": 42,
+    "smashes": 11,
+    "nets": 2,
+    "nearLine": 7
+   }
+  },
+  {
+   "id": "D03-03",
+   "what": "không có lỗi trên trang",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "D03-03",
+   "what": "số liệu",
+   "ok": true,
+   "detail": {
+    "net": {
+     "rttMs": 180,
+     "jitterMs": 40,
+     "lossPercent": 3
+    },
+    "seconds": 121,
+    "fps": 168,
+    "A": {
+     "rttMs": 192,
+     "inputAckP95Ms": 550,
+     "corrections": 169,
+     "correctionP95Metres": 0.76,
+     "correctionMaxMetres": 1.89,
+     "commands": 1990,
+     "held": "160/6005"
+    },
+    "B": {
+     "rttMs": 183,
+     "inputAckP95Ms": 542,
+     "corrections": 189,
+     "correctionP95Metres": 0.66,
+     "correctionMaxMetres": 1.01,
+     "commands": 2096,
+     "held": "185/6011"
+    }
+   }
+  },
+  {
+   "id": "D03-01",
+   "what": "mỗi pha: hai máy trùng máy chủ về mã pha, điểm, người giao",
+   "ok": true,
+   "detail": {
+    "rallies": 18,
+    "wrong": 0
+   }
+  },
+  {
+   "id": "D03-01",
+   "what": "mỗi pha đúng một điểm, không mã pha nào lặp",
+   "ok": true
+  },
+  {
+   "id": "D03-01",
+   "what": "bảng điểm trên cả hai màn hình đi đúng từng bước đó",
+   "ok": true
+  },
+  {
+   "id": "D03-01",
+   "what": "cùng người thắng, tỷ số và mã trận ở hai máy, máy chủ, lịch sử",
+   "ok": true,
+   "detail": {
+    "score": {
+     "near": 7,
+     "far": 11
+    },
+    "winner": "far",
+    "text": [
+     [
+      "Bạn thua",
+      "7 – 11"
+     ],
+     [
+      "Bạn thắng!",
+      "11 – 7"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "D03-01",
+   "what": "màn kết quả ghi đúng",
+   "ok": true
+  },
+  {
+   "id": "D03-01",
+   "what": "không còn lệnh chờ, một kết nối và một NetClient suốt trận",
+   "ok": true,
+   "detail": {
+    "pending": [
+     0,
+     0
+    ],
+    "sockets": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "D03-01",
+   "what": "tốc độ đập trong bản ghi khớp các cú đập đã thấy",
+   "ok": true,
+   "detail": {
+    "record": [
+     215,
+     254
+    ],
+    "seen": [
+     215,
+     254
+    ]
+   }
+  },
+  {
+   "id": "D03-01",
+   "what": "trận có giao, đập, chạm lưới và cầu sát biên",
+   "ok": true,
+   "detail": {
+    "hits": 65,
+    "smashes": 23,
+    "nets": 4,
+    "nearLine": 4
+   }
+  },
+  {
+   "id": "D03-01",
+   "what": "không có lỗi trên trang",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "D03-01",
+   "what": "số liệu",
+   "ok": true,
+   "detail": {
+    "net": {
+     "rttMs": 40,
+     "jitterMs": 0,
+     "lossPercent": 0
+    },
+    "seconds": 127,
+    "fps": 167,
+    "A": {
+     "rttMs": 33,
+     "inputAckP95Ms": 175,
+     "corrections": 108,
+     "correctionP95Metres": 0.18,
+     "correctionMaxMetres": 0.38,
+     "commands": 2110,
+     "held": "0/6307"
+    },
+    "B": {
+     "rttMs": 42,
+     "inputAckP95Ms": 167,
+     "corrections": 116,
+     "correctionP95Metres": 0.18,
+     "correctionMaxMetres": 0.29,
+     "commands": 2060,
+     "held": "0/6326"
+    }
+   }
+  }
+ ]
+}

@@ -48,8 +48,9 @@ export interface OnlineEnd {
   /** How the match counted, when there was one. */
   readonly result?: MatchResult;
 }
-/** What the quick chat shows. `refused`: the own phrase was not passed on for this many milliseconds more. */
-export type ChatEvent = { readonly phrase: QuickPhrase; readonly name: string; readonly mine: boolean } | { readonly refused: number };
+/** Something said in the room. `refused`: the own words were not passed on, for this many milliseconds more. */
+export type ChatEvent = { readonly phrase: QuickPhrase; readonly name: string; readonly mine: boolean } | { readonly text: string; readonly name: string; readonly mine: boolean }
+  | { readonly refused: number };
 /** Getting the court ready on this device. */
 export type LoadState = 'idle' | 'busy' | 'failed';
 export interface OnlineState {
@@ -197,7 +198,7 @@ export class OnlineSession {
     if (status === 'reconnecting' && room) return Math.max(0, this.deadline - this.now());
     return away ? Math.max(0, this.awayUntil - this.now()) : null;
   }
-  /** Called for every phrase said in the room, also the own ones, and when an own one was refused. */
+  /** Called for everything said in the room, also by this player, and when own words were refused. */
   onChat(listener: (event: ChatEvent) => void): () => void {
     this.chatters.add(listener);
     return () => { this.chatters.delete(listener); };
@@ -275,6 +276,8 @@ export class OnlineSession {
   }
   /** Say one of the phrases to the others in the room. */
   chat(phrase: QuickPhrase): void { if (this.state.room) this.send({ type: 'chat', phrase }); }
+  /** Say something in own words to the others in the room. */
+  say(text: string): void { if (this.state.room) this.send({ type: 'chat', text }); }
   /** Leave the queue or the room, or drop a request. During a match this concedes. */
   leave(): void {
     const asked = this.state.room || this.state.busy || this.state.status === 'queued' || this.state.offer;
@@ -487,7 +490,7 @@ export class OnlineSession {
       case 'result': return this.concluded(m.result);
       case 'chat': {
         const from = this.state.room?.players.find(p => p.id === m.from);
-        return from && this.tell({ phrase: m.phrase, name: from.name, mine: from.id === this.state.user?.id });
+        return from && this.tell({ ...('phrase' in m ? { phrase: m.phrase } : { text: m.text }), name: from.name, mine: from.id === this.state.user?.id });
       }
       case 'chat-refused': return this.tell({ refused: m.waitMs });
       case 'room': return this.room(m.room);

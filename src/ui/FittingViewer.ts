@@ -9,6 +9,13 @@ import {config} from '../game/GameConfig';
 import type {ShotType} from '../game/types';
 import {WardrobeLook} from '../wardrobe/WardrobeLook';
 import type {Outfit} from '../wardrobe/WardrobeCatalog';
+import {ShuttleTrail} from '../fx/ShuttleTrail';
+import {ShuttleView} from '../shuttle/ShuttleView';
+import {ShuttleController} from '../shuttle/ShuttleController';
+import {GameEvents} from '../game/GameEvents';
+
+/** The lobby has no rally, so a shuttle circles the player to show a worn trail: metres, seconds and turns. */
+const trailShow={period:4,flight:1.7,turns:1.2,radius:.62,low:.4,high:1.7,samples:20,sampleSeconds:1/60} as const;
 
 export class FittingViewer{
  private readonly scene=new THREE.Scene();
@@ -33,6 +40,7 @@ export class FittingViewer{
  private readonly neutralReach=new THREE.Vector3();
  private animationStart=0;
  private court?:CourtScene;
+ private flight?:{trail:ShuttleTrail;shuttle:ShuttleController;view:ShuttleView;worn:boolean};
  private keys=new Set<string>();
  private readonly velocity=new THREE.Vector3();
  private jumpTime=-1;
@@ -109,7 +117,32 @@ export class FittingViewer{
   if(!look.ready){look.dispose();this.disposeMaterials(root);throw new Error('Missing canonical wardrobe render parts');}
   this.look=look;this.parent.add(root);this.draw();this.animate();
  }
- fit(outfit:Outfit):void{this.look?.apply(outfit);this.draw();this.animate();}
+ fit(outfit:Outfit):void{this.look?.apply(outfit);this.wearTrail(outfit.trail);this.draw();this.animate();}
+ private wearTrail(id:string|undefined):void{
+  if(id&&!this.flight){
+   const shuttle=new ShuttleController(new GameEvents()),view=new ShuttleView(shuttle);
+   this.flight={trail:new ShuttleTrail(this.scene),shuttle,view,worn:true};this.scene.add(view.root);
+  }
+  if(!this.flight)return;
+  this.flight.worn=Boolean(id);this.flight.trail.wear(id);
+ }
+ /** Place the circling shuttle for this moment. Without animation it stays in the middle of its flight. */
+ private drawFlight():void{
+  if(!this.flight)return;
+  const {trail,shuttle,view,worn}=this.flight,{period,flight,turns,radius,low,high,samples,sampleSeconds}=trailShow,still=this.still.matches;
+  const now=still?flight/2:performance.now()*.001%period,shown=worn&&config.fx.trail&&now<flight;
+  view.root.visible=shown;
+  if(!shown){trail.clear();return;}
+  const at=(seconds:number,out:THREE.Vector3)=>{
+   const t=seconds/flight,angle=2*Math.PI*turns*t;
+   return out.set(radius*Math.sin(angle),low+(high-low)*t,radius*Math.cos(angle)).add(this.parent.position);
+  };
+  const {pos,vel}=shuttle.state;
+  if(still){trail.clear();for(let i=samples;i>0;i--)trail.update(at(now-i*sampleSeconds,pos),true,this.camera.position);}
+  at(now+.01,vel).sub(at(now,pos)).normalize().negate();
+  shuttle.prevPos.copy(pos);shuttle.orientation.setFromUnitVectors(new THREE.Vector3(0,1,0),vel);
+  view.sync(1);trail.update(pos,true,this.camera.position);
+ }
  /** A separate presentation pose, never mutating match animation or physics. */
  private animate():void{
   if(this.disposed||this.frame||!this.animatedRig)return;
@@ -188,7 +221,7 @@ export class FittingViewer{
  }
  dispose():void{
   if(this.disposed)return;this.disposed=true;cancelAnimationFrame(this.frame);this.frame=0;this.animatedRig=undefined;this.resize.disconnect();
-  window.removeEventListener('keydown',this.keyDown);window.removeEventListener('keyup',this.keyUp);window.removeEventListener('blur',this.clearKeys);this.canvas.removeEventListener('blur',this.clearKeys);this.court?.dispose();this.look?.dispose();this.disposeMaterials(this.scene);this.renderer.dispose();
+  window.removeEventListener('keydown',this.keyDown);window.removeEventListener('keyup',this.keyUp);window.removeEventListener('blur',this.clearKeys);this.canvas.removeEventListener('blur',this.clearKeys);this.court?.dispose();this.look?.dispose();this.flight?.trail.dispose();this.disposeMaterials(this.scene);this.renderer.dispose();
  }
  private disposeMaterials(root:THREE.Object3D):void{
   const materials=new Set<THREE.Material>();
@@ -206,6 +239,7 @@ export class FittingViewer{
    // Upright phones centre the player below the menu; landscape leaves room beside it.
    const upright=h>w;this.camera.lookAt(x*.6-(upright?0:.37),(upright?1.2:1.12)+y*.35,z+.15);
   }
+  this.drawFlight();
   this.renderer.render(this.scene,this.camera);
  }
 }

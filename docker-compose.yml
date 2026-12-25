@@ -24,11 +24,15 @@ services:
       JBAM_API_URL: http://api:80/api
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://jbam.id.vn,https://www.jbam.id.vn}
       MATCH_HISTORY_FILE: /data/matches.jsonl
+      # Signs the reports of finished matches that pay XP and coins. The same value as in Jbam's backend; empty pays nothing.
+      BADMINTON_SERVER_KEY: ${BADMINTON_SERVER_KEY:-}
       # Switches, on or off; a change needs a restart, which stops running matches. Playing bots never needs this server.
-      # QUICK_CHAT covers the phrases in rooms and matches; private messages belong to Jbam.
+      # QUICK_CHAT covers the four phrases in rooms and matches, ROOM_CHAT the free text there; no chat at all needs both off.
+      # Private messages and the shared channel belong to Jbam.
       ONLINE_PLAY: ${ONLINE_PLAY:-on}
       MATCHMAKING: ${MATCHMAKING:-on}
       QUICK_CHAT: ${QUICK_CHAT:-on}
+      ROOM_CHAT: ${ROOM_CHAT:-on}
     volumes: [match-history:/data]
     networks: [jb_net]
 

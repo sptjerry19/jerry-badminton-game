@@ -1,0 +1,183 @@
+{
+ "name": "d05",
+ "seconds": 144,
+ "results": [
+  {
+   "id": "D05-01",
+   "what": "ba người cùng tìm: A gặp B, chỉ một đề nghị, C vẫn chờ",
+   "ok": true,
+   "detail": {
+    "rttMs": {
+     "A": 40,
+     "B": 40,
+     "C": 180
+    },
+    "hiddenSkill": {
+     "A": 1516,
+     "B": 1509,
+     "C": 2316
+    },
+    "healthz": {
+     "ok": true,
+     "sockets": 3,
+     "players": 3,
+     "rooms": 0,
+     "queue": 1,
+     "offers": 1
+    }
+   }
+  },
+  {
+   "id": "D05-01",
+   "what": "cả hai nhận: đúng một trận chạy, C vẫn chờ",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "sockets": 3,
+    "players": 3,
+    "rooms": 1,
+    "queue": 1,
+    "offers": 0
+   }
+  },
+  {
+   "id": "D05-01",
+   "what": "C hủy được, hàng đợi trống",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "id": "D05-02",
+   "what": "D hủy ngay khi có đề nghị: không trận nào chạy, D được tự do, E thôi chờ D",
+   "ok": true,
+   "detail": "❮ | Chơi online | Lịch sử đấu | Đối thủ đã từ chối trận này. Bạn có thể tìm lại. | Phòng riêng | 11 điểm | 21 điểm | TẠO PHÒNG | Có mã hoặc liên kết phòng? | Và"
+  },
+  {
+   "id": "D05-02",
+   "what": "quá hạn đề nghị cũ: D chỉ có một lượt tìm, không trận, không lịch sử",
+   "ok": true,
+   "detail": {
+    "queue": 1,
+    "waited": "0:16"
+   }
+  },
+  {
+   "id": "D05-02",
+   "what": "lệnh hủy đang trên đường thì máy chủ ghép: cũng không trận nào, cả hai tự do",
+   "ok": true,
+   "detail": {
+    "queue": 0,
+    "offers": 0
+   }
+  },
+  {
+   "id": "D05-03",
+   "what": "D nhận, E từ chối: không trận, cả hai về màn chơi online",
+   "ok": true,
+   "detail": "❮ | Chơi online | Lịch sử đấu | Đối thủ đã từ chối trận này. Bạn có thể tìm lại. | Phòng riêng | 11 điểm | 21 điểm | TẠO PHÒNG | Có mã hoặc liên kết phòng? | Và"
+  },
+  {
+   "id": "D05-03",
+   "what": "ghép lại: đề nghị mới có bộ đếm riêng, đủ 15 giây",
+   "ok": true,
+   "detail": {
+    "seconds": 15
+   }
+  },
+  {
+   "id": "D05-03",
+   "what": "E không trả lời: hết hạn sau 15 giây, không kết quả, không xử thua",
+   "ok": true,
+   "detail": {
+    "seconds": 15,
+    "D": "❮ | Chơi online | Lịch sử đấu | Đối thủ chưa nhận trận kịp. Bạn có thể tìm lại. | Phòng riêng | 11 điểm | 21 điểm | TẠO PHÒNG | Có mã hoặc liên kết phòng? | Vào",
+    "E": "❮ | Chơi online | Lịch sử đấu | Bạn chưa nhận trận kịp nên đã rời hàng đợi. | Phòng riêng | 11 điểm | 21 điểm | TẠO PHÒNG | Có mã hoặc liên kết phòng? | Vào phò"
+   }
+  },
+  {
+   "id": "D05-03",
+   "what": "D tìm lại được ngay",
+   "ok": true
+  },
+  {
+   "id": "D05-01",
+   "what": "trận một có kết quả, hai máy như nhau",
+   "ok": true,
+   "detail": {
+    "near": 11,
+    "far": 0
+   }
+  },
+  {
+   "id": "D05-01",
+   "what": "đấu lại: mã trận mới, bắt đầu 0–0",
+   "ok": true,
+   "detail": {
+    "near": 0,
+    "far": 0
+   }
+  },
+  {
+   "id": "D05-04",
+   "what": "C chờ quá 30 giây (mức mở rộng tối đa): vẫn chờ, không bị đưa vào phòng nào",
+   "ok": true,
+   "detail": {
+    "waited": "0:36"
+   }
+  },
+  {
+   "id": "D05-04",
+   "what": "F và G vẫn ở phòng riêng của mình",
+   "ok": true
+  },
+  {
+   "id": "D05-04",
+   "what": "F đang đấu, tìm thường trên máy thứ hai: bị từ chối",
+   "ok": true,
+   "detail": "❮ | Đang chơi ở nơi khác | Tài khoản này đang ở trong một phòng hoặc trận trên thiết bị khác. | CHƠI Ở ĐÂY"
+  },
+  {
+   "id": "D05-04",
+   "what": "trận của F vẫn chạy trên máy đầu, F chỉ có một trận",
+   "ok": true
+  },
+  {
+   "id": "D05-01",
+   "what": "về sảnh: hai kết quả tách biệt",
+   "ok": true,
+   "detail": [
+    [
+     11,
+     0
+    ],
+    [
+     1,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "D05-01",
+   "what": "không đổi hạng: điểm, số trận và số thắng của hai người ở Jbam như trước",
+   "ok": true,
+   "detail": [
+    {
+     "points": "0",
+     "matches": "0",
+     "wins": "0"
+    },
+    {
+     "points": "0",
+     "matches": "0",
+     "wins": "0"
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "what": "không lỗi trang nào",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

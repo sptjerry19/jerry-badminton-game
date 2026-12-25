@@ -1,0 +1,98 @@
+import { createHmac } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reportConfig, RewardReporter } from '../../server/RewardReporter';
+import type { MatchResult } from '../../src/net/MatchResult';
+
+const KEY = 'test key';
+const result = (match: string, change: Partial<MatchResult> = {}): MatchResult => ({
+  v: 1, match, kind: 'quick', points: 11, court: 'jerry-outdoor', end: 'score', winner: 1, gone: null,
+  players: [{ id: 1, side: 'near', character: 'kai', score: 11, smashKmh: 155 }, { id: 2, side: 'far', character: 'mai', score: 7, smashKmh: 141 }],
+  longestRally: 9, seconds: 180, startedAt: '2026-12-24T10:00:00.000Z', endedAt: '2026-12-24T10:03:00.000Z', ...change,
+});
+
+let dir: string, file: string, logged: [string, Record<string, unknown>][];
+/** Jbam, reduced to what the reporter sees: `status` answers every report, 0 is no connection. */
+function jbam(status = 200) {
+  const got: { url: string; match: string; signed: boolean }[] = [];
+  const service = { status, got, request: vi.fn(async (url: string, init: RequestInit) => {
+    const body = String(init.body), signature = new Headers(init.headers).get('x-badminton-signature');
+    if (!service.status) throw new TypeError('fetch failed');
+    got.push({ url, match: JSON.parse(body).match, signed: signature === createHmac('sha256', KEY).update(body).digest('hex') });
+    return new Response('{}', { status: service.status });
+  }) };
+  return service;
+}
+const reporter = (service: ReturnType<typeof jbam>, path: string | null = file) =>
+  new RewardReporter({ apiUrl: 'http://api/api/', key: KEY, file: path, request: service.request as never, log: (event, detail) => logged.push([event, detail]) });
+const settle = () => vi.advanceTimersByTimeAsync(0);
+beforeEach(() => { vi.useFakeTimers(); dir = mkdtempSync(join(tmpdir(), 'jb-rewards-')); file = join(dir, 'data', 'rewards.json'); logged = []; });
+afterEach(() => { vi.useRealTimers(); rmSync(dir, { recursive: true }); });
+
+describe('F04-05 · báo trận đã xong cho Jbam', () => {
+  it('ký từng báo cáo, gửi một lần, và không gửi trận bị hủy', async () => {
+    const service = jbam(), r = reporter(service);
+    r.add(result('m1')); r.add(result('m2', { end: 'service', winner: null })); r.add(result('m3', { end: 'left', gone: 2 }));
+    await settle();
+    expect(service.got).toEqual(['m1', 'm3'].map(match => ({ url: 'http://api/api/badminton/match-reports', match, signed: true })));
+    await vi.advanceTimersByTimeAsync(reportConfig.maxRetryMs);
+    expect(service.got).toHaveLength(2);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual([]);
+    expect(logged).toEqual([]);
+  });
+
+  it('Jbam lỗi thì thử lại thưa dần cho tới khi nhận, giữ đúng thứ tự', async () => {
+    const service = jbam(0), r = reporter(service);
+    r.add(result('m1')); await settle();
+    r.add(result('m2')); await settle();
+    service.status = 500; await vi.advanceTimersByTimeAsync(reportConfig.retryMs * 20);
+    const tries = service.request.mock.calls.length;
+    expect(tries).toBeGreaterThan(4); expect(tries).toBeLessThan(8);
+    expect(service.got.every(({ match }) => match === 'm1')).toBe(true);
+    service.status = 200; service.got.length = 0;
+    await vi.advanceTimersByTimeAsync(reportConfig.maxRetryMs);
+    expect(service.got.map(({ match }) => match)).toEqual(['m1', 'm2']);
+    expect(logged[0]).toEqual(['report-failed', { match: 'm1', waiting: 1, error: 'TypeError: fetch failed' }]);
+  });
+
+  it('khởi động lại máy chủ trận thì gửi tiếp trận chưa được nhận', async () => {
+    const down = jbam(0), before = reporter(down);
+    before.add(result('m1')); await settle();
+    before.close(); down.status = 200; await vi.advanceTimersByTimeAsync(reportConfig.maxRetryMs);
+    expect(down.got).toEqual([]);
+    const up = jbam(); reporter(up); await settle();
+    expect(up.got).toMatchObject([{ match: 'm1', signed: true }]);
+    const later = jbam(); reporter(later); await settle();
+    expect(later.got).toEqual([]);
+  });
+
+  it('báo cáo bị Jbam chê sai dạng được bỏ qua và ghi log, không chặn trận sau', async () => {
+    const service = jbam(422), r = reporter(service);
+    r.add(result('m1')); await settle();
+    service.status = 200; r.add(result('m2')); await settle();
+    expect(service.got.map(({ match }) => match)).toEqual(['m1', 'm2']);
+    expect(logged).toEqual([['report-refused', { match: 'm1' }]]);
+  });
+
+  it('sai khóa hoặc Jbam chưa có địa chỉ này thì vẫn giữ lại để gửi sau', async () => {
+    const service = jbam(403), r = reporter(service, null);
+    r.add(result('m1')); await settle();
+    service.status = 404; await vi.advanceTimersByTimeAsync(reportConfig.retryMs);
+    service.status = 200; await vi.advanceTimersByTimeAsync(reportConfig.retryMs * 2);
+    expect(service.got).toHaveLength(3);
+    expect(logged.map(([, detail]) => detail.error)).toEqual(['HTTP 403', 'HTTP 404']);
+  });
+
+  it('tệp chờ hỏng hoặc không ghi được không làm dừng máy chủ', async () => {
+    writeFileSync(join(dir, 'data'), '');
+    const service = jbam(), r = reporter(service);
+    r.add(result('m1')); await settle();
+    expect(service.got).toHaveLength(1);
+    expect(logged.map(([event]) => event)).toContain('report-queue-failed');
+    const broken = join(dir, 'broken.json'); writeFileSync(broken, '[{"match"');
+    reporter(service, broken).add(result('m2')); await settle();
+    expect(service.got.at(-1)!.match).toBe('m2');
+  });
+});

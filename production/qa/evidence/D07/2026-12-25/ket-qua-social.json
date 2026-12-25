@@ -1,0 +1,176 @@
+{
+ "part": "social",
+ "seconds": 72,
+ "results": [
+  {
+   "id": "D07-02.1",
+   "what": "B có đúng một tiếng báo và dấu tin mới",
+   "ok": true,
+   "detail": {
+    "tieng": 1,
+    "dau": "Tin nhắn\n1"
+   }
+  },
+  {
+   "id": "D07-02.1",
+   "what": "C không có tiếng, không có dấu tin mới",
+   "ok": true,
+   "detail": "Tin nhắn"
+  },
+  {
+   "id": "D07-02.1",
+   "what": "Một lần bấm là tắt âm báo",
+   "ok": true
+  },
+  {
+   "id": "D07-02.1",
+   "what": "Tải lại trang vẫn tắt: tin thứ hai tới mà không có tiếng",
+   "ok": true
+  },
+  {
+   "id": "D07-02.1",
+   "what": "Nút vẫn ở trạng thái tắt sau khi tải lại",
+   "ok": true
+  },
+  {
+   "id": "D07-02.1",
+   "what": "B đọc được mỗi tin đúng một lần",
+   "ok": true
+  },
+  {
+   "id": "D07-02.1",
+   "what": "C không thấy cuộc trò chuyện, hỏi thẳng máy chủ cũng bị từ chối",
+   "ok": true,
+   "detail": 403
+  },
+  {
+   "id": "D07-02.2",
+   "what": "Bị chặn rồi thì A không gửi được, kể cả gọi thẳng máy chủ",
+   "ok": true,
+   "detail": {
+    "chan": 200,
+    "gui": 403
+   }
+  },
+  {
+   "id": "D07-02.2",
+   "what": "A chỉ thấy là không gửi được, không được báo là bị chặn",
+   "ok": true,
+   "detail": "Không thể gửi tin trong cuộc trò chuyện này."
+  },
+  {
+   "id": "D07-02.2",
+   "what": "Âm báo của B đang bật mà không kêu, không có dấu tin mới",
+   "ok": true,
+   "detail": {
+    "tieng": 0,
+    "dau": "Tin nhắn"
+   }
+  },
+  {
+   "id": "D07-02.2",
+   "what": "B mở lại cuộc trò chuyện: không có tin mới của A",
+   "ok": true
+  },
+  {
+   "id": "D07-02.2",
+   "what": "Kho dữ liệu cũng không có tin sau khi chặn",
+   "ok": true
+  },
+  {
+   "id": "D07-02.2",
+   "what": "B thấy rõ mình đã chặn A, có nút bỏ chặn",
+   "ok": true,
+   "detail": "Bạn đã chặn A. Bỏ chặn để nhắn tin lại.\n\nBỏ chặn"
+  },
+  {
+   "id": "D07-02.2",
+   "what": "Đối chứng: bỏ chặn rồi gửi thì B lại nghe tiếng báo",
+   "ok": true
+  },
+  {
+   "id": "D07-06",
+   "what": "Mặc định kênh chung đóng với mọi người",
+   "ok": true,
+   "detail": {
+    "access": false,
+    "reviewer": false,
+    "pending": 0,
+    "max_length": 300
+   }
+  },
+  {
+   "id": "D07-06.1",
+   "what": "A, B và người duyệt thấy kênh; C không thấy tab và bị máy chủ từ chối",
+   "ok": true,
+   "detail": 403
+  },
+  {
+   "id": "D07-06.1",
+   "what": "Chỉ người duyệt có hàng đợi báo cáo",
+   "ok": true
+  },
+  {
+   "id": "D07-06.1",
+   "what": "Báo cáo có đúng mã tin, tác giả và lý do",
+   "ok": true,
+   "detail": "KENH-01 cần báo cáo Tin #2 của A Lý do: Spam, quảng cáo B báo cáo lúc 05:00 Ẩn tin Bỏ qua"
+  },
+  {
+   "id": "D07-06.1",
+   "what": "Chỉ đúng báo cáo đó đổi trạng thái",
+   "ok": true,
+   "detail": [
+    {
+     "subject_id": "1",
+     "status": "pending",
+     "hidden_by": "NULL"
+    },
+    {
+     "subject_id": "2",
+     "status": "reviewed",
+     "hidden_by": "4"
+    }
+   ]
+  },
+  {
+   "id": "D07-06.1",
+   "what": "Tin bị ẩn biến khỏi kênh, tin kia còn nguyên",
+   "ok": true
+  },
+  {
+   "id": "D07-06.2",
+   "what": "Mở cho mọi người: tin của C hiện đúng một lần ở A, B và C",
+   "ok": true
+  },
+  {
+   "id": "D07-06.2",
+   "what": "C không có tab duyệt; gọi thẳng máy chủ cũng bị từ chối",
+   "ok": true,
+   "detail": [
+    403,
+    403
+   ]
+  },
+  {
+   "id": "-",
+   "what": "trang A không có lỗi JavaScript",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "trang B không có lỗi JavaScript",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "trang C không có lỗi JavaScript",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "trang Admin không có lỗi JavaScript",
+   "ok": true
+  }
+ ]
+}

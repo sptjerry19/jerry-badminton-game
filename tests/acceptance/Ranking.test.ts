@@ -30,10 +30,25 @@ describe('F01-01 · Phân hạng riêng theo thể thức', () => {
 
     single(NEAR_WINS);
     kai = rateMatch('doubles', { near: [kai, newRank()], far: [newRank(), newRank()] }, FAR_WINS).ranks.near[0];
-    expect(publicRank(kai.singles)).toEqual({ rating: kai.singles.rating, tier: 'Vàng' });
-    expect(kai.singles.rating).toBeGreaterThan(1516);
-    expect(kai.doubles).toEqual({ rating: 1484, played: 1 });
+    // 32 + 30 + 26 + 24 + 22: năm trận thắng liền trước người mới 1500 điểm.
+    expect(publicRank(kai.singles)).toEqual({ rating: 1634, tier: 'Bạch Kim' });
+    expect(kai.doubles).toEqual({ rating: 1468, played: 1 });
     expect(publicRank(kai.doubles)).toBeNull();
+  });
+
+  it('trận phân hạng đổi điểm gấp đôi cho riêng người đang phân hạng, từ trận thứ sáu thì như thường', () => {
+    const at = (played: number): PlayerRank => ({ ...newRank(), singles: { rating: 1500, played } });
+    const first = rateMatch('singles', { near: [at(0)], far: [at(PLACED)] }, NEAR_WINS);
+    expect(first.change).toEqual({ near: [32], far: [-16] });
+    expect([first.ranks.near[0].singles, first.ranks.far[0].singles]).toEqual([{ rating: 1532, played: 1 }, { rating: 1484, played: PLACED + 1 }]);
+    expect(rateMatch('singles', { near: [at(PLACED - 1)], far: [at(0)] }, FAR_WINS).change).toEqual({ near: [-32], far: [32] });
+    expect(rateMatch('singles', { near: [at(PLACED)], far: [at(0)] }, NEAR_WINS).change).toEqual({ near: [16], far: [-32] });
+  });
+
+  it('trong đội đôi, chỉ người còn phân hạng đôi đổi gấp đôi; phân hạng đơn không ảnh hưởng', () => {
+    const veteran: PlayerRank = { singles: { rating: 1500, played: 0 }, doubles: { rating: 1500, played: PLACED } };
+    const { change } = rateMatch('doubles', { near: [veteran, newRank()], far: [veteran, veteran] }, NEAR_WINS);
+    expect(change).toEqual({ near: [16, 32], far: [-16, -16] });
   });
 });
 
@@ -63,21 +78,21 @@ describe('F01-02 · F01-03 · F01-04 · F01-06 · Bảng kết quả mẫu', () 
   it('F01-06 bỏ trận tính vào phân hạng của cả hai, trận hủy thì không đổi gì', () => {
     const teams = { near: [newRank()], far: [newRank()] };
     const forfeit = rateMatch('singles', teams, { end: 'timeout', gone: 'near' });
-    expect(forfeit).toMatchObject({ winner: 'far', change: { near: -16, far: 16 } });
+    expect(forfeit).toMatchObject({ winner: 'far', change: { near: [-32], far: [32] } });
     expect([forfeit.ranks.near[0].singles.played, forfeit.ranks.far[0].singles.played]).toEqual([1, 1]);
-    expect(rateMatch('singles', teams, { end: 'service' })).toEqual({ winner: null, change: { near: 0, far: 0 }, ranks: teams });
+    expect(rateMatch('singles', teams, { end: 'service' })).toEqual({ winner: null, change: { near: [0], far: [0] }, ranks: teams });
     expect(teams).toEqual({ near: [newRank()], far: [newRank()] });
   });
 
   it('điểm lẻ nửa làm tròn đối xứng: bên thắng được bao nhiêu, bên thua mất bấy nhiêu', () => {
     rankingConfig.maxChange = 33;
-    expect(play('singles', [1500], [1500], NEAR_WINS).change).toEqual({ near: 17, far: -17 });
-    expect(play('singles', [1500], [1500], FAR_WINS).change).toEqual({ near: -17, far: 17 });
+    expect(play('singles', [1500], [1500], NEAR_WINS).change).toEqual({ near: [17], far: [-17] });
+    expect(play('singles', [1500], [1500], FAR_WINS).change).toEqual({ near: [-17], far: [17] });
   });
 
   it('thắng người kém từ khoảng 720 điểm thì không ai đổi điểm', () => {
-    expect(play('singles', [2230], [1500], NEAR_WINS)).toMatchObject({ change: { near: 0, far: 0 }, near: [2230], far: [1500] });
-    expect(play('singles', [2210], [1500], NEAR_WINS).change).toEqual({ near: 1, far: -1 });
+    expect(play('singles', [2230], [1500], NEAR_WINS)).toMatchObject({ change: { near: [0], far: [0] }, near: [2230], far: [1500] });
+    expect(play('singles', [2210], [1500], NEAR_WINS).change).toEqual({ near: [1], far: [-1] });
   });
 
   it('từ chối đội thiếu hoặc thừa người', () => {
@@ -87,8 +102,8 @@ describe('F01-02 · F01-03 · F01-04 · F01-06 · Bảng kết quả mẫu', () 
 });
 
 describe('F01-05 · Biên của cả bảy bậc xếp hạng', () => {
-  it.each([[999, 'Đồng'], [1499, 'Bạc'], [1999, 'Vàng'], [2499, 'Bạch Kim'], [2999, 'Kim Cương'], [3499, 'Cao Thủ'],
-    [1000, 'Bạc'], [1500, 'Vàng'], [2000, 'Bạch Kim'], [2500, 'Kim Cương'], [3000, 'Cao Thủ'], [3500, 'Huyền Thoại'],
+  it.each([[1299, 'Đồng'], [1474, 'Bạc'], [1624, 'Vàng'], [1749, 'Bạch Kim'], [1874, 'Kim Cương'], [1999, 'Cao Thủ'],
+    [1300, 'Bạc'], [1475, 'Vàng'], [1625, 'Bạch Kim'], [1750, 'Kim Cương'], [1875, 'Cao Thủ'], [2000, 'Huyền Thoại'],
   ])('%i điểm là bậc %s', (rating, tier) => {
     expect(publicRank({ rating, played: PLACED })).toEqual({ rating, tier });
   });

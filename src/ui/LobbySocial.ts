@@ -46,6 +46,7 @@ export class LobbySocial {
     buttons.messages.onclick = () => this.toggle('messages');
     const stops = [
       social.session.subscribe(() => this.refresh()),
+      social.player.subscribe(() => this.refresh()),
       social.sync.subscribe(() => this.offerImport()),
       social.realtime.onCounts(() => this.showUnread()),
       social.realtime.subscribe(({ type }) => { if (type === 'NotificationChanged' || type === 'resync') void this.countRequests(); }),
@@ -109,20 +110,21 @@ export class LobbySocial {
       community: new CommunityPanel(this.place, this.social, {
         signIn: () => this.openAccount(), closed,
         joinRoom: code => { this.close(); this.actions.joinRoom(code); },
+        requests: count => { this.asked++; this.showRequests(count); },
         ...(roomFor && { roomFor: friend => roomFor(friend) }),
       }),
     };
   }
 
   private refresh(): void {
-    const { state: { status }, user } = this.social.session, { profile, login } = this.buttons;
-    const name = user?.name ?? this.local.name, face = JSON.stringify([user?.id, name, user ? user.avatar : this.local.picture]);
+    const { state: { status }, user } = this.social.session, { profile, login } = this.buttons, shown = user && (this.social.player.current ?? user);
+    const name = shown?.name ?? this.local.name, face = JSON.stringify([user?.id, name, shown ? shown.avatar : this.local.picture]);
     login.hidden = status !== 'signed-out';
     profile.querySelector(':scope>span')!.textContent = name;
     if (face !== this.face) {
       this.face = face;
       let picture: HTMLElement;
-      if (user) picture = avatar(name, user.avatar);
+      if (shown) picture = avatar(name, shown.avatar);
       else { picture = h('img'); (picture as HTMLImageElement).alt = ''; (picture as HTMLImageElement).src = this.local.picture; }
       profile.querySelector('i')!.replaceChildren(picture);
     }
@@ -145,10 +147,11 @@ export class LobbySocial {
     await null;
     if (userId === null || !this.visible || asked !== this.asked) return;
     try {
-      const { items, more } = await this.social.api.requests(userId);
-      if (asked === this.asked && userId === this.userId) this.badge(this.buttons.friends, items.length ? items.length + (more ? '+' : '') : '', 'lời mời kết bạn');
+      const { items, more } = await this.social.api.people('received');
+      if (asked === this.asked && userId === this.userId) this.showRequests(items.length ? items.length + (more ? '+' : '') : '');
     } catch { /* Keep the last number; the next event asks again. */ }
   }
+  private showRequests(count: string): void { this.badge(this.buttons.friends, count, 'lời mời kết bạn'); }
   private badge(button: HTMLElement, count: string, meaning: string): void {
     const node = button.querySelector('b')!;
     node.textContent = count; node.hidden = !count;
@@ -158,7 +161,7 @@ export class LobbySocial {
   private offerImport(): void {
     const { sync } = this.social, { profile } = this.buttons, waiting = sync.guestOffer;
     profile.querySelector('b')!.hidden = !waiting;
-    profile.setAttribute('aria-label', !this.userId ? 'Hồ sơ khách' : `Tài khoản Jbam của ${this.social.session.user?.name ?? ''}` + (waiting ? ', có tiến trình khách chưa chép' : ''));
+    profile.setAttribute('aria-label', !this.userId ? 'Hồ sơ khách' : `Tài khoản Jbam của ${this.social.player.current?.name ?? this.social.session.user?.name ?? ''}` + (waiting ? ', có tiến trình khách chưa chép' : ''));
     if (!waiting || sync.status !== 'saved' || !this.visible) return;
     const key = OFFERED_KEY + this.userId;
     try {

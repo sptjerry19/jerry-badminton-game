@@ -104,8 +104,8 @@ Ghi dấu thời gian có hướng để phân biệt sớm và muộn trước 
 |---|---|---|
 | Mạng | Mất kết nối giữ ghế 30 giây, cho vào lại với trạng thái mới. Ghi lý do rời, sự cố dịch vụ thì hủy kết quả. | Nếu mất mạng trên điện thoại thường vượt ngưỡng, đánh giá số lần trở lại và thời gian đối thủ phải chờ. |
 | Chat | Phòng và đội theo tư cách thành viên, chat trận theo trận, riêng tư theo quyền nhận, kênh chung có người duyệt. Nút nhanh gồm Hay lắm, Xin lỗi, Cố lên, Để tôi, Tôi thủ, Lên lưới, GG. | Tắt từng kênh nếu chưa xử lý được báo cáo. Ghi rõ thời gian giữ tin và quyền xóa trước Beta. |
-| Rank | Thử Elo riêng từng thể thức, 5 trận đầu phân hạng. Đơn so điểm hai người, đôi lấy điểm trung bình mỗi đội để tính xác suất, mỗi thành viên nhận biến động của đội. Thử K = 32, làm tròn một lần ở cấp đội. | Mô phỏng phân bố và độ chênh tổ đội trước khi chốt. Xếp hàng theo ping và điểm, mở rộng dần khoảng điểm, không ghép bot. |
-| Các bậc | Đồng dưới 1.000, Bạc 1.000–1.499, Vàng 1.500–1.999, Bạch Kim 2.000–2.499, Kim Cương 2.500–2.999, Cao Thủ 3.000–3.499, Huyền Thoại từ 3.500. | Đây là ngưỡng thử. Kiểm tra số trận cần để lên bậc và phân bố người chơi. Công bố quy tắc đồng điểm, rớt hạng và chuyển mùa trước khi mở rank. |
+| Rank | Thử Elo riêng từng thể thức, 5 trận đầu phân hạng. Đơn so điểm hai người, đôi lấy điểm trung bình mỗi đội để tính xác suất, mỗi thành viên nhận biến động của đội. Thử K = 32, làm tròn một lần ở cấp đội. Người đang phân hạng được cộng và bị trừ gấp đôi (chủ dự án chốt ngày 2026-12-25), đối thủ đã có hạng thì không. | Mô phỏng phân bố và độ chênh tổ đội trước khi chốt. Xếp hàng theo ping và điểm, mở rộng dần khoảng điểm, không ghép bot. |
+| Các bậc | Đồng dưới 1.300, Bạc 1.300–1.474, Vàng 1.475–1.624, Bạch Kim 1.625–1.749, Kim Cương 1.750–1.874, Cao Thủ 1.875–1.999, Huyền Thoại từ 2.000. | Chủ dự án chốt ngày 2026-12-25, vì với ngưỡng cũ cách 500 điểm gần như ai cũng ở Bạc hoặc Vàng sau 100 trận. Đối chiếu lại với người chơi thật sau mùa đầu. Công bố quy tắc đồng điểm, rớt hạng và chuyển mùa trước khi mở rank. |
 | Thành tích | Bảng top dùng kết quả trận do máy chủ ghi. Thành tích tập offline chỉ hiện trong hồ sơ cá nhân. Bài thi công khai phải có phiên do máy chủ xác nhận. | Nếu chưa xác minh được thành tích một hạng mục thì giữ riêng hạng mục đó ở chế độ cá nhân. |
 | Kinh tế | Chỉ xu kiếm trong game, xem trước và xác nhận mua. Thử thưởng trận, nhiệm vụ và mùa trên tài khoản giả. | So tốc độ tích xu với giá đồ, rà soát cấp trùng, không thay đổi sức đánh. |
 
@@ -202,7 +202,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Đổi qua lại 10 lần, không nhân đôi nguồn sáng, lưới hay bảng điểm. Một kịch bản cú đánh cho cùng phán quyết trên cả 3 sân.
   - **Ca chuẩn** — [B07-01](./jerry-testcases.md#tc-B07-01) · [B07-02](./jerry-testcases.md#tc-B07-02) · [B07-03](./jerry-testcases.md#tc-B07-03)
 
-- [ ] **B08 · Nghiệm thu bản desktop** (2–4 ngày công · Cần A06, B03, B05, B06, B07)
+- [x] **B08 · Nghiệm thu bản desktop** (2–4 ngày công · Cần A06, B03, B05, B06, B07)
   - Tích hợp chọn người, sân, đồ vào trận và đấu lại. Kiểm tra nhanh 12 cặp nhân vật × sân, xen kẽ hai bộ đồ, xem lỗi cắt xuyên, màu áo trùng, camera xuyên tường.
   - **Nghiệm thu** — 12 tổ hợp tải và đánh được, có ảnh so sánh. Vào sân khi thiếu file hiển thị cách phục hồi. Không mất bộ đồ khi đổi người.
   - **Ca chuẩn** — [B08-01](./jerry-testcases.md#tc-B08-01) · [B08-02](./jerry-testcases.md#tc-B08-02) · [B08-03](./jerry-testcases.md#tc-B08-03)

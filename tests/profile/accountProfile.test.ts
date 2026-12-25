@@ -44,6 +44,18 @@ describe('account profiles', () => {
     signIn(later, { ...an, name: 'An Nguyễn' });
     expect(later.current().profile).toMatchObject({ name: 'An Nguyễn', settings: { volume: .3 }, recent: [{ id: 'm1' }] });
   });
+  it('D02-01 shows the picture chosen for the account and keeps the rest of the look', () => {
+    const { session } = device();
+    session.appearance({ avatar: 'jerry', character: 'jerry', outfit: 'default', court: 'default' });
+    signIn(session, an);
+    expect(session.current().profile.appearance).toMatchObject({ avatar: 'jerry', character: 'jerry' });
+    session.setAccount({ ...an, avatar: 'mai' });
+    expect(session.current().profile.appearance).toMatchObject({ avatar: 'mai', character: 'jerry' });
+    session.setAccount(an);
+    expect(session.current().profile.appearance.avatar).toBe('mai');
+    signIn(session, null);
+    expect(session.current().profile.appearance.avatar).toBe('jerry');
+  });
   it('does not overwrite a damaged account record', () => {
     const { session, records } = device(new Map([['badminton.profile.' + an.id, '{broken']]));
     signIn(session, an);

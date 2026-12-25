@@ -31,6 +31,9 @@ export class SettingsMenu extends MenuPanel{
    <label data-section="1" data-more><b>✚</b> Hỗ trợ khi tập${toggle('practiceAssist','Hỗ trợ khi tập')}</label>
    <div data-section="2" data-more>${icon('screen')} Đồ họa<div class="jb-segment"></div></div>
    <div data-section="2" data-more>${icon('bars')} Khung hình<div class="jb-segment"></div></div>
+   <label data-section="2" data-more><b>〰</b> Vệt cầu${toggle('showTrail','Vệt cầu')}</label>
+   <label data-section="2" data-more><b>✹</b> Hiệu ứng đập${toggle('showSmash','Hiệu ứng đập')}</label>
+   <label data-section="2" data-more><b>✦</b> Pháo giấy ăn mừng${toggle('showCelebration','Pháo giấy ăn mừng')}</label>
    <label data-section="2" data-more><b>#</b> Hiện số đo khung hình${toggle('showPerf','Hiện số đo khung hình')}</label>
    </section><p role="status" hidden></p>
    <footer><button>⟳　Đặt lại</button><button class="jb-primary">✓　Xong</button></footer>
@@ -79,7 +82,8 @@ export class SettingsMenu extends MenuPanel{
    }
    for(const show of choices)show();
    config.camera.sensitivity=now.sensitivity;config.camera.invertY=now.invertY;config.training.assist=now.practiceAssist;
-   config.graphics.preset=now.graphics;config.graphics.fps=now.fps;onChange(now);
+   config.graphics.preset=now.graphics;config.graphics.fps=now.fps;
+   config.fx.trail=now.showTrail;config.fx.smash=now.showSmash;config.fx.celebration=now.showCelebration;onChange(now);
   };
   const save=()=>{current=profiles.settings({...this.settings});refresh();};
   for(const input of inputs)input.oninput=()=>{

@@ -29,6 +29,8 @@ export interface OnlineHost {
   lock(): void;
   /** Let go of the mouse without opening the pause menu. */
   unlock(): void;
+  /** Typing over the match began or ended: let go of every control, so that nothing held or latched acts. */
+  letGo(): void;
   /** Profile in use, and saving a finished match to one. */
   profileId(): string;
   record(profileId: string, match: { id: string; for: number; against: number }): void;
@@ -63,7 +65,7 @@ export class OnlinePlay {
       url: matchUrl(location), token: refused => social.session.accessToken(refused), events: window, memory: sessionStorage, service: () => askService(),
       prepare: (room, side) => this.prepare(room, side),
     });
-    this.chats = [new QuickChat(host.hud, this.session, true), new QuickChat(host.pause, this.session)];
+    this.chats = [new QuickChat(host.hud, this.session, () => host.letGo()), new QuickChat(host.pause, this.session)];
     for (const chat of this.chats) chat.hide();
     this.link = new RoomLink(() => host.drawerOpen());
     this.session.subscribe(state => this.follow(state));
@@ -80,7 +82,7 @@ export class OnlinePlay {
       changed: view => {
         this.overlay = view === 'overlay';
         if (view === 'menu' || (this.overlay && !this.match)) { this.endMatch(); host.show('online'); }
-        if (this.overlay) host.unlock(); else if (view === 'hidden' && this.match) host.lock();
+        if (this.overlay) { this.stopTyping(); host.unlock(); } else if (view === 'hidden' && this.match) host.lock();
       },
     });
   }
@@ -97,8 +99,10 @@ export class OnlinePlay {
   join(code: string): void { this.host.show('online'); this.menu.join(code); }
   /** A new invite for one friend, to a room that is made when there is none. */
   roomFor(): Promise<string | null> { return this.menu.invite(); }
-  /** A key pressed during the match; false when Quick Chat does not use it. */
-  chatKey(code: string): boolean { return this.match !== null && !this.overlay && this.chats[0].key(code); }
+  /** A key pressed during the match; false when chat does not use it. */
+  chatKey(event: KeyboardEvent): boolean { return this.match !== null && !this.overlay && this.chats[0].key(event); }
+  /** Give the keyboard back to the match without sending; false when nobody was typing. */
+  stopTyping(): boolean { return this.chats[0].stopTyping(); }
   /** Leave for the lobby; a running match is conceded. */
   leave(): void { this.endMatch(); this.menu.back(); }
 

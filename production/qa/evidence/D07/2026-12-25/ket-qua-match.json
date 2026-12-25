@@ -1,0 +1,272 @@
+{
+ "part": "match",
+ "seconds": 61,
+ "results": [
+  {
+   "id": "D07-01.1",
+   "what": "P-01 tới A và B, mỗi người một lần",
+   "ok": true,
+   "detail": {
+    "A": [
+     "P-01"
+    ],
+    "B": [
+     "P-01"
+    ]
+   }
+  },
+  {
+   "id": "D07-01.1",
+   "what": "B thấy đúng một dòng trên màn hình",
+   "ok": true
+  },
+  {
+   "id": "D07-01.1",
+   "what": "C ở sảnh không nhận gì, gửi vào phòng bị từ chối",
+   "ok": true,
+   "detail": [
+    {
+     "type": "welcome",
+     "user": {
+      "id": 3,
+      "name": "C",
+      "avatar": "https://i.pravatar.cc/150?u=11513d2a-b781-4a79-9f2f-f9cc782ec237"
+     },
+     "seated": false
+    },
+    {
+     "type": "error",
+     "code": "bad-request",
+     "message": "Yêu cầu không hợp lệ lúc này."
+    },
+    {
+     "type": "error",
+     "code": "bad-request",
+     "message": "Yêu cầu không hợp lệ lúc này."
+    },
+    {
+     "type": "error",
+     "code": "bad-request",
+     "message": "Yêu cầu không hợp lệ lúc này."
+    },
+    {
+     "type": "error",
+     "code": "bad-request",
+     "message": "Yêu cầu không hợp lệ lúc này."
+    },
+    {
+     "type": "error",
+     "code": "room-full",
+     "message": "Phòng đã đủ người."
+    }
+   ]
+  },
+  {
+   "id": "D07-01",
+   "what": "Ô nhập dừng ở 100 ký tự",
+   "ok": true
+  },
+  {
+   "id": "D07-01",
+   "what": "Thẻ HTML hiện nguyên văn, không thành phần tử",
+   "ok": true
+  },
+  {
+   "id": "D07-01.1",
+   "what": "C biết mã phòng cũng không vào được phòng đủ hai người",
+   "ok": true
+  },
+  {
+   "id": "D07-01.2",
+   "what": "P-02 tới A; B đã rời nên không nhận gì của phòng",
+   "ok": true,
+   "detail": {
+    "A": "P-02",
+    "B": []
+   }
+  },
+  {
+   "id": "D07-01.2",
+   "what": "Màn hình B không còn dòng nào của phòng",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "A–B và C–Admin ở hai trận khác nhau",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Đang giữ W mà mở ô nhập: nhân vật dừng dù phím vẫn giữ",
+   "ok": true,
+   "detail": {
+    "diChuyen": "1.056"
+   }
+  },
+  {
+   "id": "D07-03.1",
+   "what": "Enter của bộ gõ khi đang ghép chữ không gửi tin, ô nhập vẫn mở",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Ô nhập không che phần giữa sân (1280×720)",
+   "ok": true,
+   "detail": [
+    {
+     "what": "jb-chat is-court",
+     "x": 41,
+     "y": 20,
+     "w": 300,
+     "h": 70
+    }
+   ]
+  },
+  {
+   "id": "D07-03.1",
+   "what": "Ô nhập có đúng câu đã gõ",
+   "ok": true,
+   "detail": "WASD Q E bỏ nhỏ"
+  },
+  {
+   "id": "D07-03.1",
+   "what": "Khi gõ và gửi, máy chủ không nhận lệnh chạy, nhảy, đập hay lao nào",
+   "ok": true,
+   "detail": {
+    "lenh": 1,
+    "khac0": [
+     [
+      4,
+      684,
+      0,
+      0,
+      0,
+      -1.29,
+      -4.34,
+      0,
+      4096
+     ]
+    ]
+   }
+  },
+  {
+   "id": "D07-03.1",
+   "what": "A đứng yên trước, trong và sau khi gõ",
+   "ok": true,
+   "detail": {
+    "truoc": [
+     1.295,
+     0,
+     3.28417
+    ],
+    "khiGo": [
+     1.295,
+     0,
+     3.28417
+    ],
+    "sau": [
+     1.295,
+     0,
+     3.28417
+    ]
+   }
+  },
+  {
+   "id": "D07-03.1",
+   "what": "B nhận đúng câu, đúng một lần",
+   "ok": true,
+   "detail": [
+    "WASD Q E bỏ nhỏ"
+   ]
+  },
+  {
+   "id": "D07-03.1",
+   "what": "B thấy câu trên sân",
+   "ok": true
+  },
+  {
+   "id": "D07-03.1",
+   "what": "C ở trận khác không nhận gì",
+   "ok": true
+  },
+  {
+   "id": "D07-03.2",
+   "what": "Esc đóng ô nhập, bỏ chữ, vẫn ở trong trận",
+   "ok": true
+  },
+  {
+   "id": "D07-03.2",
+   "what": "Giữ rồi thả W: chạy tới một lần, dừng một lần",
+   "ok": true,
+   "detail": {
+    "z": [
+     3.284,
+     2.168,
+     1.98,
+     1.98
+    ],
+    "doiHuong": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "D07-03.2",
+   "what": "Không có lệnh cũ nào phát lại (ngang, nhảy, lao, đánh)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "D07-03",
+   "what": "Bộ gõ kiểu xóa rồi chèn (UniKey) cho đúng chữ",
+   "ok": true
+  },
+  {
+   "id": "D07-03",
+   "what": "Bấm ra sân thì đóng, mở lại vẫn còn chữ đang viết",
+   "ok": true
+  },
+  {
+   "id": "D07-05.1",
+   "what": "Quick Chat và chữ tự do dùng chung giới hạn: 3 tin tới B, tin thứ 4 bị chặn",
+   "ok": true,
+   "detail": [
+    "nice",
+    "sorry",
+    "chữ thứ ba"
+   ]
+  },
+  {
+   "id": "D07-05.1",
+   "what": "A thấy lời báo gửi quá nhanh",
+   "ok": true
+  },
+  {
+   "id": "D07-05.2",
+   "what": "Sau 11 giây, tin mới hiện một lần, tin bị chặn không tự gửi lại",
+   "ok": true,
+   "detail": [
+    "nice",
+    "sorry",
+    "chữ thứ ba",
+    "cheer"
+   ]
+  },
+  {
+   "id": "-",
+   "what": "trang A không có lỗi JavaScript",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "trang B không có lỗi JavaScript",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "trang C không có lỗi JavaScript",
+   "ok": true
+  }
+ ]
+}

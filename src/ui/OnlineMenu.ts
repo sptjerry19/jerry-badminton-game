@@ -419,7 +419,7 @@ export class OnlineMenu {
     const invite = h('div', 'jb-online-invite-ways', h('div', 'jb-online-row', button('Sao chép mã', () => void copy(current(), 'Đã sao chép mã phòng.')),
       button('Sao chép liên kết', () => void copy(inviteUrl(location.origin, current()), 'Đã sao chép liên kết phòng.'))),
       link, button('Mời bạn bè', () => this.actions.invite(current()), 'jb-primary'));
-    const spinner = h('i', 'jb-online-spinner'), line = h('span'), talk = h('div', 'jb-online-talk', h('h2', '', 'Quick Chat'));
+    const spinner = h('i', 'jb-online-spinner'), line = h('span'), talk = h('div', 'jb-online-talk', h('h2', '', 'Nhắn trong phòng'));
     talk.append(this.chat.el);
     let agreed = false;
     const ready = button('Sẵn sàng', () => { this.said = ''; this.session.setReady(!agreed); }, 'jb-primary');

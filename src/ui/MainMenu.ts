@@ -14,6 +14,7 @@ import { problemText } from '../online/texts';
 import type { Social } from '../social';
 import { LobbySocial, type LobbySocialActions } from './LobbySocial';
 import { PartnerPicker } from './PartnerPicker';
+import { RewardsPanel, type RewardsTab } from '../economy/RewardsPanel';
 /** Build a button with a typed click callback. */
 export function menuButton(label:string,action:()=>void):HTMLButtonElement{
  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;
@@ -46,7 +47,7 @@ export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
  settings():void; controls():void; profiles():void; academy():void;
- wardrobe(shop:boolean):void; account():{name:string;avatar:string;balance:number;equipped:Outfit};
+ wardrobe(shop:boolean):void; account():{name:string;avatar:string;/** Null while a member's coins are not known. */balance:number|null;equipped:Outfit};
  template(model:string):Promise<Group>;
 }
 export class MainMenu extends MenuPanel{
@@ -57,13 +58,14 @@ export class MainMenu extends MenuPanel{
  private readonly dialog=document.createElement('dialog');
  /** Jbam account, friends and messages. */
  readonly social:LobbySocial;
+ private readonly rewards:RewardsPanel;
  private readonly hero=document.createElement('img');
  private readonly model=document.createElement('canvas');
  private viewer?:FittingViewer;
  private generation=0;
  private readonly events=new AbortController();
  private modelled?:CharacterId;
- dispose(){this.events.abort();this.social.dispose();this.generation++;this.viewer?.dispose();}
+ dispose(){this.events.abort();this.rewards.dispose();this.social.dispose();this.generation++;this.viewer?.dispose();}
  private async preview(near:CharacterId){
   const generation=++this.generation;
   const {equipped}=this.a.account();
@@ -104,7 +106,8 @@ export class MainMenu extends MenuPanel{
  }
  override show(){
   const profile=this.a.account();
-  this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance);
+  this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance??'…');
+  this.markRewards();
   super.show();
   this.social.show({name:profile.name,picture:portrait(profile.avatar)});
   void this.preview(this.picks().near);
@@ -113,19 +116,15 @@ export class MainMenu extends MenuPanel{
  override hide(keepDrawer=false){if(!keepDrawer)this.social.close();this.dialog.close();super.hide();}
  /** Character and court picked now. */
  choice():{character:CharacterId;court:CourtVisualId}{return{character:this.picks().near,court:this.picker.value};}
- private openEvents(){
-  const names=['Đang diễn ra','Sắp diễn ra','Đã kết thúc'],empties=['Chưa có sự kiện đang diễn ra','Chưa có sự kiện sắp tới','Chưa có sự kiện đã kết thúc'];
-  const panel=document.createElement('div');panel.className='jb-community';
-  const tabs=document.createElement('div');tabs.className='jb-community-tabs';
-  const empty=document.createElement('div');empty.className='jb-community-empty';
-  const art=document.createElement('div');art.innerHTML=sprite(4);art.className='jb-community-art';
-  const title=document.createElement('strong');const detail=document.createElement('p');detail.textContent='Thông tin sự kiện và giải đấu sẽ xuất hiện tại đây.';
-  const tag=document.createElement('span');tag.className='jb-community-tag';tag.textContent='Giao diện xem trước · Chưa kết nối dữ liệu';
-  empty.append(art,title,detail,tag);
-  const buttons=names.map((label,i)=>menuButton(label,()=>select(i)));
-  const select=(i:number)=>{buttons.forEach((b,index)=>b.setAttribute('aria-pressed',String(i===index)));title.textContent=empties[i]!;};
-  tabs.append(...buttons);panel.append(tabs,empty);select(0);
-  this.open('Sự kiện',panel);
+ private openRewards(tab:RewardsTab){this.open('Nhiệm vụ và sự kiện',this.rewards.el);this.rewards.open(tab);}
+ /** Count what waits to be claimed on the buttons that lead to it. */
+ private markRewards(){
+  const {quests,mails}=this.a.social.economy.claimable;
+  for(const [selector,name,count] of [['.jb-events','Sự kiện',quests],['.jb-mail','Hộp thư',mails]] as const){
+   const button=this.content.querySelector(selector)!,badge=button.querySelector('b')!;
+   badge.textContent=String(count);badge.hidden=!count;
+   button.setAttribute('aria-label',count?name+', '+count+' phần thưởng chưa nhận':name);
+  }
  }
  /** Tell the player something over the lobby. */
  notice(title:string,text:string){const p=document.createElement('p');p.textContent=text;this.open(title,p);}
@@ -142,7 +141,7 @@ export class MainMenu extends MenuPanel{
     <h1 class="jb-brand">${icon('shuttle')}<span>JERRY<br>BADMINTON</span></h1>
     <button class="jb-profile" aria-label="Hồ sơ khách"><i class="jb-face"></i><span></span><b class="jb-count" hidden>!</b></button>
     <button class="jb-login">Đăng nhập Jbam</button>
-    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button disabled aria-label="Hộp thư chưa mở">${icon('mail')}</button>
+    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button class="jb-mail jb-header-icon" title="Hộp thư">${icon('mail')}<b class="jb-count" hidden></b></button>
     <button class="jb-settings-link jb-header-icon" aria-label="Cài đặt" title="Cài đặt">${icon('gear')}</button></div>
    </header>
    <nav class="jb-dock"></nav>
@@ -159,6 +158,10 @@ export class MainMenu extends MenuPanel{
    full.classList.add('jb-header-icon');find('.jb-tools').append(full);
   }
   find('.jb-money').onclick=()=>a.wardrobe(true);
+  find('.jb-mail').onclick=()=>this.openRewards('mails');
+  this.rewards=new RewardsPanel(a.social.economy,()=>{this.dialog.close();this.social.openAccount();});
+  this.dialog.addEventListener('close',()=>this.rewards.close());
+  this.events.signal.addEventListener('abort',a.social.economy.subscribe(()=>this.markRewards()));
   this.social=new LobbySocial(this.content,a.social,{profile:find('.jb-profile'),login:find('.jb-login'),friends:find('.jb-friends'),messages:find('.jb-messages')},
    {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
   const panel=find('.jb-match');
@@ -227,11 +230,11 @@ export class MainMenu extends MenuPanel{
    menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());}),
    menuButton('Bài học và thử thách',()=>{this.dialog.close();a.academy();}),
    menuButton('Điều khiển',()=>{this.dialog.close();a.controls();}));
-  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openEvents()];
+  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openRewards(a.social.economy.claimable.quests?'quests':'events')];
   ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
    const btn=document.createElement('button');btn.innerHTML=sprite(i)+(i===0?'Tập luyện':label);
    if(actions[i])btn.onclick=actions[i];else btn.disabled=true;
-   if(i>=2){btn.classList.add('jb-header-icon');btn.setAttribute('aria-label',label);btn.title=label;btn.innerHTML=sprite(i);find('.jb-tools').insertBefore(btn,find('.jb-settings-link'));}
+   if(i>=2){btn.classList.add('jb-header-icon');btn.setAttribute('aria-label',label);btn.title=label;btn.innerHTML=sprite(i)+(i===4?'<b class="jb-count" hidden></b>':'');if(i===4)btn.classList.add('jb-events');find('.jb-tools').insertBefore(btn,find('.jb-settings-link'));}
    else find('.jb-dock').append(btn);
   });
   // The character and the court are picked behind this dialog, so repeat them next to the other choices.

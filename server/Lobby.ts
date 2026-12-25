@@ -83,6 +83,8 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const TOKEN = /^[\w.~+/=-]{1,4096}$/;
 /** 32 letters divide 256 evenly, so every code is equally likely. */
 const randomCode = (length: number): string => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => ALPHABET[n % 32]).join('');
+/** Free text longer than this, before it is cleaned and cut, is no honest client's. */
+const RAW_TEXT_MAX = 2000;
 const INTERVAL = 1000 / netConfig.tickRate;
 const TEXT: Record<LobbyErrorCode, string> = {
   version: 'Phiên bản game đã cũ, hãy tải lại trang.',
@@ -99,11 +101,19 @@ const TEXT: Record<LobbyErrorCode, string> = {
   'online-off': 'Chơi online đang tạm tắt.',
   'matchmaking-off': 'Tìm trận đang tạm tắt.',
   'chat-off': 'Quick Chat đang tạm tắt.',
+  'text-off': 'Nhắn chữ trong phòng đang tạm tắt.',
 };
 
 const isCourt = (v: unknown): v is CourtVisualId => typeof v === 'string' && Object.hasOwn(COURTS, v);
 const isPhrase = (v: unknown): v is QuickPhrase => typeof v === 'string' && Object.hasOwn(QUICK_PHRASES, v);
 const isCharacter = (v: unknown): v is CharacterId => typeof v === 'string' && Object.hasOwn(motionStyles, v);
+
+/** Free text as others may see it: one line without control, invisible or direction characters, at most `max` characters. */
+export function cleanText(text: string, max: number): string {
+  // Composed first, so that cutting never tears an accent off its letter; more than two loose marks only smear over other lines.
+  const line = text.normalize('NFC').replace(/[\p{Cc}\p{Cs}\u200b\u2028-\u202e\u2060-\u2069\ufeff]+/gu, ' ').replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim();
+  return Array.from(line).slice(0, max).join('').trimEnd();
+}
 
 /** Read an untrusted message; null unless every field is what the protocol says. */
 export function parseRequest(text: string): LobbyRequest | null {
@@ -120,7 +130,7 @@ export function parseRequest(text: string): LobbyRequest | null {
     case 'configure': return rules ? { type, points, court } : null;
     case 'ready': return typeof m.ready === 'boolean' && Number.isSafeInteger(rev) ? { type, ready: m.ready, rev: rev as number } : null;
     case 'loaded': return typeof m.ok === 'boolean' && Number.isSafeInteger(rev) ? { type, ok: m.ok, rev: rev as number } : null;
-    case 'chat': return isPhrase(m.phrase) ? { type, phrase: m.phrase } : null;
+    case 'chat': return isPhrase(m.phrase) ? { type, phrase: m.phrase } : typeof m.text === 'string' && m.text.length <= RAW_TEXT_MAX ? { type, text: m.text } : null;
     case 'rematch': case 'leave': case 'invite': return { type };
     // The simulation validates the packet's contents itself.
     case 'input': return m.packet && typeof m.packet === 'object' ? { type, packet: m.packet as never } : null;
@@ -129,7 +139,7 @@ export function parseRequest(text: string): LobbyRequest | null {
 }
 
 /**
- * Rooms, invites, queue, offers, seats, reconnects, rematches, results and quick chat. Has no sockets or timers: the transport hands in
+ * Rooms, invites, queue, offers, seats, reconnects, rematches, results and chat. Has no sockets or timers: the transport hands in
  * messages and calls tick(); the clock, Jbam and the simulation are injected.
  */
 export class Lobby {
@@ -162,8 +172,13 @@ export class Lobby {
   /** Counts for the health page. */
   get stats() { return { sockets: this.clients.size, players: this.online.size, rooms: this.rooms.size, queue: this.queue.length, offers: this.offers.size }; }
 
+  /** Matches without a record yet, as the records they get if the server fails now. */
+  get running(): { result: MatchResult; players: User[] }[] {
+    return [...this.rooms.values()].filter(room => room.match && !room.recorded).map(room => ({ result: this.describe(room, 'service', null, undefined), players: room.players.map(p => p.user) }));
+  }
+
   /** What the operator has switched off. */
-  get off(): Switch[] { return (['online', 'matchmaking', 'chat'] as const).filter(name => !this.limits[name]); }
+  get off(): Switch[] { return (['online', 'matchmaking', 'chat', 'text'] as const).filter(name => !this.limits[name]); }
 
   /** Register a new socket. It must say hello before anything else. */
   open(conn: Connection): Client {
@@ -266,7 +281,7 @@ export class Lobby {
       case 'configure': return this.configure(client, seat, request);
       case 'ready': return this.ready(client, seat, request);
       case 'loaded': return this.loaded(seat, request);
-      case 'chat': return this.chat(client, seat, request.phrase);
+      case 'chat': return this.chat(client, seat, request);
     }
   }
 
@@ -463,12 +478,15 @@ export class Lobby {
     this.pair();
   }
 
-  private chat(client: Client, seat: ReturnType<Lobby['seatOf']>, phrase: QuickPhrase): void {
-    if (!seat) return this.fail(client, 'bad-request');
-    if (!this.limits.chat) return this.fail(client, 'chat-off');
+  /** Pass on to whoever sits in this room now. Nothing of it is stored or logged. */
+  private chat(client: Client, seat: ReturnType<Lobby['seatOf']>, request: Extract<LobbyRequest, { type: 'chat' }>): void {
+    const said = 'phrase' in request ? { phrase: request.phrase } : { text: cleanText(request.text, this.limits.textMax) };
+    if (!seat || ('text' in said && !said.text)) return this.fail(client, 'bad-request');
+    const name = 'text' in said ? 'text' : 'chat';
+    if (!this.limits[name]) return this.fail(client, `${name}-off`);
     const waitMs = this.chats.take(client.user!.id, this.options.now());
     if (waitMs) return this.send(client, { type: 'chat-refused', waitMs });
-    for (const p of seat.room.players) if (p.client) this.send(p.client, { type: 'chat', from: client.user!.id, phrase });
+    for (const p of seat.room.players) if (p.client) this.send(p.client, { type: 'chat', from: client.user!.id, ...said });
   }
 
   private input(seat: ReturnType<Lobby['seatOf']>, packet: { match?: unknown }): void {
@@ -600,16 +618,20 @@ export class Lobby {
     // Repeated commands are part of the protocol; anything else is worth a line, one for the whole match.
     const { duplicate: _, ...reasons } = match.rejected ?? {};
     if (Object.keys(reasons).length) this.options.log?.('rejected', { match: room.round, reasons });
-    const winner = end === 'score' ? match.winner : gone ? other(gone) : null, { score, stats } = match;
-    const id = (side: Side | null | undefined) => room.players.find(p => p.side === side)?.user.id ?? null;
-    const now = this.date(), result: MatchResult = { v: 1, match: room.round, kind: room.quick ? 'quick' : 'private', points: room.points, court: room.court,
-      end, winner: id(winner), gone: id(gone),
-      players: room.players.map(p => ({ id: p.user.id, side: p.side, character: p.character, score: score[p.side], smashKmh: stats?.smashKmh[p.side] ?? 0 })) as MatchResult['players'],
-      longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
-      startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(now).toISOString() };
+    const winner = end === 'score' ? match.winner : gone ? other(gone) : null, { score } = match, result = this.describe(room, end, winner, gone);
     if (winner) room.result = { winner, score, record: result };
     try { this.options.record?.(result, room.players.map(p => p.user)); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
     for (const p of room.players) if (p.client) this.send(p.client, { type: 'result', result }); else this.keep(p.user.id, result);
+  }
+
+  /** The record of a room's match if it ends now. */
+  private describe(room: Room, end: MatchEnd, winner: Side | null, gone: Side | undefined): MatchResult {
+    const { score, stats } = room.match!, id = (side: Side | null | undefined) => room.players.find(p => p.side === side)?.user.id ?? null;
+    return { v: 1, match: room.round, kind: room.quick ? 'quick' : 'private', points: room.points, court: room.court,
+      end, winner: id(winner), gone: id(gone),
+      players: room.players.map(p => ({ id: p.user.id, side: p.side, character: p.character, score: score[p.side], smashKmh: stats?.smashKmh[p.side] ?? 0 })) as MatchResult['players'],
+      longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
+      startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(this.date()).toISOString() };
   }
 
   /** Remember a result for a player who is away. */

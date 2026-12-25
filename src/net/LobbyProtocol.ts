@@ -7,7 +7,7 @@ import type { ClientPacket, Snapshot } from './Protocol';
  * Bump on any change the other end cannot live with; a client with another version is told to reload, so roll client and server back together.
  * That includes new court and character ids: a client fails on one it does not know. New optional fields and error codes need no bump.
  */
-export const LOBBY_VERSION = 3;
+export const LOBBY_VERSION = 4;
 /** Room codes: no 0/O/1/I, so they can be read aloud. */
 export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 /**
@@ -15,11 +15,13 @@ export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
  * a client can neither read nor extend them.
  */
 export const INVITE_CODE = /^[A-HJ-NP-Z2-9]{12}$/;
-/** The only things that can be said in a room. The wire carries the key, never text. */
+/** Quick Chat. The wire carries the key, never the text. */
 export const QUICK_PHRASES = { nice: 'Hay lắm', sorry: 'Xin lỗi', cheer: 'Cố lên', gg: 'GG' } as const;
 export type QuickPhrase = keyof typeof QUICK_PHRASES;
-/** What the operator can switch off: all online play, the search for strangers, Quick Chat. */
-export type Switch = 'online' | 'matchmaking' | 'chat';
+/** Longest free text of a room in characters; the server cuts what is longer. */
+export const ROOM_TEXT_MAX = 100;
+/** What the operator can switch off: all online play, the search for strangers, Quick Chat, free text in rooms. */
+export type Switch = 'online' | 'matchmaking' | 'chat' | 'text';
 /** Answer of a plain GET on the socket's own address; needs no sign-in. */
 export interface ServiceStatus { off: readonly Switch[] }
 
@@ -45,7 +47,9 @@ export type LobbyRequest =
   | { type: 'rematch' }
   /** Leaves the queue, offer or room; during a match it concedes. */
   | { type: 'leave' }
+  /** To the others in the own room: a quick phrase, or free text. Both count for the same limit. */
   | { type: 'chat'; phrase: QuickPhrase }
+  | { type: 'chat'; text: string }
   | { type: 'input'; packet: ClientPacket };
 
 export interface RoomPlayer {
@@ -113,9 +117,10 @@ export type LobbyMessage =
   | { type: 'snapshot'; snapshot: Snapshot }
   /** The match has ended, whatever the reason. Once per match; a player who was away gets it on return. */
   | { type: 'result'; result: MatchResult }
-  /** A quick phrase in this room, also to its sender. `from` is an account id. */
+  /** Said in this room just now, also to its sender. `from` is an account id. Never kept, so it is not repeated after a reconnect. */
   | { type: 'chat'; from: number; phrase: QuickPhrase }
-  /** The phrase was not passed on: too many in a short time. */
+  | { type: 'chat'; from: number; text: string }
+  /** It was not passed on: too many in a short time. */
   | { type: 'chat-refused'; waitMs: number }
   /** Back to the lobby. `forfeit` names the side that left or did not come back in time. */
   | { type: 'closed'; reason: 'left' | 'forfeit' | 'expired' | 'shutdown' | 'error'; side?: Side }

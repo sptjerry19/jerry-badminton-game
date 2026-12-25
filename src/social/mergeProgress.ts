@@ -10,6 +10,7 @@ export interface ProgressData {
   readonly academyBest: Readonly<Record<string, LessonBest>>;
   /** Newest first. */
   readonly recent: readonly SyncedMatch[];
+  /** Bought with an older game, like the outfit below; `Economy` has taken over both. */
   readonly purchased: readonly string[];
   /** Null until the member changes an outfit. */
   readonly equipped: Outfit | null;

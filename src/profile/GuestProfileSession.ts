@@ -26,16 +26,16 @@ export class GuestProfileSession{
  }
  /**
   * Note who is signed in, or null, and save the member's profile. A first visit copies the guest's settings and look, never its progress.
-  * The selection changes at `settle()`, so a match in progress keeps its owner.
+  * `avatar` is the picture chosen for the account, when known. The selection changes at `settle()`, so a match in progress keeps its owner.
   */
- setAccount(account:{id:string;name:string}|null):void{
+ setAccount(account:{id:string;name:string;avatar?:string}|null):void{
   this.account=account?.id??null;
   if(!account)return;
   const {profile,persisted,warning}=this.store.open(account.id),name=account.name.trim().slice(0,NAME_MAX).trim()||profile.name;
   // A damaged record stays as it is, for the player to rescue.
-  if(warning||(persisted&&profile.name===name))return;
+  if(warning||(persisted&&profile.name===name&&(account.avatar??profile.appearance.avatar)===profile.appearance.avatar))return;
   const {settings,appearance}=persisted?profile:this.store.open(this.guest).profile;
-  this.store.save({...profile,name,settings,appearance});
+  this.store.save({...profile,name,settings,appearance:{...appearance,avatar:account.avatar??appearance.avatar}});
  }
  /** Select the profile of the noted member, or the earlier guest. True when the selection changed. */
  settle():boolean{

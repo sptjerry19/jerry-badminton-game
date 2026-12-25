@@ -1,15 +1,20 @@
-import { ChatThread, type Outgoing } from '../social/ChatThread';
+import { accessText, ChatThread, type Outgoing } from '../social/ChatThread';
 import { avatar, button, Drawer, h, isComposing, symbol } from '../social/dom';
+import type { ChannelApi, ChannelStatus } from '../social/ChannelApi';
 import { errorText, JbamError } from '../social/JbamClient';
 import type { JbamRealtime, RealtimeEvent } from '../social/JbamRealtime';
 import type { JbamSession } from '../social/JbamSession';
 import { linkParts } from '../social/links';
 import { mediaView } from '../social/MediaView';
-import { IMAGE_MAX_BYTES, IMAGE_TYPES, MESSAGE_MAX, type Conversation, type Friendship, type Message, type Page, type Person, type RelationshipAction, type SocialApi } from '../social/SocialApi';
+import type { MessageSound } from '../social/MessageSound';
+import type { PlayerProfile } from '../social/PlayerProfile';
+import { IMAGE_MAX_BYTES, IMAGE_TYPES, MESSAGE_MAX, type Conversation, type Message, type Page, type Person, type Player, type RelationshipAction, type SocialApi } from '../social/SocialApi';
+import { ChannelView, reportCard } from './ChannelView';
+import { friendCode } from './PlayerCard';
 import './community.css';
 
 export type CommunityKind = 'friends' | 'messages';
-export interface CommunityDeps { session: JbamSession; api: SocialApi; realtime: JbamRealtime }
+export interface CommunityDeps { session: JbamSession; api: SocialApi; realtime: JbamRealtime; player: PlayerProfile; sound: MessageSound; channel: ChannelApi }
 export interface CommunityActions {
   /** Show the sign-in form. */
   signIn(): void;
@@ -17,17 +22,23 @@ export interface CommunityActions {
   joinRoom(code: string): void;
   /** Make or reuse a private room for a friend and return its code; null when cancelled. Without it "Mời đấu" is hidden. */
   roomFor?(friend: Person): Promise<string | null>;
+  /** The panel counted the friend requests waiting for an answer: '' for none, '20+' when there are more. */
+  requests?(count: string): void;
   /** The drawer was closed by the member. */
   closed?(): void;
 }
 type FriendsTab = 'friends' | 'requests' | 'find';
-type MessagesTab = 'all' | 'unread';
+type MessagesTab = 'all' | 'unread' | 'channel' | 'review';
 interface Draft { body: string; file: File | null }
 
 const SEARCH_DELAY_MS = 400, THREAD_POLL_MS = 5000, NEAR_BOTTOM_PX = 60;
+/** How often an open friends list looks for people coming online, leaving or answering. */
+const PEOPLE_POLL_MS = 15_000;
 const clock = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' });
 const dayClock = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const sentAt = (at: number) => (new Date(at).toDateString() === new Date().toDateString() ? clock : dayClock).format(at);
+
+const reviewLabel = (pending: number) => pending ? `Duyệt (${pending})` : 'Duyệt';
 
 /** Friends and messages of the signed-in Jbam member, in the lobby drawer. */
 export class CommunityPanel extends Drawer {
@@ -37,20 +48,29 @@ export class CommunityPanel extends Drawer {
   private userId: number | null = null;
   /** Changes with every view, so late answers for an earlier one are dropped. */
   private turn = 0;
-  private reload?: () => void;
+  /** Load the list again; `quiet` leaves the page alone when nothing changed. */
+  private reload?: (quiet?: boolean) => void;
+  /** Count the waiting friend requests again for the tab's label, while another friends tab shows. */
+  private recount?: () => void;
   private failed = false;
   private thread?: ChatThread;
-  private readonly relations = new Map<number, Friendship>();
   private readonly drafts = new Map<number, Draft>();
   private conversations: Conversation[] = [];
   private timer?: ReturnType<typeof setTimeout>;
   private poll?: ReturnType<typeof setInterval>;
+  /** What this member may do with the shared channel, as last heard; null until then, or when there is none. */
+  private channel: ChannelStatus | null = null;
+  private channelView?: ChannelView;
+  private readonly bell = button('', () => this.say(this.deps.sound.toggle() ? 'Đã bật âm báo tin nhắn.' : 'Đã tắt âm báo tin nhắn.'), 'jb-sound');
   private readonly cleanup: (() => void)[] = [];
 
   constructor(parent: HTMLElement, private readonly deps: CommunityDeps, private readonly actions: CommunityActions) {
     super(() => actions.closed?.());
     parent.append(this.el);
     this.userId = deps.session.user?.id ?? null;
+    this.bell.append(symbol('sound')); this.bell.title = 'Âm báo tin nhắn'; this.bell.ariaLabel = 'Âm báo tin nhắn';
+    this.bell.addEventListener('click', () => this.drawBell());
+    this.el.querySelector('header')!.lastElementChild!.before(this.bell);
     this.cleanup.push(deps.session.subscribe(() => this.follow()), deps.realtime.subscribe(event => this.event(event)));
   }
   /** Which list is showing, or null when closed. */
@@ -87,14 +107,15 @@ export class CommunityPanel extends Drawer {
     const { status, user } = this.deps.session.state, id = user?.id ?? null;
     if (id === this.userId && status !== 'signed-out') return;
     this.userId = id;
-    this.relations.clear(); this.drafts.clear(); this.conversations = [];
+    this.drafts.clear(); this.conversations = []; this.channel = null; this.messagesTab = 'all';
     this.leaveView();
     if (this.isOpen) this.root();
   }
   private event(event: RealtimeEvent): void {
     if (!this.isOpen || this.userId === null) return;
     if (this.thread) { this.thread.event(event); return; }
-    const mine = this.kind === 'friends' ? event.type === 'NotificationChanged' && this.friendsTab !== 'find' && !this.body.querySelector('.is-confirming')
+    if (event.type === 'NotificationChanged' || event.type === 'resync') this.recount?.();
+    const mine = this.kind === 'friends' ? event.type === 'NotificationChanged' && this.friendsTab !== 'find' && this.idle
       : event.type !== 'NotificationChanged';
     if (mine || (event.type === 'resync' && this.failed)) this.reload?.();
   }
@@ -106,13 +127,16 @@ export class CommunityPanel extends Drawer {
     this.turn++;
     clearTimeout(this.timer); clearInterval(this.poll);
     this.thread?.close();
-    this.thread = undefined; this.reload = undefined; this.failed = false;
+    this.channelView?.dispose();
+    this.thread = undefined; this.channelView = undefined; this.reload = this.recount = undefined; this.failed = false;
   }
   /** Start a view. False when nobody is signed in; then the sign-in prompt is shown instead. */
   private begin(title: string): boolean {
     this.leaveView();
     this.setTitle(title); this.say('');
     this.back.hidden = true;
+    this.bell.hidden = this.kind !== 'messages' || this.userId === null;
+    this.drawBell();
     this.body.className = 'jb-social-body jb-community';
     if (this.userId !== null) return true;
     const waiting = this.deps.session.state.status === 'checking', friends = this.kind === 'friends';
@@ -121,6 +145,7 @@ export class CommunityPanel extends Drawer {
       button('Đăng nhập Jbam', () => this.actions.signIn(), 'jb-primary')));
     return false;
   }
+  private drawBell(): void { this.bell.ariaPressed = String(this.deps.sound.on); }
   private busy(): HTMLElement { const node = h('p', 'jb-social-busy', 'Đang tải…'); node.setAttribute('role', 'status'); return node; }
   private empty(art: 'users' | 'chat', title: string, detail: string, ...actions: HTMLElement[]): HTMLElement {
     const drawing = h('div', 'jb-community-art', symbol(art));
@@ -161,31 +186,37 @@ export class CommunityPanel extends Drawer {
     const again = key && box.querySelector<HTMLElement>(`[data-key="${key}"]`), target = again && (again.matches('button') ? again : again.querySelector<HTMLElement>('button'));
     if (target) target.focus({ preventScroll: true }); else this.focusTitle();
   }
-  /** Load pages of people into `box`, with loading, empty, error and "more" states. */
-  private people(box: HTMLElement, load: (page: number) => Promise<Page<Person>>, row: (person: Person) => HTMLElement, empty: () => HTMLElement, loaded?: (all: Person[], more: boolean) => void): void {
-    const found = new Map<number, Person>();
-    let page = 0, version = 0;
-    const next = async (reset: boolean, trigger?: HTMLButtonElement) => {
-      const turn = this.turn, current = ++version, wanted = reset ? 1 : page + 1;
+  /** Load pages of people into `box`, with loading, empty, error and "more" states. Returns the way to load them again. */
+  private people(box: HTMLElement, load: (page: number) => Promise<Page<Player>>, row: (person: Player) => HTMLElement, empty: () => HTMLElement, loaded?: (all: Player[], more: boolean) => void): (quiet?: boolean) => void {
+    let found: Player[] = [], page = 0, version = 0, shown = '';
+    /** `again`: read the pages already on screen once more, otherwise add the next one. */
+    const next = async (again: boolean, trigger?: HTMLButtonElement, quiet = false) => {
+      const turn = this.turn, current = ++version, last = again ? Math.max(1, page) : page + 1;
       if (trigger) trigger.disabled = true;
-      if (!found.size) this.swap(box, this.busy());
+      if (!found.length && !quiet) this.swap(box, this.busy());
       try {
-        const answer = await load(wanted);
-        if (turn !== this.turn || current !== version || !box.isConnected) return;
-        if (reset) found.clear();
-        page = wanted; this.failed = false;
-        for (const person of answer.items) if (person.id !== this.userId) found.set(person.id, person);
-        const all = [...found.values()], more = button('Xem thêm', () => void next(false, more), 'jb-social-more');
-        loaded?.(all, answer.more);
-        this.swap(box, ...(all.length || answer.more ? [h('div', 'jb-social-list', ...all.map(row))] : [empty()]), ...(answer.more ? [more] : []));
+        const people = new Map((again ? [] : found).map(person => [person.id, person]));
+        let answer: Page<Player>, at = again ? 1 : last;
+        do {
+          answer = await load(at);
+          if (turn !== this.turn || current !== version || !box.isConnected) return;
+          for (const person of answer.items) if (person.id !== this.userId) people.set(person.id, person);
+        } while (answer.more && at++ < last);
+        const { more: rest } = answer, state = JSON.stringify([...people.values(), rest]);
+        found = [...people.values()]; page = last; this.failed = false;
+        if (quiet && state === shown) return;
+        shown = state;
+        const more = button('Xem thêm', () => void next(false, more), 'jb-social-more');
+        loaded?.(found, rest);
+        this.swap(box, ...(found.length || rest ? [h('div', 'jb-social-list', ...found.map(row))] : [empty()]), ...(rest ? [more] : []));
       } catch (error) {
-        if (turn !== this.turn || current !== version) return;
-        this.failed = true;
+        if (turn !== this.turn || current !== version || quiet) return;
+        this.failed = true; shown = '';
         if (trigger) { trigger.disabled = false; this.say(errorText(error)); } else this.swap(box, this.problem(error, () => void next(true)));
       }
     };
-    this.reload = () => void next(true);
     void next(true);
+    return quiet => void next(true, undefined, quiet);
   }
   /** Run one action of a row with its buttons off. Errors are announced in the drawer. */
   private async act(row: HTMLElement, work: () => Promise<void>, explain: (error: unknown) => string = errorText): Promise<void> {
@@ -193,81 +224,122 @@ export class CommunityPanel extends Drawer {
     // Move the focus first: a disabled button would drop it to the page behind.
     if (focused) this.focusTitle();
     for (const node of buttons) node.disabled = true;
+    row.classList.add('is-acting');
     this.say('');
     try { await work(); } catch (error) { if (turn === this.turn) this.say(explain(error)); }
+    row.classList.remove('is-acting');
     for (const node of buttons) node.disabled = false;
   }
 
   // --- Friends ---
   private showFriends(): void {
     if (!this.begin('Bạn bè')) return;
-    const { api } = this.deps, me = this.userId!, tab = this.friendsTab, turn = this.turn, box = h('div', 'jb-social-results');
+    const { api } = this.deps, tab = this.friendsTab, turn = this.turn, box = h('div'), scroll = h('div', 'jb-social-results', box);
     const tabs = this.tabs([['friends', 'Bạn bè'], ['requests', 'Lời mời'], ['find', 'Tìm bạn']] as const, tab, id => { this.friendsTab = id; this.showFriends(); });
     const invited = tabs.querySelector('[data-tab=requests]')!;
-    const countRequests = (all: Person[], more: boolean) => {
-      for (const person of all) this.relations.set(person.id, 'received');
-      invited.textContent = all.length ? `Lời mời (${all.length}${more ? '+' : ''})` : 'Lời mời';
+    const countRequests = (all: readonly Player[], more: boolean) => {
+      const count = all.length ? all.length + (more ? '+' : '') : '';
+      invited.textContent = 'Lời mời' + (count && ` (${count})`);
+      this.actions.requests?.(count);
     };
-    const row = (person: Person) => this.personRow(person);
+    const row = (person: Player) => this.personRow(person, tab === 'find');
+    this.poll = setInterval(() => {
+      if (document.hidden) return;
+      this.recount?.();
+      if (tab !== 'find' && this.idle) this.reload?.(true);
+    }, PEOPLE_POLL_MS);
     if (tab === 'requests') {
-      this.body.replaceChildren(tabs, box);
-      this.people(box, page => api.requests(me, page), row, () => this.empty('users', 'Chưa có lời mời kết bạn', 'Khi có người mời, bạn sẽ thấy ở đây.'), countRequests);
+      const received = h('section'), sentTo = h('div'), sent = h('section', 'jb-requests-sent', h('h3', '', 'Bạn đã gửi'), sentTo);
+      sent.hidden = true;
+      box.append(received, sent);
+      this.body.replaceChildren(tabs, scroll);
+      const lists = [this.people(received, page => api.people('received', page), row, () => this.empty('users', 'Chưa có lời mời kết bạn', 'Khi có người mời, bạn sẽ thấy ở đây.'), countRequests),
+        this.people(sentTo, page => api.people('sent', page), row, () => h('p'), all => { sent.hidden = !all.length; })];
+      this.reload = quiet => { for (const load of lists) load(quiet); };
       return;
     }
-    api.requests(me).then(({ items, more }) => { if (turn === this.turn) countRequests(items, more); }, () => {});
-    if (tab === 'find') {
-      const hint = () => this.empty('users', 'Tìm bạn trên Jbam', 'Nhập tên hoặc username của người bạn muốn kết bạn.');
-      this.body.replaceChildren(tabs, this.searchBox('Tên hoặc username', text => {
-        this.reload = undefined; this.failed = false; this.say('');
-        if (text) this.people(box, page => api.search(text, page), row, () => this.empty('users', 'Không tìm thấy ai', 'Thử tên khác hoặc kiểm tra lại username.'));
-        else box.replaceChildren(hint());
-      }, SEARCH_DELAY_MS), box);
-      box.append(hint());
-      return;
-    }
+    this.recount = () => { api.people('received').then(({ items, more }) => { if (turn === this.turn) countRequests(items, more); }, () => {}); };
+    this.recount();
+    if (tab === 'find') { this.showFind(tabs, scroll, box, row); return; }
     let search = '';
-    const load = () => this.people(box, page => api.friends(me, page, search), row, () => search ? this.empty('users', 'Không có bạn nào tên này', 'Vào "Tìm bạn" để tìm thành viên khác.')
-      : this.empty('users', 'Chưa có bạn bè', 'Tìm bạn trên Jbam để nhắn tin và rủ nhau đấu.', button('Tìm bạn', () => { this.friendsTab = 'find'; this.showFriends(); })),
-      all => { for (const person of all) this.relations.set(person.id, 'friends'); });
-    this.body.replaceChildren(tabs, this.searchBox('Tìm trong bạn bè', text => { search = text; load(); }, SEARCH_DELAY_MS), box);
+    const load = () => {
+      this.reload = this.people(box, page => api.people('friends', page, search), row, () => search ? this.empty('users', 'Không có bạn nào tên này', 'Vào "Tìm bạn" để tìm thành viên khác.')
+        : this.empty('users', 'Chưa có bạn bè', 'Tìm bạn bằng tên hoặc mã kết bạn để nhắn tin và rủ nhau đấu.', button('Tìm bạn', () => { this.friendsTab = 'find'; this.showFriends(); })));
+    };
+    this.body.replaceChildren(tabs, this.searchBox('Tìm trong bạn bè', text => { search = text; load(); }, SEARCH_DELAY_MS), scroll);
+    scroll.append(button('Người đã chặn', () => this.showBlocked(), 'jb-social-more'));
     load();
   }
-  /** A person with the actions that fit the friendship. It redraws itself after each change. */
-  private personRow(person: Person): HTMLElement {
+  private showFind(tabs: HTMLElement, scroll: HTMLElement, box: HTMLElement, row: (person: Player) => HTMLElement): void {
+    const { api, player } = this.deps, code = player.current?.friendCode;
+    const hint = () => this.empty('users', 'Tìm bạn trên Jbam', 'Nhập tên, hoặc mã kết bạn mà bạn của bạn đọc cho.');
+    this.body.replaceChildren(tabs, this.searchBox('Tên hoặc mã kết bạn', text => {
+      this.reload = undefined; this.failed = false; this.say('');
+      if (text) this.reload = this.people(box, page => api.search(text, page), row, () => this.empty('users', 'Không tìm thấy ai', 'Thử tên khác hoặc kiểm tra lại mã.'));
+      else box.replaceChildren(hint());
+    }, SEARCH_DELAY_MS), scroll);
+    if (code) scroll.append(friendCode(code, text => this.say(text)));
+    box.append(hint());
+  }
+  /** Members this one has blocked, reached from the friends list. */
+  private showBlocked(): void {
+    if (!this.begin('Người đã chặn')) return;
+    this.back.hidden = false;
+    const box = h('div', 'jb-social-results');
+    this.body.replaceChildren(h('p', 'jb-account-note', 'Người bị chặn không tìm, mời hay kết bạn được với bạn, và không được báo là bị chặn.'), box);
+    this.reload = this.people(box, page => this.deps.api.people('blocked', page), person => this.personRow(person, false), () => this.empty('users', 'Bạn chưa chặn ai', 'Muốn chặn ai, bấm ••• cạnh tên người đó.'));
+    this.focusTitle();
+  }
+  /** No question is open and no action is running, so rows may be replaced. */
+  private get idle(): boolean { return !this.body.querySelector('.is-confirming, .is-acting'); }
+  /** A person with the actions that fit the friendship. After a change the row redraws itself when it should `stay`, otherwise its list loads again. */
+  private personRow(person: Player, stay: boolean): HTMLElement {
     const row = h('div', 'jb-person');
     row.dataset.key = String(person.id);
-    const name = h('strong', 'jb-person-name', person.name);
+    let { relation } = person;
+    const name = h('strong', 'jb-person-name', person.name), { turn } = this;
     name.title = person.name;
     const relate = (action: RelationshipAction, done: string) => this.act(row, async () => {
-      const relation = await this.deps.api.relate(person.id, action);
-      this.relations.set(person.id, relation);
-      if (!row.isConnected) return;
+      try { relation = await this.deps.api.relate(person.id, action); } catch (error) {
+        // The other side was faster, or left. Show how things are now next to the reason.
+        if (turn === this.turn && error instanceof JbamError && (error.kind === 'forbidden' || error.kind === 'not-found')) this.reload?.();
+        throw error;
+      }
+      if (turn !== this.turn) return;
       this.say(done);
-      if (this.friendsTab === 'find') draw(); else this.reload?.();
-    });
+      this.recount?.();
+      if (stay) draw(); else this.reload?.();
+    }, error => error instanceof JbamError && error.kind === 'not-found' ? 'Không tìm thấy người chơi này.' : error instanceof JbamError && error.kind === 'forbidden' ? 'Lời mời hoặc quan hệ bạn bè này vừa thay đổi.' : errorText(error));
     const message = button('Nhắn tin', () => void this.openConversation(person));
-    const draw = (note = ''): void => {
-      const relation = this.relations.get(person.id) ?? 'none', actions: HTMLElement[] = [];
-      let corner: HTMLElement | null = null;
+    /** Ask before ending a friendship or blocking. */
+    const ask = () => {
+      row.classList.add('is-confirming');
+      const close = button('Đóng', () => { draw(); row.querySelector('button')?.focus(); });
+      row.replaceChildren(h('p', 'jb-person-question', `${person.name}: nếu chặn, người này không tìm, mời hay kết bạn được với bạn nữa.`), h('div', 'jb-person-actions',
+        ...(relation === 'friends' ? [button('Hủy kết bạn', () => void relate('unfriend', `Đã hủy kết bạn với ${person.name}.`), 'jb-social-danger')] : []),
+        button('Chặn', () => void relate('block', `Đã chặn ${person.name}.`), 'jb-social-danger'), close));
+      close.focus();
+    };
+    const draw = (): void => {
+      const actions: HTMLElement[] = [], note = [person.jbamName !== person.name && person.jbamName, `Cấp ${person.level}`];
       row.classList.remove('is-confirming');
       if (relation === 'friends') {
         actions.push(message);
         if (this.actions.roomFor) actions.push(button('Mời đấu', () => void this.invite(person, row), 'jb-social-accent'));
-        corner = button('×', () => {
-          row.classList.add('is-confirming');
-          const keep = button('Không', () => { draw(); row.querySelector('button')?.focus(); });
-          row.replaceChildren(h('p', 'jb-person-question', `Hủy kết bạn với ${person.name}?`),
-            h('div', 'jb-person-actions', button('Hủy kết bạn', () => void relate('unfriend', `Đã hủy kết bạn với ${person.name}.`), 'jb-social-danger'), keep));
-          keep.focus();
-        }, 'jb-person-remove');
-        corner.ariaLabel = `Hủy kết bạn với ${person.name}`; corner.title = 'Hủy kết bạn';
       } else if (relation === 'received') {
         actions.push(button('Đồng ý', () => void relate('accept', `Bạn và ${person.name} đã là bạn bè.`), 'jb-social-accent'), button('Từ chối', () => void relate('reject', `Đã từ chối lời mời của ${person.name}.`)));
       } else if (relation === 'sent') {
-        note = 'Đã gửi lời mời';
+        note.push('Đã gửi lời mời');
         actions.push(message, button('Thu hồi', () => void relate('cancel', `Đã thu hồi lời mời gửi ${person.name}.`)));
+      } else if (relation === 'blocked') {
+        note.push('Đã chặn');
+        actions.push(button('Bỏ chặn', () => void relate('unblock', `Đã bỏ chặn ${person.name}.`)));
       } else actions.push(button('Kết bạn', () => void relate('request', `Đã gửi lời mời kết bạn tới ${person.name}.`), 'jb-social-accent'), message);
-      row.replaceChildren(avatar(person.name, person.avatar), h('div', 'jb-person-text', name, note && h('small', '', note)), ...(corner ? [corner] : []), h('div', 'jb-person-actions', ...actions));
+      // Known only for friends, and only as long as they are.
+      const online = relation === 'friends' && person.online !== null && h('small', 'jb-online' + (person.online ? ' is-on' : ''), person.online ? 'Đang online' : 'Offline');
+      const options = relation !== 'blocked' && button('•••', ask, 'jb-person-options');
+      if (options) options.ariaLabel = `Hủy kết bạn hoặc chặn ${person.name}`;
+      row.replaceChildren(avatar(person.name, person.avatar), h('div', 'jb-person-text', name, online, h('small', '', note.filter(Boolean).join(' · '))), ...(options ? [options] : []), h('div', 'jb-person-actions', ...actions));
     };
     draw();
     return row;
@@ -284,6 +356,8 @@ export class CommunityPanel extends Drawer {
   // --- Conversations ---
   private showMessages(): void {
     if (!this.begin('Tin nhắn')) return;
+    if (this.messagesTab === 'channel') return this.showChannel();
+    if (this.messagesTab === 'review') return this.showReports();
     const box = h('div', 'jb-social-results');
     let filter = '', page = 1, more = false, version = 0, ready = this.conversations.length > 0;
     const draw = () => {
@@ -316,15 +390,61 @@ export class CommunityPanel extends Drawer {
       }
     };
     const search = this.searchBox('Tìm cuộc trò chuyện', text => { filter = text; if (ready) draw(); }, 0);
-    const tabs = this.tabs([['all', 'Tất cả'], ['unread', 'Chưa đọc']] as const, this.messagesTab, id => {
-      this.messagesTab = id;
-      for (const tab of tabs.querySelectorAll('button')) tab.ariaPressed = String(tab.dataset.tab === id);
+    const tabs = this.messageTabs(id => {
+      for (const tab of this.body.querySelectorAll<HTMLElement>('[data-tab]')) tab.ariaPressed = String(tab.dataset.tab === id);
       if (ready) draw();
     });
     this.body.replaceChildren(tabs, search, box);
     this.reload = () => void load(1);
     if (ready) draw();
     void load(1);
+  }
+  /** Tabs of this drawer. The shared channel and its reports appear for whoever has them, as soon as Jbam says so. `list`: the other list of conversations was chosen. */
+  private messageTabs(list: (id: MessagesTab) => void = () => this.showMessages()): HTMLElement {
+    const make = () => this.tabs<MessagesTab>([['all', 'Tất cả'], ['unread', 'Chưa đọc'], ...(this.channel?.access ? [['channel', 'Kênh chung'] as const] : []),
+      ...(this.channel?.reviewer ? [['review', reviewLabel(this.channel.pending)] as const] : [])], this.messagesTab, id => {
+      this.messagesTab = id;
+      if (id === 'channel' || id === 'review') this.showMessages(); else list(id);
+    });
+    const { turn } = this;
+    let tabs = make();
+    this.deps.channel.status().catch(() => null).then(status => {
+      if (turn !== this.turn || JSON.stringify(status) === JSON.stringify(this.channel)) return;
+      this.channel = status;
+      const old = tabs;
+      tabs = make();
+      old.replaceWith(tabs);
+    });
+    return tabs;
+  }
+  private showChannel(): void {
+    this.body.className = 'jb-social-body jb-chat';
+    const view = this.channelView = new ChannelView({ api: this.deps.channel, me: this.userId!, maxLength: this.channel?.maxLength ?? 300, time: sentAt, say: text => this.say(text),
+      closed: () => { this.channel = null; this.messagesTab = 'all'; this.showMessages(); this.say('Kênh chung đang đóng.'); } });
+    this.body.replaceChildren(this.messageTabs(), ...view.nodes);
+  }
+  /** Reports waiting for this reviewer. Jbam refuses anybody else, whatever this page shows. */
+  private showReports(): void {
+    const box = h('div', 'jb-social-results'), { turn } = this;
+    const load = async () => {
+      try {
+        const reports = await this.deps.channel.reports();
+        if (turn !== this.turn) return;
+        this.body.querySelector('[data-tab=review]')!.textContent = reviewLabel(reports.length);
+        this.swap(box, ...(reports.length ? [h('div', 'jb-social-list', ...reports.map(report => {
+          const card = reportCard(report, sentAt, hide => void this.act(card, async () => {
+            await this.deps.channel.review(report.id, hide ? 'reviewed' : 'dismissed', hide);
+            if (turn !== this.turn) return;
+            this.say(hide ? 'Đã ẩn tin và đóng báo cáo.' : 'Đã bỏ qua báo cáo.');
+            await load();
+          }));
+          return card;
+        }))] : [this.empty('chat', 'Không có báo cáo nào', 'Báo cáo mới về kênh chung sẽ hiện ở đây.')]));
+      } catch (error) { if (turn === this.turn) this.swap(box, this.problem(error, () => void load())); }
+    };
+    this.body.replaceChildren(this.messageTabs(), box);
+    box.append(this.busy());
+    void load();
   }
   private conversationRow(c: Conversation): HTMLElement {
     const state = c.blocked ? 'Không thể nhắn tin' : c.status === 'pending' ? (c.requestedBy === this.userId ? 'Đang chờ chấp nhận' : 'Muốn nhắn tin với bạn')
@@ -425,15 +545,11 @@ export class CommunityPanel extends Drawer {
     });
   }
   private threadState(chat: ChatThread, { peer }: Conversation): HTMLElement[] {
-    const texts = {
-      open: '', 'first-message': `${peer.name} chưa chấp nhận trò chuyện. Bạn gửi được một tin; muốn nhắn tiếp phải chờ ${peer.name} chấp nhận.`,
-      waiting: `Yêu cầu nhắn tin đã gửi. Bạn nhắn tiếp được khi ${peer.name} chấp nhận.`,
-      'must-accept': `${peer.name} muốn nhắn tin với bạn. Chấp nhận để trả lời.`,
-      blocked: 'Không thể gửi tin vì một trong hai người đã chặn người kia.',
-    } as const, text = texts[chat.access], bars: HTMLElement[] = [];
+    const text = accessText(chat.access, peer.name), bars: HTMLElement[] = [];
     if (text) {
       const bar = h('div', 'jb-chat-bar', h('p', '', text));
       if (chat.access === 'must-accept') bar.append(button('Chấp nhận', () => void this.act(bar, () => chat.accept()), 'jb-social-accent'));
+      if (chat.access === 'own-block') bar.append(button('Bỏ chặn', () => void this.act(bar, () => chat.unblock())));
       bars.push(bar);
     }
     if (chat.error) bars.push(h('div', 'jb-chat-bar is-error', h('p', '', errorText(chat.error)), button('Thử lại', () => void chat.sync())));
