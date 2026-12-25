@@ -30,3 +30,13 @@ jobs:
       - run: npm ci
       # "build" runs the type check first.
       - run: npm run ${{ matrix.script }}
+
+  # Rehearses tools/deploy with three small repos on the runner's Docker.
+  deploy-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tools/deploy
+        env:
+          JBAM_DEPLOY_REHEARSAL: "1"

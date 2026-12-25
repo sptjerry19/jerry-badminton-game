@@ -1,0 +1,92 @@
+{
+  "public_url": "https://jbam.id.vn/",
+  "github_api": "https://api.github.com",
+  "min_free_gb": 10,
+  "keep_backups": 14,
+  "no_checks_grace_seconds": 180,
+  "blocked_retry_seconds": 600,
+  "build_tries": 3,
+  "health_seconds": 90,
+  "same_values": [
+    ["backend.BADMINTON_SERVER_KEY", "game.BADMINTON_SERVER_KEY"],
+    ["backend.REVERB_APP_KEY", "frontend.VITE_REVERB_APP_KEY"],
+    ["frontend.VITE_REVERB_APP_KEY", "game.VITE_REVERB_APP_KEY"],
+    ["frontend.VITE_REVERB_HOST", "game.VITE_REVERB_HOST"],
+    ["frontend.VITE_REVERB_PORT", "game.VITE_REVERB_PORT"],
+    ["frontend.VITE_REVERB_SCHEME", "game.VITE_REVERB_SCHEME"]
+  ],
+  "repos": {
+    "backend": {
+      "url": "https://github.com/sptjerry19/BAM_backend.git",
+      "github": "sptjerry19/BAM_backend",
+      "branch": "main",
+      "project": "bam_backend",
+      "compose_files": ["docker-compose.yml", "docker-compose.social.yml"],
+      "services": [
+        "mysql", "redis", "elasticsearch", "minio", "backend", "api",
+        "reverb", "queue", "scheduler", "media-worker"
+      ],
+      "ignored_checks": ["deploy"],
+      "data_volumes": ["mysql_data", "backend_storage"],
+      "backups": [
+        {
+          "service": "mysql",
+          "volume": "mysql_data",
+          "kind": "sql",
+          "command": ["sh", "-c", "MYSQL_PWD=\"$MYSQL_ROOT_PASSWORD\" exec timeout 3600 mysqldump -uroot --single-transaction --routines --triggers --databases \"$MYSQL_DATABASE\""]
+        }
+      ],
+      "before_switch": [
+        ["up", "-d", "--no-build", "--wait", "mysql", "redis"],
+        ["run", "--rm", "--no-deps", "-T", "-e", "SOCIAL_PROCESS=true", "backend", "php", "artisan", "migrate", "--force", "--no-interaction"]
+      ],
+      "restart_after": ["api"],
+      "reload_nginx": [["frontend", "web"]],
+      "health": [
+        { "service": "api", "command": ["curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/api/categories"] }
+      ]
+    },
+    "frontend": {
+      "url": "https://github.com/sptjerry19/BAM_frontend.git",
+      "github": "sptjerry19/BAM_frontend",
+      "branch": "main",
+      "project": "bam_frontend",
+      "needs": ["backend"],
+      "compose_files": ["docker-compose.http.yml", "../../frontend.server.yml"],
+      "ignored_checks": ["deploy"],
+      "health": [
+        { "service": "web", "command": ["wget", "-qO", "/dev/null", "http://127.0.0.1/"] },
+        { "service": "web", "command": ["wget", "-qO", "/dev/null", "http://127.0.0.1/api/categories"] }
+      ]
+    },
+    "game": {
+      "url": "https://github.com/sptjerry19/jerry-badminton-game.git",
+      "github": "sptjerry19/jerry-badminton-game",
+      "branch": "adopt-badminton",
+      "project": "badminton",
+      "needs": ["backend"],
+      "first_install": true,
+      "compose_files": ["docker-compose.yml"],
+      "required_checks": ["test", "build", "test:plan"],
+      "data_volumes": ["match-history"],
+      "idle": {
+        "service": "badminton-match",
+        "command": ["wget", "-qO-", "http://127.0.0.1:5195/healthz"],
+        "count": "rooms",
+        "max_wait_minutes": 30
+      },
+      "backups": [
+        {
+          "service": "badminton-match",
+          "volume": "match-history",
+          "kind": "tar",
+          "command": ["sh", "-c", "set -e; d=$(mktemp -d); [ ! -f /data/game.db ] || timeout 300 node main.js backup $d/game.db >&2; cp /data/matches.jsonl $d/ 2>/dev/null || true; tar -cf - -C $d .; rm -r $d"]
+        }
+      ],
+      "health": [
+        { "service": "badminton-web", "command": ["wget", "-qO", "/dev/null", "http://127.0.0.1/badminton/"] },
+        { "service": "badminton-match", "command": ["wget", "-qO", "/dev/null", "http://127.0.0.1:5195/healthz"] }
+      ]
+    }
+  }
+}

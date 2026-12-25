@@ -1,0 +1,13 @@
+# Added to the web repo's docker-compose.http.yml on the server. The Cloudflare Tunnel sends jbam.id.vn to
+# http://landing:80 on the network `server_server`, so the web container answers to that name there.
+# No port on the host: visitors come through the tunnel only.
+services:
+  web:
+    ports: !reset []
+    networks:
+      server_server:
+        aliases: [landing]
+
+networks:
+  server_server:
+    external: true
