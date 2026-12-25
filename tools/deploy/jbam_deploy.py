@@ -143,7 +143,8 @@ class Repo:
     def checkout(self, sha: str) -> None:
         self.git("checkout", "--quiet", "--force", "--detach", sha)
         link = self.dir / ".env"
-        if link.exists() and not link.is_symlink():
+        # The web repo has a .env committed; the checkout puts it back each time. The server's own values replace it.
+        if link.exists() and not link.is_symlink() and not self.git("ls-files", ".env"):
             raise DeployError(f"{link} là file thật; hãy chuyển nội dung sang {self.env} rồi xóa file đó")
         link.unlink(missing_ok=True)
         link.symlink_to(self.env)

@@ -105,8 +105,8 @@ networks: {{ net: {{ name: jb_net }} }}
     },
     "frontend": {
         "Dockerfile": f"FROM {IMAGE}\nCOPY web.conf /etc/nginx/conf.d/default.conf\nCOPY version /usr/share/nginx/html/version\n",
+        ".env": "SECRET=committed\n",  # As in the real web repo.
         "web.conf": SERVER % (80, "location /api { proxy_pass http://api:80; } location ^~ /badminton/ { resolver 127.0.0.11 valid=1s; set $up badminton-web:80; proxy_pass http://$up; }"),
-        ".gitignore": ".env\n",
         "docker-compose.yml": "services:\n  web:\n    build: .\n    stop_grace_period: 1s\n    ports: ['80:80']\n    networks: [jb_net]\nnetworks: { jb_net: { external: true } }\n",
     },
     "game": {
@@ -309,6 +309,7 @@ class Rehearsal(unittest.TestCase):
             self.publish("frontend", "3", {"Dockerfile": good + "RUN rm /usr/share/nginx/html/version\n"})
             self.assertIn("đã quay về bản cũ", self.tick(1))
             self.assertEqual(self.seen(), ["backend 2", "frontend 1", "game 2"])
+            self.assertEqual((self.home / "src" / "frontend" / ".env").read_text(), "SECRET=hush\n")
             self.assertEqual(self.tick(), "")
 
         with self.subTest("a failed migration stops before the switch"):
