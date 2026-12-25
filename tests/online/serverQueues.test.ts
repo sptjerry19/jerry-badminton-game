@@ -54,6 +54,9 @@ describe('F02-01 · tách hàng đợi, ưu tiên ping và mở rộng điểm',
     a.session.accept(); c.session.accept(); await table.until(playing(a, c), 10);
     await table.run(20);
     expect(table.matches).toHaveLength(1); expect(statuses(b, d)).toEqual(['queued', 'queued']);
+    // F06-05: one wait for each search that became a match, none for those still waiting.
+    const waits = table.logged.filter(([event]) => event === 'waited').map(([, detail]) => Number(detail.ms) / 1000);
+    expect(waits).toHaveLength(2); for (const seconds of waits) { expect(seconds).toBeGreaterThanOrEqual(20); expect(seconds).toBeLessThan(23); }
     expect(b.state.search).toMatchObject({ format: 'singles', ranked: true }); expect(d.state.search).toMatchObject({ format: 'doubles', ranked: true });
   }, 30_000);
 

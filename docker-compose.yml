@@ -34,6 +34,9 @@ services:
       MATCH_REPLAY_DIR: /data/replays
       # Signs the reports of finished matches that pay XP and coins. The same value as in Jbam's backend; empty pays nothing.
       BADMINTON_SERVER_KEY: ${BADMINTON_SERVER_KEY:-}
+      # Passes season, tournament and friendly rewards and notices on to Jbam, signed with the key above. Off until Jbam
+      # has the endpoint (docs/jbam-gifts-api.md); until then they wait in the database and nothing is lost.
+      JBAM_GIFTS: ${JBAM_GIFTS:-off}
       # Switches, on or off; a change needs a restart, which stops running matches. Playing bots never needs this server.
       # QUICK_CHAT covers the phrases in rooms and matches, ROOM_CHAT the free text there; no chat at all needs both off.
       # Private messages and the shared channel belong to Jbam.
@@ -42,6 +45,7 @@ services:
       QUICK_CHAT: ${QUICK_CHAT:-on}
       ROOM_CHAT: ${ROOM_CHAT:-on}
       # Queues for ranked play. Off until the first season is opened; without an open season they stay closed anyway.
+      # An operator can also close them while the server runs; off here holds them closed whatever the operator set.
       RANKED: ${RANKED:-off}
       # Public table of Academy lessons. The player's own browser reports the result, so it can be made up.
       ACADEMY_BOARD: ${ACADEMY_BOARD:-off}
@@ -49,7 +53,8 @@ services:
     networks: [jb_net]
 
 volumes:
-  # The only copy of every finished match and of ratings and clubs; recordings for a while. Back it up.
+  # The only copy of every finished match and of ratings and clubs; recordings for a while. Back it up:
+  #   docker compose exec badminton-match node main.js backup   (into /data/backups, then `node main.js check <file>`)
   match-history:
 
 networks:

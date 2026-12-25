@@ -13,6 +13,8 @@ export interface HubContext {
   say(text: string, error?: boolean): void;
   /** Go to a section, also to this one with other `params`. */
   open(sectionId: string, params?: Record<string, string>): void;
+  /** Leave the hub for the online room with this code. */
+  join(code: string): void;
 }
 export interface Mounted { /** Stop timers, listeners and requests. The elements are removed by the hub. */ dispose?(): void }
 /**
@@ -31,6 +33,9 @@ export interface HubSection {
   offered?(api: GameClient): Promise<boolean>;
 }
 
+/** For the server's operators: they answer the reports. */
+const reviews = async (api: GameClient): Promise<boolean> => (await api.get<ChannelRights>('/channels')).reviews;
+
 /**
  * Sections of the hub, in the order shown; the first one opens by itself. Room for eight on a phone held sideways.
  * A section may import its own CSS and use the `jb-online-*` classes, but must not import arena.css, style.css,
@@ -40,5 +45,7 @@ export const hubSections: readonly HubSection[] = [
   { id: 'me', title: 'Hồ sơ online', load: () => import('./ProfilePanel') },
   { id: 'ranking', title: 'Xếp hạng', load: () => import('./RankingPanel') },
   { id: 'clubs', title: 'Câu lạc bộ', load: () => import('./ClubPanel') },
-  { id: 'reports', title: 'Báo cáo', load: () => import('./ChannelPanel'), offered: async api => (await api.get<ChannelRights>('/channels')).reviews },
+  { id: 'tournaments', title: 'Giải đấu', load: () => import('./TournamentPanel') },
+  { id: 'operator', title: 'Vận hành', load: () => import('./OperatorPanel'), offered: reviews },
+  { id: 'reports', title: 'Báo cáo', load: () => import('./ChannelPanel'), offered: reviews },
 ];

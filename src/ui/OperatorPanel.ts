@@ -67,16 +67,16 @@ export async function mount(host: HTMLElement, { api, say, open }: HubContext): 
       changed !== null && note(`${changed.by} đổi lần cuối lúc ${clock.format(changed.at)}.`), locked ? note(ERRORS['ranked-locked']) : press);
   };
 
-  const paintSeasons = ({ seasons: all, waiting }: SeasonList) => {
+  const paintSeasons = ({ seasons: all, waiting, gifts }: SeasonList) => {
     const row = ({ id, label, starts, ends, open: on, places, rewards, coins }: SeasonRow) => {
       const table = `Đơn ${places.singles} hạng, đôi ${places.doubles} hạng`;
       return h('li', '', h('strong', '', label), h('small', '', on ? `Từ ${clock.format(starts)}, đang diễn ra` : `${clock.format(starts)} – ${clock.format(ends!)}`),
-        h('small', '', on ? table : `${table} · ${rewards} thư thưởng, tổng ${number(coins)} xu`), !on && button('Xem bảng', () => open('ranking', { season: String(id) })));
+        h('small', '', on ? table : `${table} · ${rewards} phần thưởng đã ghi để chuyển cho Jbam, tổng ${number(coins)} xu`), !on && button('Xem bảng', () => open('ranking', { season: String(id) })));
     };
     const now = all.find(s => s.open);
     const next = now && form('Tên mùa mới', 'Chốt mùa…', SEASON_LABEL_MAX, (label, opener) => ask(opener, [
       `Chốt ${now.label} và mở ${label}?`,
-      `Bảng của ${now.label} khóa hẳn: đơn ${now.places.singles} hạng, đôi ${now.places.doubles} hạng. ${now.rewards} thư thưởng được gửi, tổng ${number(now.coins)} xu.`,
+      `Bảng của ${now.label} khóa hẳn: đơn ${now.places.singles} hạng, đôi ${now.places.doubles} hạng. ${now.rewards} phần thưởng được ghi lại và chuyển cho Jbam, tổng ${number(now.coins)} xu.`,
       `${label} bắt đầu ngay: điểm của mọi người lại gần 1500 hơn và ai cũng phân hạng lại từ đầu. Trận xếp hạng đang đánh sẽ tính cho ${label}, nên hãy tạm đóng đấu xếp hạng và đợi các trận xong trước.`,
       'Việc này không lấy lại được.',
     ], 'Chốt mùa', () => void act(async () => {
@@ -85,7 +85,10 @@ export async function mount(host: HTMLElement, { api, say, open }: HubContext): 
       paintSeasons(answer); paintFilter(answer);
       say(answer.done ? `Đã chốt ${now.label} và mở ${label}.` : `${now.label} đã được chốt từ trước. Không có gì thay đổi.`);
     })));
-    paint(seasons, heading('Mùa giải'), h('ul', 'jb-club-list', ...all.map(row)), waiting > 0 && note(`${waiting} trận đã xong đang đợi tính điểm. Chưa chốt mùa được.`), next !== undefined && next.node);
+    paint(seasons, heading('Mùa giải'), h('ul', 'jb-club-list', ...all.map(row)), waiting > 0 && note(`${waiting} trận đã xong đang đợi tính điểm. Chưa chốt mùa được.`),
+      !gifts.sending && gifts.waiting > 0 && note(`${gifts.waiting} phần quà và thư đang chờ, chưa chuyển cho Jbam vì máy chủ đang tắt việc gửi (JBAM_GIFTS). Không mất gì; bật lên thì sẽ được gửi.`),
+      gifts.sending && gifts.waiting > 0 && note(`${gifts.waiting} phần quà và thư đang chờ Jbam nhận.`),
+      gifts.refused > 0 && note(`${gifts.refused} phần quà và thư bị Jbam từ chối. Xem nhật ký máy chủ, dòng gift-refused.`), next !== undefined && next.node);
   };
 
   const paintMatch = (shown?: RatedMatch) => {

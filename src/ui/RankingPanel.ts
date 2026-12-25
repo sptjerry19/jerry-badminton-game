@@ -8,6 +8,9 @@ import type { HubContext, Mounted } from './hubSections';
 
 const ERRORS = { 'friends-unavailable': 'Jbam chưa trả lời nên chưa xem được bảng bạn bè. Hãy thử lại sau ít phút.' };
 
+/** The lesson is played in the browser, so the server's record says no more than this. */
+const LESSON_PROOF = 'Được máy chủ ghi nhận nghĩa là kết quả thuộc một lượt mở trên máy chủ này và ghi một lần cho đúng tài khoản, còn máy chủ không xem được từng cú đánh.';
+
 /** "Xếp hạng": the tables of this server. `params` are the filters, as `GET /ranking` takes them. */
 export async function mount(host: HTMLElement, { api, user, params, open }: HubContext): Promise<Mounted> {
   const { by = 'rating', format = 'singles', who = 'all', lesson = '1', season, page = '1' } = params;
@@ -65,7 +68,7 @@ export async function mount(host: HTMLElement, { api, user, params, open }: HubC
     ({ pages } = answer); filter.page = String(answer.page);
     list.ariaBusy = null;
     server.textContent = 'Máy chủ ' + answer.server;
-    closed.textContent = answer.open || filter.by !== 'rating' ? '' : 'Đấu xếp hạng hiện chưa mở. Bảng vẫn giữ kết quả đã có.';
+    closed.textContent = filter.by === 'lesson' ? LESSON_PROOF : answer.open || filter.by !== 'rating' ? '' : 'Đấu xếp hạng hiện chưa mở. Bảng vẫn giữ kết quả đã có.';
     own.replaceChildren(h('strong', '', 'Vị trí của bạn'), answer.me ? row('div', answer.me) : h('p', '', noPlaceText(answer, filter.by)));
     own.hidden = false;
     // Without friends the only row would be the reader, who is shown above.

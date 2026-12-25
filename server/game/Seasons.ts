@@ -10,7 +10,7 @@ import type { Ranked, Season } from './Ranked';
 export const seasonConfig = {
   /** Coins for a place in a final table, singles and doubles each: the first row that reaches as far as the place. Nobody in placement has one. */
   rewards: [{ to: 1, coins: 100 }, { to: 3, coins: 60 }, { to: 10, coins: 30 }, { to: Infinity, coins: 10 }],
-  /** How long a reward waits in the inbox. Its end is written on the mail. */
+  /** How long a reward waits in Jbam's inbox. Its end goes with the gift. */
   mailDays: 365,
   /** Newest seasons an operator sees. */
   shown: 12,
@@ -45,7 +45,7 @@ const bad = () => new ApiError(400, 'bad-request');
 
 /** Ending a season with its rewards, and taking a rated match back. For operators only. */
 export class Seasons {
-  constructor(private readonly store: GameStore, api: GameApi, private readonly options: { ranked: Ranked; gifts: Gifts }) {
+  constructor(private readonly store: GameStore, api: GameApi, private readonly options: { ranked: Ranked; gifts: Gifts; /** Whether gifts are being passed on to Jbam. */ sending?: boolean }) {
     store.migrate('seasons', [TABLES]);
     const only = <T extends object>(run: (call: Call) => T) => (call: Call): T => { if (!api.operator(call.user)) throw missing(); return run(call); };
     api.route('GET', '/operator/seasons', only(() => this.list()))
@@ -124,7 +124,7 @@ export class Seasons {
   }
   private list(): SeasonList {
     const waiting = this.store.retry();
-    return { waiting, seasons: this.options.ranked.seasons().slice(0, seasonConfig.shown).map((season): SeasonRow => {
+    return { waiting, gifts: { ...this.options.gifts.counts(), sending: this.options.sending ?? false }, seasons: this.options.ranked.seasons().slice(0, seasonConfig.shown).map((season): SeasonRow => {
       const { id, label, starts, ends } = season, open = season.state === 'open';
       const tables = FORMATS.map(format => open ? this.table(id, format) : this.store.sql<Place>('SELECT coins FROM season_results WHERE season = ? AND format = ?').all(id, format));
       const paid = tables.flat().filter(row => row.coins > 0);

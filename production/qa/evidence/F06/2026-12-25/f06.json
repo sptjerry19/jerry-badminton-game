@@ -1,0 +1,27 @@
+{
+ "chrome": "158.0.8127.107",
+ "trận online xong: máy còn lại gửi đúng một mẫu khung hình; người tự rời không gửi": "đạt",
+ "mẫu khung hình": [
+  {
+   "id": "227c73fc-ad1d-4b1e-a4d7-d2eaa170614d:1",
+   "value": 35.6,
+   "detail": "desktop"
+  }
+ ],
+ "người chơi thường: không có mục \"Vận hành\"": "đạt",
+ "1280x720: nút đủ lớn, không tràn ngang": "đạt",
+ "hỏi lại: tiêu điểm ở \"Hủy\"": "đạt",
+ "Escape: đóng câu hỏi, tiêu điểm về nút, khu online còn mở": "đạt",
+ "câu hỏi chốt mùa: ghi lại và chuyển cho Jbam, không nói đã vào ví": "đạt",
+ "1280x720: thấy số quà đang chờ vì đang tắt gửi": "đạt",
+ "1280x720: hai mẫu chờ thật được ghi, trung vị trên màn đúng với cơ sở dữ liệu": "đạt",
+ "1280x720: mở được danh sách báo cáo": "đạt",
+ "1280x720: không lỗi trang": "đạt",
+ "844x390: nút đủ lớn, không tràn ngang": "đạt",
+ "844x390 câu hỏi: nút đủ lớn, không tràn ngang": "đạt",
+ "Hủy: không chốt": "đạt",
+ "844x390: thấy số quà đang chờ vì đang tắt gửi": "đạt",
+ "844x390: hai mẫu chờ thật được ghi, trung vị trên màn đúng với cơ sở dữ liệu": "đạt",
+ "844x390: mở được danh sách báo cáo": "đạt",
+ "844x390: không lỗi trang": "đạt"
+}

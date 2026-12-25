@@ -1,7 +1,11 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { channelConfig } from '../../server/game/Channels';
+import { channelConfig, Channels } from '../../server/game/Channels';
 import type { ChannelPage } from '../../src/clubs/ClubApi';
 import { clubServer, type ClubServer } from './clubServer';
+import { tournamentServer } from './tournamentServer';
 
 let t: ClubServer, sent = 0;
 afterEach(() => t.close());
@@ -103,6 +107,42 @@ describe('G03 kênh câu lạc bộ', () => {
       expect(await texts(1, club)).toEqual(['tin 2', 'tin 3', 'tin 4']);
       expect(await texts(2, other)).toEqual(['kênh kia']);
     } finally { channelConfig.history = kept; }
+  });
+});
+
+describe('G03-03 thu hồi quyền chat', () => {
+  it('G03-03 B tự rời, A loại C: hai thiết bị đang mở không nhận tin mới, không gửi, không đọc, đăng nhập lại cũng vậy', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'g03-')), 'game.db');
+    const open = async (now?: number) => {
+      const server = await tournamentServer({ file, now });
+      new Channels(server.store, server.game.api, { clubs: server.clubs, operators: [], clock: () => server.game.now });
+      t = server as unknown as ClubServer;
+      return server;
+    };
+    let s = await open();
+    const [a, b, c] = [1, 2, 3], club = await s.found('Đội A', a, b, c), path = `/channels/${club}/messages`;
+    const post = (id: number, text: string, client: string) => { s.game.now += 5000; return s.call(id, 'POST', path, { text, client }); };
+    await post(a, 'tin thử', 'tin-thu-1');
+    // Two open devices of each: every one holds the newest id it has and asks for what came after.
+    const sessions = [b, b, c, c], held: number[] = [];
+    for (const id of sessions) held.push((await s.call(id, 'GET', path)).body.messages.at(-1).id);
+    expect((await s.call(b, 'DELETE', `/clubs/${club}/members/${b}`)).status).toBe(200);
+    expect((await s.call(a, 'DELETE', `/clubs/${club}/members/${c}`)).status).toBe(200);
+    await post(a, 'sau khi họ đi', 'tin-moi-1');
+    for (const [n, id] of sessions.entries()) expect(await s.call(id, 'GET', `${path}?after=${held[n]}`)).toEqual(missing);
+    expect((await s.call(a, 'GET', '/clubs/mine')).body.club.members.map((m: { id: number }) => m.id)).toEqual([a]);
+    const gone = async () => {
+      for (const id of [b, c]) {
+        expect(await post(id, 'cho tôi vào', 'lai-' + id + '-' + s.game.now)).toEqual(missing);
+        expect(await s.call(id, 'GET', path)).toEqual(missing);
+        expect((await s.call(id, 'GET', '/clubs/mine')).body).toEqual({ club: null, requests: [] });
+      }
+      expect((await s.call(a, 'GET', path)).body.messages.map((m: { text: string }) => m.text)).toEqual(['tin thử', 'sau khi họ đi']);
+    };
+    await gone();
+    const { now } = s.game;
+    await s.close(); s = await open(now);
+    await gone();
   });
 });
 

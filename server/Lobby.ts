@@ -9,6 +9,7 @@ import type { PlayerKey } from '../src/net/Protocol';
 import { netConfig } from '../src/net/NetConfig';
 import { motionStyles } from '../src/player/MotionStyle';
 import { rankingConfig } from '../src/ranking/Ranking';
+import type { ReservedRoom } from './game/EventRooms';
 import { lobbyConfig, type LobbyConfig } from './LobbyConfig';
 import { casualRules, pickMatches, rankedRules, slowest, type Entry, type RankedSearch, type Searcher } from './Matchmaking';
 import type { DoublesPlayer, MatchRoom } from './MatchRoom';
@@ -85,6 +86,8 @@ interface Bot { readonly character: CharacterId; readonly difficulty: Difficulty
 interface Room {
   readonly code: string; readonly quick: boolean; readonly format: RoomFormat; points: 11 | 21; court: CourtVisualId;
   readonly ranked: RankedRules | null;
+  /** A room for named accounts only, see `reserve`. It has no host: nobody may change anything about it. */
+  readonly reserved: ReservedRoom | null;
   state: RoomState['state'];
   /** People, longest here first. Everything a room waits for concerns only them. */
   players: Player[];
@@ -158,9 +161,9 @@ const keyOf = (room: Room, p: Player): PlayerKey => room.format === 'doubles' ? 
 /** People and bots together. */
 const filled = (room: Room): number => room.players.length + room.bots.size;
 /** Friends in a doubles room stay together when a match ends or one of them goes. */
-const stays = (room: Room): boolean => room.format === 'doubles' && !room.quick;
+const stays = (room: Room): boolean => room.format === 'doubles' && !room.quick && !room.reserved;
 /** Two friends on one side of a doubles room and nobody else: they can look for opponents. */
-const isParty = ({ format, players, bots }: Room): boolean => format === 'doubles' && players.length === 2 && !bots.size && players[0].side === players[1].side;
+const isParty = ({ format, players, bots, reserved }: Room): boolean => !reserved && format === 'doubles' && players.length === 2 && !bots.size && players[0].side === players[1].side;
 const isFormat = (v: unknown): v is RoomFormat | undefined => v === undefined || v === 'singles' || v === 'doubles';
 const membersOf = (offer: Offer): Member[] => offer.groups.flatMap(g => g.members);
 /** Casual singles is played as it always was: whoever is let down there asks again. */
@@ -207,6 +210,8 @@ export class Lobby {
   /** The one live connection of each account. */
   private readonly online = new Map<number, Client>();
   private readonly rooms = new Map<string, Room>();
+  /** Reserved rooms by their key. */
+  private readonly reserved = new Map<string, Room>();
   private readonly seats = new Map<number, { room: Room; player: Player }>();
   /** All queues together, the longest wait first. */
   private queue: Waiting[] = [];
@@ -313,6 +318,29 @@ export class Lobby {
     this.queue = []; this.offers.clear();
     for (const room of this.rooms.values()) this.closeRoom(room, 'shutdown');
     for (const client of this.clients) this.hangUp(client, CLOSE.shutdown, 'shutdown');
+  }
+
+  // --- reserved rooms ---
+
+  /**
+   * A waiting room for the named accounts only, each in the named seat; the same key gives the same code while the room exists.
+   * Throws when there is no room free or online play is off. Like any waiting room it closes `waitingRoomMs` after its last change, so that
+   * matches nobody comes to cannot fill the server; asking again counts as a change, and after it closed the caller's next request makes a new one.
+   */
+  reserve(spec: ReservedRoom): string {
+    let room = this.reserved.get(spec.key);
+    if (!room) {
+      if (this.stopped || !this.limits.online || this.full) throw new Error(this.stopped || !this.limits.online ? 'online play is off' : 'server full');
+      room = this.openRoom(spec.points, 'jerry-outdoor', false, spec.format, null, spec);
+      this.reserved.set(spec.key, room);
+    } else if (room.state === 'waiting') room.deadline = this.options.now() + this.limits.waitingRoomMs;
+    return room.code;
+  }
+
+  /** Close the reserved room of this key, unless a match is running in it. */
+  release(key: string): void {
+    const room = this.reserved.get(key);
+    if (room && room.state !== 'playing') this.closeRoom(room, 'expired');
   }
 
   // --- requests ---
@@ -445,7 +473,8 @@ export class Lobby {
     if (!this.mayGuess(user.id)) return this.fail(client, 'rate-limited');
     const refuse = (why: LobbyErrorCode) => { this.attempts.get(user.id)!.left--; this.fail(client, why); };
     if (INVITE_CODE.test(code) && !(invite && this.options.now() < invite.until)) return refuse('invite-expired');
-    if (!room || !invite && room.removed.has(user.id)) return refuse('no-room');
+    // Whoever is not named learns nothing, not even that there is such a room.
+    if (!room || !invite && room.removed.has(user.id) || room.reserved && !Object.values(room.reserved.seats).includes(user.id)) return refuse('no-room');
     if (room.state === 'searching') return refuse('room-searching');
     if (room.state !== 'waiting' || room.players.length >= ROOM_SEATS[room.format].length) return refuse('room-full');
     this.unqueue(client);
@@ -455,7 +484,7 @@ export class Lobby {
   }
 
   private rematch(client: Client, seat: ReturnType<Lobby['seatOf']>): void {
-    if (seat?.room.state !== 'over' || seat.room.ranked) return this.fail(client, 'bad-request');
+    if (seat?.room.state !== 'over' || seat.room.ranked || seat.room.reserved) return this.fail(client, 'bad-request');
     const { room, player } = seat;
     player.rematch = true;
     if (!room.players.every(p => p.rematch)) return this.broadcast(room);
@@ -534,13 +563,13 @@ export class Lobby {
 
   /** Free one seat of a room without a match; the others keep the room and its code. */
   private unseat(room: Room, player: Player, reason: 'left' | 'forfeit' | 'removed' = 'left', stopped?: SearchStopped): void {
-    if (room.players.length < 2) return this.closeRoom(room, 'left', player);
+    if (room.players.length < 2 && !room.reserved) return this.closeRoom(room, 'left', player);
     this.seats.delete(player.user.id);
     room.players = room.players.filter(p => p !== player);
     room.requests.forget(player.user.id);
     if (player.client) this.send(player.client, { type: 'closed', reason, side: player.side });
-    if (!room.players.some(p => p.user.id === room.host)) room.host = (room.players.find(p => p.client) ?? room.players[0]).user.id;
-    if (room.format === 'singles') this.place(room, room.players[0], 's1');
+    if (!room.reserved && !room.players.some(p => p.user.id === room.host)) room.host = (room.players.find(p => p.client) ?? room.players[0]).user.id;
+    if (!room.reserved && room.format === 'singles') this.place(room, room.players[0], 's1');
     this.changed(room, stopped);
   }
 
@@ -548,7 +577,7 @@ export class Lobby {
 
   /** The waiting doubles room this client sits in, and as its host if that is needed; otherwise the request is refused. */
   private waitingDoubles(client: Client, seat: ReturnType<Lobby['seatOf']>, host = false) {
-    if (seat?.room.state === 'waiting' && seat.room.format === 'doubles' && (!host || seat.room.host === client.user!.id)) return seat;
+    if (seat?.room.state === 'waiting' && seat.room.format === 'doubles' && !seat.room.reserved && (!host || seat.room.host === client.user!.id)) return seat;
     this.fail(client, 'bad-request');
     return null;
   }
@@ -701,6 +730,7 @@ export class Lobby {
     if (offer.accepted.size < members.length) return this.sendOffer(offer);
     if (offer.ranked && !this.rankedOpen) return this.closeRanked();
     this.offers.delete(offer);
+    for (const { since } of offer.groups) this.options.log?.('waited', { ms: this.options.now() - since });
     // shortcut: the match takes the place of the party's room, so friends make a new one afterwards; keep the room when friends ask to search again together.
     for (const { room } of offer.groups) if (room) {
       this.rooms.delete(room.code); this.dropInvites(room);
@@ -785,23 +815,25 @@ export class Lobby {
 
   // --- rooms ---
 
-  private openRoom(points: 11 | 21, court: CourtVisualId, quick: boolean, format: RoomFormat = 'singles', ranked: RankedRules | null = null): Room {
+  private openRoom(points: 11 | 21, court: CourtVisualId, quick: boolean, format: RoomFormat = 'singles', ranked: RankedRules | null = null, reserved: ReservedRoom | null = null): Room {
     let code: string;
     do code = randomCode(6); while (this.rooms.has(code));
-    const room: Room = { code, quick, format, ranked, points, court, state: 'waiting', players: [], bots: new Map(), requests: new SeatRequests(), removed: new Set(), host: 0, rev: 1, deadline: this.options.now() + this.limits.waitingRoomMs,
+    const room: Room = { code, quick, format, ranked, reserved, points, court, state: 'waiting', players: [], bots: new Map(), requests: new SeatRequests(), removed: new Set(), host: 0, rev: 1, deadline: this.options.now() + this.limits.waitingRoomMs,
       round: '', match: null, startedAt: 0, recorded: false, running: false, readyBy: 0, next: 0, endedAt: 0 };
     this.rooms.set(code, room);
     return room;
   }
 
-  /** Seat somebody new: on an empty seat first, then in place of a bot. The room must have either. */
+  /** Seat somebody new: on their named seat, else on an empty seat first, then in place of a bot. The room must have either. */
   private sit(room: Room, client: Client, character: CharacterId): void {
-    const free = ROOM_SEATS[room.format].filter(s => !room.players.some(p => p.seat === s)), seat = free.find(s => !room.bots.has(s)) ?? free[0];
+    const free = ROOM_SEATS[room.format].filter(s => !room.players.some(p => p.seat === s)), seat = free.find(s => room.reserved?.seats[s] === client.user!.id) ?? free.find(s => !room.bots.has(s)) ?? free[0];
     room.bots.delete(seat);
     const player: Player = { user: client.user!, character, seat, side: seatSide(room.format, seat), client, rematch: false, ready: false, skill: null,
       awaySince: 0, deadline: 0, graceLeft: 0, match: '', heardAt: 0 };
-    if (!room.players.length) room.host = player.user.id;
+    if (!room.players.length && !room.reserved) room.host = player.user.id;
     room.players.push(player);
+    // Named seats fill in any order, and a singles match takes the first as the near side.
+    if (room.reserved) room.players.sort((a, b) => a.seat.localeCompare(b.seat));
     this.seats.set(player.user.id, { room, player });
   }
 
@@ -883,7 +915,8 @@ export class Lobby {
     const late = room.players.filter(p => !p.client && p.deadline && now >= p.deadline).sort((a, b) => a.deadline - b.deadline)[0];
     if (room.state !== 'playing') {
       if (late && room.state === 'searching') return this.leaveSearch(room, late, 'lost');
-      if (late) return room.quick ? this.closeRoom(room, 'left', late) : this.unseat(room, late);
+      // A finished reserved room must not turn into a waiting one again: that would be a rematch.
+      if (late) return room.quick || room.reserved && room.state === 'over' ? this.closeRoom(room, 'left', late) : this.unseat(room, late);
       if (room.requests.expire(now)) this.broadcast(room);
       if (now < room.deadline) return;
       if (room.state === 'searching') {
@@ -958,7 +991,7 @@ export class Lobby {
     const played = [...room.players.map(p => ({ id: p.user.id, seat: p.seat, character: p.character, key: keyOf(room, p) })),
       ...[...room.bots].map(([seat, b]) => ({ id: 0, seat, character: b.character, key: seat, bot: true as const }))];
     if (doubles) played.sort((a, b) => a.seat.localeCompare(b.seat));
-    return { v: 2, match: room.round, kind: room.ranked ? 'ranked' : room.quick ? 'quick' : 'private', points: room.points, court: room.court,
+    return { v: 2, match: room.round, kind: room.reserved?.kind ?? (room.ranked ? 'ranked' : room.quick ? 'quick' : 'private'), ...(room.reserved && { event: room.reserved.key }), points: room.points, court: room.court,
       end, won: winner, winner: doubles ? null : room.players.find(p => p.side === winner)?.user.id ?? null, gone: gone?.user.id ?? null,
       players: played.map(({ key, ...p }) => { const side = seatSide(room.format, p.seat); return { ...p, side, score: score[side], smashKmh: stats?.smashKmh[key] ?? 0 }; }),
       longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
@@ -980,6 +1013,7 @@ export class Lobby {
     this.conclude(room, end, end === 'service' ? undefined : player);
     const side = player?.side;
     this.rooms.delete(room.code);
+    if (room.reserved) this.reserved.delete(room.reserved.key);
     this.dropInvites(room);
     room.running = false; room.match = null;
     for (const p of room.players) this.seats.delete(p.user.id);
@@ -1031,7 +1065,7 @@ export class Lobby {
     const bots = [...room.bots].map(([seat, b]): RoomPlayer => ({ seat, id: 0, name: BOT_NAME, avatar: null, character: b.character, side: seatSide(format, seat),
       bot: b.difficulty, connected: true, rematch: false }));
     // Until it is over the result is told by the snapshots, in step with the picture.
-    return { type: 'room', room: { code, format, points, court, ...ranked, state, ...(quick && { quick }), ...(round && { match: round }), ...(group && { search: this.searchState(group) }), ...(stopped && { stopped }),
+    return { type: 'room', room: { code, format, points, court, ...ranked, state, ...(quick && { quick }), ...(room.reserved && { event: room.reserved.kind }), ...(round && { match: round }), ...(group && { search: this.searchState(group) }), ...(stopped && { stopped }),
       ...((state === 'over' || state === 'waiting') && result && { result }), ...((state === 'waiting' || state === 'searching' || state === 'loading') && { rev }), ...(requests.length && { requests }),
       players: format === 'doubles' ? [...people, ...bots].sort((a, b) => a.seat.localeCompare(b.seat)) : people } };
   }

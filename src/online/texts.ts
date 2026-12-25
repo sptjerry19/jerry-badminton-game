@@ -104,6 +104,9 @@ export function stoppedText({ stopped, players }: RoomState, own: number | undef
   }
 }
 
+/** Title of the waiting room of a reserved match. */
+export const eventTitle = (event: NonNullable<RoomState['event']>): string => event === 'club' ? 'Giao hữu câu lạc bộ' : 'Trận giải đấu';
+
 /** How the last room ended, for the player. `own`: their account. */
 export function endText({ reason, mine, room, result, again }: OnlineEnd, own: number | null = null): string {
   if (again) return `${reason === 'declined' ? 'Có người đã từ chối trận này' : 'Có người chưa nhận trận kịp'}. Đang tìm tiếp cho bạn, thời gian đã chờ vẫn được tính.`;
@@ -115,6 +118,8 @@ export function endText({ reason, mine, room, result, again }: OnlineEnd, own: n
       return lastMatchText(result, own, room?.players.find(p => p.id === result.gone)?.name) + (!finished ? '' : reason === 'left' ? ` ${leaver} đã rời phòng.` : reason === 'shutdown' ? ' Máy chủ đang bảo trì, hãy thử lại sau ít phút.' : '');
     if (!finished) return resultText(result, own);
   }
+  // Nobody made this room and nobody can make another by hand.
+  if (reason === 'expired' && room?.event) return `Phòng đã đóng. Nếu trận chưa đấu, hãy mở lại từ mục ${room.event === 'club' ? 'Câu lạc bộ' : 'Giải đấu'}.`;
   switch (reason) {
     case 'declined': return mine ? '' : 'Đối thủ đã từ chối trận này. Bạn có thể tìm lại.';
     case 'unanswered': return mine ? 'Bạn chưa nhận trận kịp nên đã rời hàng đợi.' : 'Đối thủ chưa nhận trận kịp. Bạn có thể tìm lại.';

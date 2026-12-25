@@ -22,6 +22,8 @@ export interface MatchResult {
   /** UUID of the match, the same for all players. */
   match: string;
   kind: 'private' | 'quick' | 'ranked' | 'club' | 'tournament';
+  /** Matches of a reserved room only: the key it was reserved under. */
+  event?: string;
   points: 11 | 21; court: CourtVisualId;
   end: MatchEnd;
   /** The side that won; null only for `service`. */

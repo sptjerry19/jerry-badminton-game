@@ -14,6 +14,8 @@ export interface GameHubActions {
   signIn(): void;
   /** Somebody signed in while the hub was open. */
   signedIn(): void;
+  /** Enter the online room with this code. */
+  join(code: string): void;
   /** Go back to the lobby. */
   back(): void;
 }
@@ -138,7 +140,8 @@ export class GameHub {
       const panel = await load();
       if (!current()) return;
       const mounted = await panel.mount(host, { api: this.api, user, params: this.params,
-        say: (text, error = false) => { if (current()) this.say(text, error); }, open: (id, params) => { if (current()) this.open(id, params); } });
+        say: (text, error = false) => { if (current()) this.say(text, error); }, open: (id, params) => { if (current()) this.open(id, params); },
+        join: code => { if (current()) this.actions.join(code); } });
       if (!current()) { mounted?.dispose?.(); return; }
       this.mounted = mounted;
       this.body.replaceChildren(host);

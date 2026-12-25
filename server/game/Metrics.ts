@@ -117,9 +117,16 @@ export class Metrics {
   }
 }
 
-/** The server's log, with errors counted as well. Such a line gets a `source`, the id under which an operator sees it. */
+/** The server's log, with errors and queue waits counted as well. Such a line gets a `source`, the id under which an operator sees it. */
 export function watched(print: Log, metrics: () => Metrics | undefined, now: () => number = Date.now): Log {
   return (event, detail = {}) => {
+    // A search that became a match; `ms` is how long it waited.
+    if (event === 'waited' && typeof detail.ms === 'number') {
+      const source = randomUUID();
+      print(event, { source, ...detail });
+      metrics()?.record({ id: source, kind: 'wait', at: now(), value: detail.ms / 1000 });
+      return;
+    }
     if (!metricsConfig.errorEvents.includes(event)) return print(event, detail);
     const source = randomUUID();
     print(event, { source, ...detail });

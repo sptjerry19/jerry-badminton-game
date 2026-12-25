@@ -41,6 +41,8 @@ export interface LessonHost {
  prepareServe(court:'right'|'left'):void;
  /** Best stars of the current profile, by lesson number. */
  stars():Readonly<Record<string,number>>;
+ /** The first of the ten official attempts of a lesson is about to be played. */
+ beginOfficial?(lesson:number):void;
  /** Persist a finished lesson; true when it only lasts for this session. */
  recordLesson(owner:string,lesson:number,run:FinishedRun):boolean;
  /** Return to the Academy panel after an attempt. */
@@ -171,6 +173,7 @@ export class LessonDirector {
   if(kind==='fix'&&!faults.length){this.kind=null;throw new Error('No finished run with mistakes to replay');}
   if(kind==='fix'&&this.fixed.length>=faults.length)this.fixed=[];
   const step=lessonStep(this.current,kind==='official'?this.run.snapshot().results.length:kind==='fix'?faults[this.fixed.length].index:this.tries++);
+  if(kind==='official'&&!this.run.snapshot().results.length)this.host.beginOfficial?.(this.current);
   const id=this.run.begin({mode:kind==='fix'?'practice':kind,owner:'near',goal:step,ticks:ticks(kind==='sample'?SAMPLE_SECONDS:
    step.route?config.academy.routeSeconds:step.feed?READY_SECONDS+RALLY_SECONDS:SERVE_SECONDS)});
   this.host.events.tagAcademyAttempt(id);
@@ -186,6 +189,7 @@ export class LessonDirector {
   else if(step.service)this.host.prepareServe(step.service);
  }
  startMovement(practice=false):void{
+  if(!practice)this.host.beginOfficial?.(1);
   this.movement={practice,owner:this.host.profileId(),engine:new MovementLesson(),trial:0,wait:0,message:''};
   this.nextMovementTrial();
  }

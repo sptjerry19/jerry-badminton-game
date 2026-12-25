@@ -11,6 +11,8 @@ export class FrameSample {
   private time = 0;
   /** Seconds kept. */
   get size(): number { return this.seconds.length; }
+  /** Forget what was sampled, such as of a match that was left. */
+  reset(): void { this.seconds = []; this.frames = this.time = 0; }
   /** `time`: seconds since the frame before. */
   frame(time: number): void {
     if (!(time > 0 && time < frameConfig.gap) || this.seconds.length >= frameConfig.max) return;
@@ -27,7 +29,7 @@ export class FrameSample {
   /** Tell the server once, and begin anew. Never rejects: nobody plays worse because this number is missing. */
   async send(api: Pick<GameClient, 'post'>, match: string, device: Device): Promise<void> {
     const fps = this.median();
-    this.seconds = []; this.frames = this.time = 0;
+    this.reset();
     if (fps === null) return;
     try { await api.post('/metrics/frames', { match, fps: Math.round(fps * 10) / 10, device } satisfies FrameReport); } catch { /* One sample less. */ }
   }

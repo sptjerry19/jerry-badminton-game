@@ -59,6 +59,8 @@ import { balanceFor, WardrobeStore } from '../wardrobe/WardrobeStore';
 import { WardrobeLook } from '../wardrobe/WardrobeLook';
 import { WardrobeMenu } from '../ui/WardrobeMenu';
 import { LessonDirector, type AcademyKind } from '../training/LessonDirector';
+import { AcademySessions } from '../training/AcademyApi';
+import { gameApi } from '../online/gameApi';
 import { AcademyPanel } from '../ui/AcademyPanel';
 import { serviceBox, type Box } from '../court/CourtGeometry';
 import { ControlsScreen } from '../ui/ControlsScreen';
@@ -165,6 +167,7 @@ export class Game {
  private readonly wardrobeStore=new WardrobeStore(undefined,()=>{this.progressSeen=this.progressKey();void this.social.economy.wear();});
  /** Jbam account, friends, messages and progress sync. The game never waits for it. */
  private readonly social=createSocial(localProgress(this.profileStore,this.wardrobeStore),this.wardrobeStore,()=>this.profiles.guestId);
+ private readonly academySessions=new AcademySessions(gameApi(this.social.matches),()=>this.social.session.user?.id??null);
  /** Progress last shown, to tell news from the account apart from changes made here. */
  private progressSeen='';
  private sectionBack:'main'|'profiles'='main';
@@ -184,7 +187,9 @@ export class Game {
    this.aiFar=new BotBrain('normal',this.rng,{rallyAssist:true});
    this.senseFar=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
   },
+  beginOfficial:lesson=>this.academySessions.begin(lesson),
   recordLesson:(owner,lesson,run)=>{
+   this.academySessions.finish(lesson,run.snapshot().correct);
    const {warning}=this.profiles.recordLesson(owner,lesson,run);this.progressSaved();return Boolean(warning);
   },
   showAcademy:()=>{this.show('academy');if(this.input.pointerLocked)document.exitPointerLock();}});
@@ -294,7 +299,7 @@ export class Game {
   this.bindEvents();
   this.hud.lock.onclick=()=>this.lock();
   this.online=this.createOnline();
-  this.hub=new GameHub(this.ui,this.social,{signIn:()=>this.menu.social.openAccount(),signedIn:()=>this.menu.social.close(),
+  this.hub=new GameHub(this.ui,this.social,{signIn:()=>this.menu.social.openAccount(),signedIn:()=>this.menu.social.close(),join:code=>this.online.join(code),
    back:()=>{this.showOnline('main');this.menu.hubButton.focus({preventScroll:true});}});
   this.input.onPointerLockChange(locked=>{
    // Granted only after the match had gone or a notice had covered it.

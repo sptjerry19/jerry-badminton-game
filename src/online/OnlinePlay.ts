@@ -2,11 +2,13 @@ import { createLocalRecordId } from '../core/localRecordId';
 import { other, type SeatId, type Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
 import type { RoomState } from '../net/LobbyProtocol';
+import { deviceClass, FrameSample } from '../operator/FrameSample';
 import type { CourtPicks } from '../game/DoublesLineup';
 import { readReplay, replayLineup, type Replay } from '../replay/Replay';
 import type { Social } from '../social';
 import { OnlineMenu, type OnlineMenuActions } from '../ui/OnlineMenu';
 import { QuickChat } from '../ui/QuickChat';
+import { gameApi } from './gameApi';
 import { OnlineMatch, type OnlineMatchStage } from './OnlineMatch';
 import type { HistoryPage } from './history';
 import { matchUrl, OnlineSession, type OnlineState } from './OnlineSession';
@@ -65,6 +67,7 @@ export class OnlinePlay {
   private loaded = 0;
   private overlay = false;
   private member: number | null = null;
+  private readonly sample = new FrameSample();
   private known = false;
 
   constructor(private readonly host: OnlineHost) {
@@ -152,6 +155,7 @@ export class OnlinePlay {
     const { state, client } = this.session;
     if (!this.match && state.room?.state === 'playing' && state.side && state.seat && client?.latest && this.loaded === state.matchNo) this.begin(state.room, state.side, state.seat);
     if (!this.match) return null;
+    if (state.room?.state === 'playing') this.sample.frame(seconds);
     return this.match.frame(seconds);
   }
   dispose(): void { this.endMatch(); for (const chat of this.chats) chat.dispose(); this.link.dispose(); this.menu.dispose(); this.session.dispose(); }
@@ -180,8 +184,12 @@ export class OnlinePlay {
     if (room?.state === 'playing' && this.started !== matchNo) {
       this.started = matchNo;
       this.endMatch();
+      this.sample.reset();
       this.record = { matchNo, profileId: this.host.profileId(), id: room.match ?? createLocalRecordId() };
     }
+    // The match is over: in its room, back in a party's waiting room, or with the room gone. Once, for what was sampled is gone after the first time.
+    const finished = room?.state === 'over' ? room.match : room?.state === 'waiting' ? room.result?.record?.match : room ? undefined : ended?.result?.match;
+    if (finished && this.sample.size) void this.sample.send(gameApi(this.host.social.matches), finished, deviceClass(matchMedia('(pointer: coarse)').matches, Math.min(innerWidth, innerHeight)));
     if (room?.state === 'over' && room.result && side) {
       // Without a note of its start, the page was reloaded meanwhile. The match id keeps it from being saved twice.
       const seen = this.record?.matchNo === matchNo ? this.record : room.match ? { profileId: this.host.profileId(), id: room.match } : null;

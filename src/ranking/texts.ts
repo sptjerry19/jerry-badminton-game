@@ -1,12 +1,13 @@
 import type { HistoryMatch } from '../online/history';
 import { historyText } from '../online/texts';
-import type { AchievementId, Placement, ProfilePart, RankingBy, RankingPage } from './RankingApi';
+import type { AchievementId, Placement, ProfilePart, RankingBy, RankingPage, Title } from './RankingApi';
 
 export const TABLE_NAMES: Record<RankingBy, string> = { rating: 'Điểm xếp hạng', smash: 'Đập nhanh nhất', lesson: 'Bài học viện' };
 export const PART_NAMES: Record<ProfilePart, string> = { history: 'Lịch sử đấu', achievements: 'Thành tích', statistics: 'Thống kê' };
 export const ACHIEVEMENT_NAMES: Record<AchievementId, string> = {
   'first-win': 'Thắng trận online đầu tiên', 'ten-matches': 'Đấu đủ 10 trận online', 'streak-5': 'Thắng 5 trận liền', 'smash-200': 'Đập cầu từ 200 km/h',
 };
+export const titleText = ({ name, format, club }: Title): string => `Vô địch ${name} (${format === 'singles' ? 'đơn' : 'đôi'}${club ? `, ${club}` : ''})`;
 /** How a table shows its numbers. */
 export const valueText = (by: RankingBy, value: number): string => by === 'smash' ? value + ' km/h' : by === 'lesson' ? value + '/10' : String(value);
 export const placementText = ({ played, of }: Placement): string => `Phân hạng ${played}/${of}`;

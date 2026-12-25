@@ -9,9 +9,9 @@ export interface CopyReport {
   members: number; matches: number;
   /** Rows of the rating ledger, corrections included. */
   changes: number;
-  /** Season rewards sent by mail. */
+  /** Season rewards recorded for Jbam. */
   rewards: number;
-  /** All wallets together. */
+  /** Coins of all gifts recorded for Jbam, sent or not. Wallets are Jbam's and are in no copy. */
   coins: number;
   /** Newest first. */
   seasons: string[];
@@ -28,10 +28,12 @@ export function checkCopy(path: string): CopyReport {
     for (const { integrity_check: line } of all('PRAGMA integrity_check(20)')) if (line !== 'ok') report.problems.push(String(line));
     const lost = all('PRAGMA foreign_key_check').length;
     if (lost) report.problems.push(`${lost} dòng chỉ tới dữ liệu không còn`);
+    // A table that its feature never made, such as `gifts` in a database from before it, counts nothing.
+    const made = new Set(all("SELECT name FROM sqlite_master WHERE type = 'table'").map(t => t.name)), from = (table: string, sql: string) => made.has(table) ? number(sql) : 0;
     Object.assign(report, {
-      members: number('SELECT count(*) FROM members'), matches: number('SELECT count(*) FROM matches'), changes: number('SELECT count(*) FROM rating_changes'),
-      rewards: number("SELECT count(*) FROM mails WHERE key LIKE 'season:%'"), coins: number('SELECT coalesce(sum(coins), 0) FROM ledger'),
-      seasons: all('SELECT label, state FROM seasons ORDER BY starts DESC, id DESC').map(s => s.label + (s.state === 'closed' ? ' (đã chốt)' : '')),
+      members: number('SELECT count(*) FROM members'), matches: number('SELECT count(*) FROM matches'), changes: from('rating_changes', 'SELECT count(*) FROM rating_changes'),
+      rewards: from('gifts', "SELECT count(*) FROM gifts WHERE key LIKE 'season:%'"), coins: from('gifts', 'SELECT coalesce(sum(coins), 0) FROM gifts'),
+      seasons: made.has('seasons') ? all('SELECT label, state FROM seasons ORDER BY starts DESC, id DESC').map(s => s.label + (s.state === 'closed' ? ' (đã chốt)' : '')) : [],
     });
   } catch (error) { report.problems.push(error instanceof Error ? error.message : String(error)); } finally { db?.close(); }
   report.ok = !report.problems.length;
@@ -64,6 +66,7 @@ export function tool([command, path, ...more]: readonly string[], env: Readonly<
   try { report = command === 'backup' ? backup(from!, to) : checkCopy(to); } catch (error) { say('Không sao lưu được: ' + (error instanceof Error ? error.message : String(error))); return 1; }
   say(command === 'backup' ? 'Đã tạo bản sao: ' + to : 'Bản sao: ' + to);
   if (!report.ok) { say('KHÔNG DÙNG ĐƯỢC:'); report.problems.forEach(problem => say('- ' + problem)); return 1; }
-  say(`Dùng được. ${report.members} tài khoản, ${report.matches} trận, ${report.changes} biến động điểm, ${report.rewards} thư thưởng mùa, tổng ví ${report.coins} xu. Mùa: ${report.seasons.join(', ')}.`);
+  say(`Dùng được. ${report.members} tài khoản, ${report.matches} trận, ${report.changes} biến động điểm, ${report.rewards} phần thưởng mùa, ${report.coins} xu đã ghi để chuyển cho Jbam. Mùa: ${report.seasons.join(', ') || 'chưa có'}.`);
+  say('Không có trong tệp này: tài khoản, ví xu, XP và hộp thư (của Jbam); lịch sử trận (MATCH_HISTORY_FILE) và bản ghi xem lại (MATCH_REPLAY_DIR) là tệp riêng.');
   return 0;
 }

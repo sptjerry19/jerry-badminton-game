@@ -16,11 +16,15 @@ export interface SeasonRow {
   id: number; label: string; starts: number; ends: number | null; open: boolean;
   /** Places in each final table, or what they would be if the season were closed now. */
   places: Record<RankedFormat, number>;
-  /** Rewards by mail, and the coins in all of them together; for the open season as `places`. */
+  /** Rewards recorded for Jbam, and the coins in all of them together; for the open season as `places`. */
   rewards: number; coins: number;
 }
 /** Answer of `GET /operator/seasons`, newest first. `waiting`: finished matches not counted yet, which keep a season from closing. */
-export interface SeasonList { seasons: SeasonRow[]; waiting: number }
+export interface SeasonList {
+  seasons: SeasonRow[]; waiting: number;
+  /** Mails and coins for Jbam that it has not taken: still waiting, and refused for good. `sending`: the sender is on. */
+  gifts: { waiting: number; refused: number; sending: boolean };
+}
 /** Answer of `POST /operator/seasons/:id/close { next }`. `done`: false when the season had been closed before, and nothing was changed. */
 export interface SeasonClosed extends SeasonList { done: boolean }
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { seasonConfig } from '../../server/game/Seasons';
 import type { RatedMatch, SeasonList } from '../../src/operator/OperatorApi';
+import { OnlineTable, Seat } from './onlineTable';
 import { START } from './gameServer';
 import { changes, match, member, rate } from './rankedServer';
 import { OPERATOR, seasonServer, type SeasonServer } from './seasonServer';
@@ -175,6 +176,38 @@ describe('F06-04 công tắc xếp hạng, phần của máy chủ', () => {
     expect([heard, t.switches.ranked]).toEqual([[false, true], true]);
     expect((await set('off')).status).toBe(400);
   });
+  it('F06-04 cặp đánh đơn và đội đôi đang chờ được báo và rời hàng, không mất điểm; đấu thường vẫn có kết quả; mở lại không xếp lại ai', async () => {
+    const table = new OnlineTable({}, { rankedOpen: () => t.switches.ranked, record: (result, users) => { table.records.push(result); t.store.finish(result, users.map(u => member(u.id))); }, date: () => START + table.now });
+    const CHOICE = { court: 'jerry-outdoor', character: 'kai' } as const;
+    // Too far apart to be matched, so both singles stay in the queue.
+    const [a, b, c, d] = [1, 2, 3, 4].map(id => Object.assign(new Seat(table, id), { ping: id === 2 ? 900 : 40 }));
+    c.session.create({ format: 'doubles', points: 11, ...CHOICE }); await table.until(() => c.room !== null, 5);
+    d.session.join(c.room!.code, 'mai'); await table.until(() => d.room !== null, 5);
+    d.session.setReady(true); await table.run(.1); c.session.search(true);
+    for (const seat of [a, b]) seat.session.quick({ ...CHOICE, ranked: true });
+    await table.run(.3);
+    expect([a, b, c, d].map(s => s.state.status)).toEqual(['queued', 'queued', 'room', 'room']);
+    expect(c.room!.state).toBe('searching');
+
+    await set(false); await table.run(1);
+    for (const s of [a, b]) expect(s.state).toMatchObject({ status: 'lobby', problem: 'ranked-off', search: null });
+    for (const s of [c, d]) expect(s.state).toMatchObject({ status: 'room', room: { state: 'waiting', stopped: { reason: 'ranked-off' } } });
+    a.session.quick({ ...CHOICE, ranked: true }); d.session.setReady(true); await table.run(.1); c.session.search(true); await table.run(.3);
+    expect(table.lobby.stats).toMatchObject({ queue: 0, offers: 0 }); expect(table.matches).toEqual([]);
+    expect(c.state.problem).toBe('ranked-off');
+
+    for (const seat of [a, b]) seat.session.quick(CHOICE);
+    await table.until(() => a.state.status === 'offered' && b.state.status === 'offered', 30);
+    a.session.accept(); b.session.accept();
+    await table.until(() => table.records.length === 1, 900);
+    expect(table.records[0]).toMatchObject({ kind: 'quick', end: 'score' });
+    expect(changes(t.store)).toEqual([]);
+
+    await set(true); await table.run(1);
+    expect(table.lobby.stats).toMatchObject({ queue: 0, offers: 0 });
+    a.session.leave(); await table.run(.2); a.session.quick({ ...CHOICE, ranked: true }); await table.run(.2);
+    expect(a.state.status).toBe('queued');
+  }, 60_000);
 });
 
 describe('quyền', () => {

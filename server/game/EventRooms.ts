@@ -26,7 +26,7 @@ export function roomCode(rooms: EventRooms, { teams, ...room }: Omit<ReservedRoo
   catch (error) { log('room-not-reserved', { key: room.key, error: String(error) }); return null; }
 }
 /** The key a finished match was reserved under. */
-export const eventOf = (result: MatchResult & { event?: string }): string | null => result.event ?? null;
+export const eventOf = (result: MatchResult): string | null => result.event ?? null;
 /** Which team won, and the points in the order of `teams`. Null for a cancelled match and for one between anybody else. */
 export function teamOutcome({ won, players }: MatchResult, teams: readonly [Team, Team]): { winner: 0 | 1; score: [number, number] } | null {
   const same = (side: 'near' | 'far', team: Team) => { const ids = players.filter(p => p.side === side).map(p => p.id); return ids.length === team.length && team.every(id => ids.includes(id)); };

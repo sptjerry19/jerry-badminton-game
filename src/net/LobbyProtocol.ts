@@ -127,6 +127,8 @@ export interface RoomState extends Partial<RankedRules> {
   code: string; points: 11 | 21; court: CourtVisualId;
   /** Made for strangers from a queue: it has no waiting room to go back to. `ranked` ones have no rematch either. */
   quick?: true;
+  /** A room of a club friendly or a tournament match: only its named people get in, seats and rules are fixed, and there is no rematch. */
+  event?: 'club' | 'tournament';
   /** While `searching`. */
   search?: SearchState;
   /** Until the next change of the room. */

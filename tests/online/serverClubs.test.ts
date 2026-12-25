@@ -1,7 +1,12 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { Channels } from '../../server/game/Channels';
 import { clubConfig } from '../../server/game/Clubs';
 import { ApiError } from '../../server/game/GameApi';
 import { clubServer, type ClubServer } from './clubServer';
+import { tournamentServer, type TournamentServer } from './tournamentServer';
 
 let t: ClubServer;
 afterEach(() => t.close());
@@ -155,5 +160,84 @@ describe('G03 câu lạc bộ', () => {
     expect(new Set([...one.clubs, ...two.clubs].map(c => c.id)).size).toBe(clubConfig.page + 2);
     expect((await t.call(50, 'GET', '/clubs?page=99')).body.page).toBe(2);
     expect((await t.call(50, 'GET', '/clubs?search=%25')).body.clubs).toEqual([]);
+  });
+});
+
+describe('G03 ca kiểm thử theo đặc tả', () => {
+  const A = 1, B = 2, C = 3, NAME = 'Shuttle-17';
+  /** These need friendlies, the channel or a restart, which `clubServer` does not give. `t` is what `afterEach` closes. */
+  async function full(options: { file?: string; now?: number } = {}): Promise<TournamentServer> {
+    const server = await tournamentServer(options);
+    new Channels(server.store, server.game.api, { clubs: server.clubs, operators: [], clock: () => server.game.now });
+    t = server as unknown as ClubServer;
+    return server;
+  }
+  const club = async (s: TournamentServer, id: number) => (await s.call(id, 'GET', '/clubs/mine')).body;
+  const roles = async (s: TournamentServer, id: number) => (await club(s, id)).club?.members.map((m: { id: number; role: string }) => [m.id, m.role]);
+  const say = (s: TournamentServer, id: number, at: number, text: string) => { s.game.now += 5000; return s.call(id, 'POST', `/channels/${at}/messages`, { text, client: 'client-' + s.game.now }); };
+
+  it('G03-01 A tạo, B tìm bằng tên và xin hai lần; A duyệt B rồi từ chối yêu cầu của C', async () => {
+    t = await clubServer();
+    const id: number = (await t.call(A, 'POST', '/clubs', { name: NAME })).body.club.id, at = `/clubs/${id}`;
+    expect((await t.find(B, NAME)).clubs.map(c => c.id)).toEqual([id]);
+    for (let n = 0; n < 2; n++) expect((await t.call(B, 'PUT', at + '/request')).status).toBe(200);
+    expect(await names(A)).toEqual([[A, 'owner']]);
+    expect((await t.mine(A)).club!.requests!.map(r => r.id)).toEqual([B]);
+    expect(await t.call(B, 'GET', `/channels/${id}/messages`)).toEqual(missing);
+    await t.call(A, 'PUT', `${at}/members/${B}`);
+    await t.call(C, 'PUT', at + '/request');
+    expect((await t.call(A, 'DELETE', `${at}/requests/${C}`)).status).toBe(200);
+    expect(await names(A)).toEqual([[A, 'owner'], [B, 'member']]);
+    expect((await t.mine(A)).club!.requests).toEqual([]);
+    expect(await t.mine(C)).toEqual({ club: null, requests: [] });
+  });
+  it('G03-02 C không duyệt được, B duyệt được nhưng không tự chuyển chủ; A chuyển cho B, cả ba đăng nhập lại', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'g03-')), 'game.db');
+    let s = await full({ file });
+    const id = await s.found(NAME, A, B, C), at = `/clubs/${id}`;
+    await s.call(A, 'PUT', `${at}/members/${B}/role`, { role: 'manager' });
+    await s.call(4, 'PUT', at + '/request');
+    expect((await s.call(C, 'PUT', at + '/members/4')).status).toBe(403);
+    expect((await s.call(B, 'PUT', at + '/members/4')).status).toBe(200);
+    expect((await s.call(B, 'PUT', at + '/owner', { account: C })).status).toBe(403);
+    expect((await s.call(B, 'PUT', at + '/owner', { account: B })).status).toBe(403);
+    expect((await roles(s, A))[0]).toEqual([A, 'owner']);
+    expect((await s.call(A, 'PUT', at + '/owner', { account: B })).status).toBe(200);
+    const { now } = s.game;
+    await s.close(); s = await full({ file, now });
+    for (const who of [A, B, C]) expect(await roles(s, who)).toEqual([[B, 'owner'], [A, 'member'], [C, 'member'], [4, 'member']]);
+    expect([(await club(s, A)).club.role, (await club(s, C)).club.role]).toEqual(['member', 'member']);
+    for (const [method, path, body] of [['PUT', '/owner', { account: A }], ['PUT', `/members/${C}/role`, { role: 'manager' }], ['DELETE', '', { name: NAME }]] as const)
+      expect((await s.call(A, method, at + path, body)).status, path).toBe(403);
+    expect(s.rows('SELECT owner FROM clubs WHERE id = ?', id)).toEqual([{ owner: B }]);
+  });
+  it('G03-05 hủy thì câu lạc bộ còn nguyên; giải tán thì hết nhận người, lời mời hết hiệu lực, kênh ngừng, câu lạc bộ khác không đổi', async () => {
+    const s = await full();
+    const id = await s.found(NAME, A, B), other = await s.found('Đội Y', 11, 12), third = await s.found('Đội Z', 21, 22), at = `/clubs/${id}`;
+    await say(s, 11, other, 'của Y');
+    // Cancelling sends nothing, so nothing may have changed: the panel's "Hủy" is checked in the browser run.
+    expect((await s.call(C, 'GET', `/clubs?search=${NAME}`)).body.clubs).toHaveLength(1);
+    expect(await roles(s, B)).toEqual([[A, 'owner'], [B, 'member']]);
+    await say(s, A, id, 'tin thử');
+    expect((await s.call(B, 'GET', `/channels/${id}/messages`)).body.messages.map((m: { text: string }) => m.text)).toEqual(['tin thử']);
+    // What counts as an invitation today: a request to join, and a friendly asked of the club or by it.
+    await s.call(C, 'PUT', at + '/request'); await s.call(C, 'PUT', `/clubs/${third}/request`);
+    const invite = (by: number, to: number, people: number[]) => s.call(by, 'POST', '/friendlies', { club: to, format: 'singles', points: 21, people });
+    expect([(await invite(11, id, [11])).status, (await invite(21, other, [21])).status]).toEqual([200, 200]);
+    expect((await s.call(A, 'DELETE', at, { name: NAME })).status).toBe(200);
+    expect((await s.call(C, 'GET', `/clubs?search=${NAME}`)).body.clubs).toEqual([]);
+    expect(await club(s, B)).toEqual({ club: null, requests: [] });
+    expect((await s.call(4, 'PUT', at + '/request')).status).toBe(404);
+    expect((await s.call(A, 'PUT', `${at}/members/${C}`)).status).toBe(404);
+    for (const who of [A, B]) {
+      expect((await s.call(who, 'GET', `/channels/${id}/messages`)).status).toBe(404);
+      expect((await say(s, who, id, 'còn không')).status).toBe(404);
+    }
+    expect((await s.call(A, 'GET', '/friendlies')).status).toBe(404);
+    expect((await s.call(11, 'GET', '/friendlies')).body.open.map((f: { rival: string }) => f.rival)).toEqual(['Đội Z']);
+    expect((await s.call(11, 'PUT', '/friendlies/1/team', { people: [11] })).body.error).toBe('friendly-over');
+    expect((await club(s, C)).requests.map((r: { id: number }) => r.id)).toEqual([third]);
+    expect(await roles(s, 11)).toEqual([[11, 'owner'], [12, 'member']]);
+    expect((await s.call(12, 'GET', `/channels/${other}/messages`)).body.messages.map((m: { text: string }) => m.text)).toEqual(['của Y']);
   });
 });

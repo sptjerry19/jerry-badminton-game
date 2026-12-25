@@ -3,6 +3,8 @@ import { CLUB_NAME, type ChannelPage, type ClubList, type ClubMember, type ClubR
 import { gameErrorText } from '../online/gameApi';
 import { avatar, button, h, isComposing } from '../social/dom';
 import { channelView, keepWord } from './ChannelPanel';
+import { friendlyView } from './FriendlyPanel';
+import './tournament.css';
 import type { HubContext, Mounted } from './hubSections';
 
 const ROLES: Record<ClubRole, string> = { owner: 'Chủ câu lạc bộ', manager: 'Quản lý', member: 'Thành viên' };
@@ -18,11 +20,12 @@ const ERRORS = {
 export async function mount(host: HTMLElement, context: HubContext): Promise<Mounted> {
   const { api, user, say } = context;
   /** `part` is painted anew after every change; the channel stays as it is, with what is being typed. */
-  const part = h('div', 'jb-hub-section jb-club'), channel = h('div', 'jb-hub-section jb-club'), members = h('div', 'jb-hub-section jb-club');
+  const part = h('div', 'jb-hub-section jb-club'), channel = h('div', 'jb-hub-section jb-club'), friendly = h('div', 'jb-hub-section'), members = h('div', 'jb-hub-section jb-club');
   let my = await api.get<MyClub>('/clubs/mine'), found: ClubList | null = null, search = '', turn = 0, changes = 0, busy = false, gone = false;
   /** What is typed in the two fields outside a club, because they are painted anew too. */
   const typed = { search: '', name: '' };
   let view: (ReturnType<typeof channelView> & { club: number }) | null = null;
+  let games: ReturnType<typeof friendlyView> | null = null;
   /** True when nothing was looked for after it, so its answer is the one to show. */
   const find = async (page = 1): Promise<boolean> => {
     const mine = ++turn, answer = await api.get<ClubList>('/clubs', { search: search || undefined, page });
@@ -48,14 +51,17 @@ export async function mount(host: HTMLElement, context: HubContext): Promise<Mou
   };
   const reload = () => act(() => api.get<MyClub>('/clubs/mine'), '');
   const paint = () => {
-    const { club } = my, other = view?.club !== club?.id, held = document.activeElement, moved = part.contains(held) || members.contains(held) || other && channel.contains(held);
+    const { club } = my, other = view?.club !== club?.id, held = document.activeElement, moved = part.contains(held) || members.contains(held) || other && (channel.contains(held) || friendly.contains(held));
     // Stays where it is on the screen: the control in use, or else the channel.
     const scroller = host.closest('.jb-hub-main'), top = (moved ? held! : channel).getBoundingClientRect().top;
     if (other) {
       view?.dispose(); view = null; channel.replaceChildren();
+      games?.dispose(); games = null; friendly.replaceChildren();
+      if (club) { games = friendlyView(context, () => my.club?.members ?? []); friendly.append(games.el); }
       if (club) { view = { ...channelView(context, club.id, () => lost(club), heard), club: club.id }; channel.append(h('h2', '', 'Trò chuyện'), view.el); }
     }
     part.replaceChildren(...club ? own(club) : outside()); members.replaceChildren(...club ? people(club) : []);
+    games?.paint();
     const twin = moved ? same(held as HTMLElement) : null;
     if (moved && !twin) headline(); else twin?.focus({ preventScroll: true });
     if (!other && scroller && (twin || !moved)) scroller.scrollTop += (twin ?? channel).getBoundingClientRect().top - top;
@@ -150,6 +156,6 @@ export async function mount(host: HTMLElement, context: HubContext): Promise<Mou
 
   if (!my.club) await find();
   paint();
-  host.append(part, channel, members);
-  return { dispose() { gone = true; view?.dispose(); } };
+  host.append(part, channel, friendly, members);
+  return { dispose() { gone = true; view?.dispose(); games?.dispose(); } };
 }
