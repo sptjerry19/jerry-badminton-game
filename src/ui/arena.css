@@ -3,7 +3,7 @@
 .jb-menu :is(button,select,input){font:inherit;color:inherit;cursor:pointer;min-width:0}
 .jb-menu button,.jb-menu select,.jb-menu input[type=text],.jb-menu .jb-card{
  background:var(--ink);color:white;border:var(--line);border-radius:.65em;box-shadow:inset 0 1px 5px #65d9ff22,0 3px 8px #06193855}
-.jb-menu .jb-card{padding:1.4em;max-height:94dvh;border:2px solid var(--cyan);border-radius:1em;gap:.6em}
+.jb-menu .jb-card{width:min(44rem,94vw);padding:1.4em;max-height:94dvh;border:2px solid var(--cyan);border-radius:1em;gap:.6em}
 .jb-menu .jb-card h1{color:white;text-shadow:0 .08em .15em #001636;font-weight:900}
 .jb-menu :where(button,select,input[type=text]){padding:.62em .85em;line-height:1.16}
 .jb-menu button{display:flex;align-items:center;justify-content:center;gap:.5em;transition:filter .13s,border-color .13s}
@@ -60,7 +60,7 @@
 .jb-match .jb-team{padding:0;gap:0}
 .jb-team :is(button,strong){flex:1;height:100%;justify-content:center;border-radius:.42em;font-size:.91em;padding:0;border:0}
 .jb-match .jb-primary{margin-top:2%;font-size:1.76em;white-space:nowrap;padding:0;letter-spacing:-.035em;border-radius:.3em}
-.jb-home dialog{color:white;background:#081f43;border:2px solid var(--cyan);border-radius:18px;width:min(560px,93vw);max-height:95dvh}
+.jb-home dialog{color:white;background:#081f43;border:2px solid var(--cyan);border-radius:18px;width:min(860px,94vw);max-height:94dvh;overflow:auto}
 .jb-home dialog[open]{display:grid;gap:.7em}
 .jb-home dialog::backdrop{backdrop-filter:blur(7px);background:#02132a99}
 .jb-home dialog h2{margin:.2em}
@@ -101,27 +101,30 @@
  .jb-home .jb-match .jb-primary{font-size:1.76em}
 }
 
-/* Lobby dropdowns: native semantics, game-styled picker on supporting browsers. */
+/* Shared dropdown: native semantics, one game-styled picker for every menu. */
 @supports (appearance:base-select) and selector(select::picker(select)){
- .jb-home .jb-match label select,.jb-home .jb-match label select::picker(select){appearance:base-select}
+ .jb-menu select,.jb-menu select::picker(select){appearance:base-select}
+ .jb-menu select{align-items:center;cursor:pointer}
  .jb-home .jb-match label select{align-items:center; padding-right:1.6em;cursor:pointer}
  .jb-home .jb-match label select::picker-icon{display:none}
- .jb-home .jb-match label select::picker(select){
+ .jb-menu select::picker(select){
   font:inherit;font-size:inherit;color:white;background:linear-gradient(155deg,#153c68,#061c3d 80%);border:1.5px solid #50dfff;border-radius:.6em;
-  padding:.3em;box-shadow:0 .35em 1em #001633aa,inset 0 0 .4em #37d5ff35;margin:.2em 0;max-height:min(48dvh,19em);overflow:auto;
+  padding:.3em;box-shadow:0 .35em 1em #001633aa,inset 0 0 .4em #37d5ff35;margin:.2em 0;max-height:min(48dvh,19em);max-width:92vw;overflow:auto;
  }
- .jb-home .jb-match label select option{
+ .jb-menu select option{
   font:inherit;display:flex;align-items:center;gap:.5em;min-height:2.25em;padding:.45em .65em;border-radius:.38em;color:#fff;background:transparent;text-shadow:0 2px 3px #02172e;cursor:pointer;
  }
- .jb-home .jb-match label select option:checked{background:linear-gradient(150deg,#007ee6,#004ba7);box-shadow:inset 0 0 0 1px #51ddff}
- .jb-home .jb-match label select option:hover:not(:disabled),.jb-home .jb-match label select option:focus-visible{background:#1e5686;outline:1px solid #6bf5ff;outline-offset:-1px}
- .jb-home .jb-match label select option:disabled{opacity:.5;cursor:default}
- .jb-home .jb-match label select option::checkmark{order:1;margin-left:auto;color:#7cf6ff}
+ .jb-menu select option:checked{background:linear-gradient(150deg,#007ee6,#004ba7);box-shadow:inset 0 0 0 1px #51ddff}
+ .jb-menu select option:hover:not(:disabled),.jb-menu select option:focus-visible{background:#1e5686;outline:1px solid #6bf5ff;outline-offset:-1px}
+ .jb-menu select option:disabled{opacity:.5;cursor:default}
+ .jb-menu select option::checkmark{order:1;margin-left:auto;color:#7cf6ff}
  .jb-home .jb-match label:has(>img) select option::before{content:'';width:1.65em;height:1.65em;flex:none;background:center/cover no-repeat;border-radius:.3em;border:1px solid #54dfff;}
  .jb-home .jb-match label:has(>img) select option[value=kai]::before{background-image:url('/models/roster/kai.webp')}
  .jb-home .jb-match label:has(>img) select option[value=mai]::before{background-image:url('/models/roster/mai.webp')}
  .jb-home .jb-match label:has(>img) select option[value=jerry]::before{background-image:url('/models/roster/jerry.webp')}
  .jb-home .jb-match label:has(>img) select option[value=bona]::before{background-image:url('/models/roster/bona.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=so10]::before{background-image:url('/models/roster/so10.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=so9]::before{background-image:url('/models/roster/so9.webp')}
 }
 
 /* Selected court controls the lobby background only. */
@@ -211,3 +214,75 @@
  .jb-home .jb-header .jb-login{position:absolute;top:118%;right:0;height:80%;padding-inline:1em}
 }
 .jb-menu .jb-pause-unread{margin:.2em 0 0;text-align:center;font-weight:600;color:#ffe27a}
+
+/* Common picture-card choices, preserving the normal selected/disabled states. */
+.jb-home dialog .jb-visual-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75em}
+.jb-home dialog .jb-visual-characters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jb-home dialog .jb-visual-choices button{display:flex;flex-direction:column;justify-content:start;align-items:stretch;gap:.45em;padding:.45em;min-width:0;text-align:center}
+.jb-home dialog .jb-visual-choices button>span{padding:.2em;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.jb-home dialog .jb-visual-choices img,.jb-home dialog .jb-drill-art{display:block;width:100%;aspect-ratio:16/9;border:1px solid #5094d0;border-radius:.48em;background:linear-gradient(155deg,#174b76,#051628 85%);overflow:hidden}
+.jb-home dialog .jb-visual-characters img{aspect-ratio:4/5;object-fit:cover;object-position:center 32%}
+.jb-home dialog .jb-drill-art svg{display:block;width:100%;height:100%}
+.jb-home dialog .jb-visual-choices button[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:1px}
+@media(max-width:600px){.jb-home dialog .jb-visual-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em}.jb-home dialog .jb-visual-choices button{font-size:.9rem}}
+@media(orientation:landscape) and (max-height:480px){.jb-home dialog .jb-visual-choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:.35em}.jb-home dialog .jb-visual-characters{grid-template-columns:repeat(4,minmax(0,1fr))}.jb-home dialog .jb-visual-choices button{font-size:.8rem}.jb-home dialog .jb-visual-characters img{aspect-ratio:5/4}}
+/* Court gallery: two equal rows of four on desktop, larger images, compact phone layout. */
+.jb-home dialog:has(>.jb-court-picker){width:min(1240px,94vw)}
+.jb-home dialog>.jb-court-picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;padding:.55rem;border:1px solid #4987c5;border-radius:.6rem}
+.jb-home dialog>.jb-court-picker label{min-width:0;padding:.4rem;gap:.4rem;font-size:.95rem;border:1px solid #4987c5;background:var(--ink)}
+.jb-home dialog>.jb-court-picker label:has(:checked){border-color:var(--cyan);background:var(--blue)}
+.jb-home dialog>.jb-court-picker label span{overflow-wrap:anywhere}
+.jb-home dialog>.jb-court-picker img{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+@media(max-width:600px) and (orientation:portrait){.jb-home dialog>.jb-court-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.25rem}.jb-home dialog>.jb-court-picker label{font-size:.8rem;padding:.25rem}}
+@media(orientation:landscape) and (max-height:480px){.jb-home dialog>.jb-court-picker{gap:.4rem;padding:.25rem}.jb-home dialog>.jb-court-picker label{font-size:.75rem;padding:.2rem}.jb-home dialog>.jb-court-picker img{aspect-ratio:2.2}}
+/* Match settings use direct choices instead of browser dropdowns. */
+.jb-home dialog:has(>.jb-match){width:min(960px,94vw)}
+.jb-home dialog .jb-match:has(.jb-choice-row){grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto;gap:.75rem;padding:.3rem}
+.jb-home dialog .jb-match .jb-choice-row{display:grid;gap:.4rem;min-width:0;padding:.55rem;border:var(--line);border-radius:.5rem;background:linear-gradient(130deg,#123962,#0a2346)}
+.jb-choice-title{color:#bbebff;font-size:.84rem;letter-spacing:.025em}
+.jb-choice-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem}
+.jb-menu .jb-choice-grid button{min-width:0;min-height:40px;font-size:.85rem;padding:.5rem .3rem;white-space:normal;overflow-wrap:anywhere}
+.jb-choice-grid.jb-choice-avatars{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}
+.jb-menu .jb-choice-avatars button{display:grid;justify-items:center;gap:.3rem;padding:.35rem;align-content:start}
+.jb-choice-avatars img,.jb-choice-auto{width:100%;max-width:76px;aspect-ratio:1;object-fit:cover;object-position:center 30%;border-radius:.45em;border:1px solid #4987c5;background:#123b63}
+.jb-choice-auto{display:grid;place-items:center;font-size:2rem;font-style:normal}
+.jb-choice-avatars span{white-space:normal;overflow-wrap:anywhere;text-align:center}
+.jb-home dialog .jb-match .jb-partners{grid-template-columns:1fr;gap:.6rem}
+.jb-partners .jb-choice-avatars{grid-template-columns:repeat(7,minmax(0,1fr))}
+.jb-home dialog .jb-match .jb-primary{min-height:48px}
+@media(max-width:650px){.jb-choice-grid.jb-choice-avatars,.jb-partners .jb-choice-avatars{grid-template-columns:repeat(3,minmax(0,1fr))}.jb-menu .jb-choice-grid button{font-size:.76rem}.jb-choice-grid:not(.jb-choice-avatars){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.jb-choice-avatars img,.jb-choice-auto{max-width:58px}}
+@media(orientation:landscape) and (max-height:480px){.jb-home dialog .jb-match:has(.jb-choice-row){grid-template-columns:1fr 1fr;gap:.35rem}.jb-home dialog .jb-match>.jb-choice-row:has(.jb-choice-avatars){grid-column:1/-1}.jb-home dialog .jb-match .jb-choice-row{padding:.28rem;gap:.2rem}.jb-choice-avatars img,.jb-choice-auto{max-width:38px}.jb-menu .jb-choice-grid button{min-height:30px;font-size:.74rem;padding:.2rem}}
+/* Doubles configuration groups the two sides rather than stacking all three selectors. */
+.jb-home dialog:has(.jb-lineup-doubles:not([hidden])){width:min(1200px,94vw)}
+.jb-home dialog .jb-match .jb-lineup{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;grid-column:1/-1}
+.jb-home dialog .jb-match .jb-lineup.jb-lineup-doubles{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.jb-lineup-side{display:grid;align-content:start;gap:.5rem;min-width:0}
+.jb-lineup-doubles .jb-lineup-side{padding:.65rem;border:1px solid #4f9ccb;border-radius:.7rem;background:#102e51}
+.jb-lineup-heading{font-size:1rem;text-align:center;padding:.2rem;color:#9cf7ff;letter-spacing:.06em}
+.jb-lineup-enemies .jb-lineup-heading{color:#ffd99a}
+.jb-lineup-doubles .jb-lineup-enemies{border-color:#b9854d;background:#272b43}
+.jb-lineup-self{display:flex;align-items:center;gap:.65rem;padding:.55rem;border:1px solid #4987c5;border-radius:.5rem;background:#0b2448;font-size:.9rem}
+.jb-lineup-self img{width:48px;aspect-ratio:1;border-radius:.35rem;object-fit:cover;border:1px solid #65dfff}
+.jb-lineup-doubles .jb-choice-avatars{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jb-lineup-doubles .jb-choice-avatars img,.jb-lineup-doubles .jb-choice-auto{max-width:55px}
+.jb-lineup:not(.jb-lineup-doubles) .jb-choice-avatars{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:650px){.jb-home dialog .jb-match .jb-lineup.jb-lineup-doubles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}.jb-lineup-doubles .jb-lineup-side{padding:.3rem;gap:.35rem}.jb-lineup-doubles .jb-choice-avatars{grid-template-columns:repeat(2,minmax(0,1fr))}.jb-lineup:not(.jb-lineup-doubles) .jb-choice-avatars{grid-template-columns:repeat(3,minmax(0,1fr))}.jb-lineup-heading{font-size:.73rem}.jb-lineup-self{font-size:.7rem;padding:.3rem}.jb-lineup-self img{width:32px}}
+@media(orientation:landscape) and (max-height:480px){.jb-lineup-doubles .jb-choice-avatars{grid-template-columns:repeat(7,minmax(0,1fr))}.jb-lineup-doubles .jb-choice-avatars img,.jb-lineup-doubles .jb-choice-auto{max-width:34px}.jb-lineup-doubles .jb-lineup-side{padding:.3rem;gap:.25rem}.jb-lineup-self img{width:30px}}
+/* Keep compact, equal-width teams on larger screens. */
+.jb-home dialog .jb-match:has(.jb-lineup:not([hidden])){grid-template-rows:none;grid-auto-rows:auto}
+@media(min-width:1000px){.jb-lineup-doubles .jb-choice-avatars{grid-template-columns:repeat(7,minmax(0,1fr))}.jb-lineup-doubles .jb-choice-row:has(select[aria-label="Đối thủ máy"]) .jb-choice-avatars{grid-template-columns:repeat(6,minmax(0,1fr))}.jb-lineup-doubles .jb-lineup-self img{width:60px}}
+/* One roster for both opponent seats: select a slot, then an avatar. */
+.jb-enemy-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.jb-menu .jb-enemy-slot{justify-content:flex-start;text-align:left;min-width:0;gap:.45rem;padding:.55rem;font-size:.85rem;line-height:1.2}
+.jb-enemy-slot img{width:48px;aspect-ratio:1;object-fit:cover;border:1px solid #4987c5;border-radius:.35rem;flex:none}
+.jb-enemy-slot span{min-width:0;overflow-wrap:anywhere}
+.jb-lineup-doubles .jb-shared-enemy-picker .jb-choice-avatars{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:650px){.jb-enemy-slots{grid-template-columns:1fr}.jb-menu .jb-enemy-slot{font-size:.72rem;padding:.3rem}.jb-enemy-slot img{width:30px}.jb-lineup-doubles .jb-shared-enemy-picker .jb-choice-avatars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:480px){.jb-menu .jb-enemy-slot{font-size:.75rem;padding:.25rem}.jb-enemy-slot img{width:30px}}
+/* Show the selected teammate alongside the player, aligned with the rival seats. */
+.jb-own-slots .jb-lineup-self{min-width:0;font-size:.85rem;line-height:1.2;padding:.55rem;gap:.45rem}
+.jb-own-slots .jb-lineup-self img{width:48px;flex:none}
+.jb-own-slots .jb-lineup-self span{min-width:0;overflow-wrap:anywhere}
+.jb-lineup-teammate{background:var(--blue);border-color:var(--cyan);box-shadow:inset 0 0 .5em #38ddff,0 0 .5em #008dff}
+@media(max-width:650px){.jb-own-slots .jb-lineup-self{padding:.3rem;font-size:.72rem}.jb-own-slots .jb-lineup-self img{width:30px}}
+@media(orientation:landscape) and (max-height:480px){.jb-own-slots .jb-lineup-self{padding:.25rem;font-size:.75rem}.jb-own-slots .jb-lineup-self img{width:30px}}

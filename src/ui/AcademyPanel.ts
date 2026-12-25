@@ -5,6 +5,7 @@ import type {LessonDirector} from '../training/LessonDirector';
 import type {GuestProfile} from '../profile/GuestProfileStore';
 import {LESSONS,lessonName,lessonUnlocked,minCorrect} from '../training/Lessons';
 import {config} from '../game/GameConfig';
+import {lessonCards,updateLessonCards} from './VisualChoice';
 export interface AcademyActions{
  tutorial():void;select(lesson:number):void;sample():void;practice():void;official():void;next():void;fix():void;match():void;back():void;
 }
@@ -24,6 +25,7 @@ export function lessonLabel(id:number,stars:Readonly<Record<string,number>>):str
 export class AcademyPanel extends MenuPanel{
  private readonly status=document.createElement('p');
  private readonly lesson=document.createElement('select');
+ private readonly cards:HTMLElement;
  private readonly official:HTMLButtonElement;
  private readonly next:HTMLButtonElement;
  private readonly fix:HTMLButtonElement;
@@ -33,17 +35,18 @@ export class AcademyPanel extends MenuPanel{
   this.status.setAttribute('role','status');this.next=menuButton('Lượt chính thức tiếp theo',actions.next);
   this.official=menuButton('Bắt đầu bài chính thức',actions.official);
   this.fix=menuButton('Tập lại lỗi',actions.fix);
-  const label=document.createElement('label');label.textContent='Bài học ';label.append(this.lesson);
+  const label=document.createElement('label');label.textContent='Bài học ';label.append(this.lesson);label.hidden=true;
+  this.cards=lessonCards(id=>{this.lesson.value=String(id);this.lesson.dispatchEvent(new Event('change',{bubbles:true}));});
   for(const event of ['keydown','keyup'])this.lesson.addEventListener(event,e=>e.stopPropagation());
   this.lesson.onchange=()=>actions.select(Number(this.lesson.value));
-  this.content.append(label,this.status,this.faults,this.fix,menuButton('Hướng dẫn tân thủ',actions.tutorial),menuButton('Xem mẫu đường cầu',actions.sample),
+  this.content.append(label,this.cards,this.status,this.faults,this.fix,menuButton('Hướng dẫn tân thủ',actions.tutorial),menuButton('Xem mẫu đường cầu',actions.sample),
    menuButton('Thử / thử lại',actions.practice),this.official,this.next,
    menuButton('Vào trận đầu',actions.match),menuButton('Bỏ qua / về hồ sơ',actions.back));
  }
  /** Render measured outcomes; sample and practice never increase the official counter. */
  update(state:ReturnType<LessonDirector['snapshot']>,note:string,lesson:number,profile:GuestProfile):void{
   const stars=profile.academy,best=profile.academyBest?.[lesson];
-  this.lesson.replaceChildren(...LESSONS.map(l=>new Option(lessonLabel(l.id,stars),String(l.id))));this.lesson.value=String(lesson);
+  this.lesson.replaceChildren(...LESSONS.map(l=>new Option(lessonLabel(l.id,stars),String(l.id))));this.lesson.value=String(lesson);updateLessonCards(this.cards,lesson,stars);
   const last=state.latest;
   const feedback=last?(last.success?'Đạt · ':'Chưa đạt · ')+reason(last):'';
   // A clearly mistimed contact explains a miss better than the landing alone.

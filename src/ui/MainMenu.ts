@@ -14,6 +14,8 @@ import { aboutQueue, problemText, type Queue } from '../online/texts';
 import type { Social } from '../social';
 import { LobbySocial, type LobbySocialActions } from './LobbySocial';
 import { PartnerPicker } from './PartnerPicker';
+import {visualChoices,drillIllustration,lessonCards,trainingTabs,choiceRow} from './VisualChoice';
+import {controlsReference} from './ControlsReference';
 import { RewardsPanel, type RewardsTab } from '../economy/RewardsPanel';
 /** Build a button with a typed click callback. */
 export function menuButton(label:string,action:()=>void):HTMLButtonElement{
@@ -46,7 +48,7 @@ export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor
  social:Social;
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
- settings():void; controls():void; profiles():void; academy():void;
+ settings():void; controls():void; profiles():void; academy(lesson?:number):void;
  wardrobe(shop:boolean):void; account():{name:string;avatar:string;/** Null while a member's coins are not known. */balance:number|null;equipped:Outfit};
  template(model:string):Promise<Group>;
 }
@@ -198,7 +200,13 @@ export class MainMenu extends MenuPanel{
    a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,doubles?this.partners.lineup(picks):picks,doubles);});
   play.className='jb-primary';panel.append(play);panel.remove();
   const about=document.createElement('p');about.className='jb-online-about';about.setAttribute('role','status');panel.insertBefore(about,play);
-  const local=[this.bot,d,points].map(s=>s.parentElement!);
+  const replaceRow=(select:HTMLSelectElement,avatars=false)=>{
+   const old=select.parentElement!,view=choiceRow(select,avatars?portrait:undefined);
+   old.replaceWith(view.el);return view;
+  };
+  const modeView=replaceRow(mode);
+  const localViews=[replaceRow(this.bot,true),replaceRow(d),replaceRow(points)];
+  this.partners.setOpponent(localViews[0].el);const local=localViews.slice(1).map(view=>view.el);
   // Ranked play cannot be chosen before the match server has said that it is open.
   const ranked=mode.querySelector<HTMLOptionElement>('[value=ranked]')!;
   let service:Service=['ranked'],asked=0;
@@ -206,11 +214,11 @@ export class MainMenu extends MenuPanel{
   const follow=()=>{
    const online=mode.value!=='bot',room=mode.value==='room',problem=online&&serviceProblem(service,!room,mode.value==='ranked'),search=queue();
    ranked.disabled=serviceProblem(service,true,true)!==null;ranked.textContent=ranked.disabled?'Xếp hạng · chưa mở':'Xếp hạng';
-   for(const row of local)row.hidden=online;
+   for(const row of local)row.hidden=online;modeView.refresh();localViews.forEach(view=>view.refresh());
    // The kind of a friends' room is chosen where it is made.
    for(const b of [single,double])b.disabled=room;
    double.title=online?'':'Bạn và một bot đấu hai bot';
-   this.partners.el.hidden=online||double.ariaPressed!=='true';
+   this.partners.setMode(double.ariaPressed==='true',online);
    about.hidden=!online;
    about.textContent=problem?problemText(problem):!search?'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.'
     :aboutQueue(search)+(search.format==='doubles'?' Muốn đi cùng một người bạn, hãy chọn Phòng bạn bè, tạo phòng đôi rồi tìm đối thủ từ đó.':'');
@@ -228,16 +236,21 @@ export class MainMenu extends MenuPanel{
   const cycle=(dir:number)=>{
    this.local.selectedIndex=(this.local.selectedIndex+dir+players.length)%players.length;this.updatePortraits();
   };
-  const choose=()=>this.open('Chọn nhân vật',this.local);
+  const choose=()=>this.open('Chọn nhân vật',visualChoices(this.local,id=>{const img=document.createElement('img');img.src=portrait(id);img.alt='';return img;},'characters'));
   this.character.onclick=choose;
   find('.jb-switch').append(menuButton('❮',()=>cycle(-1)),this.character,menuButton('❯',()=>cycle(1)));
   this.updatePortraits();
   const drill=document.createElement('select');drill.setAttribute('aria-label','Bài tập');
   for(const [id,text] of [['smash','Đập cầu'],['defense','Phòng thủ'],['net','Bỏ nhỏ'],['serve','Giao cầu'],['free','Tự do']])drill.add(new Option(text,id));
-  const academy=()=>this.open('Học viện',drill,
-   menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());}),
-   menuButton('Bài học và thử thách',()=>{this.dialog.close();a.academy();}),
-   menuButton('Điều khiển',()=>{this.dialog.close();a.controls();}));
+  const academy=()=>{
+   const play=menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());});
+   play.classList.add('jb-primary');
+   this.open('Học viện',trainingTabs([
+    ['Tập luyện',visualChoices(drill,drillIllustration,'drills'),play],
+    ['Bài học và thử thách',lessonCards(id=>{this.dialog.close();a.academy(id);})],
+    ['Điều khiển',controlsReference()],
+   ]));
+  };
   const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openRewards(a.social.economy.claimable.quests?'quests':'events')];
   ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
    const btn=document.createElement('button');btn.innerHTML=sprite(i)+(i===0?'Tập luyện':label);

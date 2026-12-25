@@ -275,7 +275,7 @@ export class Game {
    profiles:()=>{if(this.view==='online'){if(this.online.busy)return;this.online.leave();}this.show('profiles');},
    template:model=>this.roster.template(model),
    account:()=>{const p=this.profiles.current().profile,wardrobe=this.wardrobeStore.open(p.id);return {name:p.name,avatar:p.appearance.avatar,balance:balanceFor(wardrobe),equipped:wardrobe.equipped};},
-   academy:()=>{this.sectionBack='main';this.show('academy');},
+   academy:lesson=>{this.sectionBack='main';this.lessons.syncOwner();if(lesson!==undefined&&lesson!==this.lessons.lesson)this.lessons.select(lesson);this.show('academy');},
    wardrobe:shop=>{this.sectionBack='main';this.wardrobeMenu.shop=shop;this.show('wardrobe');}});
   this.pauseMenu=new PauseMenu(this.ui,{resume:()=>this.resume(),settings:()=>this.openSettings(),menu:()=>{if(this.online.match)this.online.leave();else this.show('main');}});
   this.characterLoadMenu=new CharacterLoadMenu(this.ui,{retry:()=>{
