@@ -1,0 +1,38 @@
+{
+ "chrome": "158.0.8127.107",
+ "lúc đánh đôi": {
+  "người": 4,
+  "trận đôi": true,
+  "nút gọi đồng đội": true,
+  "vòng dưới chân": 4,
+  "dòng chat trong trận": [
+   "Người 2 (đội): Tôi thủ"
+  ],
+  "chọn nhắn cho đội": true,
+  "tên": [
+   "Người 1 · Người 2",
+   "Người 3 · Người 4"
+  ]
+ },
+ "trận đôi: bốn người, có nút gọi, vòng và tin đội": "đạt",
+ "tin đội còn trên sân sau bốn điểm (tin không tự mất trong lần đo này)": "đạt",
+ "trận đôi kết thúc theo điểm": "đạt",
+ "tỷ số đôi": "s1 11, s2 11, s3 5, s4 5",
+ "vào trận đơn ngay sau đó": {
+  "người": 2,
+  "trận đôi": false,
+  "nút gọi đồng đội": false,
+  "vòng dưới chân": 0,
+  "dòng chat trong trận": [],
+  "chọn nhắn cho đội": false,
+  "tên": [
+   "Người 1",
+   "Người 2"
+  ]
+ },
+ "trận đơn: đúng hai người, không nút gọi, không vòng, không tin đội cũ": "đạt",
+ "trận đơn sau hai điểm vẫn chỉ hai người": "đạt",
+ "12 bài": "bài 1: 1 người, bài 2: 1 người, bài 3: 1 người, bài 4: 1 người, bài 5: 1 người, bài 6: 1 người, bài 7: 1 người, bài 8: 1 người, bài 9: 1 người, bài 10: 1 người, bài 11: 1 người, bài 12: 2 người",
+ "12 bài sau trận đôi: không người thứ ba, không gì của trận đôi": "đạt",
+ "không lỗi trang": "đạt"
+}

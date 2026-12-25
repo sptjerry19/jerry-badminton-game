@@ -114,6 +114,7 @@ describe('D08-04 · hỏi trạng thái dịch vụ', () => {
   it('mỗi trạng thái có một câu riêng, và luôn nói rõ vẫn đấu máy được khi không chơi online được', () => {
     expect(serviceProblem([], true)).toBeNull(); expect(serviceProblem(['chat'], true)).toBeNull();
     expect(serviceProblem(['matchmaking'])).toBeNull(); expect(serviceProblem(['matchmaking'], true)).toBe('matchmaking-off');
+    expect(serviceProblem(['ranked'], true)).toBeNull(); expect(serviceProblem(['ranked'], true, true)).toBe('ranked-off'); expect(serviceProblem(['matchmaking', 'ranked'], true, true)).toBe('matchmaking-off');
     expect(serviceProblem(['online', 'matchmaking'], true)).toBe('online-off'); expect(serviceProblem('down')).toBe('lost'); expect(serviceProblem('account-down')).toBe('auth-unavailable');
     for (const problem of ['online-off', 'lost', 'auth-unavailable'] as const) expect(problemText(problem)).toContain('đấu máy');
   });

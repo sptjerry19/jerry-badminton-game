@@ -368,7 +368,7 @@ export class OnlineMatch implements PredictionObserver {
     if (from.held) timeline.hold(this.hand(from.state.pos, latest, alpha));
     timeline.position(shuttle.state.pos); shuttle.prevPos.copy(shuttle.state.pos);
     shuttle.state.vel.copy(from.state.vel); shuttle.orientation.copy(from.orientation);
-    shuttle.held = from.held; shuttle.inPlay = from.inPlay; shuttle.lastHitter = from.lastHitter;
+    shuttle.held = from.held; shuttle.inPlay = from.inPlay; shuttle.lastHitter = from.lastHitter; shuttle.lastHitterSeat = from.lastHitterSeat;
   }
   /** In doubles only one of the pair holds the shuttle. */
   private resetServe(key: PlayerKey, s: Snapshot): void {

@@ -1,0 +1,132 @@
+{
+ "máy": "Intel(R) Core(TM) i3-14100",
+ "nhân": 8,
+ "node": "v22.22.1",
+ "tải máy lúc bắt đầu": [
+  1.69,
+  2.14,
+  3.35
+ ],
+ "ngân sách ms": 8.33,
+ "phút mô phỏng mỗi thể thức": 10,
+ "sân": "professional-arena",
+ "seed": 42,
+ "singles": {
+  "số trận": 2,
+  "cú đánh mỗi trận": 202,
+  "bước mô phỏng ms": {
+   "ticks": 86400,
+   "mean": 0.018,
+   "p50": 0.014,
+   "p95": 0.03,
+   "p99": 0.06,
+   "max": 1.004,
+   "over": 0
+  },
+  "cả tick (nhận lệnh, bước, đóng gói) ms": {
+   "ticks": 86400,
+   "mean": 0.019,
+   "p50": 0.015,
+   "p95": 0.036,
+   "p99": 0.07,
+   "max": 1.015,
+   "over": 0
+  }
+ },
+ "doubles": {
+  "số trận": 2,
+  "cú đánh mỗi trận": 169,
+  "bước mô phỏng ms": {
+   "ticks": 72304,
+   "mean": 0.031,
+   "p50": 0.025,
+   "p95": 0.053,
+   "p99": 0.102,
+   "max": 1.036,
+   "over": 0
+  },
+  "cả tick (nhận lệnh, bước, đóng gói) ms": {
+   "ticks": 72304,
+   "mean": 0.035,
+   "p50": 0.026,
+   "p95": 0.07,
+   "p99": 0.126,
+   "max": 1.036,
+   "over": 0
+  }
+ },
+ "mười lần đổi thể thức": {
+  "heap MB trước": 64.8,
+  "heap MB sau": 53.6,
+  "trận còn trong bộ nhớ": 0,
+  "lượt": [
+   {
+    "format": "singles",
+    "p95": 0.047,
+    "max": 1.29,
+    "heap MB": 65.1
+   },
+   {
+    "format": "doubles",
+    "p95": 0.102,
+    "max": 1.384,
+    "heap MB": 65.8
+   },
+   {
+    "format": "singles",
+    "p95": 0.033,
+    "max": 0.667,
+    "heap MB": 66.2
+   },
+   {
+    "format": "doubles",
+    "p95": 0.062,
+    "max": 0.644,
+    "heap MB": 66.9
+   },
+   {
+    "format": "singles",
+    "p95": 0.049,
+    "max": 0.829,
+    "heap MB": 67.3
+   },
+   {
+    "format": "doubles",
+    "p95": 0.057,
+    "max": 0.614,
+    "heap MB": 68
+   },
+   {
+    "format": "singles",
+    "p95": 0.044,
+    "max": 2.058,
+    "heap MB": 68.3
+   },
+   {
+    "format": "doubles",
+    "p95": 0.065,
+    "max": 0.76,
+    "heap MB": 69
+   },
+   {
+    "format": "singles",
+    "p95": 0.047,
+    "max": 0.758,
+    "heap MB": 69.4
+   },
+   {
+    "format": "doubles",
+    "p95": 0.069,
+    "max": 0.742,
+    "heap MB": 70.1
+   }
+  ]
+ },
+ "tải máy lúc xong": [
+  1.67,
+  2.12,
+  3.33
+ ],
+ "máy đang bận lúc đo": false,
+ "đạt p95 ≤ 8,33 ms": true
+}

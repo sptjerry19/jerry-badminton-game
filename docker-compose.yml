@@ -41,7 +41,7 @@ services:
       MATCHMAKING: ${MATCHMAKING:-on}
       QUICK_CHAT: ${QUICK_CHAT:-on}
       ROOM_CHAT: ${ROOM_CHAT:-on}
-      # Off until the first season is opened.
+      # Queues for ranked play. Off until the first season is opened; without an open season they stay closed anyway.
       RANKED: ${RANKED:-off}
       # Public table of Academy lessons. The player's own browser reports the result, so it can be made up.
       ACADEMY_BOARD: ${ACADEMY_BOARD:-off}

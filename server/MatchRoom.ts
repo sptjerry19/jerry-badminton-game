@@ -48,6 +48,8 @@ export interface MatchRoomOptions {
   names?: Readonly<Record<Side, string>>;
   /** All four seats of a doubles match, in place of `characters` and `names`. */
   doubles?: readonly DoublesPlayer[];
+  /** Help all people get, named after the difficulty that has it. */
+  aimAssist?: Difficulty;
 }
 const STROKES = BUTTON.powerPressed | BUTTON.softPressed | BUTTON.smashPressed;
 const centi = (n: number): number => Math.round(n * 100) / 100 || 0;
@@ -104,13 +106,13 @@ export class MatchRoom {
 
   /** Build the shared headless match with its remote seats and enter the first service. */
   static async create(template: Group, options: MatchRoomOptions): Promise<MatchRoom> {
-    const { seed, points = 11, doubles } = options;
+    const { seed, points = 11, doubles, aimAssist: difficulty = 'normal' } = options;
     if (doubles) {
       const roster = new MatchRoster({ localControllerSeatId: null, viewerSeatId: null, seats: doubles.map(p => {
         const side = seatSide('doubles', p.id);
         return { id: p.id, teamId: side === 'near' ? 'A' : 'B', side, characterId: p.character, displayName: p.name, inputSource: p.bot ? 'bot' : 'remote' };
       }) });
-      const room = new MatchRoom(options.id, await HeadlessDoubles.create(template, { seed, points, difficulty: 'normal', roster, characterMotion: true,
+      const room = new MatchRoom(options.id, await HeadlessDoubles.create(template, { seed, points, difficulty, roster, characterMotion: true,
         difficulties: Object.fromEntries(doubles.map(p => [p.id, p.bot])), firstServer: 's1', firstReceiver: 's3' }), options, roster);
       room.game.start();
       return room;
@@ -121,7 +123,7 @@ export class MatchRoom {
       { id: 's2', teamId: 'B', side: 'far', characterId: far, displayName: names.far, inputSource: 'remote' },
     ] });
     const room = new MatchRoom(options.id, await HeadlessSingles.create(template,
-      { seed, points, difficulty: 'normal', roster }), options, roster);
+      { seed, points, difficulty, roster }), options, roster);
     room.game.start();
     return room;
   }

@@ -3,13 +3,14 @@ import type { TeamCall } from '../src/ai/DoublesTactics';
 import type { Difficulty } from '../src/game/GameConfig';
 import { other, type CharacterId, type SeatId, type Side } from '../src/game/types';
 import { INVITE_CODE, LOBBY_VERSION, ROOM_CODE, ROOM_SEATS, seatSide, TEAM_PHRASES, type ChatChannel, type ChatSay, type LobbyErrorCode, type LobbyMessage,
-  type LobbyRequest, type RoomFormat, type RoomPlayer, type RoomState, type Switch } from '../src/net/LobbyProtocol';
+  type LobbyRequest, type RankedRules, type RoomFormat, type RoomPlayer, type RoomState, type SearchState, type SearchStopped, type Switch } from '../src/net/LobbyProtocol';
 import type { MatchEnd, MatchResult } from '../src/net/MatchResult';
 import type { PlayerKey } from '../src/net/Protocol';
 import { netConfig } from '../src/net/NetConfig';
 import { motionStyles } from '../src/player/MotionStyle';
+import { rankingConfig } from '../src/ranking/Ranking';
 import { lobbyConfig, type LobbyConfig } from './LobbyConfig';
-import { pickPair, type Candidate } from './Matchmaking';
+import { casualRules, pickMatches, rankedRules, slowest, type Entry, type RankedSearch, type Searcher } from './Matchmaking';
 import type { DoublesPlayer, MatchRoom } from './MatchRoom';
 import { parseChat, RoomChat } from './RoomChat';
 import { SeatRequests } from './SeatRequests';
@@ -32,6 +33,8 @@ export interface MatchSetup {
   characters?: Record<Side, CharacterId>; names?: Record<Side, string>;
   /** Doubles: all four seats. */
   doubles?: readonly DoublesPlayer[];
+  /** Help all people get, named after the difficulty that has it; 'normal' when absent. */
+  aimAssist?: Difficulty;
 }
 export interface LobbyOptions {
   /** Milliseconds from any fixed point; must not go backwards. */
@@ -46,6 +49,12 @@ export interface LobbyOptions {
   record?(result: MatchResult, players: readonly User[], replay?: string): void;
   /** Estimated strength of an account, for pairing strangers only; null when unknown. */
   skill?(userId: number): number | null;
+  /** Whether ranked play can be had now. Asked at every request for it and while anybody waits; without this it is closed. */
+  rankedOpen?(): boolean;
+  /** Rating of an account, for pairing in ranked play only. It must never be sent to anybody, for it counts before it is public. */
+  rating?(userId: number, format: RoomFormat): number;
+  /** How ranked play searches; `rankingConfig.search` when absent. */
+  rankedSearch?: RankedSearch;
   /** Receives room life-cycle events; never tokens, names or room codes. */
   log?(event: string, detail: Record<string, unknown>): void;
 }
@@ -65,6 +74,8 @@ interface Player {
   readonly user: User; readonly character: CharacterId;
   seat: SeatId; side: Side; client: Client | null; rematch: boolean;
   ready: boolean; load?: RoomPlayer['load'];
+  /** Only while their party searches. */
+  skill: number | null;
   /** Since when the room waits for this player, away or just back; 0 when it does not. */
   awaySince: number; deadline: number; graceLeft: number;
   /** Match id of this player's current NetClient, and when it last spoke (0 = not yet). */
@@ -73,6 +84,7 @@ interface Player {
 interface Bot { readonly character: CharacterId; readonly difficulty: Difficulty }
 interface Room {
   readonly code: string; readonly quick: boolean; readonly format: RoomFormat; points: 11 | 21; court: CourtVisualId;
+  readonly ranked: RankedRules | null;
   state: RoomState['state'];
   /** People, longest here first. Everything a room waits for concerns only them. */
   players: Player[];
@@ -81,6 +93,7 @@ interface Room {
   /** Accounts the host sent out: only a new invite brings them back. */
   readonly removed: Set<number>;
   result?: RoomState['result'];
+  stopped?: SearchStopped;
   /** Account that may invite and change the rules. */
   host: number;
   /** Changes with everything a player agrees to: rules, players and each loading. */
@@ -91,9 +104,22 @@ interface Room {
   round: string; match: LobbyMatch | null; startedAt: number; recorded: boolean;
   running: boolean; readyBy: number; next: number; endedAt: number;
 }
-interface Waiting extends Candidate { client: Client; court: CourtVisualId; character: CharacterId }
-/** Two players out of the queue who have not both agreed yet. No room and no match exist for them. */
-interface Offer { readonly id: string; readonly pair: readonly [Waiting, Waiting]; readonly accepted: Set<Client>; until: number }
+/** One person of a queue; the members of a party are the players of its room. */
+interface Member extends Searcher { readonly user: User; readonly character: CharacterId; readonly client: Client | null }
+interface Waiting extends Entry {
+  readonly format: RoomFormat; readonly ranked: boolean; readonly court: CourtVisualId;
+  readonly members: readonly Member[];
+  /** A party searches from its room, which stays until the match begins. */
+  readonly room?: Room;
+  /** What the members were told last about a connection that is too slow. */
+  slow?: SearchState['slow'];
+}
+/** People out of the queue who have not all agreed yet. No match exists for them. The first of `groups` waited longest; they fill the seats in this order. */
+interface Offer {
+  readonly id: string; readonly groups: readonly Waiting[]; readonly format: RoomFormat; readonly ranked: RankedRules | null; readonly points: 11 | 21; readonly court: CourtVisualId;
+  /** Account ids. */
+  readonly accepted: Set<number>; until: number;
+}
 
 const COURTS: Record<CourtVisualId, true> = { 'jerry-outdoor': true, 'training-center': true, 'professional-arena': true,
   'school-court': true, 'sunset-park': true, 'rooftop-court': true, 'night-stadium': true, 'championship-arena': true };
@@ -118,6 +144,8 @@ const TEXT: Record<LobbyErrorCode, string> = {
   'matchmaking-off': 'Tìm trận đang tạm tắt.',
   'chat-off': 'Quick Chat đang tạm tắt.',
   'text-off': 'Nhắn chữ trong phòng đang tạm tắt.',
+  'ranked-off': 'Xếp hạng đang đóng.',
+  'room-searching': 'Phòng này đang tìm trận nên chưa vào được.',
 };
 
 const isCourt = (v: unknown): v is CourtVisualId => typeof v === 'string' && Object.hasOwn(COURTS, v);
@@ -131,6 +159,12 @@ const keyOf = (room: Room, p: Player): PlayerKey => room.format === 'doubles' ? 
 const filled = (room: Room): number => room.players.length + room.bots.size;
 /** Friends in a doubles room stay together when a match ends or one of them goes. */
 const stays = (room: Room): boolean => room.format === 'doubles' && !room.quick;
+/** Two friends on one side of a doubles room and nobody else: they can look for opponents. */
+const isParty = ({ format, players, bots }: Room): boolean => format === 'doubles' && players.length === 2 && !bots.size && players[0].side === players[1].side;
+const isFormat = (v: unknown): v is RoomFormat | undefined => v === undefined || v === 'singles' || v === 'doubles';
+const membersOf = (offer: Offer): Member[] => offer.groups.flatMap(g => g.members);
+/** Casual singles is played as it always was: whoever is let down there asks again. */
+const goesOn = ({ format, ranked }: Pick<Offer, 'format'> & { ranked: unknown }): boolean => Boolean(ranked) || format === 'doubles';
 const isCharacter = (v: unknown): v is CharacterId => typeof v === 'string' && Object.hasOwn(motionStyles, v);
 
 /** Read an untrusted message; null unless every field is what the protocol says. */
@@ -141,10 +175,12 @@ export function parseRequest(text: string): LobbyRequest | null {
   const { type, character, court, points, code, rev } = m, rules = (points === 11 || points === 21) && isCourt(court);
   switch (type) {
     case 'hello': return typeof m.v === 'number' && typeof m.token === 'string' ? { type, v: m.v, token: m.token, fresh: m.fresh === true } : null;
-    case 'create': return rules && isCharacter(character) && (m.format === undefined || m.format === 'singles' || m.format === 'doubles')
+    case 'create': return rules && isCharacter(character) && isFormat(m.format)
       ? { type, format: m.format, points, court, character } : null;
     case 'join': return typeof code === 'string' && (ROOM_CODE.test(code) || INVITE_CODE.test(code)) && isCharacter(character) ? { type, code, character } : null;
-    case 'quick': return isCourt(court) && isCharacter(character) ? { type, court, character } : null;
+    case 'quick': return isCourt(court) && isCharacter(character) && isFormat(m.format) && (m.ranked === undefined || typeof m.ranked === 'boolean')
+      ? { type, court, character, format: m.format, ranked: m.ranked } : null;
+    case 'search': return typeof m.ranked === 'boolean' ? { type, ranked: m.ranked } : null;
     case 'accept': return typeof m.offer === 'string' && m.offer.length <= 64 ? { type, offer: m.offer } : null;
     case 'configure': return rules ? { type, points, court } : null;
     case 'ready': return typeof m.ready === 'boolean' && Number.isSafeInteger(rev) ? { type, ready: m.ready, rev: rev as number } : null;
@@ -162,7 +198,7 @@ export function parseRequest(text: string): LobbyRequest | null {
 }
 
 /**
- * Rooms, invites, queue, offers, seats, bots, reconnects, rematches, results and chat. Has no sockets or timers: the transport hands in
+ * Rooms, invites, queues, parties, offers, seats, bots, reconnects, rematches, results and chat. Has no sockets or timers: the transport hands in
  * messages and calls tick(); the clock, Jbam and the simulation are injected.
  */
 export class Lobby {
@@ -172,7 +208,9 @@ export class Lobby {
   private readonly online = new Map<number, Client>();
   private readonly rooms = new Map<string, Room>();
   private readonly seats = new Map<number, { room: Room; player: Player }>();
+  /** All queues together, the longest wait first. */
   private queue: Waiting[] = [];
+  private pairedAt = -Infinity;
   private readonly offers = new Set<Offer>();
   /** Valid invites, oldest first. Only this map knows their room and age. */
   private readonly invites = new Map<string, { room: Room; until: number }>();
@@ -193,7 +231,7 @@ export class Lobby {
   }
 
   /** Counts for the health page. */
-  get stats() { return { sockets: this.clients.size, players: this.online.size, rooms: this.rooms.size, queue: this.queue.length, offers: this.offers.size }; }
+  get stats() { return { sockets: this.clients.size, players: this.online.size, rooms: this.rooms.size, queue: this.queue.reduce((sum, w) => sum + w.members.length, 0), offers: this.offers.size }; }
 
   /** Matches without a record yet, as the records they get if the server fails now. */
   get running(): { result: MatchResult; players: User[] }[] {
@@ -203,8 +241,15 @@ export class Lobby {
     });
   }
 
-  /** What the operator has switched off. */
-  get off(): Switch[] { return (['online', 'matchmaking', 'chat', 'text'] as const).filter(name => !this.limits[name]); }
+  /** What cannot be had now. Ranked play is named only by a server that knows about it. */
+  get off(): Switch[] {
+    const off: Switch[] = (['online', 'matchmaking', 'chat', 'text'] as const).filter(name => !this.limits[name]);
+    return this.options.rankedOpen && !this.rankedOpen ? [...off, 'ranked'] : off;
+  }
+  private get rankedOpen(): boolean {
+    try { return this.limits.matchmaking && this.options.rankedOpen?.() === true; }
+    catch (error) { this.options.log?.('ranked-failed', { error: String(error) }); return false; }
+  }
 
   /** Register a new socket. It must say hello before anything else. */
   open(conn: Connection): Client {
@@ -246,9 +291,8 @@ export class Lobby {
     for (const client of this.clients) {
       if (client.phase !== 'ready' && now - client.openedAt >= this.limits.authMs) this.hangUp(client, CLOSE.policy, 'hello timeout');
     }
-    for (const offer of this.offers) if (now >= offer.until) this.closeOffer(offer, 'expired', client => !offer.accepted.has(client));
-    // Waiting alone makes more opponents acceptable.
-    this.pair();
+    for (const offer of this.offers) if (now >= offer.until) this.closeOffer(offer, 'expired', membersOf(offer).map(m => m.user.id).filter(id => !offer.accepted.has(id)));
+    if (now - this.pairedAt >= this.limits.matchEveryMs) this.pair();
     let wait = this.limits.idleTickMs;
     for (const room of this.rooms.values()) {
       try { this.advance(room, now); }
@@ -264,8 +308,8 @@ export class Lobby {
   /** Tell everyone, close every room and refuse new sockets. */
   shutdown(): void {
     this.stopped = true;
-    for (const { client } of this.queue) this.send(client, { type: 'closed', reason: 'shutdown' });
-    for (const offer of this.offers) for (const { client } of offer.pair) this.send(client, { type: 'closed', reason: 'shutdown' });
+    // Parties hear it from their room.
+    for (const group of [...this.queue, ...[...this.offers].flatMap(o => o.groups)]) if (!group.room) this.tell(group, { type: 'closed', reason: 'shutdown' });
     this.queue = []; this.offers.clear();
     for (const room of this.rooms.values()) this.closeRoom(room, 'shutdown');
     for (const client of this.clients) this.hangUp(client, CLOSE.shutdown, 'shutdown');
@@ -295,13 +339,12 @@ export class Lobby {
       }
       case 'quick': {
         if (seat) return this.fail(client, 'bad-request');
-        if (!this.limits.matchmaking) return this.fail(client, 'matchmaking-off');
+        const { court, character, format = 'singles', ranked = false } = request;
         this.unqueue(client);
-        if (this.queue.length >= this.limits.queueCap) return this.fail(client, 'server-full');
-        this.queue.push({ client, court: request.court, character: request.character, skill: this.options.skill?.(user.id) ?? null, since: this.options.now() });
-        this.send(client, { type: 'queued' });
-        return this.pair();
+        if (!this.mayQueue(client, format, ranked, 1)) return;
+        return this.enqueue({ format, ranked, court, members: [{ user, client, character, skill: this.skillOf(user.id, format, ranked) }], since: this.options.now() });
       }
+      case 'search': return this.search(client, seat, request.ranked);
       case 'accept': return this.accept(client, request.offer);
       case 'invite': return this.invite(client, seat);
       case 'configure': return this.configure(client, seat, request);
@@ -353,6 +396,7 @@ export class Lobby {
       // What the older page had loaded or agreed to says nothing about this one.
       player.load = undefined;
       if (room.state === 'waiting') player.ready = false;
+      this.offerOf(room)?.accepted.delete(user.id);
     }
     if (older) { this.fail(older, 'replaced'); this.hangUp(older, CLOSE.replaced, 'replaced'); }
     const { off } = this;
@@ -363,6 +407,8 @@ export class Lobby {
     if (!seat) return;
     if (seat.room.state === 'playing' && seat.player.graceLeft <= 0) return this.giveUp(seat.room, seat.player, 'timeout');
     this.broadcast(seat.room);
+    const offer = this.offerOf(seat.room);
+    if (offer) this.sendOffer(offer);
     this.arm(seat.room);
   }
 
@@ -376,6 +422,7 @@ export class Lobby {
     this.unqueue(client);
     if (!seat) return this.send(client, { type: 'closed', reason: 'left' });
     const { room, player } = seat;
+    if (room.state === 'searching') return this.leaveSearch(room, player, 'left');
     if ((room.state === 'waiting' || room.state === 'loading') && !room.quick) return this.unseat(room, player);
     this.giveUp(room, player, 'left');
   }
@@ -399,6 +446,7 @@ export class Lobby {
     const refuse = (why: LobbyErrorCode) => { this.attempts.get(user.id)!.left--; this.fail(client, why); };
     if (INVITE_CODE.test(code) && !(invite && this.options.now() < invite.until)) return refuse('invite-expired');
     if (!room || !invite && room.removed.has(user.id)) return refuse('no-room');
+    if (room.state === 'searching') return refuse('room-searching');
     if (room.state !== 'waiting' || room.players.length >= ROOM_SEATS[room.format].length) return refuse('room-full');
     this.unqueue(client);
     room.removed.delete(user.id);
@@ -407,7 +455,7 @@ export class Lobby {
   }
 
   private rematch(client: Client, seat: ReturnType<Lobby['seatOf']>): void {
-    if (seat?.room.state !== 'over') return this.fail(client, 'bad-request');
+    if (seat?.room.state !== 'over' || seat.room.ranked) return this.fail(client, 'bad-request');
     const { room, player } = seat;
     player.rematch = true;
     if (!room.players.every(p => p.rematch)) return this.broadcast(room);
@@ -439,14 +487,15 @@ export class Lobby {
   private ready(client: Client, seat: ReturnType<Lobby['seatOf']>, { ready, rev }: { ready: boolean; rev: number }): void {
     // After a match the host may bring the whole room back to change seats.
     if (seat?.room.state === 'over' && !ready && stays(seat.room) && seat.room.host === client.user!.id) return this.changed(seat.room);
-    if (!seat || (seat.room.state !== 'waiting' && seat.room.state !== 'loading')) return this.fail(client, 'bad-request');
-    const { room, player } = seat;
+    if (!seat || (seat.room.state !== 'waiting' && seat.room.state !== 'searching' && seat.room.state !== 'loading')) return this.fail(client, 'bad-request');
+    const { room, player } = seat, full = filled(room) === ROOM_SEATS[room.format].length;
+    if (room.state === 'searching') return ready ? this.send(client, this.roomMessage(room)) : this.cancelSearch(room, player);
     if (room.state === 'loading') return ready ? this.send(client, this.roomMessage(room)) : this.stopLoading(room, player);
     // The rules or the opponent changed while this was on its way: show them instead.
-    if (ready && (rev !== room.rev || filled(room) < ROOM_SEATS[room.format].length)) return this.send(client, this.roomMessage(room));
+    if (ready && (rev !== room.rev || !full && !isParty(room))) return this.send(client, this.roomMessage(room));
     player.ready = ready;
     room.deadline = this.options.now() + this.limits.waitingRoomMs;
-    if (ready && room.players.every(p => p.ready)) this.load(room); else this.broadcast(room);
+    if (ready && full && room.players.every(p => p.ready)) this.load(room); else this.broadcast(room);
   }
 
   /** All agreed: the match begins as soon as every client has court and characters. */
@@ -472,9 +521,9 @@ export class Lobby {
   }
 
   /** Rules or players are different, so everybody has to agree again. */
-  private changed(room: Room): void {
+  private changed(room: Room, stopped?: SearchStopped): void {
     const now = this.options.now(), pair = room.players.length > 1, waited = room.state !== 'playing';
-    Object.assign(room, { state: 'waiting', rev: room.rev + 1, round: '', result: stays(room) ? room.result : undefined, deadline: now + this.limits.waitingRoomMs });
+    Object.assign(room, { state: 'waiting', rev: room.rev + 1, round: '', stopped, result: stays(room) ? room.result : undefined, deadline: now + this.limits.waitingRoomMs });
     for (const p of room.players) {
       p.ready = p.rematch = false; p.load = undefined;
       // Alone, an absent player blocks nobody and may take until the room closes.
@@ -484,7 +533,7 @@ export class Lobby {
   }
 
   /** Free one seat of a room without a match; the others keep the room and its code. */
-  private unseat(room: Room, player: Player, reason: 'left' | 'forfeit' | 'removed' = 'left'): void {
+  private unseat(room: Room, player: Player, reason: 'left' | 'forfeit' | 'removed' = 'left', stopped?: SearchStopped): void {
     if (room.players.length < 2) return this.closeRoom(room, 'left', player);
     this.seats.delete(player.user.id);
     room.players = room.players.filter(p => p !== player);
@@ -492,7 +541,7 @@ export class Lobby {
     if (player.client) this.send(player.client, { type: 'closed', reason, side: player.side });
     if (!room.players.some(p => p.user.id === room.host)) room.host = (room.players.find(p => p.client) ?? room.players[0]).user.id;
     if (room.format === 'singles') this.place(room, room.players[0], 's1');
-    this.changed(room);
+    this.changed(room, stopped);
   }
 
   // --- doubles seats ---
@@ -562,45 +611,154 @@ export class Lobby {
   private place(room: Room, player: Player, seat: SeatId): void { player.seat = seat; player.side = seatSide(room.format, seat); }
   private dropInvites(room: Room): void { for (const [code, invite] of this.invites) if (invite.room === room) this.invites.delete(code); }
 
-  // --- offers ---
+  // --- queues and offers ---
 
-  private get full(): boolean { return this.rooms.size + this.offers.size >= this.limits.roomCap; }
+  private skillOf(id: number, format: RoomFormat, ranked: boolean): number | null { return (ranked ? this.options.rating?.(id, format) : this.options.skill?.(id)) ?? null; }
 
+  /** Whether so many more people may wait in this queue; the client is told why not. */
+  private mayQueue(client: Client, format: RoomFormat, ranked: boolean, people: number): boolean {
+    const waiting = this.queue.filter(w => w.format === format && w.ranked === ranked).reduce((sum, w) => sum + w.members.length, 0);
+    const problem = !this.limits.matchmaking ? 'matchmaking-off' : ranked && !this.rankedOpen ? 'ranked-off' : waiting + people > this.limits.queueCap ? 'server-full' : null;
+    if (problem) this.fail(client, problem);
+    return !problem;
+  }
+
+  /** Two friends in their room look for opponents. The host asks; the other one has agreed by being ready. */
+  private search(client: Client, own: ReturnType<Lobby['seatOf']>, ranked: boolean): void {
+    const seat = this.waitingDoubles(client, own, true);
+    if (!seat) return;
+    const { room, player } = seat, { format, court, players } = room;
+    if (!isParty(room) || !players.every(p => p.client && (p === player || p.ready))) return this.fail(client, 'bad-request');
+    if (!this.mayQueue(client, format, ranked, players.length)) return;
+    for (const p of players) { p.ready = true; p.skill = this.skillOf(p.user.id, format, ranked); }
+    Object.assign(room, { state: 'searching', stopped: undefined, deadline: this.options.now() + this.limits.searchMs });
+    room.requests.clear();
+    this.enqueue({ format, ranked, court, members: players, room, since: this.options.now() });
+  }
+
+  private enqueue(...groups: Waiting[]): void {
+    this.queue = [...this.queue, ...groups].sort((a, b) => a.since - b.since);
+    for (const group of groups) { group.slow = this.slowOf(group); this.tellSearch(group); }
+    this.pair();
+  }
+
+  private tell(group: Waiting, message: LobbyMessage): void { for (const { client } of group.members) if (client) this.send(client, message); }
+  private tellSearch(group: Waiting): void {
+    if (group.room) this.broadcast(group.room);
+    else this.tell(group, goesOn(group) ? { type: 'queued', search: this.searchState(group) } : { type: 'queued' });
+  }
+  private searchState({ format, ranked, since, slow }: Waiting): SearchState {
+    return { format, ...(ranked && { ranked }), ms: this.options.now() - since, ...(slow && { slow }) };
+  }
+  /** Who in this group is too far away for ranked play. No wait changes that, so they have to hear it. */
+  private slowOf({ ranked, members }: Waiting): SearchState['slow'] {
+    const maxMs = this.options.rankedSearch?.maxPingMs ?? rankingConfig.search.maxPingMs, slow = ranked && slowest(members, maxMs);
+    return slow ? { id: slow.member.user.id, pingMs: Math.round(slow.pingMs), maxMs } : undefined;
+  }
+
+  /** Whether there is no place for one more match. That of a party takes the place of its room. */
+  private get full(): boolean { return this.rooms.size + [...this.offers].filter(o => !o.groups.some(g => g.room)).length >= this.limits.roomCap; }
+
+  /** Make offers to all who fit each other now. */
   private pair(): void {
-    while (this.queue.length >= 2 && !this.full && !this.stopped) {
-      const now = this.options.now(), pair = pickPair(this.queue, now, this.limits);
-      if (!pair) return;
-      this.queue = this.queue.filter(w => !pair.includes(w));
-      const offer: Offer = { id: crypto.randomUUID(), pair, accepted: new Set(), until: now + this.limits.offerMs };
+    if (this.stopped) return;
+    const now = this.pairedAt = this.options.now(), { rankedSearch } = this.options;
+    if ([...this.queue, ...this.offers].some(w => w.ranked) && !this.rankedOpen) this.closeRanked();
+    const found = (['singles', 'doubles'] as const).flatMap(format => [false, true].flatMap(ranked => {
+      const queue = this.queue.filter(w => w.format === format && w.ranked === ranked);
+      return queue.length < 2 ? [] : pickMatches(queue, now, format === 'singles' ? 1 : 2, ranked ? rankedRules(format, rankedSearch, this.limits) : casualRules(this.limits));
+    })).sort((a, b) => a.near[0].since - b.near[0].since);
+    for (const { near, far } of found) {
+      const groups = [...near, ...far], [{ format, ranked, court }] = groups;
+      // shortcut: on a full server these single people may be chosen again and again before a party that needs no new room; pair once more without them when full servers get common.
+      if (this.full && !groups.some(g => g.room)) continue;
+      this.queue = this.queue.filter(w => !groups.includes(w));
+      const rules = rankingConfig.queues[format];
+      const offer: Offer = { id: crypto.randomUUID(), groups, format, accepted: new Set(), until: now + this.limits.offerMs,
+        ...(ranked ? { ranked: { ranked, aimAssist: rules.aimAssist }, points: rules.points, court: rules.court } : { ranked: null, points: 11, court }) };
       this.offers.add(offer);
       this.sendOffer(offer);
     }
+    for (const group of this.queue) {
+      const slow = this.slowOf(group);
+      if (slow?.id !== group.slow?.id) { group.slow = slow; this.tellSearch(group); }
+    }
   }
 
-  private sendOffer({ id, pair, accepted, until }: Offer): void {
-    for (const { client } of pair) {
-      this.send(client, { type: 'offer', offer: { id, points: 11, court: pair[0].court, ms: Math.max(0, until - this.options.now()),
-        accepted: accepted.has(client), opponentAccepted: pair.some(w => w.client !== client && accepted.has(w.client)) } });
+  private sendOffer(offer: Offer): void {
+    const { id, format, ranked, points, court, accepted, until } = offer, members = membersOf(offer);
+    for (const { client, user } of members) {
+      if (client) this.send(client, { type: 'offer', offer: { id, format, points, court, ...ranked, ms: Math.max(0, until - this.options.now()),
+        accepted: accepted.has(user.id), opponentAccepted: accepted.size > Number(accepted.has(user.id)), ready: accepted.size, of: members.length } });
     }
   }
 
   private accept(client: Client, id: string): void {
-    const offer = [...this.offers].find(o => o.id === id && o.pair.some(w => w.client === client));
-    // It ran out or was declined just before; both have been told.
-    if (!offer) return;
-    offer.accepted.add(client);
-    if (offer.accepted.size < 2) return this.sendOffer(offer);
+    const offer = [...this.offers].find(o => o.id === id), members = offer ? membersOf(offer) : [];
+    // It ran out or was declined just before; everybody has been told.
+    if (!offer || !members.some(m => m.client === client)) return;
+    offer.accepted.add(client.user!.id);
+    if (offer.accepted.size < members.length) return this.sendOffer(offer);
+    if (offer.ranked && !this.rankedOpen) return this.closeRanked();
     this.offers.delete(offer);
-    const room = this.openRoom(11, offer.pair[0].court, true);
-    for (const w of offer.pair) this.sit(room, w.client, w.character);
+    // shortcut: the match takes the place of the party's room, so friends make a new one afterwards; keep the room when friends ask to search again together.
+    for (const { room } of offer.groups) if (room) {
+      this.rooms.delete(room.code); this.dropInvites(room);
+      for (const p of room.players) this.seats.delete(p.user.id);
+    }
+    const room = this.openRoom(offer.points, offer.court, true, offer.format, offer.ranked);
+    // Whoever has lost the connection is not among those who accepted.
+    for (const m of members) this.sit(room, m.client!, m.character);
     this.load(room);
   }
 
-  /** Let both players go. Nobody is put back into the queue: whoever still wants to play asks again. */
-  private closeOffer(offer: Offer, reason: 'declined' | 'expired', blamed: (client: Client) => boolean): void {
+  /**
+   * No match comes of an offer; `by`: the accounts that did not want it or did not answer. They are out of the queue, a party as a whole, and stand in
+   * its room again. The others go on searching with the time they had, except in casual singles, where whoever still wants to play asks again.
+   */
+  private closeOffer(offer: Offer, reason: 'declined' | 'expired', by: readonly number[]): void {
     if (!this.offers.delete(offer)) return;
-    for (const { client } of offer.pair) this.send(client, { type: 'offer-closed', reason, mine: blamed(client) });
-    this.pair();
+    const again: Waiting[] = [];
+    for (const group of offer.groups) {
+      const mine = by.filter(id => group.members.some(m => m.user.id === id)), stays = !mine.length && goesOn(offer);
+      for (const { client, user } of group.members) if (client) this.send(client, { type: 'offer-closed', reason, mine: mine.includes(user.id), ...(stays && { again: true }) });
+      if (stays) again.push(group); else if (group.room) this.changed(group.room, { reason, by: mine });
+    }
+    this.enqueue(...again);
+  }
+
+  /** Ranked play has just closed: everybody who waits for it is told and let go. Nobody is put back when it opens again. */
+  private closeRanked(): void {
+    const offers = [...this.offers].filter(o => o.ranked), groups = [...this.queue.filter(w => w.ranked), ...offers.flatMap(o => o.groups)];
+    for (const offer of offers) this.offers.delete(offer);
+    this.queue = this.queue.filter(w => !w.ranked);
+    for (const group of groups) {
+      if (group.room) this.changed(group.room, { reason: 'ranked-off', by: [] });
+      else for (const { client } of group.members) if (client) this.fail(client, 'ranked-off');
+    }
+  }
+
+  // --- searching parties ---
+
+  private offerOf(room: Room): Offer | undefined { return [...this.offers].find(o => o.groups.some(g => g.room === room)); }
+
+  /** One of the two no longer wants to: both stay in their room. */
+  private cancelSearch(room: Room, player: Player): void {
+    const offer = this.offerOf(room), by = [player.user.id];
+    if (offer) return this.closeOffer(offer, 'declined', by);
+    this.dropSearch(room, by);
+    this.changed(room, { reason: 'cancelled', by });
+  }
+  private leaveSearch(room: Room, player: Player, reason: 'left' | 'lost'): void {
+    const by = [player.user.id];
+    this.dropSearch(room, by);
+    this.unseat(room, player, 'left', { reason, by });
+  }
+  /** Take a party out of its queue or offer; what becomes of the room is up to the caller. */
+  private dropSearch(room: Room, by: readonly number[]): void {
+    this.queue = this.queue.filter(w => w.room !== room);
+    const offer = this.offerOf(room);
+    if (offer) this.closeOffer(offer, 'declined', by);
   }
 
   /** Pass on to whoever may hear it in this room now. Nothing of it is stored or logged. */
@@ -627,10 +785,10 @@ export class Lobby {
 
   // --- rooms ---
 
-  private openRoom(points: 11 | 21, court: CourtVisualId, quick: boolean, format: RoomFormat = 'singles'): Room {
+  private openRoom(points: 11 | 21, court: CourtVisualId, quick: boolean, format: RoomFormat = 'singles', ranked: RankedRules | null = null): Room {
     let code: string;
     do code = randomCode(6); while (this.rooms.has(code));
-    const room: Room = { code, quick, format, points, court, state: 'waiting', players: [], bots: new Map(), requests: new SeatRequests(), removed: new Set(), host: 0, rev: 1, deadline: this.options.now() + this.limits.waitingRoomMs,
+    const room: Room = { code, quick, format, ranked, points, court, state: 'waiting', players: [], bots: new Map(), requests: new SeatRequests(), removed: new Set(), host: 0, rev: 1, deadline: this.options.now() + this.limits.waitingRoomMs,
       round: '', match: null, startedAt: 0, recorded: false, running: false, readyBy: 0, next: 0, endedAt: 0 };
     this.rooms.set(code, room);
     return room;
@@ -640,7 +798,7 @@ export class Lobby {
   private sit(room: Room, client: Client, character: CharacterId): void {
     const free = ROOM_SEATS[room.format].filter(s => !room.players.some(p => p.seat === s)), seat = free.find(s => !room.bots.has(s)) ?? free[0];
     room.bots.delete(seat);
-    const player: Player = { user: client.user!, character, seat, side: seatSide(room.format, seat), client, rematch: false, ready: false,
+    const player: Player = { user: client.user!, character, seat, side: seatSide(room.format, seat), client, rematch: false, ready: false, skill: null,
       awaySince: 0, deadline: 0, graceLeft: 0, match: '', heardAt: 0 };
     if (!room.players.length) room.host = player.user.id;
     room.players.push(player);
@@ -659,7 +817,7 @@ export class Lobby {
     }
     this.broadcast(room);
     this.options.log?.('match', { match: round, points: room.points, rooms: this.rooms.size });
-    this.options.createMatch({ id: round, seed: crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, points: room.points, court: room.court, ...lineup }).then(match => {
+    this.options.createMatch({ id: round, seed: crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, points: room.points, court: room.court, aimAssist: room.ranked?.aimAssist, ...lineup }).then(match => {
       if (this.rooms.get(room.code) !== room || room.round !== round) return;
       room.match = match; room.startedAt = this.date();
       this.arm(room);
@@ -706,6 +864,11 @@ export class Lobby {
       player.ready = false; player.awaySince = now;
       player.deadline = room.players.length > 1 ? now + this.limits.waitingGraceMs : 0;
       room.requests.forget(player.user.id);
+    } else if (room.state === 'searching') {
+      // Nobody is found for an incomplete party, and what this page had accepted has to be accepted again.
+      player.awaySince = now; player.deadline = now + this.limits.waitingGraceMs;
+      const offer = this.offerOf(room);
+      if (offer?.accepted.delete(player.user.id)) this.sendOffer(offer);
     } else this.awaitReturn(room, now);
     this.broadcast(room);
   }
@@ -719,9 +882,16 @@ export class Lobby {
   private advance(room: Room, now: number): void {
     const late = room.players.filter(p => !p.client && p.deadline && now >= p.deadline).sort((a, b) => a.deadline - b.deadline)[0];
     if (room.state !== 'playing') {
+      if (late && room.state === 'searching') return this.leaveSearch(room, late, 'lost');
       if (late) return room.quick ? this.closeRoom(room, 'left', late) : this.unseat(room, late);
       if (room.requests.expire(now)) this.broadcast(room);
       if (now < room.deadline) return;
+      if (room.state === 'searching') {
+        // An offer is for the others too, and over within seconds.
+        if (this.offerOf(room)) return;
+        this.dropSearch(room, []);
+        return this.changed(room, { reason: 'too-long', by: [] });
+      }
       if (room.state === 'over' && stays(room)) return this.changed(room);
       return room.state === 'loading' ? this.stopLoading(room) : this.closeRoom(room, 'expired');
     }
@@ -788,7 +958,7 @@ export class Lobby {
     const played = [...room.players.map(p => ({ id: p.user.id, seat: p.seat, character: p.character, key: keyOf(room, p) })),
       ...[...room.bots].map(([seat, b]) => ({ id: 0, seat, character: b.character, key: seat, bot: true as const }))];
     if (doubles) played.sort((a, b) => a.seat.localeCompare(b.seat));
-    return { v: 2, match: room.round, kind: room.quick ? 'quick' : 'private', points: room.points, court: room.court,
+    return { v: 2, match: room.round, kind: room.ranked ? 'ranked' : room.quick ? 'quick' : 'private', points: room.points, court: room.court,
       end, won: winner, winner: doubles ? null : room.players.find(p => p.side === winner)?.user.id ?? null, gone: gone?.user.id ?? null,
       players: played.map(({ key, ...p }) => { const side = seatSide(room.format, p.seat); return { ...p, side, score: score[side], smashKmh: stats?.smashKmh[key] ?? 0 }; }),
       longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
@@ -806,6 +976,7 @@ export class Lobby {
   /** `end`: why a running match stops here; without a player to name it is the server's fault. */
   private closeRoom(room: Room, reason: Extract<LobbyMessage, { type: 'closed' }>['reason'], player?: Player, end: MatchEnd = 'service'): void {
     if (this.rooms.get(room.code) !== room) return;
+    if (room.state === 'searching') this.dropSearch(room, room.players.map(p => p.user.id));
     this.conclude(room, end, end === 'service' ? undefined : player);
     const side = player?.side;
     this.rooms.delete(room.code);
@@ -825,7 +996,7 @@ export class Lobby {
   private forgive(lost: number): void {
     for (const offer of this.offers) offer.until += lost;
     // Nobody else could join meanwhile. Who asked after the stall has lost nothing, hence the limit.
-    for (const w of this.queue) w.since = Math.min(this.tickedAt, w.since + lost);
+    for (const w of [...this.queue, ...[...this.offers].flatMap(o => o.groups)]) w.since = Math.min(this.tickedAt, w.since + lost);
     for (const invite of this.invites.values()) invite.until += lost;
     for (const room of this.rooms.values()) {
       room.deadline += lost; room.readyBy += lost; room.requests.forgive(lost);
@@ -842,14 +1013,16 @@ export class Lobby {
     return seat?.player.client === client ? seat : undefined;
   }
 
-  /** Take a player out of the queue; an open offer counts as declined. */
+  /** Take a player who searches alone out of the queue; an open offer counts as declined. A party is stopped by its room. */
   private unqueue(client: Client): void {
-    this.queue = this.queue.filter(w => w.client !== client);
-    for (const offer of this.offers) if (offer.pair.some(w => w.client === client)) this.closeOffer(offer, 'declined', c => c === client);
+    const theirs = (w: Waiting) => !w.room && w.members[0].client === client;
+    this.queue = this.queue.filter(w => !theirs(w));
+    for (const offer of this.offers) if (offer.groups.some(theirs)) this.closeOffer(offer, 'declined', [client.user!.id]);
   }
 
   private roomMessage(room: Room): LobbyMessage {
-    const now = this.options.now(), { code, format, points, court, state, result, quick, round, rev } = room, requests = room.requests.list(now);
+    const now = this.options.now(), { code, format, ranked, points, court, state, stopped, result, quick, round, rev } = room, requests = room.requests.list(now);
+    const group = state === 'searching' ? [...this.queue, ...[...this.offers].flatMap(o => o.groups)].find(w => w.room === room) : undefined;
     const people = room.players.map((p): RoomPlayer => ({
       seat: p.seat, id: p.user.id, name: p.user.name, avatar: p.user.avatar, character: p.character, side: p.side,
       connected: p.client !== null, rematch: p.rematch, ...(!quick && p.user.id === room.host && { host: true as const }),
@@ -858,8 +1031,8 @@ export class Lobby {
     const bots = [...room.bots].map(([seat, b]): RoomPlayer => ({ seat, id: 0, name: BOT_NAME, avatar: null, character: b.character, side: seatSide(format, seat),
       bot: b.difficulty, connected: true, rematch: false }));
     // Until it is over the result is told by the snapshots, in step with the picture.
-    return { type: 'room', room: { code, format, points, court, state, ...(quick && { quick }), ...(round && { match: round }),
-      ...((state === 'over' || state === 'waiting') && result && { result }), ...((state === 'waiting' || state === 'loading') && { rev }), ...(requests.length && { requests }),
+    return { type: 'room', room: { code, format, points, court, ...ranked, state, ...(quick && { quick }), ...(round && { match: round }), ...(group && { search: this.searchState(group) }), ...(stopped && { stopped }),
+      ...((state === 'over' || state === 'waiting') && result && { result }), ...((state === 'waiting' || state === 'searching' || state === 'loading') && { rev }), ...(requests.length && { requests }),
       players: format === 'doubles' ? [...people, ...bots].sort((a, b) => a.seat.localeCompare(b.seat)) : people } };
   }
 

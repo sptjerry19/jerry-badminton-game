@@ -1,0 +1,59 @@
+{
+ "chrome": "158.0.8127.107",
+ "RANKED=off: \"Xếp hạng\" ghi chưa mở và không chọn được": "đạt",
+ "menu 844×390: không nút nào tràn, \"Tìm trận\" trong tầm mắt": "đạt",
+ "RANKED=off: gửi thẳng yêu cầu thì máy chủ từ chối và người chơi đọc được vì sao": "đạt",
+ "RANKED=off: sảnh online mời sang đấu thường và \"Tìm trận\" bấm được": "đạt",
+ "RANKED=on: chọn được xếp hạng đánh đôi, có lời giới thiệu 21 điểm": "đạt",
+ "menu 1280×720: không nút nào tràn, \"Tìm trận\" trong tầm mắt": "đạt",
+ "bạn chưa sẵn sàng thì chủ phòng chưa tìm được": "đạt",
+ "phòng đôi 844×390: không nút nào tràn, \"Sẵn sàng\" trong tầm mắt": "đạt",
+ "phòng đôi 1280×720: không nút nào tràn, \"Tìm đối thủ\" trong tầm mắt": "đạt",
+ "bàn phím: Tab tới được \"Tìm đối thủ\" và thấy viền": "đạt",
+ "cả hai máy thấy đang tìm: tên hàng, thời gian, nút hủy": "đạt",
+ "đang tìm 1280×720: không nút nào tràn, \"Hủy tìm trận\" trong tầm mắt": "đạt",
+ "đang tìm 844×390: không nút nào tràn, \"Hủy tìm trận\" trong tầm mắt": "đạt",
+ "người thứ ba không vào được phòng đang tìm và đọc được vì sao": "đạt",
+ "một người hủy: cả hai về phòng và biết ai đã hủy": "đạt",
+ "chủ phòng đôi 844×390: không nút nào tràn, hai nút tìm và \"Rời phòng\" trong tầm mắt mà không cuộn": "đạt",
+ "F02-02: ba người thì chờ, không trận, không máy": "đạt",
+ "mọi người thấy đã nhận 1/4": "đạt",
+ "lời mời 1280×720: không nút nào tràn, \"Nhận trận\" trong tầm mắt": "đạt",
+ "lời mời 844×390: không nút nào tràn, \"Nhận trận\" trong tầm mắt": "đạt",
+ "F02-02: bốn trang vào một trận đôi đấu thường, bốn ghế bốn tài khoản, Ánh và Bình cùng đội": "đạt",
+ "một người rời trận đôi: ai cũng về sảnh và đọc được kết quả của đội mình": "đạt",
+ "sau trận của tổ đội, sảnh online mời tìm tiếp đúng hàng vừa chơi": "đạt",
+ "F02-03: lời mời xếp hạng ghi luật chung, không ghi điểm hạng của ai": "đạt",
+ "F02-03: hai máy cùng luật trước giao cầu": "đạt",
+ "tỷ số trận đơn đấu thường": {
+  "near": 11,
+  "far": 7
+ },
+ "đấu thường đơn như trước: 11 điểm, hai máy cùng tỷ số, \"Đấu lại\" được": "đạt",
+ "xếp hạng: hết trận 21 điểm, có \"Tìm trận mới\", không có \"Đấu lại\"": "đạt",
+ "điểm hạng trong cơ sở dữ liệu": [
+  {
+   "account": 1,
+   "format": "singles",
+   "change": 32,
+   "won": 1,
+   "reason": "score"
+  },
+  {
+   "account": 3,
+   "format": "singles",
+   "change": -32,
+   "won": 0,
+   "reason": "score"
+  }
+ ],
+ "tỷ số trận xếp hạng": {
+  "near": 21,
+  "far": 10
+ },
+ "cơ sở dữ liệu: đúng một biến động cho mỗi người, đúng trận này": "đạt",
+ "xếp hạng: đối thủ bấm \"Tìm trận mới\" trước thì người kia vẫn đọc được tỷ số và thắng thua": "đạt",
+ "\"Tìm trận mới\" vào lại đúng hàng xếp hạng đơn": "đạt",
+ "không có lỗi trong trang": "đạt",
+ "RANKED=on nhưng mùa đã quá ngày kết thúc: máy chủ báo xếp hạng đóng": "đạt"
+}

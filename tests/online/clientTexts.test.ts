@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { OnlineEnd, OnlineProblem } from '../../src/online/OnlineSession';
-import { clockText, endText, lastMatchText, problemText, replayProblemText, roomCode } from '../../src/online/texts';
+import { aboutQueue, clockText, endText, lastMatchText, nextQueue, problemText, queueText, replayProblemText, roomCode, slowText, stoppedText } from '../../src/online/texts';
+import type { RoomState, SearchStopped } from '../../src/net/LobbyProtocol';
 import { ReplayError } from '../../src/replay/Replay';
 import { JbamError, type JbamErrorKind } from '../../src/social/JbamClient';
 import { inviteText, inviteUrl, linkParts } from '../../src/social/links';
@@ -14,7 +15,7 @@ it.each([
 ])('reads the code in %j', (text, code) => { expect(roomCode(text)).toBe(code); });
 
 it('has a text for every problem and every ending', () => {
-  const problems: OnlineProblem[] = ['version', 'auth', 'signed-out', 'auth-unavailable', 'bad-request', 'no-room', 'room-full', 'server-full', 'replaced', 'rate-limited', 'lost', 'policy', 'busy', 'invite-expired', 'online-off', 'matchmaking-off', 'chat-off'];
+  const problems: OnlineProblem[] = ['version', 'auth', 'signed-out', 'auth-unavailable', 'bad-request', 'no-room', 'room-full', 'server-full', 'replaced', 'rate-limited', 'lost', 'policy', 'busy', 'invite-expired', 'online-off', 'matchmaking-off', 'chat-off', 'text-off', 'ranked-off', 'room-searching'];
   expect(new Set(problems.map(problemText)).size).toBe(problems.length);
   const ends: OnlineEnd['reason'][] = ['left', 'forfeit', 'expired', 'shutdown', 'error', 'gone', 'removed'];
   expect(new Set(ends.map(reason => endText({ reason, mine: false, room: null }))).size).toBe(ends.length);
@@ -68,4 +69,47 @@ it('G02-03, G02-04: says why a match cannot be watched again', () => {
   expect(failed('server', 410)).toContain('hết hạn');
   expect(failed('not-found', 404)).toContain('Không có bản ghi');
   for (const other of [failed('network', 0), failed('server', 503), replayProblemText(new Error('model'))]) expect(other).toContain('thử lại');
+});
+
+it('F02: bốn hàng có tên và lời giới thiệu riêng', () => {
+  const queues = (['singles', 'doubles'] as const).flatMap(format => [{ format }, { format, ranked: true }]);
+  expect(queues.map(queueText)).toEqual(['Đấu thường · đánh đơn', 'Xếp hạng · đánh đơn', 'Đấu thường · đánh đôi', 'Xếp hạng · đánh đôi']);
+  expect(new Set(queues.map(aboutQueue)).size).toBe(4);
+  expect(queues.map(q => /11 điểm|21 điểm/.exec(aboutQueue(q))![0])).toEqual(['11 điểm', '21 điểm', '11 điểm', '21 điểm']);
+});
+
+it('F02: mỗi lý do dừng tìm có câu riêng, đúng tên người gây ra; mạng chậm nói rõ của ai', () => {
+  const player = (id: number, name: string) => ({ seat: 's1' as const, side: 'near' as const, id, name, avatar: null, character: 'kai' as const, connected: true, rematch: false });
+  const room = (stopped?: SearchStopped): RoomState => ({ format: 'doubles', code: 'ABC234', points: 11, court: 'jerry-outdoor', state: 'waiting', players: [player(1, 'Lan'), player(2, 'Mai')], stopped });
+  const reasons: SearchStopped['reason'][] = ['cancelled', 'declined', 'expired', 'left', 'lost', 'ranked-off', 'too-long'];
+  expect(new Set(reasons.map(reason => stoppedText(room({ reason, by: [2] }), 1))).size).toBe(reasons.length);
+  expect(stoppedText(room(), 1)).toBe('');
+  expect(stoppedText(room({ reason: 'expired', by: [2, 1] }), 1)).toBe('Bạn và Mai chưa nhận trận kịp nên đội đã dừng tìm.');
+  expect(stoppedText(room({ reason: 'left', by: [9] }), 1, 'Hoa')).toMatch(/^Hoa đã rời phòng/);
+  const slow = { format: 'singles' as const, ranked: true as const, ms: 0, slow: { id: 1, pingMs: 170, maxMs: 100 } };
+  expect(slowText(slow, 1)).toMatch(/^Mạng của bạn đang chậm \(170 ms\).*100 ms/); expect(slowText(slow, 2, 'Lan')).toMatch(/^Mạng của Lan /); expect(slowText({ ...slow, slow: undefined }, 1)).toBe('');
+});
+
+it('F02: người rời trước hay sau trận đôi được gọi đúng là đồng đội hay đối thủ; trận xếp hạng đã xong luôn cho đọc kết quả, đơn thường như cũ', () => {
+  const room = (format: RoomState['format'], state: RoomState['state']) => ({ format, code: 'ABC234', points: 11, court: 'jerry-outdoor', state, players: [] }) as RoomState;
+  for (const [mine, who] of [[true, 'Đồng đội'], [false, 'Đối thủ']] as const) {
+    expect(endText({ reason: 'left', mine, room: room('doubles', 'loading') }, 1)).toBe(`${who} đã rời trước khi trận bắt đầu.`);
+    expect(endText({ reason: 'left', mine, room: room('doubles', 'over') }, 1)).toBe(`${who} đã rời phòng.`);
+  }
+  const player = (id: number, side: 'near' | 'far', score: number) => ({ id, seat: 's1' as const, side, character: 'kai' as const, score, smashKmh: 0 });
+  const end = (kind: MatchResult['kind'], reason: OnlineEnd['reason']): OnlineEnd => ({ reason, mine: false, room: room('singles', 'over'), result: { v: 2, match: 'm', kind, points: 21, court: 'jerry-outdoor',
+    end: 'score', won: 'near', winner: 1, gone: null, players: [player(1, 'near', 21), player(2, 'far', 17)], longestRally: 4, seconds: 60, startedAt: '', endedAt: '' } });
+  expect(endText(end('ranked', 'left'), 1)).toBe('Trận vừa kết thúc: bạn thắng 21–17. Đối thủ đã rời phòng.'); expect(endText(end('ranked', 'expired'), 2)).toBe('Trận vừa kết thúc: bạn thua 17–21.');
+  expect(endText(end('ranked', 'gone'), 2)).toBe('Trận đã kết thúc trong lúc bạn mất kết nối: bạn thua 17–21.');
+  expect(endText(end('ranked', 'shutdown'), 1)).toBe('Trận vừa kết thúc: bạn thắng 21–17. Máy chủ đang bảo trì, hãy thử lại sau ít phút.');
+  expect(endText(end('quick', 'left'), 1)).toBe('Đối thủ đã rời phòng.'); expect(endText(end('quick', 'expired'), 1)).toBe('Phòng đã đóng vì chưa ai bấm đấu lại.');
+});
+
+it('F02: sảnh online mời tìm tiếp hàng vừa tìm, nhưng về đấu thường khi xếp hạng đã đóng', () => {
+  const idle = { search: null, problem: null, room: null, service: [] }, casual = { format: 'doubles' as const }, ranked = { format: 'doubles' as const, ranked: true }, closed = { format: 'doubles', ranked: false };
+  expect(nextQueue(casual, { ...idle, search: { format: 'doubles', ranked: true, ms: 0 } })).toMatchObject(ranked);
+  expect(nextQueue(ranked, idle)).toEqual(ranked); expect(nextQueue(casual, { ...idle, problem: 'ranked-off' })).toEqual(casual);
+  // Refused, told in the party's room, or heard on signing in again.
+  expect(nextQueue(ranked, { ...idle, problem: 'ranked-off' })).toEqual(closed); expect(nextQueue(ranked, { ...idle, service: ['ranked'] })).toEqual(closed);
+  expect(nextQueue(ranked, { ...idle, room: { stopped: { reason: 'ranked-off', by: [] } } as unknown as RoomState })).toEqual(closed);
 });

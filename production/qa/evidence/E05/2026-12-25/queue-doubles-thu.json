@@ -1,0 +1,212 @@
+{
+ "máy": "Intel(R) Core(TM) i3-14100",
+ "node": "v22.22.1",
+ "vào trận bằng": "mã phòng (thử kịch bản)",
+ "nhanh gấp": 6,
+ "tải máy lúc bắt đầu": 2.99,
+ "trận": [
+  {
+   "kiểu": "bốn người lẻ",
+   "mã": "1ed4a475-01f8-4c1b-8aee-7491ed601798",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    2,
+    4
+   ],
+   "tỷ số": "11–9",
+   "thắng": "near",
+   "số pha": 20,
+   "giây trong trận": 187,
+   "chờ giao lâu nhất (giây)": 2.7,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "hai đội mời nhau",
+   "mã": "03a35113-f5b7-4acb-8ce9-34a149e0acae",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    6,
+    8
+   ],
+   "tỷ số": "10–12",
+   "thắng": "far",
+   "số pha": 22,
+   "giây trong trận": 188,
+   "chờ giao lâu nhất (giây)": 2.9,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "hai đội mời nhau",
+   "mã": "cec43e78-5683-4ec9-91f5-5edd0129a8c8",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    5,
+    7
+   ],
+   "tỷ số": "11–8",
+   "thắng": "near",
+   "số pha": 19,
+   "giây trong trận": 160,
+   "chờ giao lâu nhất (giây)": 2.4,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "bốn người lẻ",
+   "mã": "45579696-8e08-421e-97ca-d443da000292",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    1,
+    3
+   ],
+   "tỷ số": "11–13",
+   "thắng": "far",
+   "số pha": 24,
+   "giây trong trận": 200,
+   "chờ giao lâu nhất (giây)": 2.5,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "hai đội mời nhau",
+   "mã": "ad2aae8e-60ae-4af4-943b-31a148a9d2cd",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    6,
+    8
+   ],
+   "tỷ số": "5–11",
+   "thắng": "far",
+   "số pha": 16,
+   "giây trong trận": 131,
+   "chờ giao lâu nhất (giây)": 2.4,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "bốn người lẻ",
+   "mã": "8de58600-3a3f-4fa8-a94b-5d2d69e9c0ee",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    2,
+    4
+   ],
+   "tỷ số": "9–11",
+   "thắng": "far",
+   "số pha": 20,
+   "giây trong trận": 174,
+   "chờ giao lâu nhất (giây)": 2.4,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "bốn người lẻ",
+   "mã": "a9438fe2-a0e2-43e7-97f3-0e170f063f0e",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    1,
+    3
+   ],
+   "tỷ số": "11–3",
+   "thắng": "near",
+   "số pha": 14,
+   "giây trong trận": 121,
+   "chờ giao lâu nhất (giây)": 2.5,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "hai đội mời nhau",
+   "mã": "c8257be2-acf4-4a2d-83fa-d24093a2fbbc",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    5,
+    7
+   ],
+   "tỷ số": "13–11",
+   "thắng": "near",
+   "số pha": 24,
+   "giây trong trận": 231,
+   "chờ giao lâu nhất (giây)": 2.4,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "bốn người lẻ",
+   "mã": "e95de5ee-5044-4680-84b4-9d22e6723e6c",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    2,
+    4
+   ],
+   "tỷ số": "5–11",
+   "thắng": "far",
+   "số pha": 16,
+   "giây trong trận": 127,
+   "chờ giao lâu nhất (giây)": 2.6,
+   "kết": "đạt"
+  },
+  {
+   "kiểu": "hai đội mời nhau",
+   "mã": "784b8e14-1ba3-419e-9ec1-40f2c04853e9",
+   "ghế của người 1–4": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "người dùng cảm ứng": [
+    6,
+    8
+   ],
+   "tỷ số": "9–11",
+   "thắng": "far",
+   "số pha": 20,
+   "giây trong trận": 175,
+   "chờ giao lâu nhất (giây)": 2.4,
+   "kết": "đạt"
+  }
+ ],
+ "tải máy lúc xong": 2.83,
+ "giây thật": 149,
+ "kết": "đạt"
+}

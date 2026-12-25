@@ -52,6 +52,14 @@ describe('F04-05 · báo trận đã xong cho Jbam', () => {
     expect(logged).toEqual([['report-left-out', { match: 'm2' }]]);
   });
 
+  it('F02: trận đơn xếp hạng được báo là quick vì Jbam chỉ biết hai loại; bản chờ gửi vẫn ghi ranked', async () => {
+    const service = jbam(0), r = reporter(service);
+    r.add(result('m1', { kind: 'ranked', points: 21 })); await settle();
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject([{ kind: 'ranked' }]);
+    service.status = 200; await vi.advanceTimersByTimeAsync(reportConfig.retryMs);
+    expect(service.bodies).toMatchObject([{ v: 1, match: 'm1', kind: 'quick', points: 21 }]);
+  });
+
   it('Jbam lỗi thì thử lại thưa dần cho tới khi nhận, giữ đúng thứ tự', async () => {
     const service = jbam(0), r = reporter(service);
     r.add(result('m1')); await settle();

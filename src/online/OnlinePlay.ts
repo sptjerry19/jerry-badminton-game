@@ -13,7 +13,7 @@ import { matchUrl, OnlineSession, type OnlineState } from './OnlineSession';
 import { RoomLink } from './RoomLink';
 import { onlinePicks } from './seatView';
 import { askService } from './service';
-import { replayProblemText } from './texts';
+import { replayProblemText, type Queue } from './texts';
 
 /** A recording can be some megabytes, which takes a while on a phone. */
 const REPLAY_TIMEOUT_MS = 60_000;
@@ -111,7 +111,8 @@ export class OnlinePlay {
   get pingMs(): number | null { return this.session.state.status === 'room' ? this.session.client?.rttMs ?? null : null; }
 
   open(): void { this.host.show('online'); this.menu.open(); }
-  quick(): void { this.host.show('online'); this.menu.quick(); }
+  /** Look for strangers in this queue at once. */
+  quick(queue: Queue): void { this.host.show('online'); this.menu.quick(queue); }
   /** Enter the room of an invite. */
   join(code: string): void { this.host.show('online'); this.menu.join(code); }
   /** A new invite for one friend, to a room that is made when there is none. */

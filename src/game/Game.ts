@@ -251,7 +251,7 @@ export class Game {
    this.setTouchInput(this.pad.input);
   }
   this.menu=new MainMenu(this.ui,{social:this.social,joinRoom:code=>this.online.join(code),roomFor:()=>this.online.roomFor(),
-   online:mode=>{if(mode==='quick')this.online.quick();else this.online.open();},
+   online:queue=>{if(queue)this.online.quick(queue);else this.online.open();},
    hub:(...at)=>{this.menu.social.close();this.menu.social.moveTo(this.hub.el);this.hubAt=at;this.show('hub');},
    match:(difficulty,points,court,picks,doubles)=>{this.nextRoster=null;this.enter({kind:'match',difficulty,points,doubles},true,court,picks);},
    training:(mode,court,picks)=>this.enter({kind:'training',mode},true,court,picks),settings:()=>this.openSettings(),controls:()=>this.show('controls'),
@@ -539,7 +539,7 @@ export class Game {
  }
  /** Set the court up for an online match. The server decides it: nothing here moves, scores or reports by itself. */
  private stageOnline(room:RoomState,seat:SeatId):OnlineMatchStage{
-  const roster=new MatchRoster(onlineRoster(room,seat)),{side}=roster.seat(seat)!,mode={kind:'match',difficulty:'normal',points:room.points,doubles:room.format==='doubles'} as const;
+  const roster=new MatchRoster(onlineRoster(room,seat)),{side}=roster.seat(seat)!,mode={kind:'match',difficulty:room.aimAssist??'normal',points:room.points,doubles:room.format==='doubles'} as const;
   this.resetCourt(mode,roster,room.court,side==='far');
   this.matchRecord=null;this.dropRecording();
   if(mode.doubles)this.setupDoubles(roster,mode);

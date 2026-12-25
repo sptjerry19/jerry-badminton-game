@@ -51,7 +51,8 @@ describe('E04 · ghế, bot và quyền của chủ phòng', () => {
   it('E04-01: không ai được thay bằng bot nếu chủ không bảo; thiếu ghế thì không bắt đầu', async () => {
     const table = new OnlineTable(), [a, b] = await doublesRoom(table, 2, { bots: false });
     a.session.setReady(true); b.session.setReady(true); await table.run(1);
-    expect(a.room!.state).toBe('waiting'); expect(ready(a)).toEqual([]);
+    // Being ready is how two friends agree to look for opponents (F02); it does not start anything here.
+    expect(a.room!.state).toBe('waiting'); expect(ready(a)).toEqual([1, 2]);
     // Only the host, only onto a seat without a person.
     b.session.setBot('s3', 'easy'); a.session.setBot('s2', 'easy'); await table.run(.1);
     expect(seating(a)).toEqual([['s1', 1], ['s2', 2]]); expect(b.of('error')).toHaveLength(1); expect(a.of('error')).toHaveLength(1);

@@ -162,18 +162,19 @@ export class ShuttleTimeline {
     return tick + (end?.t ?? 1) / DT * (to === this.me ? 1 : timelineConfig.reachShare);
   }
   private write(state: ShuttleState, hitter: Side | null, key: PlayerKey | null, live: boolean, held: boolean): void {
-    const { shuttle } = this;
+    // Singles have no seats: there the key is only the side.
+    const { shuttle } = this, seat = key === null || key === 'near' || key === 'far' ? undefined : key;
     this.hitter = key;
     this.dead = false;
     if (held) { shuttle.hold(state.pos); return; }
     if (live && hitter && (hitter !== shuttle.lastHitter || !shuttle.inPlay)) {
-      shuttle.launch(state.pos, state.vel, hitter);
+      shuttle.launch(state.pos, state.vel, hitter, seat);
       this.hitAt = this.tick; this.due = -Infinity;
       return;
     }
     shuttle.state.pos.copy(state.pos); shuttle.prevPos.copy(state.pos);
     if (shuttle.held) shuttle.release(state.vel); else shuttle.state.vel.copy(state.vel);
-    shuttle.inPlay = live; shuttle.lastHitter = hitter;
+    shuttle.inPlay = live; shuttle.lastHitter = hitter; shuttle.lastHitterSeat = seat;
     this.dead = !live;
   }
   private step(): void {

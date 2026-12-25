@@ -78,6 +78,18 @@ describe('ShuttleTimeline', () => {
     expect(drawn.at(-1)!.pos.distanceTo(pos.get(Math.round(drawn.at(-1)!.at))!)).toBeLessThan(.3);
   });
 
+  it('names the seat that struck in doubles, own guess and server alike, and no seat in singles', () => {
+    const shot = (tick: number, hitter: Side, seat?: string) => ({ tick, placement: 1, phase: 'rally', server: 'near', serverSeat: seat && 's1', shuttle: { pos: [0, 2, 0], vel: [0, 5, 5], hitter, seat, live: true, held: false } }) as unknown as Snapshot;
+    const reach = { near: 4, far: 4 }, state = { pos: new Vector3(0, 2, 3), vel: new Vector3(0, 5, -9) };
+    for (const [me, theirs] of [['s2', 's4'], ['near', undefined]] as const) {
+      const timeline = new ShuttleTimeline('near', me), { shuttle } = timeline;
+      timeline.receive(shot(6, 'far', theirs)); timeline.advance(20, 6, reach, DT);
+      expect([shuttle.lastHitter, shuttle.lastHitterSeat]).toEqual(['far', theirs]);
+      timeline.predict(22, state, false);
+      expect([shuttle.lastHitter, shuttle.lastHitterSeat]).toEqual(['near', theirs && 's2']);
+    }
+  });
+
   it('takes an own stroke back when the server saw none', () => {
     let told = false, rejected = false;
     const { drawn, pos } = watch('near', 6, 18, 200, [], (timeline, own) => {

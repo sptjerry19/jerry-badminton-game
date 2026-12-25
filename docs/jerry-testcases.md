@@ -2048,7 +2048,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 <a id="tc-E05-05"></a>
 ### E05-05 · Hồi quy đánh đơn và đủ 12 bài sau khi đánh đôi
 
-**P0** · Đầu cuối
+**P0** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/SinglesAfterDoubles.test.ts)
 
 **Chuẩn bị** — Bốn tài khoản thử, hai máy tính và hai điện thoại, hàng đợi thường đánh đôi. Đã hoàn tất một trận 2vs2, giữ ứng dụng mở.
 

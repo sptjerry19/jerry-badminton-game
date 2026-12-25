@@ -77,6 +77,8 @@ const server = await startMatchServer({
     players.forEach(p => profiles.remember(p));
   },
   skill: id => history.skill(id),
+  rankedOpen: () => rankedOpen && ranked.seasonAt(Date.now()) !== null,
+  rating: (id, format) => ranked.rating(id, format).rating,
   history,
   replays,
   api,

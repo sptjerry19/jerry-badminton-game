@@ -66,7 +66,8 @@ export class RewardReporter {
   /** What went wrong, or null when Jbam took it. */
   private async report(result: MatchResult): Promise<string | null> {
     // Jbam reads version 1, which had no seats and named the winner only by account.
-    const { won: _, ...rest } = result, body = JSON.stringify({ ...rest, v: 1, players: result.players.map(({ seat: _, ...player }) => player) }), { key, request = fetch } = this.options;
+    // shortcut: it knows only `private` and `quick`, so ranked singles, also found through a queue between strangers, goes as `quick`; send `ranked` when its API takes that.
+    const { won: _, ...rest } = result, body = JSON.stringify({ ...rest, v: 1, kind: result.kind === 'ranked' ? 'quick' : result.kind, players: result.players.map(({ seat: _, ...player }) => player) }), { key, request = fetch } = this.options;
     try {
       const response = await request(this.url, { method: 'POST', body, redirect: 'error', signal: AbortSignal.timeout(reportConfig.timeoutMs),
         headers: { accept: 'application/json', 'content-type': 'application/json', 'x-badminton-signature': createHmac('sha256', key).update(body).digest('hex') } });

@@ -1,10 +1,12 @@
-import { INVITE_CODE, ROOM_CODE } from '../net/LobbyProtocol';
+import { INVITE_CODE, ROOM_CODE, type RoomState, type SearchState } from '../net/LobbyProtocol';
 import { other } from '../game/types';
 import type { MatchResult } from '../net/MatchResult';
+import { rankingConfig } from '../ranking/Ranking';
 import { ReplayError } from '../replay/Replay';
 import { JbamError } from '../social/JbamClient';
 import type { HistoryMatch, HistorySummary } from './history';
-import type { OnlineEnd, OnlineProblem } from './OnlineSession';
+import type { OnlineEnd, OnlineProblem, OnlineState } from './OnlineSession';
+import { serviceProblem } from './service';
 
 /** Room code or invite from what a player typed or pasted: any case, spaces or dashes, a link or a whole invite. Null when there is none. */
 export function roomCode(text: string): string | null {
@@ -30,6 +32,8 @@ const PROBLEMS: Record<OnlineProblem, string> = {
   'matchmaking-off': 'Tìm trận đang tạm tắt. Bạn vẫn chơi được trong phòng riêng.',
   'chat-off': 'Quick Chat đang tạm tắt.',
   'text-off': 'Nhắn chữ trong phòng đang tạm tắt.',
+  'ranked-off': 'Xếp hạng đang đóng. Bạn vẫn chơi được đấu thường và phòng riêng.',
+  'room-searching': 'Phòng này đang tìm đối thủ nên chưa vào được. Hãy thử lại sau.',
   policy: 'Máy chủ đã ngắt kết nối. Hãy tải lại trang rồi thử lại.',
 };
 /** What went wrong, for the player. */
@@ -46,7 +50,7 @@ function resultText({ end, winner, gone, players }: MatchResult, own: number): s
   }
 }
 
-/** What the last doubles match meant for one of its players; empty for who was not in it. `who`: name of the one who left. */
+/** What the last match meant for one of its players, in doubles or, once played out, in singles; empty for who was not in it. `who`: name of the one who left. */
 export function lastMatchText({ end, won, gone, players }: MatchResult, own: number, who = 'Một người chơi'): string {
   const me = players.find(p => p.id === own && !p.bot);
   if (!me) return '';
@@ -56,18 +60,66 @@ export function lastMatchText({ end, won, gone, players }: MatchResult, own: num
     case 'left': return `${name} đã rời trận${outcome}`;
     case 'timeout': return `${name} mất kết nối quá lâu${outcome}`;
     case 'service': return 'Trận bị hủy vì máy chủ gặp sự cố. Không ai bị xử thua.';
-    case 'score': return `Trận vừa kết thúc: đội bạn ${wins ? 'thắng' : 'thua'} ${me.score}–${foe.score}.`;
+    case 'score': return `Trận vừa kết thúc: ${players.length > 2 ? 'đội bạn' : 'bạn'} ${wins ? 'thắng' : 'thua'} ${me.score}–${foe.score}.`;
+  }
+}
+
+/** One of the four queues for strangers. */
+export type Queue = Pick<SearchState, 'format'> & { ranked?: boolean };
+/** Which queue it is, such as "Xếp hạng · đánh đôi". */
+export const queueText = ({ format, ranked }: Queue): string => `${ranked ? 'Xếp hạng' : 'Đấu thường'} · ${format === 'doubles' ? 'đánh đôi' : 'đánh đơn'}`;
+
+/** What one gets in a queue. */
+export const aboutQueue = ({ format, ranked }: Queue): string => {
+  const who = format === 'doubles' ? 'Đánh cùng và gặp những người chơi bất kỳ, đủ bốn người thật mới vào trận' : 'Gặp một người chơi bất kỳ';
+  return `${who}, trận ${ranked ? rankingConfig.queues[format].points + ' điểm có tính hạng. Sân và luật chung cho mọi người' : '11 điểm'}.`;
+};
+
+/** The queue to offer next: the one just searched in, or its casual twin once ranked play has closed. */
+export function nextQueue(queue: Queue, { search, problem, room, service }: Pick<OnlineState, 'search' | 'problem' | 'room' | 'service'>): Queue {
+  if (search) return { format: search.format, ranked: search.ranked };
+  const closed = problem === 'ranked-off' || room?.stopped?.reason === 'ranked-off' || serviceProblem(service, true, true) === 'ranked-off';
+  return queue.ranked && closed ? { ...queue, ranked: false } : queue;
+}
+
+/** Why nobody is found in ranked play for now; empty when nothing is in the way. `who`: name of the friend, when it is their connection. */
+export function slowText({ slow }: SearchState, own: number | undefined, who = 'bạn cùng đội'): string {
+  if (!slow) return '';
+  const mine = slow.id === own;
+  return `Mạng của ${mine ? 'bạn' : who} đang chậm (${slow.pingMs} ms), mà xếp hạng chỉ ghép người từ ${slow.maxMs} ms trở xuống. ${mine ? 'Bạn' : 'Đội'} sẽ chưa được ghép cho tới khi mạng nhanh hơn. Hãy đổi mạng hoặc chọn đấu thường.`;
+}
+
+/** Why the party stopped searching, for one of its two; empty when it did not. `who`: name of somebody who is no longer in the room. */
+export function stoppedText({ stopped, players }: RoomState, own: number | undefined, who = 'Bạn cùng đội'): string {
+  if (!stopped) return '';
+  const { reason, by } = stopped, name = by.map(id => id === own ? 'Bạn' : players.find(p => p.id === id)?.name ?? who).sort(n => n === 'Bạn' ? -1 : 1).join(' và ');
+  switch (reason) {
+    case 'cancelled': return `${name} đã dừng tìm trận.`;
+    case 'declined': return `${name} đã từ chối trận vừa tìm được nên đội đã dừng tìm.`;
+    case 'expired': return `${name} chưa nhận trận kịp nên đội đã dừng tìm.`;
+    case 'left': return `${name} đã rời phòng nên đội dừng tìm trận.`;
+    case 'lost': return `${name} mất kết nối quá lâu nên đội dừng tìm trận.`;
+    case 'ranked-off': return 'Xếp hạng vừa đóng nên đội đã dừng tìm trận. Không ai bị trừ điểm.';
+    case 'too-long': return 'Đã tìm khá lâu mà chưa có đối thủ nên đội đã dừng tìm. Hai bạn có thể tìm lại.';
   }
 }
 
 /** How the last room ended, for the player. `own`: their account. */
-export function endText({ reason, mine, room, result }: OnlineEnd, own: number | null = null): string {
-  if (result && own !== null && (result.end === 'score' ? reason === 'gone' : true)) return result.players.length > 2 ? lastMatchText(result, own) : resultText(result, own);
+export function endText({ reason, mine, room, result, again }: OnlineEnd, own: number | null = null): string {
+  if (again) return `${reason === 'declined' ? 'Có người đã từ chối trận này' : 'Có người chưa nhận trận kịp'}. Đang tìm tiếp cho bạn, thời gian đã chờ vẫn được tính.`;
+  const leaver = mine && room?.format === 'doubles' ? 'Đồng đội' : 'Đối thủ';
+  if (result && own !== null) {
+    const finished = result.end === 'score' && reason !== 'gone';
+    // The first one to leave closes the finished match for all, so the others read here how it ended. Casual singles only says who left.
+    if (result.players.length > 2 || finished && result.kind === 'ranked')
+      return lastMatchText(result, own, room?.players.find(p => p.id === result.gone)?.name) + (!finished ? '' : reason === 'left' ? ` ${leaver} đã rời phòng.` : reason === 'shutdown' ? ' Máy chủ đang bảo trì, hãy thử lại sau ít phút.' : '');
+    if (!finished) return resultText(result, own);
+  }
   switch (reason) {
     case 'declined': return mine ? '' : 'Đối thủ đã từ chối trận này. Bạn có thể tìm lại.';
     case 'unanswered': return mine ? 'Bạn chưa nhận trận kịp nên đã rời hàng đợi.' : 'Đối thủ chưa nhận trận kịp. Bạn có thể tìm lại.';
     case 'forfeit': return mine ? 'Bạn đã rời trận quá lâu nên bị xử thua.' : 'Đối thủ đã rời trận. Bạn thắng!';
-    case 'left': return room?.state === 'loading' ? 'Đối thủ đã rời trước khi trận bắt đầu.' : room?.state === 'waiting' ? 'Phòng đã đóng.' : 'Đối thủ đã rời phòng.';
+    case 'left': return room?.state === 'loading' ? `${leaver} đã rời trước khi trận bắt đầu.` : room?.state === 'waiting' ? 'Phòng đã đóng.' : `${leaver} đã rời phòng.`;
     case 'expired': return room?.state === 'loading' ? 'Trận chưa bắt đầu được vì có người chưa tải xong sân.' : room?.state === 'over' ? 'Phòng đã đóng vì chưa ai bấm đấu lại.' : 'Phòng đã đóng vì chờ quá lâu. Hãy tạo phòng mới.';
     case 'shutdown': return 'Máy chủ đang bảo trì nên trận đã dừng. Hãy thử lại sau ít phút.';
     case 'error': return 'Trận đã dừng vì máy chủ gặp lỗi. Kết quả không được tính.';

@@ -3,7 +3,7 @@ import type { Difficulty } from '../game/GameConfig';
 import type { CharacterId, SeatId, Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
 import { INVITE_CODE, LOBBY_VERSION, type ChatChannel, type ChatSay, type LobbyErrorCode, type LobbyMessage, type LobbyRequest, type MatchOffer, type QuickPhrase,
-  type RoomFormat, type RoomState } from '../net/LobbyProtocol';
+  type RoomFormat, type RoomState, type SearchState } from '../net/LobbyProtocol';
 import type { MatchResult } from '../net/MatchResult';
 import { NetClient, type NetView } from '../net/NetClient';
 import { netConfig } from '../net/NetConfig';
@@ -17,7 +17,7 @@ export const onlineConfig = {
   /** How long a first connection keeps trying. */
   connectMs: 12_000,
   /** How long a lost seat is worth returning to; the server's own times for each room state. */
-  graceMs: { playing: 30_000, loading: 30_000, waiting: 10 * 60_000, over: 2 * 60_000 },
+  graceMs: { playing: 30_000, loading: 30_000, waiting: 10 * 60_000, searching: 60_000, over: 2 * 60_000 },
   /** First wait before reconnecting; doubles up to the longest one. */
   retryMs: 500,
   maxRetryMs: 5_000,
@@ -52,6 +52,8 @@ export interface OnlineEnd {
   readonly room: RoomState | null;
   /** How the match counted, when there was one. */
   readonly result?: MatchResult;
+  /** After `declined` and `unanswered`: the search goes on by itself. */
+  readonly again?: true;
 }
 /** What the chat shows. `refused`: the own message was not passed on, and none will be for this many milliseconds more. */
 export type ChatEvent = { readonly id: string; readonly from: number; readonly channel: ChatChannel; readonly name: string; readonly mine: boolean } & ChatSay | { readonly refused: number };
@@ -70,8 +72,10 @@ export interface OnlineState {
   readonly muted: readonly number[];
   /** The side a stopped match is waiting for, with several people missing the one whose time runs out first; own connection loss shows as `reconnecting` instead. */
   readonly away: Side | null;
-  /** The match on offer; `offerMs` counts down. */
+  /** The match on offer; `offerMs` counts down. A party has its room as well. */
   readonly offer: MatchOffer | null;
+  /** The queue this player waits in, or was found in: alone, or with their party. */
+  readonly search: SearchState | null;
   readonly load: LoadState;
   /** As last heard from the server, by `check()` or on signing in. */
   readonly service: Service;
@@ -125,7 +129,7 @@ type Wish = Extract<LobbyRequest, { type: 'create' | 'join' | 'quick' }>;
 export const matchUrl = (page: { protocol: string; host: string }): string =>
   `${page.protocol === 'https:' ? 'wss' : 'ws'}://${page.host}${MATCH_PATH}`;
 
-const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, seat: null, muted: [], away: null, offer: null, load: 'idle', service: [], busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
+const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, seat: null, muted: [], away: null, offer: null, search: null, load: 'idle', service: [], busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
 const startTimer = (ms: number, run: () => void) => { const id = setTimeout(run, ms); return () => clearTimeout(id); };
 
 /**
@@ -147,6 +151,8 @@ export class OnlineSession {
   /** Changes with every connection, so answers meant for an older one are dropped. */
   private turn = 0;
   private wish: Wish | null = null;
+  /** The search whose offer was accepted: it may go on. */
+  private searched: Wish | null = null;
   /** The wish went out and was not answered: a seat found on reconnecting may well be its result. */
   private asked = false;
   /** Invites that lead to the current room. */
@@ -214,8 +220,8 @@ export class OnlineSession {
   }
   /** Milliseconds left to accept the match on offer. */
   get offerMs(): number { return this.state.offer ? Math.max(0, this.offerUntil - this.now()) : 0; }
-  /** Milliseconds spent waiting for an opponent. */
-  get queuedMs(): number { return this.state.status === 'queued' ? this.now() - this.queuedAt : 0; }
+  /** Milliseconds spent waiting for an opponent, alone or as a party. */
+  get queuedMs(): number { return this.state.search ? this.now() - this.queuedAt : 0; }
 
   // --- requests ---
 
@@ -249,8 +255,12 @@ export class OnlineSession {
   create(room: { format?: RoomFormat; points: 11 | 21; court: CourtVisualId; character: CharacterId }): void { this.ask({ type: 'create', ...room }); }
   /** Enter a room by its code (upper case, see `roomCode`). */
   join(code: string, character: CharacterId): void { this.ask({ type: 'join', code, character }); }
-  /** Wait for any opponent. */
-  quick(choice: { court: CourtVisualId; character: CharacterId }): void { this.ask({ type: 'quick', ...choice }); }
+  /** Wait alone for any opponent; casual singles unless told otherwise. */
+  quick(choice: { court: CourtVisualId; character: CharacterId; format?: RoomFormat; ranked?: boolean }): void { this.ask({ type: 'quick', ...choice }); }
+  /** Host of a doubles waiting room with one ready friend on the same side: look for two opponents. */
+  search(ranked: boolean): void { this.inWaiting({ type: 'search', ranked }); }
+  /** Stop searching, or decline the match on offer. A party stops as a whole and stays in its room. */
+  cancelSearch(): void { if (this.state.room?.state === 'searching') this.setReady(false); else this.leave(); }
   /** Whether this code, or invite, leads to the room this player is in. */
   leadsHere(code: string): boolean { return this.state.room?.code === code || this.codes.has(code); }
   /** A new invite to the waiting room for one friend; null when there is none to be had. */
@@ -262,12 +272,12 @@ export class OnlineSession {
       this.send({ type: 'invite' });
     });
   }
-  /** Agree to the match on offer; `leave()` declines it. */
+  /** Agree to the match on offer; `cancelSearch()` declines it. */
   accept(): void {
     const { offer } = this.state;
     if (!offer || offer.accepted) return;
     // From here on a lost connection may have left a seat behind, never a place in the queue.
-    this.wish = null;
+    this.searched = this.wish; this.wish = null;
     this.send({ type: 'accept', offer: offer.id });
     this.patch({ offer: { ...offer, accepted: true } });
   }
@@ -500,15 +510,24 @@ export class OnlineSession {
     if (this.leaving && m.type !== 'closed' && m.type !== 'error') return;
     switch (m.type) {
       case 'welcome': return this.welcome(m);
-      case 'queued': this.stopGuard(); this.asked = false; this.queuedAt = this.now(); return this.patch({ status: 'queued', busy: false });
+      case 'queued': {
+        const { search = { format: 'singles', ms: 0 } } = m;
+        this.stopGuard(); this.asked = false; this.queuedAt = this.now() - search.ms;
+        return this.patch({ status: 'queued', search, busy: false });
+      }
       case 'offer':
         this.stopGuard();
         this.offerUntil = this.now() + m.offer.ms;
-        return this.patch({ status: 'offered', offer: m.offer, busy: false, problem: null });
-      case 'offer-closed':
+        return this.patch({ status: 'offered', offer: m.offer, busy: false, problem: null, ended: null });
+      case 'offer-closed': {
         if (!this.state.offer) return;
+        const { room } = this.state, ended: OnlineEnd = { reason: m.reason === 'declined' ? 'declined' : 'unanswered', mine: m.mine, room: null, ...(m.again && { again: true }) };
+        // How the search goes on, or what became of the party's room, follows at once.
+        if (room) return this.patch({ status: 'room', offer: null, ended });
+        if (m.again) { this.wish ??= this.searched; return this.patch({ status: 'queued', offer: null, ended }); }
         this.wish = null;
-        return this.empty({ status: 'lobby', ended: { reason: m.reason === 'declined' ? 'declined' : 'unanswered', mine: m.mine, room: null } });
+        return this.empty({ status: 'lobby', ended });
+      }
       case 'invite': this.codes.add(m.code); return this.invited(m.code);
       case 'result': return this.concluded(m.result);
       case 'chat': {
@@ -571,7 +590,9 @@ export class OnlineSession {
     if (room.state !== 'playing' || away) this.halt();
     if (away) this.awayUntil = this.now() + (away.graceMs ?? 0);
     this.remember(true);
-    this.patch({ status: 'room', room, side, seat, away: away?.side ?? null, offer: null, busy: false, problem: null, ended: null, matchNo: matchNo + (next ? 1 : 0),
+    const { search = null } = room, offer = search && this.state.offer;
+    if (search) this.queuedAt = this.now() - search.ms;
+    this.patch({ status: offer ? 'offered' : 'room', room, side, seat, away: away?.side ?? null, offer, search, busy: false, problem: null, ended: search && this.state.ended, matchNo: matchNo + (next ? 1 : 0),
       ...((room.state === 'waiting' || room.state === 'over') && { load: 'idle' }) });
     if (load && side) this.prepare(room, side);
   }
@@ -580,8 +601,10 @@ export class OnlineSession {
     const { room, side: own, status } = this.state;
     // Also the answer to a `leave` that crossed the end of the room.
     if (!room && status !== 'queued' && status !== 'offered') return;
+    // A page reloaded after the match knows its result only from the room.
+    const result = this.result ?? (room?.state === 'over' ? room.result?.record : undefined);
     this.wish = null;
-    this.empty({ status: 'lobby', ended: { reason, mine: side ? side === own : null, room, ...(this.result && { result: this.result }) } });
+    this.empty({ status: 'lobby', ended: { reason, mine: side ? side === own : null, room, ...(result && { result }) } });
     this.result = null;
   }
   /** Comes before the `closed` of a match that stopped, and right after the welcome for one that ended meanwhile. */
@@ -603,7 +626,8 @@ export class OnlineSession {
     if (!this.ready || this.leaving || code === 'replaced') return;
     this.stopGuard(); this.invited(null);
     this.wish = null;
-    this.patch({ status: this.state.room ? 'room' : 'lobby', busy: false, problem: code });
+    const { room, offer } = this.state;
+    this.patch(room ? { status: offer ? 'offered' : 'room', busy: false, problem: code } : { status: 'lobby', busy: false, problem: code, offer: null, search: null });
   }
 
   // --- plumbing ---
@@ -614,7 +638,7 @@ export class OnlineSession {
     this.client = null; this.last = null; this.menuOpen = false;
     this.loadNo++; this.codes.clear(); this.invited(null);
     this.remember(false);
-    this.patch({ room: null, side: null, seat: null, away: null, offer: null, load: 'idle', busy: false, ...change });
+    this.patch({ room: null, side: null, seat: null, away: null, offer: null, search: null, load: 'idle', busy: false, ...change });
   }
   private patch(change: Partial<OnlineState>): void {
     this.state = { ...this.state, ...change };

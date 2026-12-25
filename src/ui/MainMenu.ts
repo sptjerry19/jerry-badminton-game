@@ -9,8 +9,8 @@ import {createFullscreenButton} from './Fullscreen';
 import {motionStyles} from '../player/MotionStyle';
 import {type Outfit} from '../wardrobe/WardrobeCatalog';
 import type { Group } from 'three';
-import { askService, serviceProblem } from '../online/service';
-import { problemText } from '../online/texts';
+import { askService, serviceProblem, type Service } from '../online/service';
+import { aboutQueue, problemText, type Queue } from '../online/texts';
 import type { Social } from '../social';
 import { LobbySocial, type LobbySocialActions } from './LobbySocial';
 import { PartnerPicker } from './PartnerPicker';
@@ -38,11 +38,9 @@ export class MenuPanel{
 }
 import {icon,sprite,coins,portrait} from './Visuals';
 import './arena.css';
-/** Ways to play from the lobby's mode list. */
-type PlayMode='bot'|'room'|'quick';
 export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor'> {
- /** Open the friends' rooms, or look for any opponent. */
- online(mode:'room'|'quick'):void;
+ /** Look for strangers in this queue, or, without one, open the friends' rooms. */
+ online(queue?:Queue):void;
  /** Open the hub with the online profile and everything around online matches, at the section open last or at this one of `hubSections`. */
  hub(sectionId?:string,params?:Record<string,string>):void;
  social:Social;
@@ -153,7 +151,7 @@ export class MainMenu extends MenuPanel{
    <footer class="jb-social"><button class="jb-hub-open">${icon('trophy')}<span>Khu online</span></button><button class="jb-friends">${icon('users')}<span>Bạn bè</span><b class="jb-count" hidden></b></button><button class="jb-messages">${icon('chat')}<span>Tin nhắn</span><b class="jb-count" hidden></b></button></footer>
    <section class="jb-match">
     <div class="jb-team"><button type="button" aria-pressed="true">${icon('shuttle')} Đánh đơn</button><button type="button" aria-pressed="false">${icon('users')} Đánh đôi</button></div>
-    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option value="bot">Đấu máy</option><option value="room">Phòng bạn bè</option><option value="quick">Đấu thường</option><option disabled>Xếp hạng · chưa mở</option></select></label>
+    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option value="bot">Đấu máy</option><option value="room">Phòng bạn bè</option><option value="quick">Đấu thường</option><option value="ranked" disabled>Xếp hạng</option></select></label>
    </section>`;
   const find=(selector:string)=>this.content.querySelector<HTMLElement>(selector)!;
   find('.jb-settings-link').onclick=a.settings;
@@ -171,9 +169,8 @@ export class MainMenu extends MenuPanel{
    {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
   const panel=find('.jb-match');
   const [single,double]=find('.jb-team').querySelectorAll('button');
-  const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);this.partners.el.hidden=!on;};
+  const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);follow();};
   single.onclick=()=>setDoubles(false);double.onclick=()=>setDoubles(true);
-  double.title='Bạn và một bot đấu hai bot';
   const row=(name:string,art:string,s:HTMLSelectElement,items:string[][])=>{
    const label=document.createElement('label');label.innerHTML=art;
    s.setAttribute('aria-label',name);
@@ -195,26 +192,32 @@ export class MainMenu extends MenuPanel{
   this.setCourtDefault(this.picker.value);
   const mode=find('.jb-mode select') as HTMLSelectElement;
   const play=menuButton('Vào sân',()=>{this.dialog.close();
-   if(mode.value!=='bot'){a.online(mode.value as Exclude<PlayMode,'bot'>);return;}
-   const doubles=double.ariaPressed==='true',picks=this.picks();
+   const doubles=double.ariaPressed==='true';
+   if(mode.value!=='bot'){a.online(queue());return;}
+   const picks=this.picks();
    a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,doubles?this.partners.lineup(picks):picks,doubles);});
   play.className='jb-primary';panel.append(play);panel.remove();
   const about=document.createElement('p');about.className='jb-online-about';about.setAttribute('role','status');panel.insertBefore(about,play);
   const local=[this.bot,d,points].map(s=>s.parentElement!);
-  let asked=0;
+  // Ranked play cannot be chosen before the match server has said that it is open.
+  const ranked=mode.querySelector<HTMLOptionElement>('[value=ranked]')!;
+  let service:Service=['ranked'],asked=0;
+  const queue=():Queue|undefined=>mode.value==='room'?undefined:{format:double.ariaPressed==='true'?'doubles':'singles',ranked:mode.value==='ranked'};
   const follow=()=>{
-   const online=mode.value!=='bot';
+   const online=mode.value!=='bot',room=mode.value==='room',problem=online&&serviceProblem(service,!room,mode.value==='ranked'),search=queue();
+   ranked.disabled=serviceProblem(service,true,true)!==null;ranked.textContent=ranked.disabled?'Xếp hạng · chưa mở':'Xếp hạng';
    for(const row of local)row.hidden=online;
-   about.hidden=!online;double.disabled=online;if(online)setDoubles(false);
-   about.textContent=mode.value==='quick'?'Gặp một thành viên Jbam bất kỳ, trận 11 điểm.':'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.';
-   play.textContent=mode.value==='quick'?'Tìm trận':mode.value==='room'?'Mở phòng':'Vào sân';
-   const turn=++asked;
-   if(online)void askService().then(service=>{
-    const problem=serviceProblem(service,mode.value==='quick');
-    if(problem&&turn===asked)about.textContent=problemText(problem);
-   });
+   // The kind of a friends' room is chosen where it is made.
+   for(const b of [single,double])b.disabled=room;
+   double.title=online?'':'Bạn và một bot đấu hai bot';
+   this.partners.el.hidden=online||double.ariaPressed!=='true';
+   about.hidden=!online;
+   about.textContent=problem?problemText(problem):!search?'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.'
+    :aboutQueue(search)+(search.format==='doubles'?' Muốn đi cùng một người bạn, hãy chọn Phòng bạn bè, tạo phòng đôi rồi tìm đối thủ từ đó.':'');
+   play.textContent=room?'Mở phòng':online?'Tìm trận':'Vào sân';play.disabled=mode.value==='ranked'&&ranked.disabled;
   };
-  mode.onchange=follow;follow();
+  const ask=()=>{const turn=++asked;void askService().then(answer=>{if(turn===asked){service=answer;follow();}});};
+  mode.onchange=()=>{follow();if(mode.value!=='bot')ask();};follow();
   this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
   const demo=document.createElement('div');demo.className='jb-preview-controls';
   const hint=document.createElement('span');hint.textContent='WASD · Space · E/Q/F/R';demo.append(hint);
@@ -247,7 +250,7 @@ export class MainMenu extends MenuPanel{
   const playEntry=menuButton('Chơi ngay',()=>{
    const {character,court}=this.choice();
    summary.textContent=CHARACTERS[character].label+' · '+COURT_VISUALS[court].name;
-   if(mode.value!=='bot')follow();
+   ask();
    this.open('Chơi ngay',panel);
    this.dialog.querySelector('h2')!.append(summary);
   });

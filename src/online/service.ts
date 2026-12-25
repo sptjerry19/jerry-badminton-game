@@ -29,9 +29,9 @@ async function askMatches(request: typeof fetch): Promise<Service> {
   } catch { return 'down'; }
 }
 
-/** Why online play, or with `quick` the search for a stranger, is not to be had now; null when it is. */
-export function serviceProblem(service: Service, quick = false): OnlineProblem | null {
+/** Why online play, or with `quick` the search for a stranger, or with `ranked` that in ranked play, is not to be had now; null when it is. */
+export function serviceProblem(service: Service, quick = false, ranked = false): OnlineProblem | null {
   if (service === 'down') return 'lost';
   if (service === 'account-down') return 'auth-unavailable';
-  return service.includes('online') ? 'online-off' : quick && service.includes('matchmaking') ? 'matchmaking-off' : null;
+  return service.includes('online') ? 'online-off' : quick && service.includes('matchmaking') ? 'matchmaking-off' : ranked && service.includes('ranked') ? 'ranked-off' : null;
 }

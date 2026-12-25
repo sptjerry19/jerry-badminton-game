@@ -1,0 +1,292 @@
+{
+ "máy": "Intel(R) Core(TM) i3-14100",
+ "nhân": 8,
+ "giây mỗi thể thức": 60,
+ "cỡ màn hình": "1280×720",
+ "đồ họa": "thấp",
+ "sân": "professional-arena",
+ "chrome": "158.0.8127.107",
+ "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 730 (ADL-S GT1), OpenGL ES 3.2)",
+ "đơn": {
+  "khung": 3601,
+  "p95 ms": 16.8,
+  "dưới 34 ms %": 100,
+  "dưới 17 ms %": 100,
+  "một bước mô phỏng, p95 ms": 0.5,
+  "JS của một khung vẽ, p95 ms": 4.4,
+  "lần vẽ (trung bình, nhiều nhất)": [
+   123,
+   146
+  ],
+  "tam giác (trung bình, nhiều nhất)": [
+   77947,
+   79068
+  ],
+  "tỷ số": {
+   "near": 3,
+   "far": 4
+  },
+  "màn": "play",
+  "nhân vật trong cảnh": 2,
+  "nhân vật hiện": 2,
+  "bộ nhớ JS MB": 25.6,
+  "hình khối": 116,
+  "họa tiết": 7,
+  "tải máy trước, sau": [
+   0.74,
+   1.15
+  ]
+ },
+ "đôi": {
+  "khung": 3599,
+  "p95 ms": 16.8,
+  "dưới 34 ms %": 100,
+  "dưới 17 ms %": 99.97,
+  "một bước mô phỏng, p95 ms": 0.6,
+  "JS của một khung vẽ, p95 ms": 5,
+  "lần vẽ (trung bình, nhiều nhất)": [
+   186,
+   207
+  ],
+  "tam giác (trung bình, nhiều nhất)": [
+   139787,
+   141828
+  ],
+  "tỷ số": {
+   "near": 4,
+   "far": 2
+  },
+  "màn": "play",
+  "nhân vật trong cảnh": 4,
+  "nhân vật hiện": 4,
+  "bộ nhớ JS MB": 28.7,
+  "hình khối": 178,
+  "họa tiết": 7,
+  "tải máy trước, sau": [
+   1.05,
+   1.23
+  ]
+ },
+ "mười lần đổi, cùng nhân vật": {
+  "trước": {
+   "nhân vật trong cảnh": 4,
+   "nhân vật hiện": 4,
+   "bộ nhớ JS MB": 28.7,
+   "hình khối": 178,
+   "họa tiết": 7
+  },
+  "sau, đang ở trận đơn": {
+   "nhân vật trong cảnh": 4,
+   "nhân vật hiện": 2,
+   "bộ nhớ JS MB": 28.5,
+   "hình khối": 178,
+   "họa tiết": 7
+  },
+  "lượt": [
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.3,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.5,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.3,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.6,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.4,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.6,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.5,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.7,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.5,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "cùng nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.6,
+    "hình khối": 178,
+    "họa tiết": 7
+   }
+  ]
+ },
+ "mười lần đổi, đổi cả nhân vật": {
+  "trước": {
+   "nhân vật trong cảnh": 4,
+   "nhân vật hiện": 2,
+   "bộ nhớ JS MB": 28.5,
+   "hình khối": 178,
+   "họa tiết": 7
+  },
+  "sau, đang ở trận đơn": {
+   "nhân vật trong cảnh": 2,
+   "nhân vật hiện": 2,
+   "bộ nhớ JS MB": 28.1,
+   "hình khối": 178,
+   "họa tiết": 7
+  },
+  "lượt": [
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.5,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.7,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 2,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.2,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.7,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 2,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.1,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.7,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 2,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.2,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.7,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đơn",
+    "nhân vật trong cảnh": 2,
+    "nhân vật hiện": 2,
+    "bộ nhớ JS MB": 28.1,
+    "hình khối": 178,
+    "họa tiết": 7
+   },
+   {
+    "kiểu": "đổi cả nhân vật",
+    "thể thức": "đôi",
+    "nhân vật trong cảnh": 4,
+    "nhân vật hiện": 4,
+    "bộ nhớ JS MB": 28.8,
+    "hình khối": 178,
+    "họa tiết": 7
+   }
+  ]
+ },
+ "lỗi trang": [],
+ "máy đang bận lúc đo": false,
+ "đạt": {
+  "≥ 95 % khung dưới 34 ms": true,
+  "không còn nhân vật thừa": true
+ }
+}

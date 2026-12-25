@@ -30,7 +30,8 @@ export const rankingConfig = {
   seasonCarry: 0.5,
   /** Opponents may differ by `ratingGap`, and by as much again after every `widenSeconds` of waiting, up to `maxRatingGap`. */
   search: { ratingGap: 50, widenSeconds: 20, maxRatingGap: 400, maxPingMs: 100 },
-  /** What all players of a queue share, whatever their own settings say. `aimAssist` is named after the difficulty that has it: 'normal' is without the extra help of 'easy'. */
+  /** What all players of a queue share, whatever their own settings say. `aimAssist` is named after the difficulty that has it: 'normal' is without the extra help of 'easy'.
+   * shortcut: only 'normal' works, as online clients predict their strokes without help and doubles gives people none; teach `OnlineMatch` and `HeadlessDoubles` before choosing another. */
   queues: {
     singles: { teamSize: 1, points: 21, aimAssist: 'normal', court: 'jerry-outdoor' },
     doubles: { teamSize: 2, points: 21, aimAssist: 'normal', court: 'jerry-outdoor' },
