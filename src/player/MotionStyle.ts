@@ -39,4 +39,6 @@ export const motionStyles: Readonly<Record<CharacterId, MotionStyle>> = {
   },
   jerry: neutralMotion,
   bona: neutralMotion,
+  so10: neutralMotion,
+  so9: neutralMotion,
 };

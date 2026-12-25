@@ -58,6 +58,41 @@ export function pressUnderHeadband(head:THREE.BufferGeometry):void{
   at.setXYZ(i,x*k/1000,at.getY(i),(z*k+band.z)/1000);
  }
 }
+/** Tongues of the flame print: points as [hundredths of a radian from the chest's middle, height in model millimetres], then half widths. */
+const flames=[
+ {at:[[-60,481],[-15,488],[35,512],[72,552],[104,606]],wide:[4,13,19,12,.3]},
+ {at:[[-190,486],[-140,487],[-95,496],[-52,511],[-12,546]],wide:[.3,5,11,13,.3]},
+ {at:[[-70,494],[-34,502],[4,524],[34,574]],wide:[6,13,12,.3]},
+ {at:[[-10,500],[28,516],[54,550],[76,600]],wide:[6,13,11,.3]},
+] as const;
+/** White flames licking up from the hem, laid on the given shirt. */
+export function flamePrint(shirt:THREE.BufferGeometry,paint:number):THREE.BufferGeometry[]{
+ const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),cloth=new THREE.Mesh(shirt,material),ray=new THREE.Raycaster();
+ const color=new THREE.Color(paint),steps=22,across=[-1,-.5,0,.5,1];
+ const shapes=flames.map(({at,wide},layer)=>{
+  const path=new THREE.CatmullRomCurve3(at.map(([u,y])=>new THREE.Vector3(u,y))),width=new THREE.SplineCurve(wide.map((w,i)=>new THREE.Vector2(i,w)));
+  const position:number[]=[],normal:number[]=[],index:number[]=[],rgb:number[]=[];
+  for(let i=0;i<=steps;i++){
+   const p=path.getPoint(i/steps),way=path.getTangent(i/steps),w=Math.max(.2,width.getPoint(i/steps).y);
+   for(const k of across){
+    const a=(p.x-way.y*w*k)/100,y=Math.max(477,p.y+way.x*w*k)/1000;
+    ray.set(new THREE.Vector3(.3*Math.sin(a),y,.3*Math.cos(a)),new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)));
+    const hit=ray.intersectObject(cloth)[0];
+    if(!hit)throw new Error('The flame print misses the shirt');
+    const n=hit.face!.normal.clone();if(n.dot(ray.ray.direction)>0)n.negate();
+    position.push(...hit.point.addScaledVector(n,.0009+layer*.00012).toArray());normal.push(...n.toArray());rgb.push(color.r*.94,color.g*.94,color.b*.94);
+   }
+   if(i)for(let j=0;j<across.length-1;j++){const b=i*across.length+j,q=b-across.length;index.push(q,b,q+1,q+1,b,b+1);}
+  }
+  const v=(n:number)=>new THREE.Vector3().fromArray(position,n*3),mid=Math.floor(index.length/6)*3,o=v(index[mid]!);
+  const facing=v(index[mid+1]!).sub(o).cross(v(index[mid+2]!).sub(o)).dot(new THREE.Vector3().fromArray(normal,index[mid]!*3));
+  if(facing<0)index.reverse();
+  const shape=new THREE.BufferGeometry().setIndex(index);
+  for(const [name,values] of [['position',position],['normal',normal],['color',rgb]] as const)shape.setAttribute(name,new THREE.Float32BufferAttribute(values,3));
+  return shape;
+ });
+ material.dispose();return shapes;
+}
 /** A sweatband round the forehead. `knot` repeats the knot and two tails that the model's own headband ends in, a little larger so they cover it. */
 export function headbandShape(item:WardrobeItem,knot:boolean):THREE.BufferGeometry[]{
  const ring=(paint:number,height:number,over:number)=>{

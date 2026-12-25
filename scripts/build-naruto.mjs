@@ -344,7 +344,7 @@ globalThis.FileReader = class {
   }
 };
 const glb=await new GLTFExporter().parseAsync(scene,{binary:true});
-const asset = athletic ? 'athlete' : 'naruto';
-const folder = athletic ? 'public/models' : 'assets/reference-models';
-writeFileSync(new URL('../'+folder+'/'+asset+'.glb',import.meta.url),new Uint8Array(glb));
+// The athlete is the body that scripts/characters/assemble.mjs dresses for the game.
+const asset = athletic ? 'athlete-body' : 'naruto';
+writeFileSync(new URL('../assets/reference-models/'+asset+'.glb',import.meta.url),new Uint8Array(glb));
 console.log(scene.name, tris, 'triangles,',glb.byteLength,'bytes');

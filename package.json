@@ -15,7 +15,8 @@
     "server": "node dist-server/main.js",
     "dev:server": "npm run build:server && npm run server",
     "sync-models": "node scripts/sync-models.mjs",
-    "build:character": "node scripts/build-naruto.mjs --athlete"
+    "build:body": "node scripts/build-naruto.mjs --athlete",
+    "build:character": "bash scripts/characters/build.sh"
   },
   "type": "module",
   "engines": {

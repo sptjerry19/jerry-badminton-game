@@ -22,6 +22,10 @@ export const CHARACTERS: Readonly<Record<CharacterId, RosterCharacter>> = {
     expression: { readyTilt: .04, successTilt: .14 } },
   bona: { id: 'bona', label: 'Bona', model: model('bona'), avatar: portrait('bona'),
     expression: { readyTilt: .10, successTilt: .22 } },
+  so10: { id: 'so10', label: 'MessBa', model: model('so10'), avatar: portrait('so10'),
+    expression: { readyTilt: -.03, successTilt: -.12 } },
+  so9: { id: 'so9', label: 'RoNalđộ', model: model('so9'), avatar: portrait('so9'),
+    expression: { readyTilt: .05, successTilt: .16 } },
 };
 export const ROSTER = Object.values(CHARACTERS);
 export type RosterPicks = Readonly<Record<Side, CharacterId>>;

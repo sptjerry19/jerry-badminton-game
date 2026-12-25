@@ -1,25 +1,43 @@
 {
-  "revision": 1,
-  "source": "procedural roster heads on approved athlete rig; legacy Mai consulted only for silhouette",
+  "revision": 2,
+  "source": "heads, outfit and racket by scripts/characters (Blender) on the body of scripts/athlete.mjs",
   "bodySourceSha256": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482",
   "variants": {
+    "kai": {
+      "file": "athlete.glb",
+      "bytes": 1207884,
+      "sha256": "78a849b0aa822b722c705b51fb18be1c62492db89ecbcde82c7b24e4c482cdbf",
+      "triangles": 43848
+    },
     "mai": {
-      "file": "mai.glb",
-      "bytes": 843976,
-      "sha256": "88534bbf3e61f64b05bc91c048d65da6eb24f785f687775c4ecbc09cef726d66",
-      "hair": "pony"
+      "file": "roster/mai.glb",
+      "bytes": 1150852,
+      "sha256": "f012fd53f1dfe22af1fba6a9b25f8d96bd10e0d185b76b7638e7b6383509ad25",
+      "triangles": 41736
     },
     "jerry": {
-      "file": "jerry.glb",
-      "bytes": 820956,
-      "sha256": "bd14fd10c3bd2f6944e678b1129b147efdd9a585a287992e33b024909032d823",
-      "hair": "wave"
+      "file": "roster/jerry.glb",
+      "bytes": 1164096,
+      "sha256": "64c8df6e43ddec6ebdfd3c567457ab56e5ae9e1da6ae547d8795137d86749aa4",
+      "triangles": 42234
     },
     "bona": {
-      "file": "bona.glb",
-      "bytes": 846420,
-      "sha256": "5c88b6a6f6209239eb48d1a1c7350b7755cbd60075aba02c21e69c7b9608bfd0",
-      "hair": "bob"
+      "file": "roster/bona.glb",
+      "bytes": 1199508,
+      "sha256": "7e3a45c99aa08b526159c2c8cc1b98a2d0f43e94e1a3f957c09fbe6f07eef1c1",
+      "triangles": 43720
+    },
+    "so10": {
+      "file": "roster/so10.glb",
+      "bytes": 1209948,
+      "sha256": "3874455eed39ee2b5b960e9763d3684ed6249370527671223896bd23fcde2432",
+      "triangles": 44290
+    },
+    "so9": {
+      "file": "roster/so9.glb",
+      "bytes": 1145624,
+      "sha256": "f3b6dbef5f348a29113e66a17c118b0850c0d258a732438ed02dc40318540d96",
+      "triangles": 42102
     }
   }
 }
