@@ -38,9 +38,11 @@ export function aimIsValid(point: THREE.Vector3, side: Side): boolean {
 
 /** Mouse deltas select a point directly on the far court; doubles passes its wider half width. */
 export function moveCourtAim(point: THREE.Vector3, dx: number, dy: number, invertY = false, w: number = COURT.singlesHalfWidth): void {
-  const sx = Number.isFinite(dx) ? dx * 0.016 : 0;
-  const sz = Number.isFinite(dy) ? dy * 0.022 * (invertY ? -1 : 1) : 0;
-  point.set(clamp(point.x + sx, -w, w), 0, clamp(point.z + sz, -COURT.halfLength, -config.camera.aimNetMargin));
+  shiftCourtAim(point, Number.isFinite(dx) ? dx * 0.016 : 0, Number.isFinite(dy) ? dy * 0.022 : 0, invertY, w);
+}
+/** Move the near player's aim by metres on the floor, `z` towards the net, and keep it on the opponent's court. */
+export function shiftCourtAim(point: THREE.Vector3, x: number, z: number, invertY = false, w: number = COURT.singlesHalfWidth): void {
+  point.set(clamp(point.x + x, -w, w), 0, clamp(point.z + (invertY ? -z : z), -COURT.halfLength, -config.camera.aimNetMargin));
 }
 
 const GREEN = 0x3ddc84, RED = 0xff4d4d;

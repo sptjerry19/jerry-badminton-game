@@ -1,6 +1,7 @@
 import {netConfig} from '../net/NetConfig';
 import type {Grade,Side} from '../game/types';
 import type {TrainingStats} from '../training/TrainingStats';
+import {padText,type PadLabels} from './padLabels';
 type Call='in'|'out'|'net'|'body'|'serveFault'|'outOfHall'|'wrongReceiver'|'doubleTouch';
 /** Format player timing for the HUD. */
 export function formatGrade(grade:Grade,ms:number):string{
@@ -38,7 +39,9 @@ export class HUD{
  /** Asks for the click that gives the mouse to the game. */
  readonly lock=document.createElement('button');
  private readonly net=document.createElement('div');
- private get touch(){return document.body.matches('.jb-touch,.touch-match');}
+ /** Controller in use; its buttons take the place of keys, mouse and touch in every hint. */
+ private pad:PadLabels|null=null;
+ private get touch(){return !this.pad&&document.body.matches('.jb-touch,.touch-match');}
  constructor(parent:HTMLElement){
   this.el.className='jb-hud';this.top.className='jb-score';this.stamina.max=100;this.stamina.className='jb-stamina';
   this.toast.className='jb-toast';this.toast.setAttribute('aria-live','polite'); this.center.className='jb-crosshair';
@@ -49,12 +52,22 @@ export class HUD{
   energy.append(label,this.staminaValue,this.stamina);
   this.pause.className='jb-pause';this.pause.setAttribute('aria-label','Tạm dừng');this.pause.title='Tạm dừng (Esc)';clickAnyFinger(this.pause);
   this.prompts.className='jb-shortcuts';
-  this.prompts.innerHTML='<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Q</kbd> Cứu cầu</span><span><kbd>Space</kbd> Nhảy</span><span><kbd>E</kbd> Đập</span><strong><svg><use href="'+import.meta.env.BASE_URL+'ui/controls.svg#mouse"/></svg> Đánh</strong>';
+  this.setPad(null);
   this.lock.type='button';this.lock.className='jb-lock';this.lock.textContent='Bấm để điều khiển chuột';this.lock.hidden=true;
   this.net.className='jb-net';this.net.hidden=true;
   this.el.append(this.pause,this.prompts,this.lock,this.net);
   this.el.append(this.top,energy,this.center,this.toast,this.cue);parent.append(this.el);
  }
+ /** Show the buttons of the controller in use, or those of keyboard and mouse. */
+ setPad(labels:PadLabels|null):void{
+  this.pad=labels;
+  const keys=labels?[['LS','Di chuyển'],['RS','Ngắm'],[labels.b,'Cứu cầu'],[labels.a,'Nhảy'],[labels.x,'Đập']]:[['WASD','Di chuyển'],['Q','Cứu cầu'],['Space','Nhảy'],['E','Đập']];
+  this.prompts.innerHTML=keys.map(([key,does])=>`<span><kbd>${key}</kbd> ${does}</span>`).join('')
+   +(labels?`<strong><kbd>${labels.rt}</kbd> Đánh trên</strong><strong><kbd>${labels.lt}</kbd> Đánh dưới</strong>`
+    :'<strong><svg><use href="'+import.meta.env.BASE_URL+'ui/controls.svg#mouse"/></svg> Đánh</strong>');
+  this.pause.title=labels?`Tạm dừng (${labels.start})`:'Tạm dừng (Esc)';
+ }
+ private words(hint:string):string{return this.pad?padText(hint,this.pad):hint;}
  /** Update the current display and advance the notification timer. */
  update(s:HUDState,dt=0):void{
   const height=s.aimHeight===1?'Bổng':s.aimHeight===-1?'Thấp':'';
@@ -86,7 +99,7 @@ export class HUD{
   if(this.staminaValue.textContent!==value)this.staminaValue.textContent=value;
   this.timer=Math.max(0,this.timer-dt);
   if(s.interval)this.hint('Nghỉ giữa ván');
-  else if(s.serveReady&&this.timer===0)this.hint((s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':' · Bấm chuột trái')+(s.pingMs===undefined?'':' · Quá '+SERVE_LIMIT_S+' giây máy sẽ giao hộ'));
+  else if(s.serveReady&&this.timer===0)this.hint((s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':this.words(' · Bấm chuột trái'))+(s.pingMs===undefined?'':' · Quá '+SERVE_LIMIT_S+' giây máy sẽ giao hộ'));
   else if(this.timer===0)this.hint('');
  }
  /** Display the predicted timing; a missing window never prompts a swing. */
@@ -94,7 +107,7 @@ export class HUD{
   this.cue.hidden=!data&&!buffered&&!inReceiveZone;if(this.cue.hidden)return;
   const t=data?.countdownSeconds??1;
   this.cue.dataset.stage=t>0.04?'wait':t< -0.05?'late':'now';
-  this.cueText.textContent=buffered?'Đã nhận lệnh':!data&&inReceiveZone?'Đã vào vùng · chờ cầu vào tầm':this.touch?(t>0.04?'Chuẩn bị':t<-.05?'Muộn':button==='smash'?'Đập':'Đánh'):timingPrompt(t,button);
+  this.cueText.textContent=buffered?'Đã nhận lệnh':!data&&inReceiveZone?'Đã vào vùng · chờ cầu vào tầm':this.touch?(t>0.04?'Chuẩn bị':t<-.05?'Muộn':button==='smash'?'Đập':'Đánh'):this.words(timingPrompt(t,button));
   this.cue.style.setProperty('--jb-cue-scale',String(1+1.15*(1-(data?.progress??0))));
  }
  /** Announce one hit. */ notifyHit(grade:Grade,ms:number,speed:number):void{this.showNotice(`${formatGrade(grade,ms)} · ${formatSpeed(speed)}`);}

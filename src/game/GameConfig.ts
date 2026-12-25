@@ -8,7 +8,7 @@ export const config = {
   camera: {
     fov: 72, sprintFovBoost: 5, distance: 3.4, minDistance: 2.2, maxDistance: 6, targetHeight: 1.15,
     /** Doubles: a player this close to the line of sight fades to `fadeOpacity`. */ fadeRadius: 0.55, fadeOpacity: 0.28,
-    minHeight: 0.35, sensitivity: 0.0022, invertY: false, pitchMin: -1.1, pitchMax: 1.3, aimMaxDist: 22, aimNetMargin: 0.5, aimHeightPitchStep: 0.10,
+    minHeight: 0.35, sensitivity: 0.0022, /** Độ nhạy mặc định, mốc để tính hệ số cho mọi cách ngắm. */ baseSensitivity: 0.0022, invertY: false, pitchMin: -1.1, pitchMax: 1.3, aimMaxDist: 22, aimNetMargin: 0.5, aimHeightPitchStep: 0.10,
   },
   movement: {
     walkSpeed: 4.0, sprintSpeed: 5.8, groundAccel: 30, groundDecel: 36, airAccel: 5, turnSpeedDeg: 720, swingSpeedMul: 0.5,
@@ -70,6 +70,14 @@ export const config = {
     // readyDelay: giây trừ hao phản xạ khi chọn người đón. roleBand: cầu sâu quanh frontDepth chừng này mét thì chưa đổi vai trước/sau.
     doubles: {frontZ:1.9,backZ:4.7,netCallZ:1.2,sidesX:1.45,sidesZ:3.7,frontDepth:3.2,followX:.3,
       clearance:1.4,switchMargin:.5,rethink:.05,readyDelay:.3,roleBand:.5},
+  },
+  /** Tay cầm (C08). Cần và cò tính từ 0 tới 1; aimSpeed là mét/giây khi đẩy hết cần ở độ nhạy mặc định. */
+  gamepad: {
+    deadZone: 0.18, outerZone: 0.95, /** Cần lệch quá mức này mới coi là đang dùng tay cầm. */ wakeZone: 0.5,
+    triggerPress: 0.5, triggerRelease: 0.35, /** Kéo cần trái xuống quá mức này là giữ S. */ backStick: 0.35,
+    aimSpeed: { x: 8, z: 9 }, aimCurve: 1.6,
+    /** Trong menu: lặp lại khi giữ hướng (ms), số nấc đi hết một thanh trượt, px/giây khi cuộn bằng cần phải. */
+    repeatDelayMs: 380, repeatMs: 110, sliderSteps: 20, scrollSpeed: 1100, noteMs: 3500,
   },
   training: { mode: 'smash' as TrainingMode, autoFeed: true, feedInterval: 3.0, assist: true },
   /** Hồ sơ chọn preset và fps; fps chỉ giới hạn số khung vẽ, mô phỏng luôn chạy theo physics.fixedDt. */

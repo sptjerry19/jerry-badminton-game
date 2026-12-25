@@ -1,0 +1,227 @@
+{
+ "problems": [],
+ "firstPress": "Chơi ngay",
+ "giữ nút": 4,
+ "giữ cần": 4,
+ "touchToPad": {
+  "view": "play",
+  "keys": [
+   "RS",
+   "B",
+   "A",
+   "X",
+   "RT",
+   "LT"
+  ],
+  "locked": false,
+  "pad": true,
+  "touchButtons": 0,
+  "aim": [
+   -1.295,
+   -4.34
+  ],
+  "at": [
+   1.295,
+   4.34
+  ]
+ },
+ "ps": [
+  "LS",
+  "RS",
+  "○",
+  "✕",
+  "□",
+  "R2",
+  "L2"
+ ],
+ "phoneServe": true,
+ "unplugged": "Tay cầm đã ngắt kết nối. | Tạm dừng Tay cầm đã ngắt kết nối. Nối lại rồi bấm một nút, hoặc bấm Tiếp tục để chơi bằng thiết bị khác. Tiếp tục Cài đặt Về menu",
+ "back": "pause",
+ "padToTouch": {
+  "view": "play",
+  "keys": [],
+  "locked": false,
+  "pad": false,
+  "touchButtons": 6,
+  "aim": [
+   -1.295,
+   -4.34
+  ],
+  "at": [
+   1.295,
+   4.34
+  ]
+ },
+ "drift": {
+  "a": {
+   "view": "play",
+   "keys": [
+    "WASD",
+    "Q",
+    "Space",
+    "E"
+   ],
+   "locked": true,
+   "pad": false,
+   "touchButtons": 0,
+   "aim": [
+    -1.295,
+    -4.34
+   ],
+   "at": [
+    1.295,
+    4.34
+   ]
+  },
+  "b": {
+   "view": "play",
+   "keys": [
+    "WASD",
+    "Q",
+    "Space",
+    "E"
+   ],
+   "locked": true,
+   "pad": false,
+   "touchButtons": 0,
+   "aim": [
+    -1.295,
+    -4.34
+   ],
+   "at": [
+    1.295,
+    4.34
+   ]
+  }
+ },
+ "afterReplug": {
+  "state": "serving",
+  "y": 0
+ },
+ "toPad": {
+  "view": "play",
+  "keys": [
+   "LS",
+   "RS",
+   "B",
+   "A",
+   "X",
+   "RT",
+   "LT"
+  ],
+  "locked": true,
+  "pad": true,
+  "touchButtons": 0,
+  "aim": [
+   -1.295,
+   -4.34
+  ],
+  "at": [
+   1.295,
+   4.34
+  ]
+ },
+ "toMouse": {
+  "view": "play",
+  "keys": [
+   "WASD",
+   "Q",
+   "Space",
+   "E"
+  ],
+  "locked": true,
+  "pad": false,
+  "touchButtons": 0,
+  "aim": [
+   -0.35,
+   -4.648
+  ],
+  "at": [
+   1.295,
+   4.34
+  ]
+ },
+ "settings": {
+  "sliders": 2,
+  "segments": 4,
+  "checks": 6,
+  "before": {
+   "ranges": [
+    "0.7",
+    "0.0022",
+    "1",
+    "0",
+    "0"
+   ],
+   "segments": [
+    "Theo chế độ",
+    "Phải",
+    "Cao",
+    "60 FPS"
+   ],
+   "checks": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ]
+  },
+  "changed": {
+   "ranges": [
+    "0.75",
+    "0.0026",
+    "1",
+    "0",
+    "0"
+   ],
+   "segments": [
+    "Hiện",
+    "Trái",
+    "Thấp",
+    "30 FPS"
+   ],
+   "checks": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "kept": {
+   "ranges": [
+    "0.75",
+    "0.0026",
+    "1",
+    "0",
+    "0"
+   ],
+   "segments": [
+    "Hiện",
+    "Trái",
+    "Thấp",
+    "30 FPS"
+   ],
+   "checks": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ]
+  }
+ },
+ "select": [
+  "bot",
+  "room",
+  "quick"
+ ],
+ "scroll": [
+  582,
+  271
+ ]
+}

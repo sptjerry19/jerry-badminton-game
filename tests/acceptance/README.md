@@ -9,6 +9,7 @@ Mở [kế hoạch](../../docs/jerry-roadmap.md), [bảng tương tác](../../do
 | Sảnh, phòng chờ, hồ sơ | B01–B03, D02, D04 | A01, A04, A06, C07, E04 |
 | Đấu đơn, bot, thường, bạn bè, rank, đôi | A01–A06, D01–D06, D08, E01–E05, F01–F02 | B03, C02, D07, F03, F06 |
 | Mobile và PWA | C01–C03, C07 | B01, B03, D08, E05, G01 |
+| Tay cầm | C08 | A03, B01, C01–C02, C05, D03, E02 |
 | Xếp hạng, mùa và thống kê | F01–F03, F06 | A04, D06, D08, F05 |
 | Vợt, giày, quần, áo, kho và cửa hàng | B06, B08, F04–F05 | B02, B04–B05, F06 |
 | Kai, Jerry, Bona, Mai | A04, B04–B05, B08 | A05–A06, B03, B06, E02 |

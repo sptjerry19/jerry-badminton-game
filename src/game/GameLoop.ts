@@ -3,6 +3,8 @@ export interface GameLoopOptions {
   maxFrameDt: () => number;
   step: (dt: number) => void;
   render: (alpha: number, frameDt: number) => void;
+  /** Read input devices that send no events. Runs on every display refresh, also on those that `maxFps` skips. */
+  poll?: (now: number) => void;
   /** Cap on rendered frames per second. Skipped time is simulated with the next frame. */
   maxFps?: () => number;
 }
@@ -55,6 +57,7 @@ export class GameLoop {
     const tick = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(tick);
+      this.o.poll?.(now);
       if (this.o.maxFps && !this.limiter.due(now, this.o.maxFps())) return;
       const frameDt = (now - this.last) / 1000;
       this.last = now;

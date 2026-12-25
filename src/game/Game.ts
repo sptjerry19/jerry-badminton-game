@@ -9,6 +9,10 @@ import { MatchRoster } from './MatchRoster';
 import { FigureRoster } from './FigureRoster';
 import { installDevHooks, type DevRuntime } from './DevHooks';
 import { InputManager } from '../core/InputManager';
+import type { PadButton } from '../core/GamepadInput';
+import { padText } from '../ui/padLabels';
+import { PadControl } from '../ui/PadControl';
+import { padCommand } from './padCommands';
 import { createLocalRecordId } from '../core/localRecordId';
 import type { TouchFrame, TouchInput } from '../core/TouchInput';
 import { wrapAngle } from '../core/math';
@@ -33,7 +37,7 @@ import { PlayerController } from '../player/PlayerController';
 import { locoMode } from '../player/poses/Locomotion';
 import { SquealDetector } from '../player/SquealDetector';
 import { CameraController } from '../camera/CameraController';
-import { AimRing, aimIsValid, moveCourtAim } from '../camera/AimRing';
+import { AimRing, aimIsValid, moveCourtAim, shiftCourtAim } from '../camera/AimRing';
 import { serveKindForAim } from '../shots/ServeSystem';
 import { MatchRules } from '../match/MatchRules';
 import { RallyReferee } from '../match/RallyReferee';
@@ -117,6 +121,10 @@ export class Game {
  readonly cam=new CameraController(this.camera);
  readonly input:InputManager;
  private touchInput:TouchInput|null=null;
+ /** Game controllers; while one is in use, neither the mouse lock nor touch is needed. */
+ private readonly gamepad:PadControl;
+ /** A controller was just put down during play; the next click on court gives the mouse to the game. */
+ private padPutDown=false;
  private touchSession=0;
  private practiceServeCourt:'right'|'left'='right';
  private practiceServeCall:'in'|'serveFault'|null=null;
@@ -176,7 +184,7 @@ export class Game {
  private wardrobeLook:{root:THREE.Object3D;look:WardrobeLook}|null=null;
  private readonly academyMenu:AcademyPanel;
  private readonly lessons=new LessonDirector({scene:this.scene,shuttle:this.shuttle,events:this.events,
-  learner:this.kai.pos,aim:this.aimPoint,usesTouch:()=>Boolean(this.touchInput),leftHanded:()=>this.profiles.current().profile.settings.leftHanded,
+  learner:this.kai.pos,aim:this.aimPoint,usesTouch:()=>this.onTouch,reword:hint=>this.gamepad.names?padText(hint,this.gamepad.names):hint,leftHanded:()=>this.profiles.current().profile.settings.leftHanded,
   profileId:()=>this.profiles.current().profile.id,receiverBox:()=>this.flow.rules.receiverBox(),
   setTrainingMode:mode=>this.training.setMode(mode),resetPracticeServe:()=>this.resetPracticeServe(),
   prepareServe:court=>{this.training.setMode('serve');this.practiceServeCourt=court;this.placePracticeServer();this.resetPracticeServe();},
@@ -248,6 +256,9 @@ export class Game {
   this.feeder.visible=false;this.zones.visible=false;
   this.training.active=false;
   this.input=new InputManager(canvas);
+  this.gamepad=new PadControl(this.ui,{inMenu:()=>this.view!=='play'||this.online.covered,command:button=>this.padPress(button),
+   changed:labels=>{this.padPutDown=!labels&&this.view==='play';this.hud.setPad(labels);this.touchInput?.clear();},
+   lost:()=>{if(this.view==='play'&&!this.online.match)this.doPause('Tay cầm đã ngắt kết nối. Nối lại rồi bấm một nút, hoặc bấm Tiếp tục để chơi bằng thiết bị khác.');}});
   document.getElementById('start-overlay')?.remove();
   document.body.append(this.ui);
   this.hud.pause.onclick=()=>{if(this.view==='play')this.doPause();};
@@ -309,12 +320,13 @@ export class Game {
    if(!locked&&this.online.typing){this.online.stopTyping();return;}
    if(!this.touchInput&&!locked&&this.view==='play'&&!this.runtime.forceRun)this.doPause();});
   // Without the lock the mouse cannot aim or strike, so a bot match must not run on. An online one cannot stop; its HUD offers the lock again.
-  this.input.onPointerLockRefused(()=>{if(!this.touchInput&&!this.online.match&&this.view==='play'&&!this.runtime.forceRun)
+  this.input.onPointerLockRefused(()=>{if(!this.touchInput&&!this.gamepad.active&&!this.online.match&&this.view==='play'&&!this.runtime.forceRun)
    this.doPause('Trình duyệt chưa cho khóa chuột. Đợi một giây rồi bấm Tiếp tục. Nếu vẫn lỗi, hãy cho phép khóa con trỏ trong cài đặt trang.');});
   window.addEventListener('keydown',this.onKey);window.addEventListener('resize',this.resize);
+  window.addEventListener('pointerdown',this.onCourtClick);window.addEventListener('blur',this.onBlur);
   this.resize();
   this.loop=new GameLoop({fixedDt:()=>config.physics.fixedDt,maxFrameDt:()=>config.physics.maxFrameDt,
-   step:dt=>this.step(dt),render:(a,dt)=>this.render(a,dt),maxFps:()=>config.graphics.fps});
+   step:dt=>this.step(dt),render:(a,dt)=>this.render(a,dt),poll:now=>this.gamepad.poll(now),maxFps:()=>config.graphics.fps});
   installDevHooks({shuttle:this.shuttle,events:this.events,runtime:this.runtime,camera:this.camera,
    kai:this.kai,mai:this.mai,cam:this.cam,teleportKai:(x,z)=>this.teleportKai(x,z),
    aim:()=>({point:this.aimPoint,valid:this.aimValid}),renderer:this.renderer,
@@ -362,6 +374,7 @@ export class Game {
  start():void{this.loop.start();}
  /** Stop frame processing and remove this instance's UI and top-level listeners. */
  dispose():void{this.loop.stop();window.removeEventListener('keydown',this.onKey);window.removeEventListener('resize',this.resize);
+  window.removeEventListener('pointerdown',this.onCourtClick);window.removeEventListener('blur',this.onBlur);this.gamepad.dispose();
   this.online.dispose();this.hub.dispose();this.social.dispose();this.menu.dispose();this.pad?.dispose();this.courtScene.dispose();this.wardrobeLook?.look.dispose();this.wardrobeMenu.dispose();this.ui.remove();this.debug.dispose();this.tuning.dispose();this.hitDebug.dispose();}
  /** Place Kai in dev mode without sweeping a capsule across the court. */
  teleportKai(x:number,z:number):void{this.place(this.kai,x,z);}
@@ -583,6 +596,7 @@ export class Game {
   this.view=this.ui.dataset.view=view;this.flow.paused=view!=='play';
   // Keys pressed on a menu stay latched, so drop them before the court reads input.
   if(view!=='play')this.pad?.reset();else this.input.state.clear();
+  this.gamepad.clear();
   this.settleAccount();
   if(this.onCourt)this.social.realtime.pause();else this.social.realtime.resume();
   if(view==='pause')this.social.realtime.refreshCounts();
@@ -600,6 +614,8 @@ export class Game {
   if(view==='modelLoad'){this.characterLoadMenu.update(this.roster.stage);this.characterLoadMenu.show();}
  }
 
+ /** Touch is there and no controller has taken its place. */
+ private get onTouch():boolean{return Boolean(this.touchInput)&&!this.gamepad.active;}
  /** Opt the browser session into touch explicitly; ordinary desktop sessions never call this. */
  setTouchInput(input:TouchInput|null):void{
   this.touchInput?.clear();this.touchInput=input;input?.clear();this.touchSession++;
@@ -644,7 +660,8 @@ export class Game {
  private doPause(why=''):void{this.pauseMenu.explain(why);this.input.state.clear();this.clearHumanBuffer();this.show('pause');if(this.input.pointerLocked)document.exitPointerLock();}
  private lock():void{
   void this.audio.unlock();
-  if(this.touchInput)return;
+  // A press on a controller may not lock the mouse, and playing with it needs no lock.
+  if(this.touchInput||this.gamepad.active)return;
   try { const locked=this.canvas.requestPointerLock() as Promise<void>|undefined;
    void locked?.catch(()=>{ /* onPointerLockRefused pauses the match */ });
   } catch { /* unsupported in this preview */ }
@@ -791,6 +808,12 @@ export class Game {
   this.viewerSeatId=id;
   this.updateCameraAim();
  }
+ /** Move the aim as the player sees the court, from either side. */
+ private shiftAim(move:(aim:THREE.Vector3)=>void):void{
+  const sign=this.controlSide()==='far'?-1:1;
+  this.courtAim.multiplyScalar(sign);move(this.courtAim);this.courtAim.multiplyScalar(sign);
+  this.updateCameraAim();
+ }
  private updateCameraAim():void{
   const side=this.viewSide(), sign=side==='near'?1:-1;
   const showAim=this.controlSide()===side;
@@ -876,22 +899,42 @@ export class Game {
    e.preventDefault();if(!e.repeat&&!this.runtime.freeCam)this.cam.adjustAimHeight(e.code==='PageUp'?1:-1);return;
   }
   if(e.repeat)return;
+  if(e.isTrusted&&this.gamepad.active)void this.audio.unlock();
   if(e.code==='F3'){e.preventDefault();this.debugActive=this.debug.toggle();this.tuning.setVisible(this.debugActive);this.hitDebug.setVisible(this.debugActive);return;}
-  if(e.code==='Escape'&&this.view==='play'){
-   if(this.lessons.academyActive)this.lessons.leaveAcademy();
-   else this.doPause();return;
-  }
+  if(e.code==='Escape'&&this.view==='play'){this.leaveCourt();return;}
   if(e.code==='Escape'&&this.view==='replay'){this.watched?.done();return;}
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
   if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
-  if(this.view==='play'&&this.online.match&&!this.online.covered&&this.doubles&&this.teamCalls.key(e.code))return;
   // Otherwise the same Enter would be typed into the field it opens.
-  if(this.view==='play'&&this.online.chatKey(e.code)){e.preventDefault();return;}
-  if(this.view!=='play'||this.online.match)return;
-  if(this.flow.state==='interval')this.flow.skipInterval();
-  if(this.doubles&&this.teamCalls.key(e.code))return;
-  this.practiceCommand(e.code);
+  if(this.view==='play'&&this.courtKey(e.code))e.preventDefault();
  };
+ /** Esc, or its button on a controller, during play. */
+ private leaveCourt():void{if(this.lessons.academyActive)this.lessons.leaveAcademy();else this.doPause();}
+ /** A key pressed on court that neither moves nor strikes. True when the chat took it. */
+ private courtKey(code:string):boolean{
+  if(this.online.match&&!this.online.covered&&this.doubles&&this.teamCalls.key(code))return false;
+  if(this.online.chatKey(code))return true;
+  if(this.online.match)return false;
+  if(this.flow.state==='interval')this.flow.skipInterval();
+  if(this.doubles&&this.teamCalls.key(code))return false;
+  this.practiceCommand(code);return false;
+ }
+ /** A button of the controller on court; strokes and movement are read with every tick instead. */
+ private padPress(button:PadButton):void{
+  if(button==='start'){this.leaveCourt();return;}
+  if(!this.online.match&&this.flow.state==='interval')this.flow.skipInterval();
+  if(button==='r3'&&!this.online.match&&!this.runtime.freeCam)this.cam.cycleAimHeight();
+  const code=padCommand(button,{training:this.mode.kind==='training',doubles:Boolean(this.doubles),online:Boolean(this.online.match),mode:this.training.mode});
+  if(code)this.courtKey(code);
+ }
+ /** The mouse takes over from a controller: a click on court gives it to the game. */
+ private readonly onCourtClick=(e:PointerEvent):void=>{
+  if(!this.padPutDown||e.pointerType!=='mouse'||(e.target instanceof Element&&e.target.closest('button,input')))return;
+  this.padPutDown=false;
+  if(this.view==='play'&&!this.online.covered&&!this.input.pointerLocked)this.lock();
+ };
+ /** With the mouse, leaving the window ends the lock and so pauses; a controller has no lock to lose. */
+ private readonly onBlur=():void=>{if(this.gamepad.active&&this.view==='play'&&!this.online.match)this.doPause();};
  /** One drill command, from its key or from the touch button that stands for it. */
  private practiceCommand(code:string):void{
   if(this.view==='play'&&this.mode.kind==='training'&&!this.lessons.active){
@@ -908,7 +951,7 @@ export class Game {
  }
  private buildIntent(dt:number):PlayerIntent{
   const demo=this.lessons.demo(this.intent);if(demo)return demo;
-  if(this.touchInput){
+  if(this.touchInput&&this.onTouch){
    this.touchInput.sync(this.getTouchFrame());
    const target=this.touchInput.target();
    if(this.courtAim.x!==target.x||this.courtAim.z!==target.z){
@@ -922,6 +965,9 @@ export class Game {
   i.powerHeld=f.powerHeld;i.powerPressed=f.powerPressed;i.powerReleased=f.powerReleased;i.softHeld=f.softHeld;
   i.softPressed=f.softPressed;i.softReleased=f.softReleased;i.backHeld=f.backHeld;i.cancel=f.cancelActions;
   i.facingYaw=this.controlSide()===this.viewSide()?this.cam.yaw:this.controlSide()==='far'?Math.PI:0;
+
+  delete i.autoStroke;
+  if(this.gamepad.active)this.gamepad.input.apply(i);
 
   i.aim.copy(this.courtAim);
   if(this.testAim)i.aim.copy(this.testAim);
@@ -1014,15 +1060,15 @@ export class Game {
   }
   this.hitStop=Math.max(0,this.hitStop-dt);
   this.loop.timeScale=this.view==='play'?(match?1:this.hitStop>0?0:this.flow.requestTimeScale()):0;
+  if(this.gamepad.active&&this.view==='play'&&!this.online.covered&&!this.runtime.freeCam){
+   const {x,z}=this.gamepad.input.aimShift(Math.min(dt,config.physics.maxFrameDt));
+   if(x||z)this.shiftAim(aim=>shiftCourtAim(aim,x,z,config.camera.invertY,this.doubles?COURT.doublesHalfWidth:undefined));
+  }
   if(!this.touchInput&&this.view==='play'&&!this.runtime.freeCam){
    const m=this.input.consumeMouseDelta();
    if(m.dx||m.dy){
-    const sensitivity=config.camera.sensitivity/0.0022;
-    const sign=this.controlSide()==='far'?-1:1;
-    this.courtAim.multiplyScalar(sign);
-    moveCourtAim(this.courtAim,m.dx*sensitivity,m.dy*sensitivity,config.camera.invertY,this.doubles?COURT.doublesHalfWidth:undefined);
-    this.courtAim.multiplyScalar(sign);
-    this.updateCameraAim();
+    const sensitivity=config.camera.sensitivity/config.camera.baseSensitivity;
+    this.shiftAim(aim=>moveCourtAim(aim,m.dx*sensitivity,m.dy*sensitivity,config.camera.invertY,this.doubles?COURT.doublesHalfWidth:undefined));
    }
    this.cam.applyMouse(0,0,m.wheel);
   }
@@ -1085,7 +1131,7 @@ export class Game {
    const taker=!live?null:match?match.scene.taker??null:d.tactics.responsible();
    this.teamCalls.update(play&&d.localId!==null,taker===null||d.seats.find(s=>s.id===taker)!.side!==local?null:taker===d.localId?'self':'partner',match?match.scene.called??null:d.localId&&d.tactics.called(d.localId));
   }
-  this.hud.lock.hidden=!match||Boolean(this.touchInput)||this.input.pointerLocked||this.online.covered;
+  this.hud.lock.hidden=!match||Boolean(this.touchInput)||this.gamepad.active||this.input.pointerLocked||this.online.covered;
   if(play)this.hud.update({points:this.mode.kind==='match'?this.mode.points:undefined,...(match&&local?{score:turnPair(local,this.flow.rules.score),labels:labels&&turnPair(local,labels),server:turnSide(local,this.flow.rules.server),pingMs:this.online.pingMs}
     :{score:this.flow.rules.score,labels,server:this.flow.rules.server}),stamina:controlled.stamina.value,
    flashT:controlled.stamina.flashT,aimHeight:match?undefined:this.cam.aimHeight,training:practice?this.training.stats.snapshot():undefined,

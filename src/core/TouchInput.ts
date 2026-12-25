@@ -40,7 +40,7 @@ interface Contact {
   map?: TouchBounds;
 }
 /** The profile's aim sensitivity as a multiplier; mouse and touch share the slider. */
-const sensitivity = () => config.camera.sensitivity / .0022;
+const sensitivity = () => config.camera.sensitivity / config.camera.baseSensitivity;
 const heldStroke = (role: TouchRole) => role === 'attack' || role === 'defend' || role === 'hit';
 /** Dragging these buttons moves the aim dot. */
 const aimsByDrag = (role: TouchRole) => role === 'hit' || role === 'smash';

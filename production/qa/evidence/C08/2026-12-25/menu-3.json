@@ -1,0 +1,77 @@
+{
+ "problems": [],
+ "screens": [
+  {
+   "name": "khu-online",
+   "size": "1366x768",
+   "start": "Quay lại sảnh [button]",
+   "controls": 8,
+   "reached": 8,
+   "presses": 32,
+   "missing": [],
+   "bad": [],
+   "from": "hub",
+   "back": "main"
+  },
+  {
+   "name": "khu-online",
+   "size": "844x390",
+   "start": "Quay lại sảnh [button]",
+   "controls": 8,
+   "reached": 8,
+   "presses": 32,
+   "missing": [],
+   "bad": [],
+   "from": "hub",
+   "back": "main"
+  },
+  {
+   "name": "ban-be",
+   "size": "1366x768",
+   "start": "Đóng [button]",
+   "controls": 29,
+   "reached": 29,
+   "presses": 116,
+   "missing": [],
+   "bad": [],
+   "from": "main+ngăn",
+   "back": "main"
+  },
+  {
+   "name": "ban-be",
+   "size": "844x390",
+   "start": "Đóng [button]",
+   "controls": 17,
+   "reached": 17,
+   "presses": 68,
+   "missing": [],
+   "bad": [],
+   "from": "main+ngăn",
+   "back": "main"
+  },
+  {
+   "name": "choi-online",
+   "size": "1366x768",
+   "start": "Tạo phòng [button]",
+   "controls": 10,
+   "reached": 10,
+   "presses": 40,
+   "missing": [],
+   "bad": [],
+   "from": "online",
+   "back": "main"
+  },
+  {
+   "name": "choi-online",
+   "size": "844x390",
+   "start": "Tạo phòng [button]",
+   "controls": 10,
+   "reached": 10,
+   "presses": 40,
+   "missing": [],
+   "bad": [],
+   "from": "online",
+   "back": "main"
+  }
+ ]
+}

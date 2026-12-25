@@ -2,7 +2,7 @@
 
 [Kế hoạch](./jerry-roadmap.md) · [Bảng tương tác](./jerry-roadmap.html) · [Nguồn và cách chạy](../tests/acceptance/README.md)
 
-**207 ca cho 44 đầu việc.** Đây là kết quả mong đợi. Loại kiểm thử chỉ cách kiểm tra phù hợp. Liên kết Vitest chỉ ra phần có kiểm tra tự động, chưa xác nhận giao diện hay thiết bị thật.
+**214 ca cho 45 đầu việc.** Đây là kết quả mong đợi. Loại kiểm thử chỉ cách kiểm tra phù hợp. Liên kết Vitest chỉ ra phần có kiểm tra tự động, chưa xác nhận giao diện hay thiết bị thật.
 
 P0 kiểm tra hành vi cốt lõi, P1 kiểm tra hồi quy và tình huống bổ sung, P2 kiểm tra ưu tiên thấp hơn. Nếu còn một cấu hình chưa kiểm chứng thì ca đó chưa đạt đầy đủ.
 
@@ -31,6 +31,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 | [C05 · Học viện bài 1–6](#task-C05) | 7 | 7 | 0 | 0 |
 | [C06 · Học viện bài 7–12](#task-C06) | 9 | 8 | 1 | 0 |
 | [C07 · Chạy thử Alpha](#task-C07) | 3 | 2 | 1 | 0 |
+| [C08 · Điều khiển bằng tay cầm](#task-C08) | 7 | 3 | 4 | 0 |
 | [D01 · Thử nghiệm máy chủ sớm](#task-D01) | 3 | 1 | 2 | 0 |
 | [D02 · Hạ tầng và tài khoản](#task-D02) | 5 | 5 | 0 | 0 |
 | [D03 · Đồng bộ trận chính thức](#task-D03) | 6 | 5 | 1 | 0 |
@@ -1235,6 +1236,107 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
    - **Cần đạt** — Phiếu có đủ dữ liệu để người thứ hai tái hiện trên bản cũ. Lỗi ảnh hưởng thi đấu được đánh dấu chặn phát hành.
 2. Lặp lại đúng thao tác trên bản sửa và chạy lại luồng liên quan trên ba nền tảng.
    - **Cần đạt** — Chỉ đóng lỗi khi có phiên bản sửa, bằng chứng kiểm tra lại và kết quả đạt. Nếu không đạt, phiếu mở lại và ghi bước thất bại.
+
+<a id="task-C08"></a>
+## C08 · Điều khiển bằng tay cầm
+
+<a id="tc-C08-01"></a>
+### C08-01 · Cần và nút tay cầm cho đúng lệnh của phím và chuột
+
+**P0** · Đơn vị · [Kiểm tra tự động liên quan](../tests/acceptance/GamepadControls.test.ts)
+
+**Chuẩn bị** — Tay cầm giả lập kiểu standard, giá trị cần và nút đặt được từng khung hình.
+
+1. Đẩy cần trái trong vùng chết, nửa hành trình, hết hành trình và chéo góc.
+   - **Cần đạt** — Trong vùng chết đứng yên. Tốc độ tăng dần theo cần, không vượt quá 1 kể cả khi chéo góc.
+2. Bấm rồi nhả RT, LT, X, A, B, LB; kéo cần trái xuống khi nhả RT.
+   - **Cần đạt** — Mỗi lần bấm hoặc nhả cho đúng một lệnh, trùng lệnh của chuột trái, chuột phải, E, Space, Q, Shift và S.
+3. Đẩy cần phải cùng một khoảng thời gian ở 30, 60 và 144 FPS, đổi độ nhạy và đảo trục dọc.
+   - **Cần đạt** — Điểm ngắm đi cùng quãng đường ở mọi tốc độ khung hình, nhanh hơn khi tăng độ nhạy, đổi chiều dọc khi đảo trục và không ra khỏi sân đối thủ.
+
+<a id="tc-C08-02"></a>
+### C08-02 · Ngắt giữa chừng không để kẹt lệnh tay cầm
+
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/GamepadControls.test.ts)
+
+**Chuẩn bị** — Đang giữ cần trái, RT và LB trong pha cầu.
+
+1. Rút tay cầm, rồi cắm lại khi vẫn giữ RT.
+   - **Cần đạt** — Hủy tích lực, không tự đánh. Trận với bot tạm dừng và nói rõ lý do. Phải nhả rồi bấm lại RT mới đánh.
+2. Mở tạm dừng bằng Start rồi tiếp tục khi vẫn giữ nút vừa bấm.
+   - **Cần đạt** — Nút dùng để chọn trong menu không thành lệnh nhảy, đánh hay tạm dừng lần nữa trên sân.
+3. Chuyển sang cửa sổ khác khi đang giữ RT rồi quay lại.
+   - **Cần đạt** — Trận với bot tạm dừng, không còn lệnh cũ và không nhận nút khi cửa sổ không được chọn.
+
+<a id="tc-C08-03"></a>
+### C08-03 · Chơi hết một trận với bot chỉ bằng tay cầm
+
+**P0** · Đầu cuối
+
+**Chuẩn bị** — Bản production, hồ sơ khách mới, không chạm chuột hay bàn phím từ lúc mở trang.
+
+1. Từ sảnh vào trận 11 điểm mặc định bằng tay cầm.
+   - **Cần đạt** — Vào sân không hiện thông báo khóa chuột và không bị tạm dừng.
+2. Giao cầu, chạy, ngắm, đánh trên, đánh dưới, nhảy, đập, cứu cầu đến hết ván.
+   - **Cần đạt** — Mỗi thao tác thấy được trên sân, tỷ số chạy đúng và hiện màn kết quả.
+3. Từ màn kết quả đấu lại, tạm dừng rồi về sảnh.
+   - **Cần đạt** — Làm được cả ba bước bằng tay cầm. Trang không có lỗi.
+
+<a id="tc-C08-04"></a>
+### C08-04 · Đi mọi menu bằng tay cầm
+
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/GamepadControls.test.ts)
+
+**Chuẩn bị** — Bản production, màn hình 1366×768 và 844×390.
+
+1. Dùng D-pad và cần trái đi qua các nút của sảnh, hộp chọn trận, cài đặt, trang bị và cửa hàng.
+   - **Cần đạt** — Luôn thấy rõ nút đang chọn. Không nhảy tới nút bị che hoặc đang ẩn; mục nằm ngoài khung cuộn thì cuộn tới.
+2. Đổi thanh trượt, ô chọn và danh sách chọn bằng trái, phải và A.
+   - **Cần đạt** — Giá trị đổi và được lưu như khi dùng chuột.
+3. Bấm B ở từng màn và trong hộp thoại đang mở.
+   - **Cần đạt** — Lùi đúng một bước: đóng hộp thoại trước, rồi mới rời màn hình.
+
+<a id="tc-C08-05"></a>
+### C08-05 · Đổi qua lại giữa tay cầm, chuột và cảm ứng
+
+**P1** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/GamepadControls.test.ts)
+
+**Chuẩn bị** — Trận với bot, tay cầm đang cắm. Lần lượt dùng máy có chuột và màn hình cảm ứng.
+
+1. Đang chơi bằng chuột thì bấm tay cầm, sau đó bấm chuột vào sân.
+   - **Cần đạt** — Không phải mở cài đặt. HUD đổi nhãn nút theo thiết bị vừa dùng. Bấm chuột thì khóa lại con trỏ và chơi tiếp bằng chuột.
+2. Trên màn hình cảm ứng, bấm tay cầm rồi chạm màn hình.
+   - **Cần đạt** — Nút cảm ứng ẩn khi dùng tay cầm và hiện lại khi chạm.
+3. Cắm tay cầm mà không dùng, để cần lệch nhẹ, rồi chơi bằng chuột.
+   - **Cần đạt** — Không đổi thiết bị, điểm ngắm và nhân vật không tự trôi.
+
+<a id="tc-C08-06"></a>
+### C08-06 · Lệnh tập luyện, bài học, đánh đôi và trận online bằng tay cầm
+
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/GamepadControls.test.ts)
+
+**Chuẩn bị** — Tay cầm Xbox và PlayStation giả lập. Có phòng đơn online với hai tài khoản thử.
+
+1. Trong tập luyện, đổi bài, bắn cầu, bật tắt tự bắn và đặt lại.
+   - **Cần đạt** — Mỗi nút gửi đúng lệnh của phím 1–5, T, B, R.
+2. Đọc hướng dẫn tân thủ và gợi ý của bài 2–12 với từng loại tay cầm.
+   - **Cần đạt** — Gọi đúng tên nút của tay cầm đang dùng, không nhắc phím hay chuột.
+3. Trong trận đôi gọi đồng đội; trong trận online gửi câu nhắn nhanh, giao cầu và đánh.
+   - **Cần đạt** — Đúng lệnh gọi, đúng câu nhắn. Máy chủ nhận đủ di chuyển, điểm ngắm và cú đánh.
+
+<a id="tc-C08-07"></a>
+### C08-07 · Tay cầm Xbox và PlayStation thật
+
+**P1** · Thủ công
+
+**Chuẩn bị** — Một tay cầm Xbox và một DualShock 4 hoặc DualSense, nối USB và Bluetooth, trên Chrome và Edge.
+
+1. Cắm từng tay cầm, bấm một nút ở sảnh rồi chơi một ván 11 điểm.
+   - **Cần đạt** — Game nhận tay cầm, đúng kiểu nhãn nút, không nút nào lệch chức năng.
+2. Để yên hai cần 10 giây, sau đó ngắm bốn góc sân và chạy theo tám hướng.
+   - **Cần đạt** — Không tự trôi. Người thử ngắm được cả bốn góc trong một pha cầu và ghi nhận xét về tốc độ ngắm.
+3. Tắt tay cầm Bluetooth giữa pha cầu rồi bật lại.
+   - **Cần đạt** — Trận tạm dừng có lý do, chơi tiếp được sau khi nối lại.
 
 <a id="task-D01"></a>
 ## D01 · Thử nghiệm máy chủ sớm

@@ -1329,5 +1329,160 @@
       "qa",
       "regression"
     ]
+  },
+  {
+    "id": "C08-01",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Cần và nút tay cầm cho đúng lệnh của phím và chuột",
+    "pre": "Tay cầm giả lập kiểu standard, giá trị cần và nút đặt được từng khung hình.",
+    "steps": [
+      "Đẩy cần trái trong vùng chết, nửa hành trình, hết hành trình và chéo góc.",
+      "Bấm rồi nhả RT, LT, X, A, B, LB; kéo cần trái xuống khi nhả RT.",
+      "Đẩy cần phải cùng một khoảng thời gian ở 30, 60 và 144 FPS, đổi độ nhạy và đảo trục dọc."
+    ],
+    "expected": [
+      "Trong vùng chết đứng yên. Tốc độ tăng dần theo cần, không vượt quá 1 kể cả khi chéo góc.",
+      "Mỗi lần bấm hoặc nhả cho đúng một lệnh, trùng lệnh của chuột trái, chuột phải, E, Space, Q, Shift và S.",
+      "Điểm ngắm đi cùng quãng đường ở mọi tốc độ khung hình, nhanh hơn khi tăng độ nhạy, đổi chiều dọc khi đảo trục và không ra khỏi sân đối thủ."
+    ],
+    "tags": [
+      "gamepad",
+      "controls"
+    ]
+  },
+  {
+    "id": "C08-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Ngắt giữa chừng không để kẹt lệnh tay cầm",
+    "pre": "Đang giữ cần trái, RT và LB trong pha cầu.",
+    "steps": [
+      "Rút tay cầm, rồi cắm lại khi vẫn giữ RT.",
+      "Mở tạm dừng bằng Start rồi tiếp tục khi vẫn giữ nút vừa bấm.",
+      "Chuyển sang cửa sổ khác khi đang giữ RT rồi quay lại."
+    ],
+    "expected": [
+      "Hủy tích lực, không tự đánh. Trận với bot tạm dừng và nói rõ lý do. Phải nhả rồi bấm lại RT mới đánh.",
+      "Nút dùng để chọn trong menu không thành lệnh nhảy, đánh hay tạm dừng lần nữa trên sân.",
+      "Trận với bot tạm dừng, không còn lệnh cũ và không nhận nút khi cửa sổ không được chọn."
+    ],
+    "tags": [
+      "gamepad",
+      "controls",
+      "recovery"
+    ]
+  },
+  {
+    "id": "C08-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Chơi hết một trận với bot chỉ bằng tay cầm",
+    "pre": "Bản production, hồ sơ khách mới, không chạm chuột hay bàn phím từ lúc mở trang.",
+    "steps": [
+      "Từ sảnh vào trận 11 điểm mặc định bằng tay cầm.",
+      "Giao cầu, chạy, ngắm, đánh trên, đánh dưới, nhảy, đập, cứu cầu đến hết ván.",
+      "Từ màn kết quả đấu lại, tạm dừng rồi về sảnh."
+    ],
+    "expected": [
+      "Vào sân không hiện thông báo khóa chuột và không bị tạm dừng.",
+      "Mỗi thao tác thấy được trên sân, tỷ số chạy đúng và hiện màn kết quả.",
+      "Làm được cả ba bước bằng tay cầm. Trang không có lỗi."
+    ],
+    "tags": [
+      "gamepad",
+      "match",
+      "desktop"
+    ]
+  },
+  {
+    "id": "C08-04",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Đi mọi menu bằng tay cầm",
+    "pre": "Bản production, màn hình 1366×768 và 844×390.",
+    "steps": [
+      "Dùng D-pad và cần trái đi qua các nút của sảnh, hộp chọn trận, cài đặt, trang bị và cửa hàng.",
+      "Đổi thanh trượt, ô chọn và danh sách chọn bằng trái, phải và A.",
+      "Bấm B ở từng màn và trong hộp thoại đang mở."
+    ],
+    "expected": [
+      "Luôn thấy rõ nút đang chọn. Không nhảy tới nút bị che hoặc đang ẩn; mục nằm ngoài khung cuộn thì cuộn tới.",
+      "Giá trị đổi và được lưu như khi dùng chuột.",
+      "Lùi đúng một bước: đóng hộp thoại trước, rồi mới rời màn hình."
+    ],
+    "tags": [
+      "gamepad",
+      "menu",
+      "settings"
+    ]
+  },
+  {
+    "id": "C08-05",
+    "priority": "P1",
+    "type": "e2e",
+    "title": "Đổi qua lại giữa tay cầm, chuột và cảm ứng",
+    "pre": "Trận với bot, tay cầm đang cắm. Lần lượt dùng máy có chuột và màn hình cảm ứng.",
+    "steps": [
+      "Đang chơi bằng chuột thì bấm tay cầm, sau đó bấm chuột vào sân.",
+      "Trên màn hình cảm ứng, bấm tay cầm rồi chạm màn hình.",
+      "Cắm tay cầm mà không dùng, để cần lệch nhẹ, rồi chơi bằng chuột."
+    ],
+    "expected": [
+      "Không phải mở cài đặt. HUD đổi nhãn nút theo thiết bị vừa dùng. Bấm chuột thì khóa lại con trỏ và chơi tiếp bằng chuột.",
+      "Nút cảm ứng ẩn khi dùng tay cầm và hiện lại khi chạm.",
+      "Không đổi thiết bị, điểm ngắm và nhân vật không tự trôi."
+    ],
+    "tags": [
+      "gamepad",
+      "controls",
+      "hud",
+      "touch"
+    ]
+  },
+  {
+    "id": "C08-06",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Lệnh tập luyện, bài học, đánh đôi và trận online bằng tay cầm",
+    "pre": "Tay cầm Xbox và PlayStation giả lập. Có phòng đơn online với hai tài khoản thử.",
+    "steps": [
+      "Trong tập luyện, đổi bài, bắn cầu, bật tắt tự bắn và đặt lại.",
+      "Đọc hướng dẫn tân thủ và gợi ý của bài 2–12 với từng loại tay cầm.",
+      "Trong trận đôi gọi đồng đội; trong trận online gửi câu nhắn nhanh, giao cầu và đánh."
+    ],
+    "expected": [
+      "Mỗi nút gửi đúng lệnh của phím 1–5, T, B, R.",
+      "Gọi đúng tên nút của tay cầm đang dùng, không nhắc phím hay chuột.",
+      "Đúng lệnh gọi, đúng câu nhắn. Máy chủ nhận đủ di chuyển, điểm ngắm và cú đánh."
+    ],
+    "tags": [
+      "gamepad",
+      "training",
+      "doubles",
+      "online"
+    ]
+  },
+  {
+    "id": "C08-07",
+    "priority": "P1",
+    "type": "manual",
+    "title": "Tay cầm Xbox và PlayStation thật",
+    "pre": "Một tay cầm Xbox và một DualShock 4 hoặc DualSense, nối USB và Bluetooth, trên Chrome và Edge.",
+    "steps": [
+      "Cắm từng tay cầm, bấm một nút ở sảnh rồi chơi một ván 11 điểm.",
+      "Để yên hai cần 10 giây, sau đó ngắm bốn góc sân và chạy theo tám hướng.",
+      "Tắt tay cầm Bluetooth giữa pha cầu rồi bật lại."
+    ],
+    "expected": [
+      "Game nhận tay cầm, đúng kiểu nhãn nút, không nút nào lệch chức năng.",
+      "Không tự trôi. Người thử ngắm được cả bốn góc trong một pha cầu và ghi nhận xét về tốc độ ngắm.",
+      "Trận tạm dừng có lý do, chơi tiếp được sau khi nối lại."
+    ],
+    "tags": [
+      "gamepad",
+      "controls",
+      "device"
+    ]
   }
 ]

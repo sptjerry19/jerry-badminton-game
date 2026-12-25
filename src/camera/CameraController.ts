@@ -47,6 +47,9 @@ export class CameraController {
     this.aimLevel = clamp(this.aimLevel + delta, -1, 1) as -1 | 0 | 1;
   }
 
+  /** Next height for one button: automatic, high, low. */
+  cycleAimHeight(): void { this.aimLevel = this.aimLevel === 0 ? 1 : this.aimLevel === 1 ? -1 : 0; }
+
   /** Restore automatic vertical aim for a new match or training session. */
   resetAimHeight(): void { this.aimLevel = 0; }
 

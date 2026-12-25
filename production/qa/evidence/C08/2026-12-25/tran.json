@@ -1,0 +1,57 @@
+{
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "first": "Chơi ngay",
+ "dialog": "Đánh đơn",
+ "start": {
+  "view": "play",
+  "points": 11,
+  "kind": "match",
+  "lock": false,
+  "locked": false
+ },
+ "pauseFocus": "Tiếp tục",
+ "last": {
+  "view": "result",
+  "state": "gameOver",
+  "score": {
+   "near": 11,
+   "far": 5
+  },
+  "action": "none",
+  "y": 0
+ },
+ "finished": true,
+ "score": {
+  "near": 11,
+  "far": 5
+ },
+ "used": {
+  "serve": 20,
+  "run": 14694,
+  "aim": 19641,
+  "rt": 33,
+  "lt": 4,
+  "a": 7,
+  "x": 12,
+  "b": 1
+ },
+ "hits": {
+  "serveLong": 11,
+  "halfSmash": 23,
+  "drive": 9,
+  "block": 4,
+  "jumpSmash": 6,
+  "lift": 1,
+  "clear": 2
+ },
+ "resultFocus": "Đấu lại",
+ "rematch": {
+  "near": 0,
+  "far": 0
+ },
+ "lobby": true,
+ "trusted": [],
+ "errors": [],
+ "seconds": 175
+}

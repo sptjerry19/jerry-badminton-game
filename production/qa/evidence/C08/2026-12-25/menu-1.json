@@ -1,0 +1,121 @@
+{
+ "problems": [],
+ "screens": [
+  {
+   "name": "sanh",
+   "size": "1366x768",
+   "start": "Tập luyện [submit]",
+   "controls": 23,
+   "reached": 23,
+   "presses": 92,
+   "missing": [],
+   "bad": []
+  },
+  {
+   "name": "sanh",
+   "size": "844x390",
+   "start": "Tập luyện [submit]",
+   "controls": 24,
+   "reached": 24,
+   "presses": 96,
+   "missing": [],
+   "bad": []
+  },
+  {
+   "name": "chon-tran",
+   "size": "1366x768",
+   "start": "Đánh đơn [button]",
+   "controls": 8,
+   "reached": 8,
+   "presses": 24,
+   "missing": [],
+   "bad": [],
+   "from": "main+hộp thoại",
+   "back": "main"
+  },
+  {
+   "name": "chon-tran",
+   "size": "844x390",
+   "start": "Đánh đơn [button]",
+   "controls": 8,
+   "reached": 8,
+   "presses": 24,
+   "missing": [],
+   "bad": [],
+   "from": "main+hộp thoại",
+   "back": "main"
+  },
+  {
+   "name": "cai-dat",
+   "size": "1366x768",
+   "start": "✓ Xong [submit]",
+   "controls": 15,
+   "reached": 15,
+   "presses": 56,
+   "missing": [],
+   "bad": [],
+   "from": "settings",
+   "back": "main"
+  },
+  {
+   "name": "cai-dat",
+   "size": "844x390",
+   "start": "✓ Xong [submit]",
+   "controls": 15,
+   "reached": 15,
+   "presses": 56,
+   "missing": [],
+   "bad": [],
+   "from": "settings",
+   "back": "main"
+  },
+  {
+   "name": "ho-so",
+   "size": "1366x768",
+   "start": "Học viện [button]",
+   "controls": 14,
+   "reached": 14,
+   "presses": 46,
+   "missing": [],
+   "bad": [],
+   "from": "profiles",
+   "back": "main"
+  },
+  {
+   "name": "ho-so",
+   "size": "844x390",
+   "start": "Học viện [button]",
+   "controls": 14,
+   "reached": 14,
+   "presses": 46,
+   "missing": [],
+   "bad": [],
+   "from": "profiles",
+   "back": "main"
+  },
+  {
+   "name": "cua-hang",
+   "size": "1366x768",
+   "start": "Quay lại [submit]",
+   "controls": 23,
+   "reached": 23,
+   "presses": 90,
+   "missing": [],
+   "bad": [],
+   "from": "wardrobe",
+   "back": "main"
+  },
+  {
+   "name": "cua-hang",
+   "size": "844x390",
+   "start": "Quay lại [submit]",
+   "controls": 23,
+   "reached": 23,
+   "presses": 90,
+   "missing": [],
+   "bad": [],
+   "from": "wardrobe",
+   "back": "main"
+  }
+ ]
+}

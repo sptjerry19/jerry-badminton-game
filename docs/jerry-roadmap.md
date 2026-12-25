@@ -32,13 +32,13 @@
 |---|---|---:|---:|---:|
 | A · V1.0 | Đánh đơn ổn định, mô phỏng chạy độc lập | 6 | 13–25 | 13–25 |
 | B · V1.1 | Sảnh desktop, 4 nhân vật, 4 ô trang bị, 3 sân | 8 | 24–46 | 37–71 |
-| C · V1.2 | Alpha PC/mobile, PWA, hướng dẫn và 12 bài | 7 | 23–41 | 60–112 |
-| D · V1.3 | Tài khoản, phòng bạn bè, đấu thường 1vs1, chat | 8 | 27–47 | 87–159 |
-| E · V1.4 | Đánh đôi với bot, tổ đội và 4 người online | 5 | 18–31 | 105–190 |
-| F · V1.5 | Hai hàng đợi rank, bảng xếp hạng, mùa, nhiệm vụ, shop | 6 | 20–35 | 125–225 |
-| G · Mở rộng | Đủ 8 sân, replay, CLB và giải đấu | 4 | 22–41 | 147–266 |
+| C · V1.2 | Alpha PC/mobile, PWA, hướng dẫn, 12 bài và tay cầm | 8 | 26–46 | 63–117 |
+| D · V1.3 | Tài khoản, phòng bạn bè, đấu thường 1vs1, chat | 8 | 27–47 | 90–164 |
+| E · V1.4 | Đánh đôi với bot, tổ đội và 4 người online | 5 | 18–31 | 108–195 |
+| F · V1.5 | Hai hàng đợi rank, bảng xếp hạng, mùa, nhiệm vụ, shop | 6 | 20–35 | 128–230 |
+| G · Mở rộng | Đủ 8 sân, replay, CLB và giải đấu | 4 | 22–41 | 150–271 |
 
-Một người có 5 ngày công/tuần cần khoảng **12–23 tuần đến Alpha**, **25–45 tuần đến mùa đầu**, **30–54 tuần cho toàn bộ** nếu làm tuần tự, làm tròn lên. Khi lập lịch thực tế nên dự phòng thêm 20% sau khi đo A05, C01, D01. Nếu thử C01 và D01 sớm, chuyển công sức tương ứng lên trước và chỉ tính một lần.
+Một người có 5 ngày công/tuần cần khoảng **13–24 tuần đến Alpha**, **26–46 tuần đến mùa đầu**, **30–55 tuần cho toàn bộ** nếu làm tuần tự, làm tròn lên. Khi lập lịch thực tế nên dự phòng thêm 20% sau khi đo A05, C01, D01. Nếu thử C01 và D01 sớm, chuyển công sức tương ứng lên trước và chỉ tính một lần.
 
 ### Thứ tự thực hiện
 
@@ -244,6 +244,11 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - Thử PC, Android, iPhone. Mời nhóm thử sau khi chủ dự án đồng ý. Theo dõi thời gian vào trận, giao thành công đầu tiên, nút bấm nhầm, độ dễ nhìn cầu, lỗi và FPS.
   - **Nghiệm thu** — Một người mới trên từng nền tảng tự vào bài 1, hoàn thành trận bot và thay đồ. Có danh sách lỗi, người phụ trách, bản sửa và lần thử lại.
   - **Ca chuẩn** — [C07-01](./jerry-testcases.md#tc-C07-01) · [C07-02](./jerry-testcases.md#tc-C07-02) · [C07-03](./jerry-testcases.md#tc-C07-03)
+
+- [ ] **C08 · Điều khiển bằng tay cầm** (3–5 ngày công · Cần A05, B03)
+  - Đọc tay cầm qua Gamepad API và cho cùng đầu ra PlayerIntent với chuột, bàn phím, cảm ứng. Cần trái chạy, cần phải ngắm, RT đánh trên, LT đánh dưới, X đập, A nhảy, B cứu cầu, LB chạy nhanh, Start tạm dừng. Đi được mọi menu bằng tay cầm. Nhãn nút trên HUD và trong bài học đổi theo thiết bị đang dùng, theo kiểu Xbox, PlayStation hoặc Nintendo.
+  - **Nghiệm thu** — Từ sảnh vào trận, đánh hết ván 11 điểm, tạm dừng và về sảnh chỉ bằng tay cầm, không cần khóa chuột. Rút tay cầm, chuyển cửa sổ hoặc đổi màn hình không để kẹt lệnh. Chuột, bàn phím và cảm ứng giữ nguyên cách dùng. Thử trên tay cầm Xbox và PlayStation thật.
+  - **Ca chuẩn** — [C08-01](./jerry-testcases.md#tc-C08-01) · [C08-02](./jerry-testcases.md#tc-C08-02) · [C08-03](./jerry-testcases.md#tc-C08-03) · [C08-04](./jerry-testcases.md#tc-C08-04) · [C08-05](./jerry-testcases.md#tc-C08-05) · [C08-06](./jerry-testcases.md#tc-C08-06) · [C08-07](./jerry-testcases.md#tc-C08-07)
 
 
 ### D · V1.3 · Beta online 1vs1

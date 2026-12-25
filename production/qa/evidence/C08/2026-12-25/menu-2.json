@@ -1,0 +1,125 @@
+{
+ "problems": [],
+ "screens": [
+  {
+   "name": "trang-bi",
+   "size": "1366x768",
+   "start": "Quay lại [submit]",
+   "controls": 19,
+   "reached": 19,
+   "presses": 72,
+   "missing": [],
+   "bad": [],
+   "from": "wardrobe",
+   "back": "main"
+  },
+  {
+   "name": "trang-bi",
+   "size": "844x390",
+   "start": "Quay lại [submit]",
+   "controls": 19,
+   "reached": 19,
+   "presses": 72,
+   "missing": [],
+   "bad": [],
+   "from": "wardrobe",
+   "back": "main"
+  },
+  {
+   "name": "chon-san",
+   "size": "1366x768",
+   "start": "Jerry Outdoor [radio]",
+   "controls": 9,
+   "reached": 9,
+   "presses": 36,
+   "missing": [],
+   "bad": [],
+   "from": "main+hộp thoại",
+   "back": "main"
+  },
+  {
+   "name": "chon-san",
+   "size": "844x390",
+   "start": "Jerry Outdoor [radio]",
+   "controls": 9,
+   "reached": 9,
+   "presses": 36,
+   "missing": [],
+   "bad": [],
+   "from": "main+hộp thoại",
+   "back": "main"
+  },
+  {
+   "name": "dieu-khien",
+   "size": "1366x768",
+   "start": "Quay lại [button]",
+   "controls": 1,
+   "reached": 1,
+   "presses": 4,
+   "missing": [],
+   "bad": [],
+   "from": "controls",
+   "back": "main"
+  },
+  {
+   "name": "dieu-khien",
+   "size": "844x390",
+   "start": "Quay lại [button]",
+   "controls": 1,
+   "reached": 1,
+   "presses": 4,
+   "missing": [],
+   "bad": [],
+   "from": "controls",
+   "back": "main"
+  },
+  {
+   "name": "hoc-vien",
+   "size": "1366x768",
+   "start": "Bài học Bài 01 · Di chuyển và ngắm · Đã  [select-one]",
+   "controls": 7,
+   "reached": 7,
+   "presses": 26,
+   "missing": [],
+   "bad": [],
+   "from": "academy",
+   "back": "profiles"
+  },
+  {
+   "name": "hoc-vien",
+   "size": "844x390",
+   "start": "Bài học Bài 01 · Di chuyển và ngắm · Đã  [select-one]",
+   "controls": 7,
+   "reached": 7,
+   "presses": 26,
+   "missing": [],
+   "bad": [],
+   "from": "academy",
+   "back": "profiles"
+  },
+  {
+   "name": "tam-dung",
+   "size": "1366x768",
+   "start": "Tiếp tục [button]",
+   "controls": 3,
+   "reached": 3,
+   "presses": 12,
+   "missing": [],
+   "bad": [],
+   "from": "pause",
+   "back": "play"
+  },
+  {
+   "name": "tam-dung",
+   "size": "844x390",
+   "start": "Tiếp tục [button]",
+   "controls": 3,
+   "reached": 3,
+   "presses": 12,
+   "missing": [],
+   "bad": [],
+   "from": "pause",
+   "back": "play"
+  }
+ ]
+}

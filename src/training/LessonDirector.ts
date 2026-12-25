@@ -31,6 +31,8 @@ export interface LessonHost {
  /** Live aim point on the opposite court. */
  readonly aim:THREE.Vector3;
  usesTouch():boolean;
+ /** Put a hint for keyboard and mouse in the words of the controller in use. */
+ reword?(hint:string):string;
  /** The touch buttons are mirrored for a left-handed player. */
  leftHanded?():boolean;
  profileId():string;
@@ -374,6 +376,7 @@ export class LessonDirector {
   return out;
  }
  private say(text:string):void{
+  if(!this.host.usesTouch())text=this.host.reword?.(text)??text;
   this.status.hidden=false;if(this.status.textContent!==text)this.status.textContent=text;
  }
 }

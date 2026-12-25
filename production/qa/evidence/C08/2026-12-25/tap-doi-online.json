@@ -1,0 +1,91 @@
+{
+ "problems": [],
+ "drills": [
+  "smash",
+  "defense",
+  "net",
+  "serve",
+  "free",
+  "smash",
+  "free"
+ ],
+ "lessons": [
+  {
+   "start": "Hướng dẫn tân thủ",
+   "hints": [
+    "Dùng cần trái để vào vòng vàng."
+   ],
+   "startLeaves": "academy"
+  },
+  {
+   "start": "Thử / thử lại",
+   "hints": [
+    "Làm thử · Dùng cần trái vào vòng vàng, đẩy cần phải ngắm vòng xanh · 2.2 giây",
+    "Làm thử · Dùng cần trái vào vòng vàng, đẩy cần phải ngắm vòng xanh · 1.7 giây",
+    "Làm thử · Dùng cần trái vào vòng vàng, đẩy cần phải ngắm vòng xanh · 1.2 giây",
+    "Làm thử · Dùng cần trái vào vòng vàng, đẩy cần phải ngắm vòng xanh · 0.6 giây",
+    "Làm thử · Dùng cần trái vào vòng vàng, đẩy cần phải ngắm vòng xanh · 0.1 giây"
+   ],
+   "startLeaves": "academy"
+  }
+ ],
+ "commands": [
+  "Digit2",
+  "Digit3",
+  "Digit4",
+  "Digit5",
+  "Digit1",
+  "Digit5",
+  "KeyT",
+  "KeyB",
+  "KeyR"
+ ],
+ "aimHeight": [
+  0,
+  1,
+  -1,
+  0
+ ],
+ "calls": [
+  "mine",
+  "defend",
+  "net"
+ ],
+ "callKeys": [
+  "\"↑\" 1 Để tôi",
+  "\"←\" 2 Tôi thủ",
+  "\"→\" 3 Lên lưới"
+ ],
+ "online": {
+  "side": "near",
+  "lock": false,
+  "pad": true
+ },
+ "phrase": "Mai: Hay lắm",
+ "sides": {
+  "a": "near",
+  "b": "far"
+ },
+ "serveSeen": [
+  "near:serveLong"
+ ],
+ "onlineScore": {
+  "near": 0,
+  "far": 0
+ },
+ "moved": {
+  "from": [
+   1.295,
+   4.34
+  ],
+  "to": [
+   4.09,
+   3.14829
+  ],
+  "own": [
+   4.09,
+   3.14829
+  ]
+ },
+ "onlinePause": "pause"
+}
