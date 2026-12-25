@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { QUICK_PHRASES, type QuickPhrase } from '../../src/net/LobbyProtocol';
 import { OnlineTable, privateMatch, Seat, waitingRoom } from './onlineTable';
 
-const said = (seat: Seat) => seat.heard.map(e => 'phrase' in e ? `${e.mine ? 'tôi' : e.name}: ${QUICK_PHRASES[e.phrase]}` : 'chặn');
+const said = (seat: Seat) => seat.heard.map(e => 'refused' in e ? 'chặn' : `${e.mine ? 'tôi' : e.name}: ${QUICK_PHRASES[e.phrase as QuickPhrase]}`);
 
 describe('D07 · Quick Chat trong phòng', () => {
   it('D07-01: chỉ người trong phòng nhận; rời phòng là hết, vào lại không thấy tin cũ', async () => {
@@ -11,7 +11,7 @@ describe('D07 · Quick Chat trong phòng', () => {
     a.session.chat('nice'); await table.run(.1);
     expect(said(a)).toEqual(['tôi: Hay lắm']); expect(said(b)).toEqual(['Tên 1: Hay lắm']);
     // C has no room, and there is no way to name another one.
-    c.wire.send(JSON.stringify({ type: 'chat', phrase: 'gg', room: a.room!.code })); await table.run(.1);
+    c.wire.send(JSON.stringify({ type: 'chat', channel: 'room', phrase: 'gg', room: a.room!.code })); await table.run(.1);
     expect(c.of('error').at(-1)!.code).toBe('bad-request');
     b.session.leave(); await table.run(.1);
     a.session.chat('gg'); await table.run(.1);
@@ -52,7 +52,7 @@ describe('D07 · Quick Chat trong phòng', () => {
     await table.run(.1); a.lose(); a.online = true; await table.until(() => a.state.status === 'room', 5);
     a.session.chat('gg'); await table.run(.1);
     expect(said(b)).toHaveLength(3); expect(said(a).at(-1)).toBe('chặn');
-    for (const phrase of ['<b>x</b>', 'toString', '', null, ['gg']]) b.wire.send(JSON.stringify({ type: 'chat', phrase }));
+    for (const phrase of ['<b>x</b>', 'toString', '', null, ['gg']]) b.wire.send(JSON.stringify({ type: 'chat', channel: 'room', phrase }));
     await table.run(.1);
     expect(b.of('error')).toHaveLength(5); expect(a.of('chat')).toHaveLength(3);
   });

@@ -5,13 +5,13 @@ import { MatchRoster } from '../../src/game/MatchRoster';
 import { emptyIntent } from '../../src/game/types';
 import type { RoomState } from '../../src/net/LobbyProtocol';
 import { BUTTON } from '../../src/net/Protocol';
-import { feedIntent, homeYaw, onlineRoster, seatSign, turnPair, turnPoint, turnSide, turnYaw } from '../../src/online/seatView';
+import { feedIntent, homeYaw, onlinePicks, onlineRoster, seatSign, turnPair, turnPoint, turnSide, turnYaw } from '../../src/online/seatView';
 import { computeWishDir } from '../../src/player/Movement';
 
 const SIDES = ['near', 'far'] as const;
-const room: RoomState = { code: 'ABC234', points: 11, court: 'jerry-outdoor', state: 'playing', players: [
-  { id: 1, name: 'Lan', avatar: null, character: 'mai', side: 'near', connected: true, rematch: false },
-  { id: 2, name: 'Minh', avatar: null, character: 'bona', side: 'far', connected: true, rematch: false },
+const room: RoomState = { format: 'singles', code: 'ABC234', points: 11, court: 'jerry-outdoor', state: 'playing', players: [
+  { seat: 's1', id: 1, name: 'Lan', avatar: null, character: 'mai', side: 'near', connected: true, rematch: false },
+  { seat: 's2', id: 2, name: 'Minh', avatar: null, character: 'bona', side: 'far', connected: true, rematch: false },
 ] };
 
 describe.each(SIDES)('seen from the %s seat', side => {
@@ -42,12 +42,28 @@ describe.each(SIDES)('seen from the %s seat', side => {
     expect(seat.z).toBeCloseTo(-Math.SQRT1_2, 2);
   });
   it('makes a roster that gives this player control and view', () => {
-    const roster = new MatchRoster(onlineRoster(room, side)), own = roster.seat(roster.localControllerSeatId!)!;
+    const roster = new MatchRoster(onlineRoster(room, side === 'near' ? 's1' : 's2')), own = roster.seat(roster.localControllerSeatId!)!;
     expect(own.side).toBe(side);
     expect(roster.viewerSeatId).toBe(own.id);
     expect(own.characterId).toBe(side === 'near' ? 'mai' : 'bona');
     expect(roster.seats.map(s => s.inputSource).sort()).toEqual(['keyboard', 'remote']);
   });
+  it('loads the two characters of a singles room and no partners', () => {
+    expect(onlinePicks(room, side === 'near' ? 's1' : 's2')).toEqual({ near: 'mai', far: 'bona' });
+  });
+});
+
+it.each(['s1', 's2', 's3', 's4'] as const)('E04: bốn chỗ nhìn từ %s, mình là nhân vật chính của phía mình, bot được đánh dấu', seat => {
+  const characters = { s1: 'kai', s2: 'mai', s3: 'jerry', s4: 'bona' } as const, ids = Object.keys(characters) as (keyof typeof characters)[];
+  const four: RoomState = { ...room, format: 'doubles', players: ids.map((id, n) => ({ ...room.players[0], seat: id, side: n < 2 ? 'near' : 'far', character: characters[id],
+    id: n === 3 && seat !== 's4' ? 0 : n + 1, name: 'P' + n, ...(n === 3 && seat !== 's4' && { bot: 'normal' as const }) })) };
+  const roster = new MatchRoster(onlineRoster(four, seat));
+  expect([roster.localControllerSeatId, roster.viewerSeatId]).toEqual([seat, seat]);
+  expect(roster.seats.map(s => [s.id, s.side, s.characterId])).toEqual(ids.map((id, n) => [id, n < 2 ? 'near' : 'far', characters[id]]));
+  expect(roster.seat('s4')!.inputSource).toBe(seat === 's4' ? 'keyboard' : 'bot'); expect(roster.seats.filter(s => s.inputSource === 'keyboard')).toHaveLength(1);
+  const picks = onlinePicks(four, seat), mine = seat < 's3' ? 'near' : 'far';
+  expect(picks[mine]).toBe(characters[seat]);
+  expect(new Set([picks.near, picks.far, picks.partners!.near, picks.partners!.far]).size).toBe(4);
 });
 
 it('feeds held buttons as state and presses as edges', () => {

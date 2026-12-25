@@ -39,7 +39,7 @@ class Screen {
     for (const side of SIDES) this.figures[side] = await createSimulationFigure(template, this.players[side], this.shuttle, this.events, () => .5);
     const session = { pump() {}, client: this.client, alpha: 1 } as unknown as OnlineSession;
     this.match = new OnlineMatch(session, this.side, {
-      player: s => this.players[s], figure: s => this.figures[s], shuttle: this.shuttle,
+      player: s => this.players[s as Side], figure: s => this.figures[s as Side], shuttle: this.shuttle,
       effects: { audio: { racketHit: () => { this.sounds++; }, softTap: () => { this.sounds++; } } },
       placed: () => { this.last = null; }, missed: () => { this.missed++; }, landed() {},
       called: call => { this.calls.push(call); },

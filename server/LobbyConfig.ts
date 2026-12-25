@@ -1,6 +1,6 @@
 /** Every switch and every room, queue and connection tunable of the match server. Times are milliseconds. */
 export const lobbyConfig = {
-  /** Switches of the operator (ONLINE_PLAY, MATCHMAKING, QUICK_CHAT): all online play, the search for strangers, Quick Chat. */
+  /** Switches of the operator (ONLINE_PLAY, MATCHMAKING, QUICK_CHAT): all online play, the search for strangers, all chat. */
   online: true,
   matchmaking: true,
   chat: true,
@@ -12,6 +12,8 @@ export const lobbyConfig = {
   waitingRoomMs: 10 * 60_000,
   /** With an opponent in the waiting room, a player who lost the connection keeps the seat this long. */
   waitingGraceMs: 60_000,
+  /** How long somebody may take to give up their seat, and how long a declined request cannot be repeated. */
+  seatRequestMs: 20_000,
   /** Both must have loaded court and characters within this time. */
   loadMs: 60_000,
   inviteMs: 60_000,
@@ -29,6 +31,8 @@ export const lobbyConfig = {
   graceMs: 30_000,
   /** All pauses one player may cause in one match, so dropping out is not a free time-out. */
   graceBudgetMs: 90_000,
+  /** What coming back costs of that budget besides the pause: everybody starts afresh then, so it must not be free however short it is. */
+  returnCostMs: 2_000,
   /** Play begins or resumes when both clients have spoken, or after this long. */
   readyMs: 5_000,
   /** A playing client sends about 30 packets a second; silence this long counts as a lost connection. */
@@ -49,7 +53,7 @@ export const lobbyConfig = {
   /** Failed room codes per account: a burst, then one more each refill period. */
   joinBurst: 10,
   joinRefillMs: 6_000,
-  /** Quick chat: this many phrases per account in any window of this length. */
+  /** Chat: this many messages, phrases and text together, per account in any window of this length. */
   chatCount: 3,
   chatWindowMs: 10_000,
   /** Message budget per socket. An input costs 1, anything else `requestCost`. */

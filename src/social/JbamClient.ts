@@ -2,7 +2,7 @@ import { SessionVault, tokenAccount } from './SessionVault';
 
 /** `stale`: the session changed while the request ran, so its answer must not be used. */
 export type JbamErrorKind = 'network' | 'auth' | 'forbidden' | 'not-found' | 'conflict' | 'invalid' | 'busy' | 'server' | 'stale';
-/** Any failed Jbam call. `data` and `errors` come from Jbam's envelope. */
+/** Any failed call. `data` and `errors` come from Jbam's envelope; without one, `data` is the whole answer if it was JSON. */
 export class JbamError extends Error {
   constructor(readonly kind: JbamErrorKind, message: string, readonly status = 0,
     readonly data: unknown = null, readonly errors: Record<string, string[]> = {}) { super(message); }
@@ -46,6 +46,11 @@ export class JbamClient {
   recover?: (rejected: string) => Promise<string | null>;
   /** Set by JbamSession: a token was refused right after renewal. */
   refused?: (token: string) => void;
+  /**
+   * The member this page shows, or null while there is none. When set, a stored token of anybody else is refused as
+   * `stale` before anything is sent: another tab may have signed in as them a moment ago. It never chooses the account.
+   */
+  shown?: () => number | null;
   private readonly fetch: typeof globalThis.fetch;
   private readonly vault: SessionVault;
   private readonly base: string;
@@ -68,7 +73,9 @@ export class JbamClient {
     if (as) return this.send<T>(method, path, options, as === 'public' ? null : as.token);
     const token = this.vault.token();
     if (!token) throw new JbamError('auth', TEXT.auth, 401);
-    const account = tokenAccount(token);
+    const account = tokenAccount(token), shown = this.shown?.() ?? null;
+    // A token that does not say goes with the stored member, as in JbamSession.
+    if (shown !== null && String(account ?? this.vault.user()?.id) !== String(shown)) throw new JbamError('stale', TEXT.stale);
     const guard = () => { if (this.vault.account() !== account) throw new JbamError('stale', TEXT.stale); };
     try {
       const answer = await this.send<T>(method, path, options, token);
@@ -110,7 +117,7 @@ export class JbamClient {
     if (!response.ok) {
       const kind = kindOf(response.status);
       const errors = envelope && parsed.errors && typeof parsed.errors === 'object' ? parsed.errors : {};
-      throw new JbamError(kind, envelope && typeof parsed.message === 'string' ? parsed.message : TEXT[kind], response.status, envelope ? parsed.data : null, errors);
+      throw new JbamError(kind, envelope && typeof parsed.message === 'string' ? parsed.message : TEXT[kind], response.status, envelope ? parsed.data : valid ? parsed : null, errors);
     }
     // A web page instead of JSON means the request never reached the API.
     if (!valid) throw new JbamError('server', TEXT.server, response.status);

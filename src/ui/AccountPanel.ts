@@ -72,7 +72,7 @@ export class AccountPanel extends Drawer {
   }
   private guestOffer(): HTMLElement {
     const { sync } = this.deps, card = h('div', 'jb-account-card', h('strong', '', 'Chép tiến trình khách vào tài khoản?'),
-      h('p', '', 'Máy này có sao Học viện, trận đấu hoặc trang phục của hồ sơ khách. Chỉ chép nếu đó là của bạn. Hồ sơ khách vẫn được giữ.'));
+      h('p', '', 'Máy này có sao Học viện, trận đấu hoặc trang phục của hồ sơ khách. Chỉ chép nếu đó là của bạn. Xu và đồ khách đã mua không chép theo. Hồ sơ khách vẫn được giữ.'));
     const answer = async (accept: boolean) => {
       for (const node of card.querySelectorAll('button')) node.disabled = true;
       await sync.answerGuestOffer(accept);

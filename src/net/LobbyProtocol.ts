@@ -1,4 +1,6 @@
-import type { CharacterId, Side } from '../game/types';
+import { TEAM_CALL_LABELS, type TeamCall } from '../ai/DoublesTactics';
+import type { Difficulty } from '../game/GameConfig';
+import type { CharacterId, SeatId, Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
 import type { MatchResult } from './MatchResult';
 import type { ClientPacket, Snapshot } from './Protocol';
@@ -7,7 +9,7 @@ import type { ClientPacket, Snapshot } from './Protocol';
  * Bump on any change the other end cannot live with; a client with another version is told to reload, so roll client and server back together.
  * That includes new court and character ids: a client fails on one it does not know. New optional fields and error codes need no bump.
  */
-export const LOBBY_VERSION = 3;
+export const LOBBY_VERSION = 4;
 /** Room codes: no 0/O/1/I, so they can be read aloud. */
 export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 /**
@@ -15,9 +17,33 @@ export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
  * a client can neither read nor extend them.
  */
 export const INVITE_CODE = /^[A-HJ-NP-Z2-9]{12}$/;
-/** The only things that can be said in a room. The wire carries the key, never text. */
+/** Doubles rooms have seats s1, s2 near and s3, s4 far; singles has s1 near and s2 far. */
+export type RoomFormat = 'singles' | 'doubles';
+export const ROOM_SEATS: Readonly<Record<RoomFormat, readonly SeatId[]>> = { singles: ['s1', 's2'], doubles: ['s1', 's2', 's3', 's4'] };
+/** Court side of a seat. */
+export const seatSide = (format: RoomFormat, seat: SeatId): Side => ROOM_SEATS[format].indexOf(seat) < ROOM_SEATS[format].length / 2 ? 'near' : 'far';
+/** Things that can be said with one key or tap. The wire carries the key, never text. */
 export const QUICK_PHRASES = { nice: 'Hay lắm', sorry: 'Xin lỗi', cheer: 'Cố lên', gg: 'GG' } as const;
 export type QuickPhrase = keyof typeof QUICK_PHRASES;
+/** Only for the own team in doubles. During a rally they also direct a bot partner, exactly like the calls of an offline match. */
+export const TEAM_PHRASES = TEAM_CALL_LABELS;
+/** `room` and `match` reach everybody in the room and differ only by whether a match is on; `team` the own side as it is at that moment. */
+export type ChatChannel = 'room' | 'match' | 'team';
+/** Longest text of one message, in characters. */
+export const CHAT_MAX = 200;
+/** One message: a known phrase or free text, never both. */
+export type ChatSay = { phrase: QuickPhrase | TeamCall; text?: undefined } | { text: string; phrase?: undefined };
+/** Control characters, marks that turn the writing direction, and letters that show nothing. What joins emoji (U+200D, U+FE0F) stays. */
+const UNSEEN = /(?![\u200D\uFE0F])[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}\u2800\u{1D159}]/gu;
+/** Marks on one letter, beyond what any language needs: they would pile up over the lines around. */
+const PILE = /(\p{M}{4})\p{M}+/gu;
+/** Text as it may be shown: one line of what can be seen; null when nothing or too much is left. */
+export function chatText(raw: unknown): string | null {
+  // The bound comes first, so nobody can make the clean-up itself expensive.
+  if (typeof raw !== 'string' || raw.length > CHAT_MAX * 8) return null;
+  const text = raw.replace(/\s+/g, ' ').replace(UNSEEN, '').normalize('NFC').replace(PILE, '$1').trim();
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(text) && [...text].length <= CHAT_MAX ? text : null;
+}
 /** What the operator can switch off: all online play, the search for strangers, Quick Chat. */
 export type Switch = 'online' | 'matchmaking' | 'chat';
 /** Answer of a plain GET on the socket's own address; needs no sign-in. */
@@ -27,7 +53,8 @@ export interface ServiceStatus { off: readonly Switch[] }
 export type LobbyRequest =
   /** `fresh`: this tab wants something new, so a seat in use on another connection must not be taken over (`busy`). */
   | { type: 'hello'; v: number; token: string; fresh?: boolean }
-  | { type: 'create'; points: 11 | 21; court: CourtVisualId; character: CharacterId }
+  /** Without `format`: singles. */
+  | { type: 'create'; format?: RoomFormat; points: 11 | 21; court: CourtVisualId; character: CharacterId }
   /** `code`: a room code or an invite. */
   | { type: 'join'; code: string; character: CharacterId }
   /** Look for a stranger; 11 points on the court of whoever waited longer. Both have to accept the offer. */
@@ -45,10 +72,21 @@ export type LobbyRequest =
   | { type: 'rematch' }
   /** Leaves the queue, offer or room; during a match it concedes. */
   | { type: 'leave' }
-  | { type: 'chat'; phrase: QuickPhrase }
+  /** Doubles waiting room: take an empty seat or change places with a bot; a person's seat is only asked for. */
+  | { type: 'seat'; seat: SeatId }
+  /** Answer to somebody who asked for this player's seat. */
+  | { type: 'seat-answer'; from: number; ok: boolean }
+  /** Host of a doubles waiting room: put a bot on a seat without a person, change its difficulty, or (null) take it away. */
+  | { type: 'bot'; seat: SeatId; difficulty: Difficulty | null }
+  /** Host of a waiting room: send a person out. */
+  | { type: 'kick'; id: number }
+  | { type: 'chat'; channel: ChatChannel } & ChatSay
   | { type: 'input'; packet: ClientPacket };
 
 export interface RoomPlayer {
+  seat: SeatId;
+  /** Played by the server at this difficulty; `id` is 0 then. Always there, ready and agreed. */
+  bot?: Difficulty;
   id: number; name: string; avatar: string | null;
   character: CharacterId; side: Side; connected: boolean; rematch: boolean;
   /** The one who may invite and change the rules. */
@@ -59,7 +97,12 @@ export interface RoomPlayer {
   /** Set while the room waits for this player: milliseconds left to return when the message was sent. */
   graceMs?: number;
 }
+/** `from` asked for the seat of `to`: account ids. A declined one stays until it runs out, and cannot be repeated before. */
+export interface SeatRequest { from: number; to: number; /** Milliseconds left when the message was sent. */ ms: number; declined?: true }
 export interface RoomState {
+  format: RoomFormat;
+  /** Doubles waiting room only: open requests for a seat. */
+  requests?: SeatRequest[];
   code: string; points: 11 | 21; court: CourtVisualId;
   /** Made for two strangers: it has no waiting room to go back to. */
   quick?: true;
@@ -69,8 +112,12 @@ export interface RoomState {
   state: 'waiting' | 'loading' | 'playing' | 'over';
   /** While waiting or loading: changes with the rules, the players and each loading. */
   rev?: number;
+  /** Doubles: in seat order, bots included. An empty seat is simply missing. */
   players: RoomPlayer[];
-  /** Set once the match has ended; the sides are those of `players` until a rematch swaps them. */
+  /**
+   * Set once the match has ended; the sides are those of `players` until a rematch swaps them. A doubles room that
+   * goes back to waiting keeps it until the next match; who played then is in `record`.
+   */
   result?: { winner: Side; score: Record<Side, number>; record?: MatchResult };
 }
 /** Two strangers were found; the match exists only once both have accepted. */
@@ -109,14 +156,14 @@ export type LobbyMessage =
    * `match` is new and private to the receiver each time: always start a fresh NetClient with it.
    * Snapshots follow once both clients have sent an input packet for it.
    */
-  | { type: 'start'; match: string; side: Side }
+  | { type: 'start'; match: string; side: Side; /** Doubles only. */ seat?: SeatId }
   | { type: 'snapshot'; snapshot: Snapshot }
   /** The match has ended, whatever the reason. Once per match; a player who was away gets it on return. */
   | { type: 'result'; result: MatchResult }
-  /** A quick phrase in this room, also to its sender. `from` is an account id. */
-  | { type: 'chat'; from: number; phrase: QuickPhrase }
-  /** The phrase was not passed on: too many in a short time. */
+  /** Said in this room, also sent to its sender. `id` is unique, so a repeated one is shown once; `from` is an account id. Never stored. */
+  | { type: 'chat'; id: string; from: number; channel: ChatChannel } & ChatSay
+  /** The message was not passed on: too many in a short time. */
   | { type: 'chat-refused'; waitMs: number }
-  /** Back to the lobby. `forfeit` names the side that left or did not come back in time. */
-  | { type: 'closed'; reason: 'left' | 'forfeit' | 'expired' | 'shutdown' | 'error'; side?: Side }
+  /** Back to the lobby. `forfeit` names the side that left or did not come back in time; `removed`: sent out by the host. */
+  | { type: 'closed'; reason: 'left' | 'removed' | 'forfeit' | 'expired' | 'shutdown' | 'error'; side?: Side }
   | { type: 'error'; code: LobbyErrorCode; message: string };

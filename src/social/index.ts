@@ -20,6 +20,7 @@ export function createSocial(local: LocalProgress, guestId?: () => string): Soci
   // Without `refused`: a match server that wrongly refuses a token must not sign the member out of Jbam.
   const matches = new JbamClient({ vault, base: '/badminton' });
   matches.recover = token => session.renew(token);
+  matches.shown = () => session.user?.id ?? null;
   const realtime = new JbamRealtime({ client, session, events: window, config: realtimeConfig(import.meta.env, window.location) });
   const sync = new ProgressSync({ client, session, local, events: window, ...(guestId && { guestId }) });
   return {

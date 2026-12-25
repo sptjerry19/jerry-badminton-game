@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { mulberry32 } from '../../src/core/rng';
 import { config } from '../../src/game/GameConfig';
-import { other, type Side } from '../../src/game/types';
+import { other, type SeatId, type Side } from '../../src/game/types';
 import type { NetClient } from '../../src/net/NetClient';
 import { integrateShuttle } from '../../src/shuttle/ShuttlePhysics';
 
@@ -14,22 +14,23 @@ export class AutoPlayer {
   private struckAt = -Infinity;
   private waited = 0;
 
-  constructor(private readonly client: NetClient, private readonly side: Side, seed: number) { this.rng = mulberry32(seed); }
+  /** `seat`: which of the pair this is, in doubles; it leaves the partner's shuttles alone. */
+  constructor(private readonly client: NetClient, private readonly side: Side, seed: number, private readonly seat?: SeatId) { this.rng = mulberry32(seed); }
 
   /** Call once per local tick, before advance(). */
   think(): void {
     const c = this.client, s = c.latest;
     if (!s || s.winner) return;
     const sign = this.side === 'near' ? 1 : -1;
-    if (s.phase === 'serving' && s.server === this.side) {
+    if (s.phase === 'serving' && (this.seat ? s.serverSeat === this.seat : s.server === this.side)) {
       c.set({ moveX: 0, moveY: 0, aimX: 0, aimZ: -sign * (s.rally % 4 === 3 ? 2.6 : 6) });
       if (++this.waited % 90 === 0) c.press('powerPressed');
       return;
     }
     this.waited = 0;
     const { shuttle, player } = c;
-    let target = new Vector3(0, 0, sign * 3.4), incoming = false;
-    if (s.phase === 'rally' && shuttle.inPlay && shuttle.lastHitter === other(this.side)) {
+    let target = new Vector3(this.seat ? this.seat === 's1' || this.seat === 's3' ? 1.5 : -1.5 : 0, 0, sign * 3.4), incoming = false;
+    if (s.phase === 'rally' && shuttle.inPlay && shuttle.lastHitter === other(this.side) && (!this.seat || s.taker === this.seat)) {
       const flight = `${s.rally}/${s.events.at(-1)?.id ?? this.flight.split('/')[1]}`;
       if (flight !== this.flight) {
         this.flight = flight; this.struckAt = -Infinity; this.smash = this.rng() < 0.5;

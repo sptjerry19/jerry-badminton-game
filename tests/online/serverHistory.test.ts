@@ -6,17 +6,18 @@ import { historyConfig, MatchHistory } from '../../server/MatchHistory';
 import { serverConfig, startMatchServer, type MatchServer, type MatchServerOptions } from '../../server/MatchServer';
 import type { MatchResult } from '../../src/net/MatchResult';
 import type { HistoryPage } from '../../src/online/history';
+import { doubles } from './gameServer';
 import { OnlineTable, privateMatch } from './onlineTable';
 
 const A = { id: 1, name: 'Ánh', avatar: 'https://a/1.png' }, B = { id: 2, name: 'Bình\n"B"', avatar: null }, C = { id: 3, name: 'Chi', avatar: null };
 const BOTH = [A, B];
 /** The record of the case: A beats B 11–7, 9 hits, 155 and 141 km/h, 180 s. */
 const sample = (change: Partial<MatchResult> = {}): MatchResult => ({
-  v: 1, match: 'm1', kind: 'quick', points: 11, court: 'jerry-outdoor', end: 'score', winner: 1, gone: null,
-  players: [{ id: 1, side: 'near', character: 'kai', score: 11, smashKmh: 155 }, { id: 2, side: 'far', character: 'mai', score: 7, smashKmh: 141 }],
+  v: 2, match: 'm1', kind: 'quick', points: 11, court: 'jerry-outdoor', end: 'score', won: 'near', winner: 1, gone: null,
+  players: [{ id: 1, seat: 's1', side: 'near', character: 'kai', score: 11, smashKmh: 155 }, { id: 2, seat: 's2', side: 'far', character: 'mai', score: 7, smashKmh: 141 }],
   longestRally: 9, seconds: 180, startedAt: '2026-12-24T10:00:00.000Z', endedAt: '2026-12-24T10:03:00.000Z', ...change,
 });
-const cancelled = (match: string) => { const r = sample({ match, end: 'service', winner: null }); r.players[0].score = r.players[1].score = 8; r.players[1].smashKmh = 300; return r; };
+const cancelled = (match: string) => { const r = sample({ match, end: 'service', won: null, winner: null }); r.players[0].score = r.players[1].score = 8; r.players[1].smashKmh = 300; return r; };
 
 let dir: string, file: string, logged: [string, Record<string, unknown>][];
 const open = (path: string | null = file) => new MatchHistory(path, (event, detail) => logged.push([event, detail]));
@@ -42,7 +43,7 @@ describe('D06-06 · lịch sử khi lưu kết quả lặp', () => {
 
   it('cùng mã nhưng khác nội dung: giữ bản đầu, từ chối bản sau và ghi log không có tên', () => {
     const history = open();
-    history.add(sample(), BOTH); history.add(sample({ winner: 2 }), BOTH);
+    history.add(sample(), BOTH); history.add(sample({ won: 'far', winner: 2 }), BOTH);
     for (const h of [history, open()]) expect(h.page(2).summary).toMatchObject({ played: 1, won: 0 });
     expect(logged).toEqual([['history-conflict', { match: 'm1' }]]);
   });
@@ -60,7 +61,7 @@ it('D06-05: trận hủy do dịch vụ có trong lịch sử nhưng không đ�
   // The streak goes on across it.
   history.add(sample({ match: 'm4' }), BOTH);
   expect(history.page(1).summary).toMatchObject({ played: 3, won: 3, streak: 3 });
-  history.add(sample({ match: 'm5', end: 'left', winner: 2, gone: 1 }), BOTH);
+  history.add(sample({ match: 'm5', end: 'left', won: 'far', winner: 2, gone: 1 }), BOTH);
   expect(history.page(1).summary).toMatchObject({ played: 4, won: 3, streak: 0 });
   expect(history.page(2).summary).toMatchObject({ played: 4, won: 1, streak: 1 });
 });
@@ -179,6 +180,56 @@ describe('D08-03 · lỗi lưu và quay lại bản dịch vụ trước', () =>
   });
 });
 
+it('dòng v1 đã có trên đĩa vẫn đọc được, đủ bên thắng và chỗ đứng', () => {
+  // Literally what the server wrote before v2.
+  const old = '{"result":{"v":1,"match":"7b0c0f3e-0d9c-4a55-9a60-0a4a5c1f2d11","kind":"private","points":11,"court":"jerry-outdoor","end":"left","winner":2,"gone":1,"players":[{"id":1,"side":"near","character":"kai","score":4,"smashKmh":148.2},{"id":2,"side":"far","character":"mai","score":6,"smashKmh":0}],"longestRally":12,"seconds":95.5,"startedAt":"2026-12-20T10:00:00.000Z","endedAt":"2026-12-20T10:01:40.000Z"},"players":[{"id":1,"name":"Ánh"},{"id":2,"name":"Bình"}]}';
+  const cut = old.replace('7b0c', '7b0d').replace('"end":"left","winner":2,"gone":1', '"end":"service","winner":null,"gone":null');
+  writeFileSync(file, '\n' + old + '\n' + cut);
+  const history = open(), [first, second] = [...history.finished()].map(e => e.result);
+  expect(logged).toEqual([]);
+  expect(first).toMatchObject({ v: 1, won: 'far', winner: 2, players: [{ id: 1, seat: 's1' }, { id: 2, seat: 's2' }] });
+  expect(second).toMatchObject({ won: null, winner: null });
+  expect(history.page(2)).toMatchObject({ summary: { played: 1, won: 1, streak: 1 }, matches: [{ outcome: 'cancelled' }, { outcome: 'won', end: 'left', opponent: { id: 1, name: 'Ánh' }, score: [6, 4] }] });
+});
+
+describe('trận đôi', () => {
+  const FOUR = [A, B, C, { id: 0, name: 'x' }], bot = { id: 0, name: 'Máy' };
+
+  it('mỗi người thấy đồng đội và hai đối thủ; bot không phải tài khoản; đọc lại từ tệp vẫn vậy', () => {
+    const first = open();
+    first.add(doubles(), FOUR);
+    for (const history of [first, open()]) {
+      expect(history.page(1)).toEqual({ more: false, summary: { played: 1, won: 1, streak: 1, smashKmh: 150 }, matches: [{ match: 'd1', outcome: 'won', end: 'score',
+        partner: { id: 2, name: B.name }, opponents: [{ id: 3, name: 'Chi' }, bot], score: [11, 8], longestRally: 9, smashKmh: 150, seconds: 180, endedAt: doubles().endedAt }] });
+      expect(history.page(3)).toMatchObject({ summary: { played: 1, won: 0, smashKmh: 170 }, matches: [{ outcome: 'lost', partner: bot, opponents: [{ id: 1, name: 'Ánh' }, { id: 2, name: B.name }], score: [8, 11] }] });
+      expect(history.page(0)).toMatchObject({ summary: { played: 0 }, matches: [] }); expect(history.skill(0)).toBeNull();
+      expect(history.endedAt('d1', 3)).toBe(doubles().endedAt); expect(history.endedAt('d1', 0)).toBeNull();
+    }
+    expect(logged).toEqual([]);
+  });
+  it('đồng đội rời trận: người ở lại thua nhưng không bị ghi là đã rời', () => {
+    const history = open(null);
+    history.add(doubles({ end: 'left', won: 'far', gone: 2 }), FOUR);
+    const [one, two, three] = [1, 2, 3].map(id => history.page(id).matches[0]);
+    expect(one).toMatchObject({ outcome: 'lost', partnerLeft: true }); expect(two).not.toHaveProperty('partnerLeft'); expect(three).toMatchObject({ outcome: 'won' }); expect(three).not.toHaveProperty('partnerLeft');
+  });
+  it('ước lượng trình độ theo trung bình đội, bot tính như người mới, cả đội đổi như nhau', () => {
+    const history = open(null), { startSkill, skillStep } = historyConfig;
+    history.add(sample(), BOTH);
+    const [a, b] = [1, 2].map(id => history.skill(id)!);
+    history.add(doubles({ won: 'far' }), FOUR);
+    // 1 and 2 are as strong together as two new players.
+    expect(history.skill(1)! - a).toBeCloseTo(-skillStep / 2); expect(history.skill(2)! - b).toBeCloseTo(-skillStep / 2);
+    expect(history.skill(3)).toBeCloseTo(startSkill + skillStep / 2);
+  });
+  it('dòng bốn người không hợp lệ thì bỏ qua', () => {
+    const seats = doubles().players, line = (change: Partial<MatchResult>) => JSON.stringify({ result: doubles(change), players: BOTH });
+    writeFileSync(file, [line({ players: seats.slice(0, 3) }), line({ players: seats.map(p => ({ ...p, side: 'near' as const })) }), line({ players: seats.map(p => ({ ...p, seat: 's1' as const })) }),
+      line({ players: seats.map(p => p.bot ? { ...p, id: 9 } : p) }), line({ players: seats.map(p => p.id === 3 ? { ...p, id: 1 } : p) }), line({ won: null }), line({ end: 'service' })].join('\n'));
+    expect(open().size).toBe(0); expect(logged).toEqual([['history-damaged', { lines: 7 }]]);
+  });
+});
+
 it('ước lượng trình độ: Elo từ các trận được tính', () => {
   const history = open(), { startSkill, skillStep } = historyConfig;
   history.add(cancelled('m0'), BOTH);
@@ -244,7 +295,7 @@ describe('GET /badminton/matches', () => {
   it('chỉ hỏi Jbam một số lượt cùng lúc, và mở lại khi xong', async () => {
     const waiting: (() => void)[] = [];
     await start({ authenticate: () => new Promise((_, reject) => waiting.push(() => reject(new Error('down')))) });
-    const held = Array.from({ length: serverConfig.maxPendingHistory }, () => ask('a'));
+    const held = Array.from({ length: serverConfig.maxPendingHistory }, (_, n) => ask('a' + n, '', { headers: { 'x-forwarded-for': '198.51.100.' + n } }));
     await expect.poll(() => waiting.length).toBe(serverConfig.maxPendingHistory);
     expect((await ask('a')).status).toBe(503); expect(waiting).toHaveLength(serverConfig.maxPendingHistory);
     for (const end of waiting.splice(0)) end();

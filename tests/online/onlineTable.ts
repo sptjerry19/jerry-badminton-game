@@ -5,7 +5,8 @@ import { AutoPlayer } from '../../prototypes/match-server/AutoPlayer';
 import { Lobby, type Client, type LobbyOptions } from '../../server/Lobby';
 import type { LobbyConfig } from '../../server/LobbyConfig';
 import { MatchRoom } from '../../server/MatchRoom';
-import type { Side } from '../../src/game/types';
+import type { CharacterId, SeatId, Side } from '../../src/game/types';
+import type { Difficulty } from '../../src/game/GameConfig';
 import type { LobbyMessage, RoomState } from '../../src/net/LobbyProtocol';
 import type { MatchResult } from '../../src/net/MatchResult';
 import type { NetClient } from '../../src/net/NetClient';
@@ -123,9 +124,10 @@ export class Seat {
   lose() { this.online = false; this.wire.cut(); }
   release() { const texts = this.held ?? []; this.held = null; for (const text of texts) this.wire.deliver(text); }
   think() {
-    const { client } = this.session, side = this.state.side;
+    const { client } = this.session, { side, seat, room } = this.state;
     if (!client || !side) return;
-    if (client !== this.bot?.client) { this.bot = { client, player: new AutoPlayer(client, side, this.table.botSeed + (side === 'near' ? 0 : 1)) }; this.clients.push(client); }
+    if (client !== this.bot?.client) { this.bot = { client, player: room?.format === 'doubles' ? new AutoPlayer(client, side, this.table.botSeed + this.id, seat!)
+      : new AutoPlayer(client, side, this.table.botSeed + (side === 'near' ? 0 : 1)) }; this.clients.push(client); }
     if (this.auto) this.bot.player.think();
   }
 }
@@ -181,4 +183,25 @@ export async function privateMatch(table: OnlineTable, points: 11 | 21 = 11) {
   a.session.setReady(true); b.session.setReady(true);
   await table.until(() => Boolean(a.session.client?.latest && b.session.client?.latest), 10);
   return { a, b, match: table.match };
+}
+
+/** `people` members in one doubles waiting room, member 1 its host, in seats s1, s2, …; the host fills the rest with bots unless told not to. */
+export async function doublesRoom(table: OnlineTable, people: number, { bots = true, difficulty = 'normal' as Difficulty, prepare = undefined as Seat['prepare'], characters = ['kai', 'mai', 'jerry', 'bona'] as CharacterId[] } = {}) {
+  const seats = Array.from({ length: people }, (_, n) => new Seat(table, n + 1, prepare)), [host, ...guests] = seats;
+  host.session.create({ format: 'doubles', points: 11, court: 'jerry-outdoor', character: characters[0] });
+  await table.until(() => host.room !== null, 5);
+  for (const [n, guest] of guests.entries()) {
+    guest.session.join(host.room!.code, characters[n + 1]);
+    await table.until(() => guest.room !== null, 5);
+  }
+  if (bots) for (const seat of (['s1', 's2', 's3', 's4'] as SeatId[]).slice(people)) host.session.setBot(seat, difficulty);
+  await table.run(.1);
+  return seats;
+}
+/** The same people playing. */
+export async function doublesMatch(table: OnlineTable, people: number, options: Parameters<typeof doublesRoom>[2] = {}) {
+  const seats = await doublesRoom(table, people, options);
+  for (const seat of seats) seat.session.setReady(true);
+  await table.until(() => seats.every(s => s.session.client?.latest), 10);
+  return { seats, match: table.match };
 }

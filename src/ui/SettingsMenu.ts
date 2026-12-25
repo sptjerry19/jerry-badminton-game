@@ -32,6 +32,9 @@ export class SettingsMenu extends MenuPanel{
    <div data-section="2" data-more>${icon('screen')} Đồ họa<div class="jb-segment"></div></div>
    <div data-section="2" data-more>${icon('bars')} Khung hình<div class="jb-segment"></div></div>
    <label data-section="2" data-more><b>#</b> Hiện số đo khung hình${toggle('showPerf','Hiện số đo khung hình')}</label>
+   <label data-section="2" data-more>${icon('trail')} Vệt cầu${toggle('fxTrail','Vệt cầu')}</label>
+   <label data-section="2" data-more>${icon('smash')} Hiệu ứng đập cầu${toggle('fxSmash','Hiệu ứng đập cầu')}</label>
+   <label data-section="2" data-more>${icon('celebration')} Hiệu ứng ăn mừng${toggle('fxCelebration','Hiệu ứng ăn mừng')}</label>
    </section><p role="status" hidden></p>
    <footer><button>⟳　Đặt lại</button><button class="jb-primary">✓　Xong</button></footer>
   </div>`;

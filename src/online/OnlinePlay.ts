@@ -1,5 +1,5 @@
 import { createLocalRecordId } from '../core/localRecordId';
-import { other, type Side } from '../game/types';
+import { other, type SeatId, type Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
 import type { RoomState } from '../net/LobbyProtocol';
 import type { CourtPicks } from '../game/DoublesLineup';
@@ -11,6 +11,7 @@ import { OnlineMatch, type OnlineMatchStage } from './OnlineMatch';
 import type { HistoryPage } from './history';
 import { matchUrl, OnlineSession, type OnlineState } from './OnlineSession';
 import { RoomLink } from './RoomLink';
+import { onlinePicks } from './seatView';
 import { askService } from './service';
 import { replayProblemText } from './texts';
 
@@ -29,13 +30,15 @@ export interface OnlineHost {
   /** Show a match again whose characters and court are loaded; `done()` when it was closed. */
   watch(replay: Replay, done: () => void): void;
   /** Set the court up for this room, with nothing running by itself. */
-  stage(room: RoomState, side: Side): OnlineMatchStage;
+  stage(room: RoomState, seat: SeatId): OnlineMatchStage;
   /** Show the match, the lobby, or nothing but the online menu. */
   show(view: 'play' | 'main' | 'online'): void;
   /** Take the mouse again for the match on screen, as far as the browser allows without a click. */
   lock(): void;
   /** Let go of the mouse without opening the pause menu. */
   unlock(): void;
+  /** The chat field took the keyboard: let go of everything held, and forget what was pressed. */
+  release(): void;
   /** Profile in use, and saving a finished match to one. */
   profileId(): string;
   record(profileId: string, match: { id: string; for: number; against: number }): void;
@@ -70,7 +73,7 @@ export class OnlinePlay {
       url: matchUrl(location), token: refused => social.session.accessToken(refused), events: window, memory: sessionStorage, service: () => askService(),
       prepare: (room, side) => this.prepare(room, side),
     });
-    this.chats = [new QuickChat(host.hud, this.session, true), new QuickChat(host.pause, this.session)];
+    this.chats = [new QuickChat(host.hud, this.session, () => host.release()), new QuickChat(host.pause, this.session)];
     for (const chat of this.chats) chat.hide();
     this.link = new RoomLink(() => host.drawerOpen());
     this.session.subscribe(state => this.follow(state));
@@ -96,7 +99,7 @@ export class OnlinePlay {
       changed: view => {
         this.overlay = view === 'overlay';
         if (view === 'menu' || (this.overlay && !this.match)) { this.endMatch(); host.show('online'); }
-        if (this.overlay) host.unlock(); else if (view === 'hidden' && this.match) host.lock();
+        if (this.overlay) { this.stopTyping(); host.unlock(); } else if (view === 'hidden' && this.match) host.lock();
       },
     });
   }
@@ -113,8 +116,11 @@ export class OnlinePlay {
   join(code: string): void { this.host.show('online'); this.menu.join(code); }
   /** A new invite for one friend, to a room that is made when there is none. */
   roomFor(): Promise<string | null> { return this.menu.invite(); }
-  /** A key pressed during the match; false when Quick Chat does not use it. */
+  /** A key pressed during the match; false when the chat does not use it. */
   chatKey(code: string): boolean { return this.match !== null && !this.overlay && this.chats[0].key(code); }
+  /** The keyboard writes a message instead of moving the player. */
+  get typing(): boolean { return this.chats[0].typing; }
+  stopTyping(): void { this.chats[0].close(); }
   /** Leave for the lobby; a running match is conceded. */
   leave(): void { this.endMatch(); this.menu.back(); }
 
@@ -143,14 +149,14 @@ export class OnlinePlay {
   /** Bring the match up to this moment; returns the share of a tick to draw between, or null when there is none. */
   frame(seconds: number): number | null {
     const { state, client } = this.session;
-    if (!this.match && state.room?.state === 'playing' && state.side && client?.latest && this.loaded === state.matchNo) this.begin(state.room, state.side);
+    if (!this.match && state.room?.state === 'playing' && state.side && state.seat && client?.latest && this.loaded === state.matchNo) this.begin(state.room, state.side, state.seat);
     if (!this.match) return null;
     return this.match.frame(seconds);
   }
   dispose(): void { this.endMatch(); for (const chat of this.chats) chat.dispose(); this.link.dispose(); this.menu.dispose(); this.session.dispose(); }
 
-  private begin(room: RoomState, side: Side): void {
-    this.match = new OnlineMatch(this.session, side, this.host.stage(room, side));
+  private begin(room: RoomState, side: Side, seat: SeatId): void {
+    this.match = new OnlineMatch(this.session, side, this.host.stage(room, seat), room.format === 'doubles' ? seat : undefined);
     for (const chat of this.chats) chat.start();
     this.menu.refresh();
     this.host.show('play');
@@ -163,13 +169,12 @@ export class OnlinePlay {
   }
   /** Characters and court for this room. The menu offers another try when it fails. */
   private async prepare(room: RoomState, side: Side): Promise<boolean> {
-    const { matchNo } = this.session.state, character = (of: Side) => room.players.find(p => p.side === of)!.character;
-    const picks = { near: character('near'), far: character('far') };
+    const { matchNo, user } = this.session.state, picks = onlinePicks(room, room.players.find(p => p.id === user!.id)!.seat);
     const ok = await this.host.load(picks, room.court) || await this.host.load(picks, room.court), now = this.session.state;
     if (ok && room.state === 'playing' && now.matchNo === matchNo && now.side === side) this.loaded = matchNo;
     return ok;
   }
-  private follow({ room, matchNo, side, problem, ended, user }: OnlineState): void {
+  private follow({ room, matchNo, side, problem, ended, user, status }: OnlineState): void {
     if (room || problem === 'no-room' || problem === 'room-full' || problem === 'invite-expired') this.link.clear();
     if (room?.state === 'playing' && this.started !== matchNo) {
       this.started = matchNo;
@@ -183,11 +188,11 @@ export class OnlinePlay {
       const { score } = room.result;
       if (seen && this.saved !== seen.id) { this.saved = seen.id; this.host.record(seen.profileId, { id: seen.id, for: score[side], against: score[other(side)] }); }
     }
-    // Played to the end while this player was away, and the room has closed since.
-    const missed = ended?.reason === 'gone' && ended.result?.end === 'score' ? ended.result : null, own = missed?.players.find(p => p.id === user?.id);
+    // Played to the end while this player was away, and the room has closed since, or its doubles went back to waiting.
+    const last = ended?.reason === 'gone' ? ended.result : status === 'room' && room?.state === 'waiting' ? room.result?.record : undefined, missed = last?.end === 'score' ? last : null, own = missed?.players.find(p => p.id === user?.id);
     if (missed && own && this.saved !== missed.match) {
       this.saved = missed.match;
-      this.host.record(this.host.profileId(), { id: missed.match, for: own.score, against: missed.players.find(p => p !== own)!.score });
+      this.host.record(this.host.profileId(), { id: missed.match, for: own.score, against: missed.players.find(p => p.side !== own.side)!.score });
     }
     if (!room) { this.record = null; this.endMatch(); }
   }

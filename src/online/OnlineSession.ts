@@ -1,6 +1,9 @@
-import type { CharacterId, Side } from '../game/types';
+import type { TeamCall } from '../ai/DoublesTactics';
+import type { Difficulty } from '../game/GameConfig';
+import type { CharacterId, SeatId, Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
-import { INVITE_CODE, LOBBY_VERSION, type LobbyErrorCode, type LobbyMessage, type LobbyRequest, type MatchOffer, type QuickPhrase, type RoomState } from '../net/LobbyProtocol';
+import { INVITE_CODE, LOBBY_VERSION, type ChatChannel, type ChatSay, type LobbyErrorCode, type LobbyMessage, type LobbyRequest, type MatchOffer, type QuickPhrase,
+  type RoomFormat, type RoomState } from '../net/LobbyProtocol';
 import type { MatchResult } from '../net/MatchResult';
 import { NetClient, type NetView } from '../net/NetClient';
 import { netConfig } from '../net/NetConfig';
@@ -30,6 +33,8 @@ export const onlineConfig = {
   silentStepMs: 250,
   /** Inputs are skipped while this much is still unsent; later packets repeat them. */
   maxBufferedBytes: 64 * 1024,
+  /** Ids of recent chat messages, so that a repeated one is not shown again. */
+  chatMemory: 200,
 };
 const TICK_MS = 1000 / netConfig.tickRate;
 const SEAT_KEY = 'jb-online-seat';
@@ -48,8 +53,8 @@ export interface OnlineEnd {
   /** How the match counted, when there was one. */
   readonly result?: MatchResult;
 }
-/** What the quick chat shows. `refused`: the own phrase was not passed on for this many milliseconds more. */
-export type ChatEvent = { readonly phrase: QuickPhrase; readonly name: string; readonly mine: boolean } | { readonly refused: number };
+/** What the chat shows. `refused`: the own message was not passed on, and none will be for this many milliseconds more. */
+export type ChatEvent = { readonly id: string; readonly from: number; readonly channel: ChatChannel; readonly name: string; readonly mine: boolean } & ChatSay | { readonly refused: number };
 /** Getting the court ready on this device. */
 export type LoadState = 'idle' | 'busy' | 'failed';
 export interface OnlineState {
@@ -59,7 +64,11 @@ export interface OnlineState {
   readonly room: RoomState | null;
   /** Own side; a rematch swaps it. */
   readonly side: Side | null;
-  /** The side a stopped match is waiting for; own connection loss shows as `reconnecting` instead. */
+  /** Own seat; its side is `side`. */
+  readonly seat: SeatId | null;
+  /** Accounts whose messages are not shown on this device. */
+  readonly muted: readonly number[];
+  /** The side a stopped match is waiting for, with several people missing the one whose time runs out first; own connection loss shows as `reconnecting` instead. */
   readonly away: Side | null;
   /** The match on offer; `offerMs` counts down. */
   readonly offer: MatchOffer | null;
@@ -116,7 +125,7 @@ type Wish = Extract<LobbyRequest, { type: 'create' | 'join' | 'quick' }>;
 export const matchUrl = (page: { protocol: string; host: string }): string =>
   `${page.protocol === 'https:' ? 'wss' : 'ws'}://${page.host}${MATCH_PATH}`;
 
-const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, away: null, offer: null, load: 'idle', service: [], busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
+const IDLE: OnlineState = { status: 'idle', user: null, room: null, side: null, seat: null, muted: [], away: null, offer: null, load: 'idle', service: [], busy: false, problem: null, ended: null, matchNo: 0, startNo: 0 };
 const startTimer = (ms: number, run: () => void) => { const id = setTimeout(run, ms); return () => clearTimeout(id); };
 
 /**
@@ -144,6 +153,7 @@ export class OnlineSession {
   private readonly codes = new Set<string>();
   private inviting: ((code: string | null) => void)[] = [];
   private readonly chatters = new Set<(event: ChatEvent) => void>();
+  private readonly heard = new Set<string>();
   /** Changes with every loading, so a slow one cannot answer for a later one. */
   private loadNo = 0;
   /** Only the newest `check()` counts, and none from before a welcome. */
@@ -197,7 +207,7 @@ export class OnlineSession {
     if (status === 'reconnecting' && room) return Math.max(0, this.deadline - this.now());
     return away ? Math.max(0, this.awayUntil - this.now()) : null;
   }
-  /** Called for every phrase said in the room, also the own ones, and when an own one was refused. */
+  /** Called once for every message in the room, also the own ones, and when an own one was refused. */
   onChat(listener: (event: ChatEvent) => void): () => void {
     this.chatters.add(listener);
     return () => { this.chatters.delete(listener); };
@@ -235,8 +245,8 @@ export class OnlineSession {
     if (this.state.problem === 'busy') this.wish = null;
     if (this.state.status === 'failed') { this.connect(); this.patch({ busy: this.wish !== null }); }
   }
-  /** Open a private room and wait in it. */
-  create(room: { points: 11 | 21; court: CourtVisualId; character: CharacterId }): void { this.ask({ type: 'create', ...room }); }
+  /** Open a private room and wait in it; singles unless told otherwise. */
+  create(room: { format?: RoomFormat; points: 11 | 21; court: CourtVisualId; character: CharacterId }): void { this.ask({ type: 'create', ...room }); }
   /** Enter a room by its code (upper case, see `roomCode`). */
   join(code: string, character: CharacterId): void { this.ask({ type: 'join', code, character }); }
   /** Wait for any opponent. */
@@ -273,8 +283,24 @@ export class OnlineSession {
     const { room, side, load } = this.state;
     if (load === 'failed' && room && side) this.prepare(room, side);
   }
-  /** Say one of the phrases to the others in the room. */
-  chat(phrase: QuickPhrase): void { if (this.state.room) this.send({ type: 'chat', phrase }); }
+  /** Take another seat of a doubles waiting room; a person sitting there is asked first. */
+  moveTo(seat: SeatId): void { this.inWaiting({ type: 'seat', seat }); }
+  /** Answer somebody who asked for the own seat. */
+  answerSeat(from: number, ok: boolean): void { this.inWaiting({ type: 'seat-answer', from, ok }); }
+  /** Host only: a bot of this difficulty for a seat without a person, or none. */
+  setBot(seat: SeatId, difficulty: Difficulty | null): void { this.inWaiting({ type: 'bot', seat, difficulty }); }
+  /** Host only: send a person out of the waiting room. */
+  kick(id: number): void { this.inWaiting({ type: 'kick', id }); }
+  private inWaiting(request: LobbyRequest): void { if (this.state.room) this.send(request); }
+  /** Host of a finished doubles match: bring everybody back to the waiting room, to change seats or rules. */
+  toWaiting(): void { if (this.state.room?.state === 'over') this.send({ type: 'ready', ready: false, rev: 0 }); }
+
+  /** Say one of the phrases to the others in the room, or to the own team. */
+  chat(phrase: QuickPhrase | TeamCall, channel: ChatChannel = 'room'): void { if (this.state.room) this.send({ type: 'chat', channel, phrase }); }
+  /** Say something in own words. The server cleans the text and has the last word on its length. */
+  say(text: string, channel: ChatChannel = 'room'): void { if (this.state.room) this.send({ type: 'chat', channel, text }); }
+  /** Hide what this account says from now on, or show it again; only here, and nobody is told. */
+  mute(id: number, on: boolean): void { this.patch({ muted: [...this.state.muted.filter(m => m !== id), ...(on ? [id] : [])] }); }
   /** Leave the queue or the room, or drop a request. During a match this concedes. */
   leave(): void {
     const asked = this.state.room || this.state.busy || this.state.status === 'queued' || this.state.offer;
@@ -337,9 +363,9 @@ export class OnlineSession {
     this.batch = null;
     if (batch.last) this.sendPacket(batch.last);
   }
-  private begin({ match, side }: Extract<LobbyMessage, { type: 'start' }>): void {
-    const character = this.state.room?.players.find(p => p.side === side)?.character;
-    const client = this.client = new NetClient({ match, side, character,
+  private begin({ match, side, seat }: Extract<LobbyMessage, { type: 'start' }>): void {
+    const character = this.state.room?.players.find(p => seat ? p.seat === seat : p.side === side)?.character;
+    const client = this.client = new NetClient({ match, side, seat, character,
       send: packet => { if (this.batch) this.batch.last = packet; else this.sendPacket(packet); } });
     if (this.menuOpen) client.openMenu();
     this.fresh = true;
@@ -487,7 +513,12 @@ export class OnlineSession {
       case 'result': return this.concluded(m.result);
       case 'chat': {
         const from = this.state.room?.players.find(p => p.id === m.from);
-        return from && this.tell({ phrase: m.phrase, name: from.name, mine: from.id === this.state.user?.id });
+        if (!from || this.heard.has(m.id)) return;
+        this.heard.add(m.id);
+        if (this.heard.size > onlineConfig.chatMemory) this.heard.delete(this.heard.values().next().value!);
+        if (this.state.muted.includes(from.id)) return;
+        const { type: _, ...said } = m;
+        return this.tell({ ...said, name: from.name, mine: from.id === this.state.user?.id });
       }
       case 'chat-refused': return this.tell({ refused: m.waitMs });
       case 'room': return this.room(m.room);
@@ -517,7 +548,8 @@ export class OnlineSession {
   }
   private room(room: RoomState): void {
     const { room: before, user, matchNo } = this.state;
-    const side = room.players.find(p => p.id === user?.id)?.side ?? null, away = room.state === 'playing' ? room.players.find(p => !p.connected) : undefined;
+    const { side = null, seat = null } = room.players.find(p => p.id === user?.id) ?? {};
+    const away = room.state === 'playing' ? room.players.filter(p => !p.connected).sort((a, b) => (a.graceMs ?? 0) - (b.graceMs ?? 0))[0] : undefined;
     const next = room.state === 'playing' && (before?.state !== 'playing' || before.code !== room.code);
     const { wish, reseated } = this, load = room.state === 'loading' && (before?.state !== 'loading' || before.rev !== room.rev || reseated);
     this.stopGuard();
@@ -533,11 +565,13 @@ export class OnlineSession {
     this.wish = null;
     if (room.state !== 'waiting') this.invited(null);
     if (room.state !== 'loading' && before?.state === 'loading') this.loadNo++;
-    if (next) { this.client = null; this.last = null; }
+    // Its record was shown with the room; what comes later has nothing to do with it.
+    if (room.state === 'waiting' || room.state === 'loading') this.result = null;
+    if (next || room.state === 'waiting') { this.client = null; this.last = null; }
     if (room.state !== 'playing' || away) this.halt();
     if (away) this.awayUntil = this.now() + (away.graceMs ?? 0);
     this.remember(true);
-    this.patch({ status: 'room', room, side, away: away?.side ?? null, offer: null, busy: false, problem: null, ended: null, matchNo: matchNo + (next ? 1 : 0),
+    this.patch({ status: 'room', room, side, seat, away: away?.side ?? null, offer: null, busy: false, problem: null, ended: null, matchNo: matchNo + (next ? 1 : 0),
       ...((room.state === 'waiting' || room.state === 'over') && { load: 'idle' }) });
     if (load && side) this.prepare(room, side);
   }
@@ -580,7 +614,7 @@ export class OnlineSession {
     this.client = null; this.last = null; this.menuOpen = false;
     this.loadNo++; this.codes.clear(); this.invited(null);
     this.remember(false);
-    this.patch({ room: null, side: null, away: null, offer: null, load: 'idle', busy: false, ...change });
+    this.patch({ room: null, side: null, seat: null, away: null, offer: null, load: 'idle', busy: false, ...change });
   }
   private patch(change: Partial<OnlineState>): void {
     this.state = { ...this.state, ...change };

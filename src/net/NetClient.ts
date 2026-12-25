@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { config } from '../game/GameConfig';
 import type { GameEvents } from '../game/GameEvents';
-import { other, type CharacterId, type PlayerIntent, type Side } from '../game/types';
+import { other, type CharacterId, type PlayerIntent, type SeatId, type Side } from '../game/types';
 import type { FlowState } from '../match/MatchFlow';
 import { PlayerController } from '../player/PlayerController';
 import { motionStyles } from '../player/MotionStyle';
@@ -11,8 +11,8 @@ import { predictLanding } from '../shuttle/ShuttlePhysics';
 import { predictTimingCue } from '../ui/TimingCue';
 import { netConfig } from './NetConfig';
 import {
-  applyPlayer, BUTTON, CommandTimeline, encodeCommand, heldOnly, neutralInput, PROTOCOL_VERSION, quantize, toIntent,
-  type ButtonName, type ClientPacket, type Command, type MatchEvent, type NetInput, type Snapshot,
+  applyPlayer, BUTTON, CommandTimeline, encodeCommand, heldOnly, neutralInput, PROTOCOL_VERSION, quantize, serverKey, toIntent,
+  type ButtonName, type ClientPacket, type Command, type MatchEvent, type NetInput, type PlayerKey, type Snapshot,
 } from './Protocol';
 
 const DT = 1 / netConfig.tickRate;
@@ -25,6 +25,8 @@ const SILENT = { emit() {} } as unknown as GameEvents;
 export interface NetClientOptions {
   match: string;
   side: Side;
+  /** Doubles only: which of the pair on that side. */
+  seat?: SeatId;
   /** Own character, whose racket hand and motion the server uses; without it Kai near and Mai far. */
   character?: CharacterId;
   /** Hand one packet to whatever transport is in use; it may be lost. */
@@ -58,7 +60,7 @@ const lerp = (a: number, b: number, f: number): number => a + (b - a) * f;
 
 /**
  * One player's end of an online match. Own movement and the shuttle's flight are predicted at the tick
- * the server will reach when the input arrives; the opponent is interpolated; only the server scores.
+ * the server will reach when the input arrives; everybody else is interpolated; only the server scores.
  */
 export class NetClient {
   /** Predicted own body, before visual smoothing. */
@@ -75,6 +77,8 @@ export class NetClient {
   tick = 0;
   menuOpen = false;
   observer: PredictionObserver | null = null;
+  /** The own player's name on the wire. */
+  private readonly key: PlayerKey;
   private local = 0;
   private packet = 0;
   private seq = 0;
@@ -108,7 +112,8 @@ export class NetClient {
   private readonly rttTicks: number[] = [];
 
   constructor(private readonly options: NetClientOptions) {
-    this.player = new PlayerController(options.side === 'near' ? 'kai' : 'mai', options.side);
+    this.key = options.seat ?? options.side;
+    this.player = new PlayerController(options.side === 'near' ? 'kai' : 'mai', options.side, options.seat);
     this.player.motion = motionStyles[options.character ?? this.player.id];
     this.stroke = new SwingSystem(this.player, {} as never, SILENT, () => 0);
     const yaw = this.player.facingYaw;
@@ -225,7 +230,7 @@ export class NetClient {
     // After a reconnect the whole match arrives at once, before this client's own clock is set.
     if (this.menuOpen || Math.max(this.tick, this.latest!.tick) - e.tick > netConfig.client.effectMaxAgeTicks) return;
     this.effects.push(e);
-    if (e.type === 'hit' && e.owner === this.options.side && e.grade === 'perfect') {
+    if (e.type === 'hit' && (e.seat ?? e.owner) === this.key && e.grade === 'perfect') {
       const { hitStopPerfect, hitStopPerfectSmash } = config.fx;
       this.frozen = this.view();
       this.freezeUntil = this.local + (e.shot === 'jumpSmash' ? hitStopPerfectSmash : hitStopPerfect) * netConfig.tickRate;
@@ -265,7 +270,8 @@ export class NetClient {
     const s = this.latest!, pl = this.player, sh = this.shuttle;
     let intent = toIntent(input);
     if (s.phase !== 'serving' && s.phase !== 'rally') intent = toIntent(neutralInput(pl.facingYaw));
-    if (s.phase === 'serving' && s.server === pl.side && !sh.held) intent.lungePressed = false;
+    // The server's partner stands still for the whole service.
+    if (s.phase === 'serving' && s.server === pl.side && (!sh.held || serverKey(s) !== this.key)) intent.lungePressed = false;
     if (s.phase === 'rally') {
       if (input.buttons & STROKES) pl.swingSpeedMul = config.movement.swingSpeedMul;
       if (input.buttons & RELEASES) pl.swingSpeedMul = 1;
@@ -310,7 +316,7 @@ export class NetClient {
     const { pos, vel, hitter, live, held } = s.shuttle;
     this.shuttle.hold(new Vector3().fromArray(pos));
     if (!held) this.shuttle.release(new Vector3().fromArray(vel));
-    this.shuttle.inPlay = live; this.shuttle.lastHitter = hitter;
+    this.shuttle.inPlay = live; this.shuttle.lastHitter = hitter; this.shuttle.lastHitterSeat = s.shuttle.seat;
     if (this.combo !== null && s.tick >= this.combo && (!this.grounded || s.tick - this.combo > COMBO_TICKS)) this.combo = null;
     this.comboAt = this.combo !== null && s.tick >= this.combo ? this.combo : null;
     const replay = new CommandTimeline([...this.pending], this.acked);

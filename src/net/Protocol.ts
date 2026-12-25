@@ -1,13 +1,14 @@
 import type { FlowState } from '../match/MatchFlow';
 import type { CallKind, RallyResult } from '../match/RallyReferee';
-import { emptyIntent, type Grade, type PlayerIntent, type ShotType, type Side } from '../game/types';
+import type { TeamCall } from '../ai/DoublesTactics';
+import { emptyIntent, type Grade, type PlayerIntent, type SeatId, type ShotType, type Side } from '../game/types';
 import { PlayerController } from '../player/PlayerController';
 import type { Box } from '../court/CourtGeometry';
 import { netConfig } from './NetConfig';
 import type { MotionWire, StrokeWire } from './FigureWire';
 
 /** Bump on any wire change; both ends refuse a different version. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** Held buttons first, then edges that act on exactly one tick. */
 export const BUTTON = {
@@ -51,12 +52,17 @@ export interface ClientPacket {
 
 export type MatchEvent = { id: number; tick: number } & (
   /** Where the racket met the cork, how fast it left (m/s) and how early or late the stroke was (ms). */
-  | { type: 'hit'; owner: Side; shot: ShotType; grade: Grade; pos: number[]; speed: number; ms: number }
+  | { type: 'hit'; owner: Side; /** Doubles: which of the pair. */ seat?: SeatId; shot: ShotType; grade: Grade; pos: number[]; speed: number; ms: number }
   | { type: 'net' }
   | { type: 'rally'; rally: number; winner: Side; call: CallKind; score: Record<Side, number>; server: Side;
       fault?: RallyResult['fault']; /** Where the cork landed, x and z. */ at?: [number, number] }
   | { type: 'over'; winner: Side; score: Record<Side, number> }
 );
+
+/** Names a player in one match: the side in singles, the seat in doubles. */
+export type PlayerKey = Side | SeatId;
+/** One more body to draw, in doubles. */
+export interface BodyWire { seat: SeatId; at: [number, number, number, number]; move: MotionWire; stroke?: StrokeWire }
 
 /** Full state each time: any single snapshot is enough to resume from. */
 export interface Snapshot {
@@ -73,6 +79,12 @@ export interface Snapshot {
   /** Changes whenever the server places both players for a service. */
   placement: number;
   own: PlayerWire;
+  /** Doubles only: the partner and the second opponent; `foe` is then the opponent with the lower seat. */
+  others?: BodyWire[];
+  /** Doubles only: who serves and who alone may return it. */
+  serverSeat?: SeatId; receiverSeat?: SeatId;
+  /** Doubles only: who of the own team should take the shuttle, and the team's call in force. The other team's never leave the server. */
+  taker?: SeatId; call?: [by: SeatId, call: TeamCall];
   /** Opponent x, y, z, yaw. */
   foe: [number, number, number, number];
   /** How the opponent's body moves, for the animation only. */
@@ -80,10 +92,19 @@ export interface Snapshot {
   /** Current strokes; absent when there is none. The opponent's never tells more than the pose shows. */
   ownStroke?: StrokeWire;
   foeStroke?: StrokeWire;
-  shuttle: { pos: number[]; vel: number[]; hitter: Side | null; live: boolean; held: boolean };
+  shuttle: { pos: number[]; vel: number[]; hitter: Side | null; /** Doubles: which of the pair. */ seat?: SeatId; live: boolean; held: boolean };
   events: MatchEvent[];
   /** Packet numbers received since the last snapshot, with their arrival tick. */
   echoes: [id: number, tick: number][];
+}
+
+/** Who serves in this snapshot, by the name the match uses. */
+export const serverKey = (s: Pick<Snapshot, 'server' | 'serverSeat'>): PlayerKey => s.serverSeat ?? s.server;
+/** Who struck the shuttle last. */
+export const hitterKey = (s: Snapshot): PlayerKey | null => s.shuttle.seat ?? s.shuttle.hitter;
+/** Body and stroke of one of the others. */
+export function bodyOf(s: Snapshot, key: PlayerKey): { at: Snapshot['foe']; move?: MotionWire; stroke?: StrokeWire } {
+  return s.others?.find(o => o.seat === key) ?? { at: s.foe, move: s.foeMove, stroke: s.foeStroke };
 }
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);

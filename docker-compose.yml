@@ -24,6 +24,12 @@ services:
       JBAM_API_URL: http://api:80/api
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://jbam.id.vn,https://www.jbam.id.vn}
       MATCH_HISTORY_FILE: /data/matches.jsonl
+      # Coins, ratings, clubs and everything else online play keeps. Without it they are lost on restart.
+      GAME_DB_FILE: /data/game.db
+      # Jbam account ids that run this server, separated by commas.
+      OPERATOR_IDS: ${OPERATOR_IDS:-}
+      # Name of this server above its leaderboards.
+      SERVER_NAME: ${SERVER_NAME:-Jerry}
       # Recordings for watching a match again. They go after 14 days; without this folder none are made.
       MATCH_REPLAY_DIR: /data/replays
       # Switches, on or off; a change needs a restart, which stops running matches. Playing bots never needs this server.
@@ -31,11 +37,18 @@ services:
       ONLINE_PLAY: ${ONLINE_PLAY:-on}
       MATCHMAKING: ${MATCHMAKING:-on}
       QUICK_CHAT: ${QUICK_CHAT:-on}
+      # Off until the owner has fixed the rank thresholds.
+      RANKED: ${RANKED:-off}
+      # Common channel for everybody signed in: off, on, or the account ids of a test group, separated by commas.
+      # Its stored messages stay: after a change from a group to on, everybody can read what the group wrote.
+      COMMON_CHAT: ${COMMON_CHAT:-off}
+      # Public table of Academy lessons. The player's own browser reports the result, so it can be made up.
+      ACADEMY_BOARD: ${ACADEMY_BOARD:-off}
     volumes: [match-history:/data]
     networks: [jb_net]
 
 volumes:
-  # The only copy of every finished match, and its recordings for a while.
+  # The only copy of every finished match and of the accounts' coins and ratings; recordings for a while. Back it up.
   match-history:
 
 networks:

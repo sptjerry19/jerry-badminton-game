@@ -13,6 +13,7 @@ const proxy = {
   '/badminton/ws': { target: matchServer, ws: true },
   '/badminton/matches': { target: matchServer.replace(/^ws/, 'http') },
   '/badminton/replays': { target: matchServer.replace(/^ws/, 'http') },
+  '/badminton/api/': { target: matchServer.replace(/^ws/, 'http') },
 };
 
 /** Stamp index.html with a version and write sw.js listing every built file with its hash. */

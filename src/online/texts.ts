@@ -1,4 +1,5 @@
 import { INVITE_CODE, ROOM_CODE } from '../net/LobbyProtocol';
+import { other } from '../game/types';
 import type { MatchResult } from '../net/MatchResult';
 import { ReplayError } from '../replay/Replay';
 import { JbamError } from '../social/JbamClient';
@@ -18,7 +19,7 @@ const PROBLEMS: Record<OnlineProblem, string> = {
   'auth-unavailable': 'Chưa kiểm tra được tài khoản với Jbam. Hãy thử lại sau ít phút.',
   'bad-request': 'Không thực hiện được lúc này. Hãy thử lại.',
   'no-room': 'Không tìm thấy phòng. Có thể mã sai hoặc phòng đã đóng.',
-  'room-full': 'Phòng này đã đủ hai người.',
+  'room-full': 'Phòng này đã đủ người.',
   'server-full': 'Máy chủ đang kín sân. Hãy thử lại sau ít phút.',
   replaced: 'Tài khoản này đang chơi ở một tab hoặc thiết bị khác.',
   'invite-expired': 'Lời mời đã hết hạn. Hãy nhờ bạn mời lại hoặc nhập mã phòng.',
@@ -27,7 +28,7 @@ const PROBLEMS: Record<OnlineProblem, string> = {
   lost: 'Không kết nối được máy chủ trận đấu. Hãy kiểm tra mạng rồi thử lại. Bạn vẫn đấu máy được.',
   'online-off': 'Chơi online đang tạm tắt. Bạn vẫn đấu máy được.',
   'matchmaking-off': 'Tìm trận đang tạm tắt. Bạn vẫn chơi được trong phòng riêng.',
-  'chat-off': 'Quick Chat đang tạm tắt.',
+  'chat-off': 'Chat đang tạm tắt.',
   policy: 'Máy chủ đã ngắt kết nối. Hãy tải lại trang rồi thử lại.',
 };
 /** What went wrong, for the player. */
@@ -44,9 +45,23 @@ function resultText({ end, winner, gone, players }: MatchResult, own: number): s
   }
 }
 
+/** What the last doubles match meant for one of its players; empty for who was not in it. `who`: name of the one who left. */
+export function lastMatchText({ end, won, gone, players }: MatchResult, own: number, who = 'Một người chơi'): string {
+  const me = players.find(p => p.id === own && !p.bot);
+  if (!me) return '';
+  const foe = players.find(p => p.side === other(me.side))!, wins = won === me.side, name = gone === own ? 'Bạn' : who;
+  const outcome = wins ? '. Đội bạn thắng!' : ' nên đội bạn bị xử thua.';
+  switch (end) {
+    case 'left': return `${name} đã rời trận${outcome}`;
+    case 'timeout': return `${name} mất kết nối quá lâu${outcome}`;
+    case 'service': return 'Trận bị hủy vì máy chủ gặp sự cố. Không ai bị xử thua.';
+    case 'score': return `Trận vừa kết thúc: đội bạn ${wins ? 'thắng' : 'thua'} ${me.score}–${foe.score}.`;
+  }
+}
+
 /** How the last room ended, for the player. `own`: their account. */
 export function endText({ reason, mine, room, result }: OnlineEnd, own: number | null = null): string {
-  if (result && own !== null && (result.end === 'score' ? reason === 'gone' : true)) return resultText(result, own);
+  if (result && own !== null && (result.end === 'score' ? reason === 'gone' : true)) return result.players.length > 2 ? lastMatchText(result, own) : resultText(result, own);
   switch (reason) {
     case 'declined': return mine ? '' : 'Đối thủ đã từ chối trận này. Bạn có thể tìm lại.';
     case 'unanswered': return mine ? 'Bạn chưa nhận trận kịp nên đã rời hàng đợi.' : 'Đối thủ chưa nhận trận kịp. Bạn có thể tìm lại.';
@@ -55,6 +70,7 @@ export function endText({ reason, mine, room, result }: OnlineEnd, own: number |
     case 'expired': return room?.state === 'loading' ? 'Trận chưa bắt đầu được vì có người chưa tải xong sân.' : room?.state === 'over' ? 'Phòng đã đóng vì chưa ai bấm đấu lại.' : 'Phòng đã đóng vì chờ quá lâu. Hãy tạo phòng mới.';
     case 'shutdown': return 'Máy chủ đang bảo trì nên trận đã dừng. Hãy thử lại sau ít phút.';
     case 'error': return 'Trận đã dừng vì máy chủ gặp lỗi. Kết quả không được tính.';
+    case 'removed': return 'Chủ phòng đã mời bạn ra khỏi phòng.';
     case 'gone': return 'Phòng đã đóng trong lúc bạn mất kết nối.';
   }
 }
@@ -78,13 +94,16 @@ export function replayProblemText(error: unknown): string {
 
 const OUTCOMES = { won: 'Thắng', lost: 'Thua', cancelled: 'Đã hủy' } as const;
 /** One match of the history, for the player it belongs to. */
-export function historyText({ outcome, end, longestRally, smashKmh, seconds }: HistoryMatch): { outcome: string; how: string; details: string } {
+export function historyText({ outcome, end, partnerLeft, longestRally, smashKmh, seconds }: HistoryMatch): { outcome: string; how: string; details: string } {
   const foe = outcome === 'won';
   return { outcome: OUTCOMES[outcome],
-    how: end === 'left' ? foe ? 'Đối thủ rời trận' : 'Bạn đã rời trận' : end === 'timeout' ? foe ? 'Đối thủ mất kết nối' : 'Bạn mất kết nối quá lâu'
+    how: end === 'left' ? foe ? 'Đối thủ rời trận' : partnerLeft ? 'Đồng đội rời trận' : 'Bạn đã rời trận'
+      : end === 'timeout' ? foe ? 'Đối thủ mất kết nối' : partnerLeft ? 'Đồng đội mất kết nối quá lâu' : 'Bạn mất kết nối quá lâu'
       : end === 'service' ? 'Máy chủ gặp sự cố, không tính thắng thua' : '',
     details: `Loạt cầu dài nhất ${longestRally} chạm · Đập nhanh nhất ${smashKmh ? Math.round(smashKmh) + ' km/h' : '–'} · Thời gian ${clockText(seconds * 1000)}` };
 }
+/** Who was on the other side, one name or two. */
+export const opponentText = ({ opponent, opponents = opponent ? [opponent] : [] }: Pick<HistoryMatch, 'opponent' | 'opponents'>): string => opponents.map(p => p.name).join(' và ');
 /** Totals above the history. */
 export const summaryText = ({ played, won, streak, smashKmh }: HistorySummary): string =>
   `Đã đấu ${played} trận · Thắng ${won} · Chuỗi thắng ${streak} · Đập nhanh nhất ${smashKmh ? Math.round(smashKmh) + ' km/h' : '–'}`;

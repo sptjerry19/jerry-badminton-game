@@ -1,0 +1,41 @@
+/* Clubs and channels, inside the hub. */
+/* What is painted anew keeps its place by itself; the browser's own correction would come on top. */
+.jb-club{overflow-anchor:none}
+.jb-hub-section :is(p,ul,ol,blockquote){margin:0}
+.jb-hub-section [hidden]{display:none}
+.jb-hub-section h2{font:italic 800 18px/1.2 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+.jb-hub-section h2:focus-visible{outline:none}
+.jb-channel-note{color:#d6e8fb;font-weight:500;font-size:14px;overflow-wrap:anywhere}
+.jb-menu.jb-online .jb-club-small{align-self:flex-start;padding:4px 14px}
+.jb-club-list,.jb-report-list,.jb-channel-feed{display:grid;gap:6px;padding:0;list-style:none}
+.jb-club-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;padding:4px 10px;border:1px solid #4987c577;border-radius:10px;background:#07214699}
+.jb-club-list strong{flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
+.jb-club-list small{color:#bcd7f3}
+.jb-club-list .jb-avatar{width:34px;height:34px;font-size:15px}
+.jb-menu.jb-online .jb-club-list button{padding:4px 12px;font-size:14px}
+.jb-club-ask{display:grid;gap:8px;padding:12px;border:1px solid #ff9aac;border-radius:10px;background:#4a1626;text-align:center}
+.jb-channel{display:flex;flex-direction:column;gap:8px}
+.jb-channel-feed{max-height:236px;overflow:auto;overscroll-behavior:contain;padding:4px;border:1px solid #4987c577;border-radius:10px;background:#07214699;scrollbar-width:thin;scrollbar-color:#4987c5 transparent;outline-offset:-3px}
+.jb-channel-feed:empty{display:none}
+.jb-channel-feed li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:2px 6px}
+.jb-channel-feed :is(p,b),.jb-report-list blockquote{overflow-wrap:anywhere}
+.jb-channel-feed p span,.jb-report-list blockquote span{display:block;font-weight:500}
+.jb-channel-feed time,.jb-report-list time{font-size:12px;color:#bcd7f3}
+.jb-channel-feed .is-mine b{color:#8dffb0}
+.jb-menu.jb-online .jb-channel-more{width:44px;padding:0}
+.jb-channel-menu{grid-column:1/-1;display:grid;gap:6px;padding:8px;border-radius:9px;background:#0a2a55}
+.jb-channel-report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px}
+.jb-menu.jb-online .jb-hub-section select{min-height:44px;padding:4px 8px;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
+.jb-channel-state:empty,.jb-channel-muted:empty{display:none}
+.jb-channel-state{color:#ffe27a;font-size:14px}
+.jb-channel-form{display:flex;gap:6px}
+.jb-channel-form input{flex:1;min-width:0}
+.jb-channel-muted{display:flex;flex-wrap:wrap;gap:6px}
+.jb-menu.jb-online .jb-channel-muted button{padding:4px 10px;font-size:13px}
+.jb-report-list li{display:grid;gap:6px;padding:8px 10px;border:1px solid #4987c577;border-radius:10px;background:#07214699}
+.jb-report-list blockquote{padding:4px 10px;border-left:3px solid #58ddff}
+.jb-report-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.jb-report-acts p{flex:3 1 200px}
+.jb-menu.jb-online .jb-report-acts :is(button,select){flex:1 1 90px}
+@media(max-height:500px){.jb-channel-feed{max-height:150px}}
+@media(max-width:600px){.jb-channel-report{grid-template-columns:1fr}}

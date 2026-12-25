@@ -11,6 +11,7 @@ import { ATHLETE_RIG_DEF, KAI_RIG_DEF } from '../src/player/ChibiRig';
 import { createPose } from '../src/player/Pose';
 import { locomotionPose } from '../src/player/poses/Locomotion';
 import { rallyPose } from '../src/player/poses/Swings';
+import { defaultOutfit, type Outfit } from '../src/wardrobe/WardrobeCatalog';
 import { WardrobeLook } from '../src/wardrobe/WardrobeLook';
 
 it('keeps the slim athlete grounded, the grip in the palm and the teams distinct', async () => {
@@ -116,11 +117,36 @@ it('B08-03 · bốn nhân vật mặc cùng một bộ đồ như nhau, đổi �
     const skin = (name: string) => { const parts: unknown[] = []; root.getObjectByName(name)!.traverse(o => {
       if (o instanceof Mesh) parts.push((o.material as MeshStandardMaterial).color.getHex(), Array.from(o.geometry.getAttribute('color')?.array ?? []).slice(0, 60)); }); return parts; };
     const head = skin('Head'), before = skin('Shoe_L');
-    look.apply({ racket: 'racket-b', shoes: 'shoes-b', pants: 'pants-b', shirt: 'shirt-b' });
+    look.apply({ racket: 'racket-b', shoes: 'shoes-b', pants: 'pants-b', shirt: 'shirt-b' } as Outfit);
     expect(skin('Head')).toEqual(head); expect(skin('Shoe_L')).not.toEqual(before);
     return ['Torso', 'ShortsHip', 'Shoe_L', 'Shoe_R', 'RacketFrame'].map(name => name === 'Torso'
       ? (root.getObjectByName(name)!.children.find(m => m instanceof Mesh && m.material.name === 'Jacket') as Mesh<never, MeshStandardMaterial>).material.color.getHex() : skin(name));
   };
   const kai = await worn(athleteUrl);
   for (const url of [bonaUrl, jerryUrl, maiUrl]) expect(await worn(url)).toEqual(kai);
+});
+
+it('F05-01 băng tay ở tay cầm vợt, băng đầu, hai tất trên cả bốn nhân vật; da không đổi màu, tháo ra thì trở lại như cũ', async () => {
+  for (const [url, hand] of [[athleteUrl, 1], [bonaUrl, 1], [jerryUrl, 1], [maiUrl, -1]] as const) {
+    const { scene } = await new GLTFLoader().parseAsync(await (await fetch(url)).arrayBuffer(), '');
+    const { root } = await loadCharacter(scene, ATHLETE_RIG_DEF, undefined, hand), look = new WardrobeLook(root);
+    const colors = (name: string) => { const out: number[][] = []; root.getObjectByName(name)!.traverse(o => {
+      const c = o instanceof Mesh && o.geometry.getAttribute('color'); if (c && !o.name.startsWith('Racket')) for (let i = 0; i < c.count; i++) out.push([c.getX(i), c.getY(i), c.getZ(i)]); }); return out; };
+    const parts = ['Forearm_L', 'Forearm_R', 'Shin_L', 'Shin_R'], count = () => { let n = 0; root.traverse(o => { if (o instanceof Mesh) n++; }); return n; };
+    look.apply(defaultOutfit());
+    const before = parts.map(colors), meshes = count();
+    look.apply({ ...defaultOutfit(), wristband: 'wristband-b', headband: 'headband-b', socks: 'socks-b' });
+    // One more draw call for the headband; the others colour what is there.
+    expect(count()).toBe(meshes + 1);
+    const changed = parts.map((name, n) => { const now = colors(name); return before[n]!.filter((c, i) => c.some((v, k) => Math.abs(v - now[i]![k]!) > .01)); });
+    expect(changed.map(c => c.length > 0)).toEqual([hand === -1, hand === 1, true, true]);
+    // Skin is warm: much more red than blue.
+    for (const c of changed.flat()) expect(c[2]).toBeGreaterThan(c[0]! * .6);
+    const band = root.getObjectByName('Headband')!;
+    expect(band.parent!.name).toBe('pivot_head');
+    look.apply(defaultOutfit());
+    expect([count(), parts.map(colors)]).toEqual([meshes, before]);
+    look.apply({ ...defaultOutfit(), headband: 'headband-c' }); look.dispose();
+    expect(count()).toBe(meshes);
+  }
 });

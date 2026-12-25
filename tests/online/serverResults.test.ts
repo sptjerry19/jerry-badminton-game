@@ -28,8 +28,8 @@ describe('D06 · một bản ghi cho mỗi trận', () => {
       if (e.type === 'rally') { longest = Math.max(longest, hits); hits = 0; }
     }
     const [first, last] = [Date.parse(r.startedAt), Date.parse(r.endedAt)];
-    expect(r).toMatchObject({ v: 1, match: match.id, kind: 'private', points: 11, court: 'jerry-outdoor', end: 'score', winner: match.winner === 'near' ? 1 : 2, gone: null,
-      longestRally: longest, players: [{ id: 1, side: 'near', character: 'kai', score: match.score.near }, { id: 2, side: 'far', character: 'mai', score: match.score.far }] });
+    expect(r).toMatchObject({ v: 2, match: match.id, kind: 'private', points: 11, court: 'jerry-outdoor', end: 'score', won: match.winner, winner: match.winner === 'near' ? 1 : 2, gone: null,
+      longestRally: longest, players: [{ id: 1, seat: 's1', side: 'near', character: 'kai', score: match.score.near }, { id: 2, seat: 's2', side: 'far', character: 'mai', score: match.score.far }] });
     expect(Math.abs(r.players[0].smashKmh - smash.near)).toBeLessThan(1); expect(Math.abs(r.players[1].smashKmh - smash.far)).toBeLessThan(1);
     expect(Math.max(smash.near, smash.far)).toBeGreaterThan(50);
     expect(Math.abs(r.seconds - (last - first) / 1000)).toBeLessThan(3);
@@ -89,7 +89,7 @@ describe('D06 · một bản ghi cho mỗi trận', () => {
     a.session.setMenuOpen(true); await table.run(1); a.session.setMenuOpen(false); await table.run(.2);
     expect(table.records).toEqual([]);
     a.session.leave(); a.session.leave(); await table.run(.2);
-    expect(table.records).toMatchObject([{ match: match.id, end: 'left', gone: 1, winner: 2 }]);
+    expect(table.records).toMatchObject([{ match: match.id, end: 'left', gone: 1, won: 'far', winner: 2 }]);
     expect(texts(b)).toEqual(['Đối thủ đã rời trận. Bạn thắng!']);
   });
 });
@@ -99,7 +99,7 @@ describe('D06-05 · sự cố dịch vụ', () => {
     for (const s of seats) s.session.quick({ court: 'jerry-outdoor', character: s.id === 1 ? 'kai' : 'mai' });
     await table.until(() => seats.every(s => s.state.status === 'offered'), 5);
   };
-  const service = (r: MatchResult[]) => { expect(r).toHaveLength(1); expect(r[0]).toMatchObject({ end: 'service', winner: null, gone: null }); };
+  const service = (r: MatchResult[]) => { expect(r).toHaveLength(1); expect(r[0]).toMatchObject({ end: 'service', won: null, winner: null, gone: null }); };
 
   it('trận hỏng giữa chừng: hủy do dịch vụ, không ai thua, cả hai tìm trận mới được', async () => {
     const { table, a, b, match } = await running();

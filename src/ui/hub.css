@@ -1,0 +1,28 @@
+/* The hub around online play. It wears the look of the online menu; only what differs is here. */
+.jb-hub .jb-online-card{width:min(920px,calc(100% - 24px));height:min(600px,calc(100% - 16px));overflow:hidden}
+.jb-hub-columns{flex:1;min-height:0;display:flex;gap:14px}
+.jb-hub nav{flex:none;width:176px;display:grid;align-content:start;gap:6px;overflow:auto;scrollbar-width:thin}
+.jb-hub nav button{padding:4px 8px;white-space:nowrap;outline-offset:-3px}
+.jb-hub nav [aria-current]{background:linear-gradient(#0b7fe0,#0050c4);border-color:#7fe9ff}
+.jb-hub-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4987c5 transparent}
+/* Stays in sight above a long list. */
+.jb-hub .jb-online-notice{position:sticky;top:0;z-index:1}
+.jb-hub-body,.jb-hub-section{display:flex;flex-direction:column;gap:12px}
+.jb-hub-body:has(>.jb-online-message){flex:1;justify-content:center}
+.jb-hub-member{display:flex;align-items:center;gap:12px;font-size:20px}
+.jb-hub-member .jb-avatar{width:60px;height:60px;font-size:26px}
+.jb-hub-member strong{min-width:0;overflow-wrap:anywhere}
+.jb-hub-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
+.jb-hub-totals div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid #4987c577;border-radius:10px;background:#07214699}
+.jb-hub-totals dt{font-size:14px;color:#bcd7f3}
+.jb-hub-totals dd{margin:0;font:italic 900 24px/1.1 "Segoe UI",Arial,sans-serif;color:#ffe45c}
+/* Phone on its side: eight sections in two columns of four. */
+@media(max-height:500px){
+ .jb-hub nav{width:236px;grid-template-columns:1fr 1fr}
+ .jb-hub nav button{font-size:14px;padding:4px}
+}
+@media(max-width:600px){
+ .jb-hub .jb-online-card{height:calc(100% - 16px)}
+ .jb-hub-columns{flex-direction:column}
+ .jb-hub nav{width:auto;max-height:40%;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+}

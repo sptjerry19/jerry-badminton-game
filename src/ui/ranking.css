@@ -1,0 +1,44 @@
+/* Leaderboards and online profiles, inside the hub. */
+.jb-hub-section [hidden]{display:none}
+.jb-hub-section h2{font:italic 800 18px/1.2 "Segoe UI",Arial,sans-serif}
+.jb-rank-top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.jb-rank-server{font-weight:800;color:#87e8ff}
+.jb-rank-top .jb-online-info:empty{display:none}
+.jb-rank-filters{display:flex;flex-wrap:wrap;gap:6px}
+.jb-rank-filters>select{flex:1 1 160px}
+.jb-rank-filters .jb-online-segment{flex:1 1 120px}
+.jb-rank-filters .jb-online-segment:last-child{flex-basis:180px}
+.jb-menu.jb-online .jb-rank-filters button{padding:4px 8px;white-space:nowrap}
+.jb-menu.jb-online .jb-rank-filters [aria-pressed=true]{background:linear-gradient(#0b7fe0,#0050c4);border-color:#7fe9ff}
+.jb-rank-list{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.jb-rank-list[aria-busy=true]{opacity:.5}
+.jb-rank-list:empty{display:none}
+.jb-rank-list li,.jb-rank-own>div{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto 84px;align-items:center;gap:8px;padding:2px 10px;border:1px solid #4987c577;border-radius:10px;background:#07214699}
+.jb-rank-list .is-me,.jb-rank-own>div{border-color:#ffe45c}
+.jb-rank-list b,.jb-rank-own b{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+.jb-rank-list .jb-avatar,.jb-rank-own .jb-avatar{width:34px;height:34px;font-size:15px}
+.jb-menu.jb-online .jb-rank-name{display:block;overflow:hidden;padding:4px 6px;text-align:left;text-overflow:ellipsis;white-space:nowrap;background:none;border-color:transparent;box-shadow:none;outline-offset:-3px}
+.jb-menu.jb-online .jb-rank-name:hover{border-color:#77faff}
+.jb-rank-list small,.jb-rank-own small{grid-column:4;font-size:13px;color:#bcd7f3}
+.jb-rank-value{grid-column:5;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;color:#ffe45c}
+.jb-rank-own{display:grid;gap:4px}
+.jb-rank-own>strong{font-size:14px;color:#ffe45c}
+.jb-rank-own p,.jb-rank-note{color:#d6e8fb;font-weight:500}
+.jb-rank-note:empty{display:none}
+.jb-rank-below{display:grid;gap:8px}
+.jb-rank-below .jb-online-row{align-items:center}
+.jb-hub-section [aria-disabled=true]{opacity:.5}
+.jb-menu.jb-online .jb-rank-back{align-self:flex-start;padding:4px 14px}
+.jb-rank-level{margin-left:auto;flex:none;padding:4px 12px;border:1px solid #ffe45c;border-radius:9px;font-size:16px;font-weight:800;color:#ffe45c}
+.jb-rank-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.jb-rank-badges li{padding:6px 12px;border:1px solid #ffe45c88;border-radius:9px;background:#3d3a1699}
+.jb-rank-matches{display:grid;gap:8px}
+.jb-rank-privacy{flex-wrap:wrap}
+.jb-rank-privacy button{flex:1 1 180px}
+@media(max-height:500px){
+ .jb-hub-section .jb-hub-totals dd{font-size:18px}
+ .jb-hub-section .jb-hub-totals div{padding:6px 10px}
+}
+@media(max-width:600px){
+ .jb-rank-list small,.jb-rank-own small{display:none}
+}

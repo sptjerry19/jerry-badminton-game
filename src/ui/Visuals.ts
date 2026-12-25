@@ -16,6 +16,12 @@ const paths = {
  pants:'M4 4h16l3 16h-9l-2-8-2 8H1z',
  shoes:'M2 18q0-4 6-5l7-8 4 3 4-1v13H2z',
  racket:'M21 3q5 5-2 12-4 3-8 1l-8 8-3-3 8-8q-2-5 2-9 6-6 11-1m-2 2q-4-4-9 3-2 4 2 6 3 2 7-3 2-4 0-6',
+ wristband:'M4 7q8-4 16 0v10q-8 4-16 0zm2 3v2q6 2 12 0v-2q-6 2-12 0',
+ headband:'M3 9q9-5 18 0v5q-9-5-18 0zm-1 6 5 1-3 5-3-2z',
+ socks:'M8 1h9v12l-6 9q-3 2-6 0-3-3 0-6l3-4zm0 4v2h9V5z',
+ trail:'M15 5a4 4 0 1 1 4 5 4 4 0 0 1-4-5M1 21 13 8l3 3zm0-8 9-6 1 2zm9 9 7-10 2 1z',
+ smash:'m12 0 2 7 7-4-4 7 7 2-7 2 4 7-7-4-2 7-2-7-7 4 4-7-7-2 7-2-4-7 7 4z',
+ celebration:'M2 22 8 8l8 8zM13 2h3v3h-3zm5 4h4v3h-4zm-3 4 5-7 2 1-5 7zm4 4h3v4h-3zM8 2h2v4H8z',
 };
 export function icon(id:keyof typeof paths){
  return '<svg class="jb-symbol" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="'+paths[id]+'"/></svg>';
@@ -23,13 +29,14 @@ export function icon(id:keyof typeof paths){
 export function sprite(n:number){
  return '<i aria-hidden="true" class="jb-sprite" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*100/3)+'%"></i>';
 }
-export const coins=(amount:number)=>sprite(5)+amount.toLocaleString('vi-VN');
+/** `null`: a balance that is not known yet. */
+export const coins=(amount:number|null)=>sprite(5)+(amount?.toLocaleString('vi-VN')??'–');
 export function topbar(title:string,art:string){
  return '<header class="jb-header"><button aria-label="Quay lại" class="jb-return">❮</button><h1>'+art+title+'</h1><div class="jb-account"></div></header>';
 }
 /** Portrait of the avatar saved in a profile. */
 export const portrait=(avatar:string)=>CHARACTERS[rosterCharacterId(avatar,'kai')].avatar;
-export function account(node:HTMLElement,name:string,avatar:string,amount?:number){
+export function account(node:HTMLElement,name:string,avatar:string,amount?:number|null){
  node.innerHTML=(amount===undefined?'':coins(amount))+'<img alt="" src="'+portrait(avatar)+'"><span></span>';
  node.querySelector('span')!.textContent=name;
 }

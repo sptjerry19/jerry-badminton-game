@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import type { ServiceStatus } from '../src/net/LobbyProtocol';
-import { CLOSE, Lobby, type AuthResult, type Client, type LobbyOptions } from './Lobby';
+import { answer, apiConfig, ApiError, splitUrl, type GameApi, type SignIn } from './game/GameApi';
+import { CLOSE, Lobby, type AuthResult, type Client, type LobbyOptions, type User } from './Lobby';
 import type { MatchHistory } from './MatchHistory';
 import type { ReplayStore } from './ReplayStore';
 
@@ -12,8 +14,14 @@ export const serverConfig = {
   path: '/badminton/ws',
   historyPath: '/badminton/matches',
   replayPath: '/badminton/replays',
-  /** History and replay requests waiting for Jbam at once; more are refused. Apart from the lobby's own limit, so they never keep a player from signing in. */
+  /** A token Jbam accepted is not asked about again for this long, for at most so many tokens. */
+  tokenMs: 60_000,
+  maxTokens: 1000,
+  /** History, replay and API requests waiting for Jbam at once; more are refused. Apart from the lobby's own limit, so they never keep a player from signing in. */
   maxPendingHistory: 16,
+  /** Tokens per address that Jbam is being asked about or has refused within this time; more have to wait. Well below `maxPendingHistory`, so that one address cannot take every place. */
+  maxFailedChecks: 8,
+  failedMs: 60_000,
   maxMessageBytes: 16 * 1024,
   maxSockets: 200,
   /** A socket that has not answered the previous ping by the next one is cut. */
@@ -32,6 +40,10 @@ export interface MatchServerOptions extends Omit<LobbyOptions, 'now'> {
   history?: Pick<MatchHistory, 'page' | 'endedAt'>;
   /** Recordings of those matches, for their own players and only for a time. */
   replays?: Pick<ReplayStore, 'has' | 'read' | 'until' | 'expired'>;
+  /** The routes under `/badminton/api`. */
+  api?: Pick<GameApi, 'handle'>;
+  /** Milliseconds that only ever go up; tests set it. */
+  clock?(): number;
   maxSockets?: number;
   pingMs?: number;
 }
@@ -44,37 +56,78 @@ export interface MatchServer {
 
 const BEARER = /^Bearer ([\w.~+/=-]{1,4096})$/i;
 
-/** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches`, their recordings on `/badminton/replays` and health checks on `/healthz`. */
+/** Addresses that belong to a proxy or a home network, not to one player on the internet. */
+const PRIVATE = /^(::ffff:)?(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\.|^f[cd]/i;
+/**
+ * Where a request comes from, or null when that is unknown. Trusts the last `X-Forwarded-For` entry, which our nginx
+ * adds: this port must not be reachable around it, or a caller picks an address. When another proxy stands in front of
+ * that nginx the entry is that proxy, the same for everybody, and says nothing; see `docker/nginx.conf`.
+ */
+function addressOf(request: IncomingMessage): string | null {
+  const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim();
+  return last ? PRIVATE.test(last) ? null : last : request.socket.remoteAddress ?? null;
+}
+
+/** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches`, their recordings on `/badminton/replays`, the game API under `/badminton/api` and health checks on `/healthz`. */
 export async function startMatchServer(options: MatchServerOptions): Promise<MatchServer> {
   const lobby = new Lobby({ ...options, now: () => performance.now() });
   const maxSockets = options.maxSockets ?? serverConfig.maxSockets, origins = options.origins ?? [];
-  const answer = (response: ServerResponse, status: number, body: object = { ok: false }, headers: Record<string, string> = {}) => {
-    response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers });
-    response.end(JSON.stringify(body));
-  };
   const http = createServer((request, response) => {
-    const path = request.url?.split('?')[0], { history, replays } = options;
+    const path = request.url?.split('?')[0], { history, replays, api } = options;
     if (history && path === serverConfig.historyPath) void member(request, response, (user, query) => matches(history, user, query, response));
     else if (history && replays && path === serverConfig.replayPath) void member(request, response, (user, query) => replay(history, replays, user, query, response));
+    else if (api && path?.startsWith(apiConfig.path + '/')) void api.handle(request, response, signIn);
     else if (path === serverConfig.path && request.method === 'GET') answer(response, 200, { ok: true, off: lobby.off } satisfies ServiceStatus & { ok: true });
     else if (request.url === '/healthz' && request.method === 'GET') answer(response, 200, { ok: true, ...lobby.stats });
     else answer(response, 404);
   });
-  let checking = 0;
-  /** Answer a signed-in member's GET; the account comes from the token and nothing else. */
-  async function member(request: IncomingMessage, response: ServerResponse, reply: (user: number, query: URLSearchParams) => void | Promise<void>): Promise<void> {
-    if (request.method !== 'GET') return answer(response, 405, undefined, { allow: 'GET' });
+  /** By hash, so that no token can be read out of memory by mistake. Oldest first. */
+  const known = new Map<string, { user: User; at: number }>(), clock = options.clock ?? (() => performance.now());
+  /** Checks still waiting for Jbam, by the same hash. */
+  const checks = new Map<string, Promise<User>>();
+  /** When each address had a token checked that was refused, or is not decided yet. shortcut: whole IPv6 addresses, count by /64 when somebody rotates them. */
+  const tries = new Map<string, number[]>();
+  async function check(key: string, token: string, address: string | null): Promise<User> {
+    if (checks.size >= serverConfig.maxPendingHistory) throw new ApiError(503, 'busy');
+    const at = clock();
+    if (address) {
+      const recent = (tries.get(address) ?? []).filter(t => at - t < serverConfig.failedMs);
+      if (recent.length >= serverConfig.maxFailedChecks) throw new ApiError(429, 'rate-limited', { 'retry-after': String(Math.ceil((recent[0] + serverConfig.failedMs - at) / 1000)) });
+      tries.delete(address);
+      if (tries.size >= serverConfig.maxTokens) tries.delete(tries.keys().next().value!);
+      tries.set(address, [...recent, at]);
+    }
+    const auth = await options.authenticate(token).catch((): AuthResult => ({ error: 'auth-unavailable' }));
+    known.delete(key);
+    if (address && !('error' in auth && auth.error === 'auth')) {
+      const times = tries.get(address) ?? [], n = times.indexOf(at);
+      if (n >= 0) times.splice(n, 1);
+      if (!times.length) tries.delete(address);
+    }
+    if ('error' in auth) throw new ApiError(auth.error === 'auth' ? 401 : 503, auth.error);
+    if (known.size >= serverConfig.maxTokens) known.delete(known.keys().next().value!);
+    known.set(key, { user: auth.user, at: clock() });
+    return auth.user;
+  }
+  /** Who sent this request; the account comes from the token and nothing else. */
+  const signIn: SignIn = async request => {
     // Browsers leave `Origin` out when a page asks its own origin.
     const { origin, authorization } = request.headers;
-    if (origin && origins.length && !origins.includes(origin)) return answer(response, 403);
+    if (origin && origins.length && !origins.includes(origin)) throw new ApiError(403, 'origin');
     const token = BEARER.exec(authorization ?? '')?.[1];
-    if (!token) return answer(response, 401);
-    if (checking >= serverConfig.maxPendingHistory) return answer(response, 503);
-    checking++;
-    const auth = await options.authenticate(token).catch((): AuthResult => ({ error: 'auth-unavailable' }));
-    checking--;
-    if ('error' in auth) return answer(response, auth.error === 'auth' ? 401 : 503);
-    await reply(auth.user.id, new URLSearchParams(request.url!.split('?')[1]));
+    if (!token) throw new ApiError(401, 'auth');
+    const key = createHash('sha256').update(token).digest('base64'), before = known.get(key);
+    if (before && clock() - before.at < serverConfig.tokenMs) return { user: before.user, token };
+    let running = checks.get(key);
+    if (!running) checks.set(key, running = check(key, token, addressOf(request)).finally(() => checks.delete(key)));
+    return { user: await running, token };
+  };
+  /** Answer a signed-in member's GET. */
+  async function member(request: IncomingMessage, response: ServerResponse, reply: (user: number, query: URLSearchParams) => void | Promise<void>): Promise<void> {
+    if (request.method !== 'GET') return answer(response, 405, undefined, { allow: 'GET' });
+    let user: User;
+    try { ({ user } = await signIn(request)); } catch (error) { return answer(response, (error as ApiError).status, undefined, (error as ApiError).headers); }
+    await reply(user.id, splitUrl(request.url!)[1]);
   }
   /** The caller's own matches, and until when each can be watched. */
   function matches(history: NonNullable<MatchServerOptions['history']>, user: number, query: URLSearchParams, response: ServerResponse): void {

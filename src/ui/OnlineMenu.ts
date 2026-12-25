@@ -1,10 +1,11 @@
 import { COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
-import { other, type CharacterId, type Side } from '../game/types';
-import type { RoomPlayer, RoomState } from '../net/LobbyProtocol';
+import type { Difficulty } from '../game/GameConfig';
+import { other, type CharacterId, type SeatId } from '../game/types';
+import { ROOM_SEATS, seatSide, type RoomFormat, type RoomPlayer, type RoomState } from '../net/LobbyProtocol';
 import type { HistoryMatch, HistoryPage } from '../online/history';
 import type { OnlineSession, OnlineState } from '../online/OnlineSession';
 import { serviceProblem } from '../online/service';
-import { clockText, endText, historyText, problemText, roomCode, summaryText } from '../online/texts';
+import { clockText, endText, historyText, lastMatchText, opponentText, problemText, roomCode, summaryText } from '../online/texts';
 import { CHARACTERS } from '../player/CharacterCatalog';
 import { avatar, button, h, isComposing, symbol } from '../social/dom';
 import { inviteUrl } from '../social/links';
@@ -42,7 +43,21 @@ interface Screen { nodes: Node[]; update(state: OnlineState): void }
 export const onlineMenuConfig = { clockMs: 250, /** The last point stays visible this long before the result covers it. */ resultDelayMs: 1500 };
 
 const COURTS = Object.keys(COURT_VISUALS) as CourtVisualId[];
+const FORMATS: Readonly<Record<RoomFormat, string>> = { singles: 'Đơn 1–1', doubles: 'Đôi 2–2' };
+const BOTS: Readonly<Record<Difficulty, string>> = { easy: 'Dễ', normal: 'Vừa', hard: 'Khó' };
 const rulesText = ({ points, court }: Pick<RoomState, 'points' | 'court'>) => `${points} điểm · ${COURT_VISUALS[court].name}`;
+
+/** Several names as one reads them out. */
+const namesOf = (players: readonly RoomPlayer[]) => players.map(p => p.name).join(', ');
+const full = (room: RoomState) => room.players.filter(p => !p.bot).length === ROOM_SEATS[room.format].length;
+/** A button that asks once more before it does something to somebody. */
+function sureButton(label: string, sure: string, action: () => void, className = ''): HTMLButtonElement {
+  const b = button(label, () => {
+    if (b.classList.contains('is-sure')) { action(); return; }
+    b.ariaLabel = b.textContent = sure; b.classList.add('is-sure');
+  }, className);
+  return b;
+}
 
 /** Copy text; false when the browser does not allow it. */
 async function copyText(text: string): Promise<boolean> {
@@ -75,6 +90,9 @@ export class OnlineMenu {
   /** The match asked for last; an earlier one that arrives later is not shown. */
   private wanted: HTMLButtonElement | null = null;
   private points: 11 | 21 = 11;
+  private format: RoomFormat = 'singles';
+  /** Who was in this room, to name somebody who has left. */
+  private readonly names = new Map<number, string>();
   /** What to do after signing in. */
   private pending: { run: () => void; code?: string } | null = null;
   /** Message of the menu itself, such as "copied"; wins over the session's. */
@@ -126,7 +144,7 @@ export class OnlineMenu {
   async invite(): Promise<string | null> {
     if (!await this.ensureRoom()) return null;
     const code = await this.session.invite();
-    if (!code && this.session.state.room) this.say(this.session.state.room.players.length > 1 ? 'Phòng đã đủ hai người nên chưa gửi lời mời.' : 'Chưa tạo được lời mời. Hãy thử lại.', true);
+    if (!code && this.session.state.room) this.say(full(this.session.state.room) ? 'Phòng đã đủ người nên chưa gửi lời mời.' : 'Chưa tạo được lời mời. Hãy thử lại.', true);
     return code;
   }
   private ensureRoom(): Promise<string | null> {
@@ -188,20 +206,25 @@ export class OnlineMenu {
     else if (before.room?.state === 'playing') {
       this.resultTimer = setTimeout(() => { this.resultTimer = undefined; this.shownResult = state.matchNo; this.paint(); }, onlineMenuConfig.resultDelayMs);
     }
+    if (state.room?.code !== before.room?.code) this.names.clear();
+    for (const { id, name } of state.room?.players ?? []) this.names.set(id, name);
     if (state.room?.code !== before.room?.code) { if (state.room) this.chat.start(); else this.chat.hide(); }
     this.paint();
     const news = this.news(before.room, state);
     if (news) this.say(news);
   }
   /** What changed in the waiting room without this player doing it. */
-  private news(before: RoomState | null, { room, side, user }: OnlineState): string {
+  private news(before: RoomState | null, { room, seat, user }: OnlineState): string {
     if (!before || room?.code !== before.code || room.state !== 'waiting' || before.state === 'playing') return '';
-    const foe = (r: RoomState) => r.players.find(p => p.id !== user?.id), was = foe(before), is = foe(room);
+    const missing = (r: RoomState, from: RoomState) => namesOf(r.players.filter(p => !p.bot && p.id !== user?.id && !from.players.some(q => q.id === p.id)));
+    const gone = missing(before, room), came = missing(room, before), doubles = room.format === 'doubles';
     const hosts = (r: RoomState) => r.players.some(p => p.id === user?.id && p.host);
-    if (was && !is) return `${was.name} đã rời phòng.${hosts(room) && !hosts(before) ? ' Bạn là chủ phòng.' : ''}`;
-    if (is && !was) return side ? `${is.name} đã vào phòng.` : '';
-    if (before.state === 'loading') return 'Đã dừng vào trận. Cả hai cần sẵn sàng lại.';
+    if (gone) return `${gone} đã rời phòng.${hosts(room) && !hosts(before) ? ' Bạn là chủ phòng.' : ''}`;
+    if (came) return seat ? `${came} đã vào phòng.` : '';
+    if (before.state === 'loading') return `Đã dừng vào trận. ${doubles ? 'Mọi người' : 'Cả hai'} cần sẵn sàng lại.`;
     if (hosts(room) && !hosts(before)) return 'Bạn là chủ phòng.';
+    const places = (r: RoomState) => r.players.map(p => p.seat + p.id).join();
+    if (doubles && before.state === 'waiting' && places(room) !== places(before)) return 'Chỗ ngồi đã đổi. Hãy sẵn sàng lại.';
     return !hosts(room) && rulesText(room) !== rulesText(before) ? `Chủ phòng đã đổi thành ${rulesText(room)}. Hãy sẵn sàng lại.` : '';
   }
   private current(state: OnlineState): ScreenName | null {
@@ -233,7 +256,7 @@ export class OnlineMenu {
     this.el.hidden = view === 'hidden';
     this.el.classList.toggle('is-overlay', view === 'overlay');
     clearInterval(this.clock);
-    if (name === 'pause' || name === 'queued' || name === 'offer') this.clock = setInterval(() => this.screen?.update(this.session.state), onlineMenuConfig.clockMs);
+    if (name === 'pause' || name === 'queued' || name === 'offer' || (name === 'waiting' && state.room?.requests)) this.clock = setInterval(() => this.screen?.update(this.session.state), onlineMenuConfig.clockMs);
     if (view === this.view) return;
     this.view = view;
     this.actions.changed?.(view);
@@ -252,6 +275,7 @@ export class OnlineMenu {
     };
     const { nodes, update } = make[name]();
     this.card.dataset.screen = name;
+    this.card.classList.remove('is-doubles');
     this.backButton.hidden = !['signed-out', 'failed', 'home', 'history'].includes(name);
     this.backButton.ariaLabel = name === 'history' ? 'Quay lại' : 'Quay lại sảnh';
     this.historyButton.hidden = name !== 'home';
@@ -268,7 +292,7 @@ export class OnlineMenu {
     if (this.actions.signedIn()) { this.pending = null; run(); } else { this.pending = { run, code }; void this.session.check(); }
     this.paint();
   }
-  private create(): void { this.session.create({ points: this.points, ...this.actions.choice() }); }
+  private create(): void { this.session.create({ format: this.format, points: this.points, ...this.actions.choice() }); }
 
   // --- screens ---
 
@@ -303,9 +327,14 @@ export class OnlineMenu {
       const b = button(points + ' điểm', () => { this.points = points; pick(); });
       return { points, b };
     });
-    const pick = () => { for (const { points, b } of choices) b.ariaPressed = String(points === this.points); };
+    const formats = (Object.keys(FORMATS) as RoomFormat[]).map(format => ({ format, b: button(FORMATS[format], () => { this.format = format; pick(); }) }));
+    const pick = () => {
+      for (const { points, b } of choices) b.ariaPressed = String(points === this.points);
+      for (const { format, b } of formats) b.ariaPressed = String(format === this.format);
+    };
     pick();
-    const segment = h('div', 'jb-online-segment', ...choices.map(c => c.b));
+    const kinds = h('div', 'jb-online-segment', ...formats.map(f => f.b)), segment = h('div', 'jb-online-segment', ...choices.map(c => c.b));
+    kinds.setAttribute('role', 'group'); kinds.ariaLabel = 'Kiểu trận';
     segment.setAttribute('role', 'group'); segment.ariaLabel = 'Điểm thắng';
     const create = button('Tạo phòng', () => this.member(() => this.create()), 'jb-primary');
     const enter = button('Vào phòng', () => {}, 'jb-online-accent');
@@ -328,7 +357,7 @@ export class OnlineMenu {
     face.alt = court.alt = '';
     return { nodes: [
       h('div', 'jb-online-columns',
-        h('section', 'jb-online-panel', h('h2', '', 'Phòng riêng'), segment, create, form),
+        h('section', 'jb-online-panel', h('h2', '', 'Phòng riêng'), kinds, segment, create, form),
         h('section', 'jb-online-panel', h('h2', '', 'Đấu thường'), about, h('div', 'jb-online-choice', face, court, choice), quick)),
       cancel,
     ], update: ({ busy, status, service }) => {
@@ -373,14 +402,14 @@ export class OnlineMenu {
     const { outcome, how, details } = historyText(match), [own, foe] = match.score;
     const score = h('span', 'jb-online-history-score', `${own} – ${foe}`), date = h('time', '', new Date(match.endedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }));
     date.dateTime = match.endedAt;
-    const row = h('li', 'is-' + match.outcome, h('b', '', outcome), h('strong', '', match.opponent.name), score, h('small', '', how && how + ' · ', details + ' · ', date));
+    const row = h('li', 'is-' + match.outcome, h('b', '', outcome), h('strong', '', opponentText(match)), score, h('small', '', match.partner && `Cùng ${match.partner.name} · `, how && how + ' · ', details + ' · ', date));
     row.tabIndex = -1;
     if (match.replay) row.append(this.replayButton(match));
     return row;
   }
 
-  private replayButton({ match, opponent }: HistoryMatch): HTMLButtonElement {
-    const wanted = () => this.wanted === b && this.screen?.name === 'history' && b.isConnected, label = 'Xem lại trận với ' + opponent.name;
+  private replayButton({ match, ...names }: HistoryMatch): HTMLButtonElement {
+    const wanted = () => this.wanted === b && this.screen?.name === 'history' && b.isConnected, label = 'Xem lại trận với ' + opponentText(names);
     const b = button('Xem lại', async () => {
       this.wanted = b;
       if (b.ariaDisabled) return;
@@ -424,7 +453,7 @@ export class OnlineMenu {
   }
 
   private waiting(): Screen {
-    const code = h('output', 'jb-online-code'), seats = this.seats(), link = h('input', 'jb-online-link'), info = h('p', 'jb-online-info');
+    const code = h('output', 'jb-online-code'), seats = this.seats(), asks = this.requests(), link = h('input', 'jb-online-link'), info = h('p', 'jb-online-info');
     link.readOnly = true; link.hidden = true; link.ariaLabel = 'Nội dung cần sao chép';
     code.ariaLabel = 'Mã phòng';
     const current = () => this.session.state.room?.code ?? '';
@@ -444,33 +473,45 @@ export class OnlineMenu {
     for (const id of COURTS) { const option = h('option', '', COURT_VISUALS[id].name); option.value = id; court.append(option); }
     court.onchange = () => this.configure({ court: court.value as CourtVisualId });
     const rules = h('div', 'jb-online-rules', segment, court);
+    const friends = button('Mời bạn bè', () => this.actions.invite(current()), 'jb-primary');
     const invite = h('div', 'jb-online-invite-ways', h('div', 'jb-online-row', button('Sao chép mã', () => void copy(current(), 'Đã sao chép mã phòng.')),
       button('Sao chép liên kết', () => void copy(inviteUrl(location.origin, current()), 'Đã sao chép liên kết phòng.'))),
-      link, button('Mời bạn bè', () => this.actions.invite(current()), 'jb-primary'));
-    const spinner = h('i', 'jb-online-spinner'), line = h('span'), talk = h('div', 'jb-online-talk', h('h2', '', 'Quick Chat'));
+      link, friends);
+    const spinner = h('i', 'jb-online-spinner'), line = h('span'), talk = h('div', 'jb-online-talk', h('h2', '', 'Chat'));
     talk.append(this.chat.el);
+    const last = h('p', 'jb-online-info');
     let agreed = false;
     const ready = button('Sẵn sàng', () => { this.said = ''; this.session.setReady(!agreed); }, 'jb-primary');
     return { nodes: [
       h('div', 'jb-online-columns',
         h('section', 'jb-online-panel jb-online-invite', h('h2', '', 'Mã phòng'), code, invite, talk),
-        h('section', 'jb-online-panel', info, rules, seats.el, h('p', 'jb-online-wait', spinner, line),
+        h('section', 'jb-online-panel', info, rules, last, asks.el, seats.el, h('p', 'jb-online-wait', spinner, line),
           h('div', 'jb-online-row', button('Rời phòng', () => this.session.leave(), 'jb-online-quiet'), ready))),
-    ], update: ({ room, side, status }) => {
+    ], update: state => {
+      const { room, seat, user, status } = state;
       if (!room) return;
-      const own = room.players.find(p => p.side === side), foe = room.players.find(p => p.side !== side), online = status === 'room';
-      this.title('Phòng riêng');
+      const own = room.players.find(p => p.seat === seat), others = room.players.filter(p => !p.bot && p !== own), online = status === 'room';
+      const doubles = room.format === 'doubles', empty = ROOM_SEATS[room.format].length - room.players.length;
+      this.card.classList.toggle('is-doubles', doubles);
+      this.title(doubles ? 'Phòng đánh đôi' : 'Phòng riêng');
       code.textContent = room.code;
       info.textContent = rulesText(room);
       info.hidden = Boolean(own?.host); rules.hidden = !own?.host;
       for (const { points, b } of choices) { b.ariaPressed = String(points === room.points); b.disabled = !online; }
       court.value = room.court; court.disabled = !online;
-      invite.hidden = Boolean(foe); talk.hidden = !foe;
-      seats.update(room, side);
+      invite.hidden = full(room); friends.hidden = !own?.host; talk.hidden = !others.length;
+      const { record } = room.result ?? {};
+      last.textContent = record && user ? lastMatchText(record, user.id, this.names.get(record.gone ?? 0)) : '';
+      last.hidden = !last.textContent;
+      asks.update(state);
+      seats.update(state);
       agreed = own?.ready === true;
-      ready.disabled = !foe || !online; ready.textContent = agreed ? 'Bỏ sẵn sàng' : 'Sẵn sàng';
-      spinner.hidden = Boolean(foe && !agreed);
-      const text = !foe ? 'Đang chờ đối thủ vào phòng…' : !foe.connected ? `${foe.name} mất kết nối, đang chờ quay lại…` : agreed ? `Đang chờ ${foe.name} sẵn sàng…`
+      ready.disabled = empty > 0 || !online; ready.textContent = agreed ? 'Bỏ sẵn sàng' : 'Sẵn sàng';
+      spinner.hidden = empty === 0 && !agreed;
+      const [foe] = others, lost = others.filter(p => !p.connected), slow = others.filter(p => !p.ready);
+      const text = doubles ? empty ? `Còn trống ${empty} chỗ.${own?.host ? ' Mời bạn hoặc thêm máy.' : ' Đang chờ chủ phòng mời bạn hoặc thêm máy.'}`
+        : lost.length ? `${namesOf(lost)} mất kết nối, đang chờ quay lại…` : !agreed ? 'Mọi người bấm Sẵn sàng để bắt đầu.' : slow.length ? `Đang chờ ${namesOf(slow)} sẵn sàng…` : 'Sắp vào trận…'
+        : !foe ? 'Đang chờ đối thủ vào phòng…' : !foe.connected ? `${foe.name} mất kết nối, đang chờ quay lại…` : agreed ? `Đang chờ ${foe.name} sẵn sàng…`
         : foe.ready ? `${foe.name} đã sẵn sàng, đang chờ bạn.` : 'Cả hai bấm Sẵn sàng để bắt đầu.';
       if (line.textContent !== text) line.textContent = text;
     } };
@@ -487,16 +528,18 @@ export class OnlineMenu {
     text.setAttribute('role', 'status');
     const again = button('Thử lại', () => this.session.reload(), 'jb-primary');
     const back = button('Về phòng', () => { if (this.session.state.room?.quick) this.session.leave(); else this.session.setReady(false); }, 'jb-online-quiet');
-    return { nodes: [seats.el, h('div', 'jb-online-message', spinner, text, h('div', 'jb-online-row', back, again))], update: ({ room, side, load, status }) => {
+    return { nodes: [seats.el, h('div', 'jb-online-message', spinner, text, h('div', 'jb-online-row', back, again))], update: state => {
+      const { room, user, load, status } = state;
       if (!room) return;
-      const foe = room.players.find(p => p.side !== side), failed = load === 'failed';
+      const others = room.players.filter(p => !p.bot && p.id !== user?.id), bad = others.filter(p => p.load === 'failed'), slow = others.filter(p => p.load !== 'done'), failed = load === 'failed';
       this.title('Đang vào trận');
-      seats.update(room, side);
+      this.card.classList.toggle('is-doubles', room.format === 'doubles');
+      seats.update(state);
       again.hidden = !failed; spinner.hidden = failed;
       again.disabled = back.disabled = status !== 'room';
       back.textContent = room.quick ? 'Rời trận' : 'Về phòng';
       const line = failed ? 'Chưa tải được sân hoặc nhân vật. Kiểm tra mạng rồi thử lại.' : load === 'busy' ? `Đang tải sân ${COURT_VISUALS[room.court].name}…`
-        : foe?.load === 'failed' ? `${foe.name} chưa tải được sân, đang chờ thử lại…` : `Đang chờ ${foe?.name ?? 'đối thủ'} tải xong…`;
+        : bad.length ? `${namesOf(bad)} chưa tải được sân, đang chờ thử lại…` : slow.length ? `Đang chờ ${namesOf(slow)} tải xong…` : 'Sắp vào trận…';
       if (text.textContent !== line) text.textContent = line;
     } };
   }
@@ -504,20 +547,24 @@ export class OnlineMenu {
   private over(): Screen {
     const score = h('p', 'jb-online-score'), seats = this.seats();
     const again = button('Đấu lại', () => this.session.rematch(), 'jb-primary');
+    const back = button('Về phòng chờ', () => this.session.toWaiting(), 'jb-online-quiet');
     const stats = h('p', 'jb-online-info');
-    return { nodes: [score, stats, seats.el, this.chat.el, h('div', 'jb-online-row', button('Rời phòng', () => this.session.leave(), 'jb-online-quiet'), again)],
-      update: ({ room, side, status }) => {
+    return { nodes: [score, stats, seats.el, this.chat.el, h('div', 'jb-online-row', button('Rời phòng', () => this.session.leave(), 'jb-online-quiet'), back, again)],
+      update: state => {
+        const { room, side, seat, status } = state;
         if (!room?.result || !side) return;
-        const { winner, score: s } = room.result, own = room.players.find(p => p.side === side);
-        this.title(winner === side ? 'Bạn thắng!' : 'Bạn thua');
+        const { winner, score: s } = room.result, own = room.players.find(p => p.seat === seat), doubles = room.format === 'doubles';
+        this.card.classList.toggle('is-doubles', doubles);
+        this.title((doubles ? 'Đội bạn ' : 'Bạn ') + (winner === side ? 'thắng!' : 'thua'));
         score.textContent = `${s[side]} – ${s[other(side)]}`;
-        score.ariaLabel = `Bạn ${s[side]}, đối thủ ${s[other(side)]}`;
-        const { record } = room.result, speed = (mine: boolean) => record?.players.find(p => (p.id === own?.id) === mine)?.smashKmh;
+        score.ariaLabel = `${doubles ? 'Đội bạn' : 'Bạn'} ${s[side]}, đối thủ ${s[other(side)]}`;
+        const { record } = room.result, speed = (mine: boolean) => Math.max(0, ...record?.players.filter(p => (p.seat === seat) === mine).map(p => p.smashKmh) ?? []);
         stats.hidden = !record;
-        if (record) stats.textContent = `Loạt cầu dài nhất ${record.longestRally} chạm · Đập nhanh nhất: bạn ${speed(true) || '–'}, đối thủ ${speed(false) || '–'} km/h`;
-        seats.update(room, side);
+        if (record) stats.textContent = `Loạt cầu dài nhất ${record.longestRally} chạm · Đập nhanh nhất: bạn ${speed(true) || '–'}, ${doubles ? 'người khác' : 'đối thủ'} ${speed(false) || '–'} km/h`;
+        seats.update(state);
+        back.hidden = !doubles || !own?.host; back.disabled = status !== 'room';
         again.disabled = Boolean(own?.rematch) || status !== 'room';
-        again.textContent = own?.rematch ? 'Đang chờ đối thủ…' : room.players.some(p => p.side !== side && p.rematch) ? 'Đồng ý đấu lại' : 'Đấu lại';
+        again.textContent = own?.rematch ? doubles ? 'Đang chờ mọi người…' : 'Đang chờ đối thủ…' : room.players.some(p => p !== own && !p.bot && p.rematch) ? 'Đồng ý đấu lại' : 'Đấu lại';
       } };
   }
 
@@ -525,50 +572,112 @@ export class OnlineMenu {
   private pause(): Screen {
     const text = h('p'), time = h('strong', 'jb-online-clock'), spinner = h('i', 'jb-online-spinner');
     text.setAttribute('role', 'status'); time.setAttribute('role', 'timer');
-    let sure = false;
-    const leave = button('Rời trận', () => {
-      if (sure) { this.session.leave(); return; }
-      sure = true; leave.textContent = 'Chắc chắn rời? Bạn sẽ bị xử thua'; leave.classList.add('is-sure');
-    }, 'jb-online-quiet');
+    const leave = sureButton('Rời trận', 'Chắc chắn rời? Bạn sẽ bị xử thua', () => this.session.leave(), 'jb-online-quiet');
     const again = button('Thử lại', () => this.session.reload(), 'jb-primary');
     const set = (title: string, line: string) => { this.title(title); if (text.textContent !== line) text.textContent = line; };
-    return { nodes: [h('div', 'jb-online-message', spinner, text, time, h('div', 'jb-online-row', leave, again))], update: ({ status, room, away, load }) => {
+    return { nodes: [h('div', 'jb-online-message', spinner, text, time, h('div', 'jb-online-row', leave, again))], update: ({ status, room, side, away, load }) => {
       const left = this.session.graceMs;
       const failed = status === 'room' && load === 'failed';
       again.hidden = !failed; spinner.hidden = failed;
       time.hidden = left === null;
       if (left !== null) time.textContent = `${Math.ceil(left / 1000)} giây`;
       if (status === 'reconnecting') set('Mất kết nối', 'Đang nối lại. Trận đấu tạm dừng để chờ bạn.');
-      else if (away) set('Tạm dừng', `${room?.players.find(p => p.side === away)?.name ?? 'Đối thủ'} bị mất kết nối. Nếu không quay lại kịp, bạn thắng.`);
+      else if (away && room) {
+        const lost = room.players.filter(p => !p.connected);
+        set('Tạm dừng', `${namesOf(lost)} bị mất kết nối. ${room.format === 'singles' ? 'Nếu không quay lại kịp, bạn thắng.' : lost.length > 1 ? 'Ai hết giờ trước thì đội người đó bị xử thua.'
+          : `Nếu không quay lại kịp, ${lost[0]?.side === side ? 'đội bạn bị xử thua' : 'đội bạn thắng'}.`}`);
+      }
       else if (failed) set('Chưa vào được sân', 'Chưa tải được sân hoặc nhân vật. Kiểm tra mạng rồi thử lại.');
       else set('Sắp bắt đầu', 'Đang vào sân…');
     } };
   }
 
-  /** Both seats, own one first. */
-  private seats(): { el: HTMLElement; update(room: RoomState, side: Side | null): void } {
+  /** Who wants which seat, with the answer of the one who sits there. */
+  private requests(): { el: HTMLElement; update(state: OnlineState): void } {
+    const el = h('div', 'jb-online-asks');
+    let seen: RoomState | null = null, at = 0, key = '', clocks: { ms: number; time: HTMLElement }[] = [];
+    el.setAttribute('role', 'status');
+    return { el, update: ({ room, user, status }) => {
+      // The times count from the message that brought them.
+      if (room !== seen) { seen = room; at = performance.now(); }
+      const mine = room?.requests?.filter(r => r.to === user?.id && !r.declined || r.from === user?.id) ?? [], next = JSON.stringify([mine.map(r => [r.from, r.to, r.declined]), status]);
+      el.hidden = !mine.length;
+      if (next !== key) {
+        key = next; clocks = [];
+        const focused = el.contains(document.activeElement);
+        el.replaceChildren(...mine.map(({ from, to, declined }) => {
+          const time = h('span'), name = (id: number) => room!.players.find(p => p.id === id)?.name ?? '';
+          // Read out once, not every second.
+          time.ariaHidden = 'true'; clocks.push({ ms: 0, time });
+          if (from === user?.id) return h('p', 'jb-online-ask', h('span', '', declined ? `${name(to)} chưa muốn đổi chỗ. ` : `Đang chờ ${name(to)} đồng ý đổi chỗ. `, time));
+          const yes = button('Đồng ý', () => this.session.answerSeat(from, true), 'jb-online-accent'), no = button('Từ chối', () => this.session.answerSeat(from, false), 'jb-online-quiet');
+          yes.disabled = no.disabled = status !== 'room';
+          return h('p', 'jb-online-ask', h('span', '', `${name(from)} muốn đổi chỗ với bạn. `, time), yes, no);
+        }));
+        if (focused) this.heading.focus({ preventScroll: true });
+      }
+      clocks.forEach((clock, n) => { clock.time.textContent = `${Math.max(0, Math.ceil((mine[n].ms - (performance.now() - at)) / 1000))} giây`; });
+    } };
+  }
+
+  /** All seats, the own side first; in a doubles waiting room also what this player may do with them. */
+  private seats(): { el: HTMLElement; update(state: OnlineState): void } {
     const el = h('div', 'jb-online-seats');
     let key = '';
-    const seat = (player: RoomPlayer | undefined, mine: boolean, room: RoomState) => {
-      if (!player) return h('div', 'jb-online-seat is-empty', h('span', 'jb-avatar', '?'), h('strong', '', 'Đối thủ'), h('small', '', 'Chưa vào phòng'));
-      const face = h('img', 'jb-online-face'), over = room.state === 'over';
+    const box = (player: RoomPlayer | undefined, mine: boolean, room: RoomState) => {
+      const doubles = room.format === 'doubles';
+      if (!player) return h('div', 'jb-online-seat is-empty', h('span', 'jb-avatar', '?'), h('strong', '', doubles ? 'Chỗ trống' : 'Đối thủ'), h('small', '', 'Chưa vào phòng'));
+      const face = h('img', 'jb-online-face'), over = room.state === 'over', { bot } = player;
       face.src = CHARACTERS[player.character].avatar; face.alt = '';
-      const note = !player.connected ? 'Mất kết nối' : over ? player.rematch ? 'Muốn đấu lại' : 'Chưa chọn đấu lại'
+      const note = bot ? `Mức ${BOTS[bot].toLocaleLowerCase('vi')} · ${CHARACTERS[player.character].label}` : !player.connected ? 'Mất kết nối' : over ? player.rematch ? 'Muốn đấu lại' : 'Chưa chọn đấu lại'
         : room.state === 'loading' ? player.load === 'done' ? 'Đã tải xong' : player.load === 'failed' ? 'Lỗi tải sân' : 'Đang tải…'
         : player.ready ? 'Đã sẵn sàng' : room.players.length > 1 ? 'Chưa sẵn sàng' : CHARACTERS[player.character].label;
-      const box = h('div', 'jb-online-seat', h('span', 'jb-online-faces', avatar(player.name, player.avatar), face),
+      const seat = h('div', 'jb-online-seat', h('span', 'jb-online-faces', bot ? h('span', 'jb-avatar jb-online-bot', 'MÁY') : avatar(player.name, player.avatar), face),
         h('strong', '', player.name), h('small', '', (mine ? 'Bạn · ' : '') + (player.host && !over ? 'Chủ phòng · ' : '') + note));
-      box.classList.toggle('is-winner', over && room.result?.winner === player.side);
-      box.classList.toggle('is-ready', over ? player.rematch : room.state === 'loading' ? player.load === 'done' : player.ready === true);
-      box.classList.toggle('is-failed', room.state === 'loading' && player.load === 'failed');
-      return box;
+      seat.classList.toggle('is-bot', Boolean(bot));
+      seat.classList.toggle('is-winner', over && room.result?.winner === player.side);
+      seat.classList.toggle('is-ready', !bot && (over ? player.rematch : room.state === 'loading' ? player.load === 'done' : player.ready === true));
+      seat.classList.toggle('is-failed', room.state === 'loading' && player.load === 'failed');
+      return seat;
     };
-    return { el, update: (room, side) => {
-      const next = JSON.stringify([room.state, room.players, room.result, side]);
+    /** `data-act` finds the same control again after the seats were drawn anew. */
+    const act = <T extends HTMLElement>(node: T, name: string, label: string): T => { node.dataset.act = name; node.ariaLabel = label; return node; };
+    const controls = (id: SeatId, player: RoomPlayer | undefined, { room, seat: own, user }: OnlineState): HTMLElement[] => {
+      const host = room!.players.some(p => p.seat === own && p.host), where = `chỗ ${id.slice(1)}`, nodes: HTMLElement[] = [];
+      if (id !== own) {
+        const asked = Boolean(player && !player.bot && room!.requests?.some(r => r.from === user?.id && r.to === player.id));
+        const move = act(button(!player ? 'Ngồi đây' : player.bot ? 'Đổi chỗ' : asked ? 'Đã hỏi' : 'Xin đổi chỗ', () => { this.said = ''; this.session.moveTo(id); }), 'move' + id,
+          !player ? `Ngồi vào ${where}` : player.bot ? `Đổi chỗ với máy ở ${where}` : asked ? `Đã hỏi đổi chỗ với ${player.name}` : `Xin đổi chỗ với ${player.name}`);
+        move.disabled = asked;
+        nodes.push(move);
+      }
+      if (host && id !== own) {
+        if (!player) nodes.push(act(button('Thêm máy', () => this.session.setBot(id, 'normal')), 'bot' + id, `Thêm máy vào ${where}`));
+        else if (player.bot) {
+          const level = act(h('select'), 'level' + id, `Độ khó của máy ở ${where}`);
+          for (const [value, label] of Object.entries(BOTS)) { const option = h('option', '', label); option.value = value; level.append(option); }
+          level.value = player.bot; level.onchange = () => this.session.setBot(id, level.value as Difficulty);
+          nodes.push(level, act(button('Bỏ máy', () => this.session.setBot(id, null)), 'bot' + id, `Bỏ máy ở ${where}`));
+        } else nodes.push(act(sureButton('Mời ra', 'Chắc chắn?', () => this.session.kick(player.id), 'jb-online-quiet'), 'kick' + id, `Mời ${player.name} ra khỏi phòng`));
+      }
+      return nodes;
+    };
+    return { el, update: state => {
+      const { room, side, seat, status } = state, next = JSON.stringify([room!.state, room!.players, room!.result, room!.requests?.map(r => [r.from, r.to]), seat, status]);
       if (next === key) return;
       key = next;
-      const own = room.players.find(p => p.side === side), foe = room.players.find(p => p.side !== side);
-      el.replaceChildren(seat(own, true, room), h('span', 'jb-online-versus', 'VS'), seat(foe, false, room));
+      const seats = ROOM_SEATS[room!.format], at = (id: SeatId) => room!.players.find(p => p.seat === id), mine = side ?? 'near';
+      const team = (of: typeof mine) => seats.filter(id => seatSide(room!.format, id) === of);
+      const focused = el.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.act : undefined;
+      el.classList.toggle('is-doubles', seats.length > 2);
+      if (seats.length === 2) { el.replaceChildren(box(at(team(mine)[0]), true, room!), h('span', 'jb-online-versus', 'VS'), box(at(team(other(mine))[0]), false, room!)); return; }
+      el.replaceChildren(...[mine, other(mine)].map(of => h('section', 'jb-online-team', h('h3', '', of === mine ? 'Đội bạn' : 'Đối thủ'), ...team(of).map(id => {
+        const node = box(at(id), id === seat, room!), acts = room!.state === 'waiting' ? controls(id, at(id), state) : [];
+        if (status !== 'room') for (const c of acts) (c as HTMLButtonElement).disabled = true;
+        if (acts.length) node.append(h('div', 'jb-online-acts', ...acts));
+        return node;
+      }))));
+      if (focused) (el.querySelector<HTMLElement>(`[data-act="${focused}"]:not(:disabled)`) ?? this.heading).focus({ preventScroll: true });
     } };
   }
 }

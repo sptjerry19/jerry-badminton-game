@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { HistoryMatch } from '../../src/online/history';
-import { historyText, summaryText } from '../../src/online/texts';
+import { historyText, opponentText, summaryText } from '../../src/online/texts';
 
 const match = (change: Partial<HistoryMatch> = {}): HistoryMatch => ({ match: 'm', outcome: 'won', end: 'score', opponent: { id: 2, name: 'B' }, score: [11, 7],
   longestRally: 9, smashKmh: 155, seconds: 180, endedAt: '2026-12-24T10:03:00.000Z', ...change });
@@ -16,4 +16,11 @@ it('nói đúng ai rời hay mất kết nối, và không gọi trận hủy l�
   expect(how('won', 'left')).toEqual(['Thắng', 'Đối thủ rời trận']); expect(how('lost', 'left')).toEqual(['Thua', 'Bạn đã rời trận']);
   expect(how('won', 'timeout')).toEqual(['Thắng', 'Đối thủ mất kết nối']); expect(how('lost', 'timeout')).toEqual(['Thua', 'Bạn mất kết nối quá lâu']);
   expect(how('cancelled', 'service')).toEqual(['Đã hủy', 'Máy chủ gặp sự cố, không tính thắng thua']);
+});
+
+it('trận đôi: tên cả hai đối thủ, và đồng đội rời thì không nói là bạn rời', () => {
+  expect(opponentText(match())).toBe('B');
+  expect(opponentText({ opponents: [{ id: 3, name: 'Chi' }, { id: 0, name: 'Máy' }] })).toBe('Chi và Máy');
+  expect(historyText(match({ outcome: 'lost', end: 'left', partnerLeft: true })).how).toBe('Đồng đội rời trận');
+  expect(historyText(match({ outcome: 'lost', end: 'timeout', partnerLeft: true })).how).toBe('Đồng đội mất kết nối quá lâu');
 });

@@ -8,9 +8,22 @@ import {CourtScene,type CourtVisualId} from '../court/CourtRegistry';
 import {config} from '../game/GameConfig';
 import type {ShotType} from '../game/types';
 import {WardrobeLook} from '../wardrobe/WardrobeLook';
-import type {Outfit} from '../wardrobe/WardrobeCatalog';
+import {effectSlots,wardrobeItem,type Outfit} from '../wardrobe/WardrobeCatalog';
+import {Particles} from '../fx/Particles';
+import {ShuttleTrail} from '../fx/ShuttleTrail';
 
+type Effect=(typeof effectSlots)[number];
+/** Seconds of one showing of an effect. */
+const SHOWING=1.8;
+/** Where effects are shown around the figure: smashes at the racket held up, celebrations above the head. */
+const AT={smash:new THREE.Vector3(.33,1.02,-.3),celebration:new THREE.Vector3(0,1.12,-.1)};
 export class FittingViewer{
+ private readonly fxStage=new THREE.Group();
+ private readonly fxShuttle=new THREE.Mesh(new THREE.SphereGeometry(.026,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));
+ private readonly trail=new ShuttleTrail(this.fxStage);
+ private readonly particles=new Particles(this.fxStage);
+ private fx:{kind:Effect;colors:readonly number[];time:number}|null=null;
+ private fxShown='';
  private readonly scene=new THREE.Scene();
  private readonly camera=new THREE.PerspectiveCamera(33,1,.05,30);
  private readonly parent=new THREE.Group();
@@ -80,7 +93,7 @@ export class FittingViewer{
   this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio,2));
   this.renderer.outputColorSpace=THREE.SRGBColorSpace;
   this.renderer.setClearColor(0,0);
-  this.scene.add(new THREE.HemisphereLight(0xf5f2ee,0x7896bd,2.15),this.parent);
+  this.scene.add(new THREE.HemisphereLight(0xf5f2ee,0x7896bd,2.15),this.parent,this.fxStage);this.fxShuttle.visible=false;this.fxStage.add(this.fxShuttle);
   const key=new THREE.DirectionalLight(0xffe1b7,2.5);key.position.set(3,4,4);this.scene.add(key);
   const fill=new THREE.DirectionalLight(0xb8dfff,1.15);fill.position.set(-2,2,-3);this.scene.add(fill);
   this.camera.position.set(0,1.05,animated?-2.98:-2.64);this.camera.lookAt(0,animated?.75:.7,0);
@@ -109,7 +122,38 @@ export class FittingViewer{
   if(!look.ready){look.dispose();this.disposeMaterials(root);throw new Error('Missing canonical wardrobe render parts');}
   this.look=look;this.parent.add(root);this.draw();this.animate();
  }
- fit(outfit:Outfit):void{this.look?.apply(outfit);this.draw();this.animate();}
+ /** Dress the figure and show one of its effects again and again. The lobby has no shuttle, so a trail passes there once. */
+ fit(outfit:Outfit,effect:Effect|undefined=this.court?'trail':undefined):void{
+  this.look?.apply(outfit);
+  const item=effect&&wardrobeItem(effect,outfit[effect]),shown=item?.colors?item.id:'';
+  if(shown!==this.fxShown&&this.look){
+   this.fxShown=shown;this.trail.clear();this.particles.update(SHOWING);
+   this.fx=item?.colors?{kind:item.slot as Effect,colors:item.colors,time:0}:null;
+   this.fxShuttle.visible=this.fx?.kind==='trail';
+   // With less motion wanted, one still moment of it.
+   if(this.still.matches){if(this.court)this.endFx();else for(let i=0;i<24;i++)this.showFx(1/60);}
+  }
+  this.draw();this.animate();
+ }
+ private endFx():void{this.fx=null;this.fxShuttle.visible=false;this.trail.clear();}
+ private showFx(dt:number):void{
+  const {fx}=this;
+  if(fx){
+   const before=fx.time;fx.time+=dt;
+   if(fx.time>=SHOWING&&this.court)this.endFx();
+   else if(fx.kind==='trail'){
+    if(fx.time>=SHOWING){fx.time-=SHOWING;this.trail.clear();}
+    if(before===0||fx.time<before)this.trail.tint(fx.colors[0]!,fx.colors[1]);
+    const way=fx.time/SHOWING;
+    this.fxShuttle.position.set(.75-1.5*way,.42+.36*Math.sin(Math.PI*way),-.42);
+    this.trail.update(this.fxShuttle.position,true);
+   }else{
+    if(fx.time>=SHOWING)fx.time-=SHOWING;
+    if(before===0||fx.time<before)this.particles.itemBurst(AT[fx.kind],fx.kind,fx.colors,.45);
+   }
+  }
+  this.particles.update(dt);
+ }
  /** A separate presentation pose, never mutating match animation or physics. */
  private animate():void{
   if(this.disposed||this.frame||!this.animatedRig)return;
@@ -118,6 +162,7 @@ export class FittingViewer{
    if(this.disposed||!this.animatedRig||!this.canvas.clientWidth||!this.canvas.clientHeight){this.clearKeys();return;}
    if(!this.animated||this.still.matches){
     if(this.still.matches)return;
+    this.showFx(Math.min(.05,Math.max(0,(ms-this.lastFrame)*.001)));this.lastFrame=ms;
     const breath=Math.sin(ms*Math.PI*2/3300),{rot}=this.showcasePose;
     rot.torso.x=.03*breath;rot.head.x=-.02*breath;rot.armL.z=-.36-.04*breath;rot.armR.z=.25+.04*breath;
     this.animatedRig.apply(this.showcasePose);this.draw();
@@ -179,6 +224,7 @@ export class FittingViewer{
       }
      }
     }
+    this.fxStage.position.copy(this.parent.position);this.showFx(dt);
     // Blend into the native swing pose, including its authored wrist motion.
     this.animatedRig.apply(pose);this.draw();
    }
@@ -188,7 +234,7 @@ export class FittingViewer{
  }
  dispose():void{
   if(this.disposed)return;this.disposed=true;cancelAnimationFrame(this.frame);this.frame=0;this.animatedRig=undefined;this.resize.disconnect();
-  window.removeEventListener('keydown',this.keyDown);window.removeEventListener('keyup',this.keyUp);window.removeEventListener('blur',this.clearKeys);this.canvas.removeEventListener('blur',this.clearKeys);this.court?.dispose();this.look?.dispose();this.disposeMaterials(this.scene);this.renderer.dispose();
+  window.removeEventListener('keydown',this.keyDown);window.removeEventListener('keyup',this.keyUp);window.removeEventListener('blur',this.clearKeys);this.canvas.removeEventListener('blur',this.clearKeys);this.court?.dispose();this.look?.dispose();this.trail.dispose();this.particles.dispose();this.fxShuttle.geometry.dispose();this.disposeMaterials(this.scene);this.renderer.dispose();
  }
  private disposeMaterials(root:THREE.Object3D):void{
   const materials=new Set<THREE.Material>();

@@ -12,6 +12,7 @@ import { ShuttleController } from '../../src/shuttle/ShuttleController';
 import { HeadlessDoubles } from '../../src/simulation/HeadlessDoubles';
 import { HeadlessSingles } from '../../src/simulation/HeadlessSingles';
 import { createSimulationFigure, type SimulationFigure } from '../../src/simulation/SimulationFigure';
+import type { Outfit } from '../../src/wardrobe/WardrobeCatalog';
 import { athlete } from '../online/onlineTable';
 
 const DT = 1 / 120;
@@ -19,7 +20,8 @@ const seat = (id: SeatId, side: Side, characterId: MatchSeat['characterId'], dis
   ({ id, side, teamId: side === 'near' ? 'A' : 'B', characterId, displayName, inputSource: 'bot' });
 const SINGLES = [seat('s1', 'near', 'kai', 'Ánh'), seat('s2', 'far', 'mai', 'Bình')];
 const DOUBLES = [seat('s1', 'near', 'kai', 'A1'), seat('s2', 'near', 'jerry', 'A2'), seat('s3', 'far', 'mai', 'B1'), seat('s4', 'far', 'bona', 'B2')];
-export const OUTFIT = { racket: 'racket-x', shoes: 'shoes-x', pants: 'pants-x', shirt: 'shirt-x' };
+/** As recordings from before the accessories have it: the clothing only. */
+export const OUTFIT = { racket: 'racket-x', shoes: 'shoes-x', pants: 'pants-x', shirt: 'shirt-x' } as Outfit;
 
 /** What really happened, noted without the recorder. */
 export interface Truth {

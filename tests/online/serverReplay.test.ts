@@ -16,8 +16,8 @@ const HOUR = 3600_000, NOON = Date.UTC(2026, 11, 24, 12), DAY = 24 * HOUR;
 const R = '11111111-2222-4333-8444-555555555555', OTHER = '99999999-2222-4333-8444-555555555555';
 /** A match that ended so that its recording expires at 12:00 UTC. */
 const result = (match = R, endedAt = NOON - replayStoreConfig.keepDays * DAY): MatchResult => ({
-  v: 1, match, kind: 'quick', points: 11, court: 'jerry-outdoor', end: 'score', winner: 1, gone: null,
-  players: [{ id: 1, side: 'near', character: 'kai', score: 11, smashKmh: 155 }, { id: 2, side: 'far', character: 'mai', score: 7, smashKmh: 141 }],
+  v: 2, match, kind: 'quick', points: 11, court: 'jerry-outdoor', end: 'score', won: 'near', winner: 1, gone: null,
+  players: [{ id: 1, seat: 's1', side: 'near', character: 'kai', score: 11, smashKmh: 155 }, { id: 2, seat: 's2', side: 'far', character: 'mai', score: 7, smashKmh: 141 }],
   longestRally: 9, seconds: 180, startedAt: new Date(endedAt - HOUR).toISOString(), endedAt: new Date(endedAt).toISOString(),
 });
 

@@ -2,7 +2,10 @@ import { Vector3 } from 'three';
 import { config } from '../game/GameConfig';
 import { Feedback, type FeedbackHooks } from '../game/Feedback';
 import { GameEvents } from '../game/GameEvents';
-import { emptyIntent, other, type PlayerIntent, type Side } from '../game/types';
+import type { TeamCall } from '../ai/DoublesTactics';
+import { doublesServiceBox } from '../court/CourtGeometry';
+import { emptyIntent, other, type PlayerIntent, type SeatId, type Side } from '../game/types';
+import { ROOM_SEATS, seatSide } from '../net/LobbyProtocol';
 import { wrapAngle } from '../core/math';
 import type { CallKind, RallyResult } from '../match/RallyReferee';
 import type { FlowState } from '../match/MatchFlow';
@@ -10,10 +13,10 @@ import { MatchRules } from '../match/MatchRules';
 import { decodeStroke, playMotion, strokeAt } from '../net/FigureWire';
 import type { NetClient, PredictionObserver } from '../net/NetClient';
 import { netConfig } from '../net/NetConfig';
-import { copyPlayer, type MatchEvent, type Snapshot } from '../net/Protocol';
+import { bodyOf, copyPlayer, hitterKey, serverKey, type MatchEvent, type PlayerKey, type Snapshot } from '../net/Protocol';
 import type { PlayerController } from '../player/PlayerController';
 import { SquealDetector } from '../player/SquealDetector';
-import { oneClickServe } from '../shots/OneClickServe';
+import { clampServeAim, oneClickServe } from '../shots/OneClickServe';
 import { ServeSystem } from '../shots/ServeSystem';
 import { SwingSystem, type StrokeView } from '../shots/SwingSystem';
 import { ShuttleController, type BodyCapsule } from '../shuttle/ShuttleController';
@@ -38,34 +41,42 @@ type Hit = Extract<MatchEvent, { type: 'hit' }>;
 
 /** The parts of Game that show a match, and what it wants to hear. */
 export interface OnlineMatchStage {
-  player(side: Side): PlayerController;
-  figure(side: Side): SimulationFigure;
+  /** By side in singles, by seat in doubles. */
+  player(key: PlayerKey): PlayerController;
+  figure(key: PlayerKey): SimulationFigure;
   /** Drawn as it is; nothing else may step it during the match. */
   readonly shuttle: ShuttleController;
   readonly effects: FeedbackHooks;
-  /** The server placed both players for a service. */
-  placed(server: Side): void;
-  struck(hit: { own: boolean; grade: Hit['grade']; ms: number; speed: number }): void;
+  /** The server placed all players for a service. */
+  placed(server: PlayerKey): void;
+  struck(hit: { own: boolean; by: PlayerKey; grade: Hit['grade']; ms: number; speed: number }): void;
   /** Own stroke that met nothing. */
   missed(): void;
   landed(pos: Vector3): void;
   called(call: CallKind | NonNullable<RallyResult['fault']>): void;
 }
 /** Score and phase as far as the picture has got. */
-export interface OnlineScene { phase: FlowState; score: Record<Side, number>; server: Side }
+export interface OnlineScene {
+  phase: FlowState; score: Record<Side, number>; server: Side;
+  /** Doubles only. */
+  serverSeat?: SeatId; receiverSeat?: SeatId;
+  /** Who of the own team should take the shuttle, and the own call in force. */
+  taker?: SeatId; called?: TeamCall;
+}
 
 /**
  * Draws one online match on Game's own figures and shuttle. The server decides everything: contacts here only
  * start the own stroke and flight without waiting, and are corrected by what it reports. The own player runs
- * on the predicted clock, the opponent on the interpolated one, the shuttle between them.
+ * on the predicted clock, everybody else on the interpolated one, the shuttle between them.
  */
 export class OnlineMatch implements PredictionObserver {
   readonly scene: OnlineScene = { phase: 'serving', score: { near: 0, far: 0 }, server: 'near' };
   private client: NetClient | null = null;
   private timeline: ShuttleTimeline;
-  private readonly foe: Side;
-  private readonly me: Side;
-  private readonly original: Record<Side, Pick<SimulationFigure, 'swing' | 'serve'>>;
+  private readonly me: PlayerKey;
+  /** Everybody drawn from the server's word: the opponent, or partner and opponents. */
+  private readonly others: readonly PlayerKey[];
+  private readonly original: ReadonlyMap<PlayerKey, Pick<SimulationFigure, 'swing' | 'serve'>>;
   /** Own strokes and tosses report here instead of to the game. */
   private readonly own = new GameEvents();
   private readonly fx = new GameEvents();
@@ -80,12 +91,12 @@ export class OnlineMatch implements PredictionObserver {
   private contact = false;
   private missedAt: number | null = null;
   private struckAt = -Infinity;
-  private lastHit: { owner: Side; tick: number } | null = null;
+  private lastHit: { tick: number } | null = null;
   private seen = -1;
   private lastEvent = -1;
   private events: MatchEvent[] = [];
   private placement: number | null = null;
-  private foePlacement: number | null = null;
+  private readonly foePlacement = new Map<PlayerKey, number>();
   private foeTick: number | null = null;
   private time = 0;
   private idle = 0;
@@ -94,12 +105,14 @@ export class OnlineMatch implements PredictionObserver {
   private readonly drift = new Vector3();
   private readonly palm = new Vector3();
 
-  constructor(private readonly session: OnlineSession, side: Side, private readonly stage: OnlineMatchStage) {
-    this.me = side; this.foe = other(side);
-    this.timeline = new ShuttleTimeline(side);
+  /** `seat`: the own one, in doubles only. */
+  constructor(private readonly session: OnlineSession, private readonly side: Side, private readonly stage: OnlineMatchStage, private readonly seat?: SeatId) {
+    this.me = seat ?? side;
+    this.others = seat ? ROOM_SEATS.doubles.filter(s => s !== seat) : [other(side)];
+    this.timeline = new ShuttleTimeline(side, this.me);
     this.mine = new ShuttleController(this.own);
     this.feedback = new Feedback(this.fx, stage.effects);
-    this.original = { near: this.lend('near'), far: this.lend('far') };
+    this.original = new Map([this.me, ...this.others].map(key => [key, this.lend(key)]));
     this.own.on('shuttleHit', () => { this.contact = true; });
     this.own.on('swingMissed', () => { this.missedAt = this.client?.tick ?? null; });
   }
@@ -117,9 +130,11 @@ export class OnlineMatch implements PredictionObserver {
     this.drift.copy(live.me).sub(c.player.pos);
     if (this.timeline.rejected) { this.timeline.rejected = false; this.figure(this.me).swing.reset(); this.figure(this.me).serve.reset(); }
     this.moveFoe(c.foeTick);
-    const reach = { near: 0, far: 0 };
-    for (const side of ['near', 'far'] as const) reach[side] = Math.max(1, Math.abs(this.stage.player(side).pos.z) - .4);
-    this.timeline.advance(own, c.foeTick - 1 + alpha, reach, seconds);
+    // The partner's shuttle belongs to their racket, unless this player goes for it after all.
+    const { taker } = c.latest!, partner = taker !== undefined && taker !== this.me && this.figure(this.me).swing.state === 'ready';
+    const from = (keys: readonly PlayerKey[]) => Math.max(1, keys.reduce((sum, key) => sum + Math.abs(this.stage.player(key).pos.z), 0) / keys.length - .4);
+    const here = from([partner ? taker : this.me]), there = from(this.others.filter(key => this.sideOf(key) !== this.side));
+    this.timeline.advance(own, c.foeTick - 1 + alpha, this.side === 'near' ? { near: here, far: there } : { near: there, far: here }, seconds, partner);
     this.showShuttle(alpha);
     this.release();
     if (c.latest!.winner !== null) this.linger(seconds);
@@ -131,8 +146,8 @@ export class OnlineMatch implements PredictionObserver {
   private linger(seconds: number): void {
     for (this.idle += Math.min(seconds, .1); this.idle >= DT; this.idle -= DT) {
       this.time += DT;
-      for (const side of ['near', 'far'] as const) {
-        const pl = this.stage.player(side), f = this.figure(side);
+      for (const key of this.original.keys()) {
+        const pl = this.stage.player(key), f = this.figure(key);
         pl.vel.set(0, 0, 0); f.prev.copy(pl.pos); f.yaw = pl.facingYaw;
         poseSimulationFigure(pl, f, emptyIntent(), this.frameOf(this.client!.latest!, this.stage.shuttle, 0, () => {}));
       }
@@ -144,9 +159,9 @@ export class OnlineMatch implements PredictionObserver {
   /** Give the figures back as they were. */
   dispose(): void {
     if (this.client) this.client.observer = null;
-    for (const side of ['near', 'far'] as const) {
-      const f = this.figure(side), p = this.stage.player(side);
-      Object.assign(f, this.original[side]);
+    for (const [key, own] of this.original) {
+      const f = this.figure(key), p = this.stage.player(key);
+      Object.assign(f, own);
       restFigure(p, f);
     }
     this.client = null;
@@ -161,10 +176,15 @@ export class OnlineMatch implements PredictionObserver {
     pl.stamina.flashT = Math.max(c.player.stamina.flashT, flash - DT);
     f.prev.copy(pl.pos); f.yaw = pl.facingYaw;
     if (!this.timeline.guessing) this.follow(c.shuttle);
-    if (s.phase === 'serving' && s.server === this.me && s.winner === null) {
-      oneClickServe(i, this.rules.receiverBox(), f.serve, this.mine);
+    if (s.phase === 'serving' && serverKey(s) === this.me && s.winner === null) {
+      if (this.seat) {
+        // The doubles step on the server has the one-click service built in.
+        clampServeAim(i.aim, doublesServiceBox(other(this.side), this.rules.serviceCourt()));
+        f.serve.copyLockedAim(i.aim);
+        i.powerPressed ||= i.softPressed;
+      } else oneClickServe(i, this.rules.receiverBox(), f.serve, this.mine);
       const before = f.serve.state;
-      f.serve.update(DT, pl.lungeDive.state === 'none' ? i : zeroSwing(i));
+      f.serve.update(DT, pl.lungeDive.state === 'none' ? i : zeroSwing(i), Boolean(this.seat));
       if (before === 'holding' && f.serve.state !== 'holding') this.guess(tick, true);
       if (f.serve.state !== 'holding') i.lungePressed = false;
     }
@@ -182,7 +202,7 @@ export class OnlineMatch implements PredictionObserver {
     this.contact = false;
     this.own.flush();
     if (this.timeline.guessing || this.contact) this.mine.step(DT, []);
-    if (this.contact) { this.guess(tick, false); this.lastHit = { owner: this.me, tick }; }
+    if (this.contact) { this.guess(tick, false); this.lastHit = { tick }; }
     if (pl.landedThisStep) this.feedback.dust(pl.pos);
     const squeak = this.squeal.update(DT, pl.vel, pl.grounded);
     if (squeak !== null) this.feedback.squeak(squeak);
@@ -192,7 +212,7 @@ export class OnlineMatch implements PredictionObserver {
   private follow(from: ShuttleController): void {
     const { mine } = this;
     mine.state.pos.copy(from.state.pos); mine.state.vel.copy(from.state.vel); mine.prevPos.copy(from.prevPos);
-    mine.held = from.held; mine.inPlay = from.inPlay; mine.lastHitter = from.lastHitter;
+    mine.held = from.held; mine.inPlay = from.inPlay; mine.lastHitter = from.lastHitter; mine.lastHitterSeat = from.lastHitterSeat;
   }
   private remember(tick: number): void {
     const v = this.figure(this.me).swing.view;
@@ -211,7 +231,7 @@ export class OnlineMatch implements PredictionObserver {
     const theirs = s.ownStroke && decodeStroke(s.ownStroke), now = swing.view, current = now && this.strokes.at(-1);
     if (theirs?.state === 'swinging') {
       const known = this.strokes.some(o => o.kind === 'swinging' && Math.abs(o.start - theirs.start) <= sameStrokeTicks);
-      if (known) { if (theirs.finish < 1 && !this.timeline.guessing && s.shuttle.hitter === this.me) swing.forfeit(); return; }
+      if (known) { if (theirs.finish < 1 && !this.timeline.guessing && hitterKey(s) === this.me) swing.forfeit(); return; }
       const view = strokeAt(theirs, tick);
       if (!view || this.stage.player(this.me).lungeDive.state !== 'none') return;
       swing.showStroke(view, DT); swing.aimAt(this.intent.aim);
@@ -228,13 +248,13 @@ export class OnlineMatch implements PredictionObserver {
   private attach(client: NetClient): void {
     if (this.client) this.client.observer = null;
     this.client = client; client.observer = this;
-    this.timeline = new ShuttleTimeline(this.me);
+    this.timeline = new ShuttleTimeline(this.side, this.me);
     const s = client.latest!;
     // What happened before this client is not played again.
     this.lastEvent = s.events.at(-1)?.id ?? 0;
     const last = s.events.filter(e => e.type === 'rally').at(-1);
     if (last && s.phase !== 'serving' && s.phase !== 'rally') this.win(last.winner);
-    this.events = []; this.seen = -1; this.placement = this.foePlacement = this.foeTick = null; this.strokes = []; this.missedAt = null;
+    this.events = []; this.seen = -1; this.placement = this.foeTick = null; this.foePlacement.clear(); this.strokes = []; this.missedAt = null;
     this.stage.figure(this.me).swing.reset();
   }
   private take(s: Snapshot): void {
@@ -243,9 +263,9 @@ export class OnlineMatch implements PredictionObserver {
     if (s.placement !== this.placement) {
       this.placement = s.placement;
       const f = this.figure(this.me);
-      f.serve.reset(); f.swing.reset(); f.distance = 0; f.action = 'none'; f.body.reset();
+      f.swing.reset(); f.distance = 0; f.action = 'none'; f.body.reset(); this.resetServe(this.me, s);
       this.strokes = []; this.missedAt = null;
-      this.stage.placed(s.server);
+      this.stage.placed(serverKey(s));
     }
     this.timeline.receive(s);
     for (const e of s.events) {
@@ -253,8 +273,10 @@ export class OnlineMatch implements PredictionObserver {
       this.lastEvent = e.id;
       this.events.push(e);
       if (e.type !== 'hit') continue;
-      if (e.owner === this.me) this.struckAt = e.tick; else this.figure(this.me).swing.clearBufferedStroke();
-      this.lastHit = { owner: e.owner, tick: e.tick };
+      // A shuttle the partner took is no miss.
+      if (e.owner === this.side) this.struckAt = e.tick;
+      if ((e.seat ?? e.owner) !== this.me) this.figure(this.me).swing.clearBufferedStroke();
+      this.lastHit = { tick: e.tick };
     }
     this.settle(s);
     if (this.missedAt !== null && s.tick >= this.missedAt + 4) {
@@ -267,8 +289,8 @@ export class OnlineMatch implements PredictionObserver {
     const c = this.client!, { scene } = this;
     while (this.events.length && this.events[0].tick <= this.timeline.at + 1) this.play(this.events.shift()!, c.tick);
     if (this.events.some(e => e.type === 'rally')) return;
-    const { phase, score, server } = c.latest!;
-    scene.phase = phase; scene.score = score; scene.server = server;
+    const { phase, score, server, serverSeat, receiverSeat, taker, call } = c.latest!;
+    Object.assign(scene, { phase, score, server, serverSeat, receiverSeat, taker, called: call?.[0] === this.seat ? call?.[1] : undefined });
     if (phase === 'serving' || phase === 'rally') this.winner = null;
   }
   private play(e: MatchEvent, now: number): void {
@@ -276,12 +298,12 @@ export class OnlineMatch implements PredictionObserver {
     if (e.type === 'rally') { this.scene.score = e.score; this.scene.server = e.server; this.scene.phase = 'pointEnd'; this.win(e.winner); }
     if (quiet) return;
     if (e.type === 'hit') {
-      const own = e.owner === this.me, pos = new Vector3().fromArray(e.pos);
+      const by = e.seat ?? e.owner, own = by === this.me, pos = new Vector3().fromArray(e.pos);
       // A pause in the picture belongs to the contact; after it, it would be a stutter.
       const late = own && now - e.tick > onlineMatchConfig.freezeTicks;
       this.fx.emit('shuttleHit', { owner: e.owner, pos, speed: e.speed, shot: e.shot, grade: late && e.grade === 'perfect' ? 'good' : e.grade, errorMs: e.ms });
       this.fx.flush();
-      this.stage.struck({ own, grade: e.grade, ms: e.ms, speed: e.speed });
+      this.stage.struck({ own, by, grade: e.grade, ms: e.ms, speed: e.speed });
     } else if (e.type === 'net') {
       this.fx.emit('shuttleNet', { pos: this.stage.shuttle.state.pos.clone(), part: 'mesh', speed: 0 }); this.fx.flush();
     } else if (e.type === 'rally') {
@@ -296,36 +318,37 @@ export class OnlineMatch implements PredictionObserver {
   }
   private win(side: Side): void { this.winner = side; this.wonAt = this.time; }
 
-  // --- opponent and shuttle ---
+  // --- the others and the shuttle ---
 
   private moveFoe(to: number): void {
     const { track } = this.client!;
     if (!track.length || !Number.isFinite(to)) return;
     const target = Math.floor(to);
     if (this.foeTick === null || target - this.foeTick > onlineMatchConfig.maxFoeSteps) this.foeTick = target - 1;
-    while (this.foeTick < target) this.stepFoe(++this.foeTick, track);
+    while (this.foeTick < target) { this.foeTick++; for (const key of this.others) this.stepFoe(key, this.foeTick, track); }
   }
-  private stepFoe(tick: number, track: readonly Snapshot[]): void {
-    const pl = this.stage.player(this.foe), f = this.figure(this.foe);
+  private stepFoe(key: PlayerKey, tick: number, track: readonly Snapshot[]): void {
+    const pl = this.stage.player(key), f = this.figure(key);
     const n = track.findIndex(s => s.tick >= tick), to = track[n < 0 ? track.length - 1 : n], from = n > 0 ? track[n - 1] : to;
     const near = from.placement === to.placement, late = (tick - from.tick) * DT;
     const u = near && to.tick > from.tick ? Math.min(1, Math.max(0, (tick - from.tick) / (to.tick - from.tick))) : 0;
-    const now = !near && tick >= to.tick ? to : from;
+    const now = !near && tick >= to.tick ? to : from, body = bodyOf(now, key), next = bodyOf(to, key);
     f.prev.copy(pl.pos); f.yaw = pl.facingYaw;
-    pl.pos.set(now.foe[0], now.foe[1], now.foe[2]); pl.facingYaw = now.foe[3];
+    pl.pos.set(body.at[0], body.at[1], body.at[2]); pl.facingYaw = body.at[3];
     if (u > 0) {
-      pl.pos.x += (to.foe[0] - pl.pos.x) * u; pl.pos.y += (to.foe[1] - pl.pos.y) * u; pl.pos.z += (to.foe[2] - pl.pos.z) * u;
-      pl.facingYaw += wrapAngle(to.foe[3] - pl.facingYaw) * u;
+      pl.pos.x += (next.at[0] - pl.pos.x) * u; pl.pos.y += (next.at[1] - pl.pos.y) * u; pl.pos.z += (next.at[2] - pl.pos.z) * u;
+      pl.facingYaw += wrapAngle(next.at[3] - pl.facingYaw) * u;
     }
-    if (now.placement !== this.foePlacement) {
-      this.foePlacement = now.placement;
-      f.prev.copy(pl.pos); f.yaw = pl.facingYaw; f.distance = 0; f.action = 'none'; f.body.reset(); f.swing.reset(); f.serve.reset();
+    if (now.placement !== this.foePlacement.get(key)) {
+      this.foePlacement.set(key, now.placement);
+      f.prev.copy(pl.pos); f.yaw = pl.facingYaw; f.distance = 0; f.action = 'none'; f.body.reset(); f.swing.reset(); this.resetServe(key, now);
     }
-    if (now.foeMove) playMotion(pl, now.foeMove, to.foeMove, late, (to.tick - tick) * DT);
+    if (body.move) playMotion(pl, body.move, next.move, late, (to.tick - tick) * DT);
     // Later snapshots already know a stroke that has begun by now, and a service only once it was struck.
     let stroke: StrokeView | null = null;
     for (const s of [...(n < 0 ? [] : track.slice(n)), now]) {
-      stroke = s.placement === now.placement && s.foeStroke ? strokeAt(decodeStroke(s.foeStroke), tick) : null;
+      const wire = s.placement === now.placement ? bodyOf(s, key).stroke : undefined;
+      stroke = wire ? strokeAt(decodeStroke(wire), tick) : null;
       if (stroke) break;
     }
     f.swing.showStroke(pl.lungeDive.state === 'none' || pl.lungeDive.state === 'lunge' || pl.lungeDive.state === 'lungeRecover' ? stroke : null, DT);
@@ -347,23 +370,30 @@ export class OnlineMatch implements PredictionObserver {
     shuttle.state.vel.copy(from.state.vel); shuttle.orientation.copy(from.orientation);
     shuttle.held = from.held; shuttle.inPlay = from.inPlay; shuttle.lastHitter = from.lastHitter;
   }
+  /** In doubles only one of the pair holds the shuttle. */
+  private resetServe(key: PlayerKey, s: Snapshot): void {
+    const { serve } = this.figure(key);
+    serve.reset();
+    if (this.seat && serverKey(s) !== key) serve.state = 'done';
+  }
   /** Before a service the shuttle stays with the server's drawn hand. */
   private hand(known: Vector3, s: Snapshot, alpha: number): Vector3 {
     const out = this.palm.copy(known);
     if (s.phase !== 'serving') return out;
-    const pl = this.stage.player(s.server), f = this.figure(s.server), yaw = f.yaw + wrapAngle(pl.facingYaw - f.yaw) * alpha, side = .16 * pl.motion.hand;
+    const server = serverKey(s), pl = this.stage.player(server), f = this.figure(server), yaw = f.yaw + wrapAngle(pl.facingYaw - f.yaw) * alpha, side = .16 * pl.motion.hand;
     out.lerpVectors(f.prev, pl.pos, alpha);
-    if (s.server === this.me) out.add(this.drift);
+    if (server === this.me) out.add(this.drift);
     out.x -= side * Math.cos(yaw) + .34 * Math.sin(yaw); out.z += side * Math.sin(yaw) - .34 * Math.cos(yaw); out.y += config.serve.tossHandY;
     return out;
   }
 
-  private figure(side: Side): SimulationFigure { return this.stage.figure(side); }
+  private figure(key: PlayerKey): SimulationFigure { return this.stage.figure(key); }
+  private sideOf(key: PlayerKey): Side { return key === 'near' || key === 'far' ? key : seatSide('doubles', key); }
   /** Swap in strokes that cannot reach the game's events; returns the figure's own. */
-  private lend(side: Side): Pick<SimulationFigure, 'swing' | 'serve'> {
-    const f = this.figure(side), { swing, serve } = f, player = this.stage.player(side);
-    f.swing = new SwingSystem(player, f.rig, side === this.me ? this.own : new GameEvents(), () => .5);
-    f.serve = new ServeSystem(player, f.swing, side === this.me ? this.mine : new ShuttleController(new GameEvents()), side === this.me ? this.own : new GameEvents());
+  private lend(key: PlayerKey): Pick<SimulationFigure, 'swing' | 'serve'> {
+    const f = this.figure(key), { swing, serve } = f, player = this.stage.player(key);
+    f.swing = new SwingSystem(player, f.rig, key === this.me ? this.own : new GameEvents(), () => .5);
+    f.serve = new ServeSystem(player, f.swing, key === this.me ? this.mine : new ShuttleController(new GameEvents()), key === this.me ? this.own : new GameEvents());
     return { swing, serve };
   }
 }

@@ -42,11 +42,13 @@ type PlayMode='bot'|'room'|'quick';
 export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor'> {
  /** Open the friends' rooms, or look for any opponent. */
  online(mode:'room'|'quick'):void;
+ /** Open the hub with the online profile and everything around online matches, at the section open last or at this one of `hubSections`. */
+ hub(sectionId?:string,params?:Record<string,string>):void;
  social:Social;
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
  settings():void; controls():void; profiles():void; academy():void;
- wardrobe(shop:boolean):void; account():{name:string;avatar:string;balance:number;equipped:Outfit};
+ wardrobe(shop:boolean):void; account():{name:string;avatar:string;/** Null while it is not known. */balance:number|null;equipped:Outfit};
  template(model:string):Promise<Group>;
 }
 export class MainMenu extends MenuPanel{
@@ -57,6 +59,8 @@ export class MainMenu extends MenuPanel{
  private readonly dialog=document.createElement('dialog');
  /** Jbam account, friends and messages. */
  readonly social:LobbySocial;
+ /** Opened the hub last, and has the focus again after it. */
+ hubButton:HTMLElement;
  private readonly hero=document.createElement('img');
  private readonly model=document.createElement('canvas');
  private viewer?:FittingViewer;
@@ -113,20 +117,6 @@ export class MainMenu extends MenuPanel{
  override hide(keepDrawer=false){if(!keepDrawer)this.social.close();this.dialog.close();super.hide();}
  /** Character and court picked now. */
  choice():{character:CharacterId;court:CourtVisualId}{return{character:this.picks().near,court:this.picker.value};}
- private openEvents(){
-  const names=['Đang diễn ra','Sắp diễn ra','Đã kết thúc'],empties=['Chưa có sự kiện đang diễn ra','Chưa có sự kiện sắp tới','Chưa có sự kiện đã kết thúc'];
-  const panel=document.createElement('div');panel.className='jb-community';
-  const tabs=document.createElement('div');tabs.className='jb-community-tabs';
-  const empty=document.createElement('div');empty.className='jb-community-empty';
-  const art=document.createElement('div');art.innerHTML=sprite(4);art.className='jb-community-art';
-  const title=document.createElement('strong');const detail=document.createElement('p');detail.textContent='Thông tin sự kiện và giải đấu sẽ xuất hiện tại đây.';
-  const tag=document.createElement('span');tag.className='jb-community-tag';tag.textContent='Giao diện xem trước · Chưa kết nối dữ liệu';
-  empty.append(art,title,detail,tag);
-  const buttons=names.map((label,i)=>menuButton(label,()=>select(i)));
-  const select=(i:number)=>{buttons.forEach((b,index)=>b.setAttribute('aria-pressed',String(i===index)));title.textContent=empties[i]!;};
-  tabs.append(...buttons);panel.append(tabs,empty);select(0);
-  this.open('Sự kiện',panel);
- }
  /** Tell the player something over the lobby. */
  notice(title:string,text:string){const p=document.createElement('p');p.textContent=text;this.open(title,p);}
  private open(title:string,...children:HTMLElement[]){
@@ -142,12 +132,12 @@ export class MainMenu extends MenuPanel{
     <h1 class="jb-brand">${icon('shuttle')}<span>JERRY<br>BADMINTON</span></h1>
     <button class="jb-profile" aria-label="Hồ sơ khách"><i class="jb-face"></i><span></span><b class="jb-count" hidden>!</b></button>
     <button class="jb-login">Đăng nhập Jbam</button>
-    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button disabled aria-label="Hộp thư chưa mở">${icon('mail')}</button>
+    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button class="jb-mail jb-header-icon" aria-label="Hộp thư" title="Hộp thư">${icon('mail')}</button>
     <button class="jb-settings-link jb-header-icon" aria-label="Cài đặt" title="Cài đặt">${icon('gear')}</button></div>
    </header>
    <nav class="jb-dock"></nav>
    <div class="jb-hero"></div><div class="jb-switch"></div>
-   <footer class="jb-social"><button class="jb-friends">${icon('users')}<span>Bạn bè</span><b class="jb-count" hidden></b></button><button class="jb-messages">${icon('chat')}<span>Tin nhắn</span><b class="jb-count" hidden></b></button></footer>
+   <footer class="jb-social"><button class="jb-hub-open">${icon('trophy')}<span>Khu online</span></button><button class="jb-friends">${icon('users')}<span>Bạn bè</span><b class="jb-count" hidden></b></button><button class="jb-messages">${icon('chat')}<span>Tin nhắn</span><b class="jb-count" hidden></b></button></footer>
    <section class="jb-match">
     <div class="jb-team"><button type="button" aria-pressed="true">${icon('shuttle')} Đánh đơn</button><button type="button" aria-pressed="false">${icon('users')} Đánh đôi</button></div>
     <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option value="bot">Đấu máy</option><option value="room">Phòng bạn bè</option><option value="quick">Đấu thường</option><option disabled>Xếp hạng · chưa mở</option></select></label>
@@ -159,6 +149,9 @@ export class MainMenu extends MenuPanel{
    full.classList.add('jb-header-icon');find('.jb-tools').append(full);
   }
   find('.jb-money').onclick=()=>a.wardrobe(true);
+  this.hubButton=find('.jb-hub-open');
+  const hub=(from:HTMLElement,...at:Parameters<MainActions['hub']>)=>{from.onclick=()=>{this.hubButton=from;a.hub(...at);};};
+  hub(this.hubButton);hub(find('.jb-mail'),'mail');
   this.social=new LobbySocial(this.content,a.social,{profile:find('.jb-profile'),login:find('.jb-login'),friends:find('.jb-friends'),messages:find('.jb-messages')},
    {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
   const panel=find('.jb-match');
@@ -227,10 +220,10 @@ export class MainMenu extends MenuPanel{
    menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());}),
    menuButton('Bài học và thử thách',()=>{this.dialog.close();a.academy();}),
    menuButton('Điều khiển',()=>{this.dialog.close();a.controls();}));
-  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openEvents()];
+  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true)];
   ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
    const btn=document.createElement('button');btn.innerHTML=sprite(i)+(i===0?'Tập luyện':label);
-   if(actions[i])btn.onclick=actions[i];else btn.disabled=true;
+   if(actions[i])btn.onclick=actions[i];else hub(btn,'quests',{first:'events'});
    if(i>=2){btn.classList.add('jb-header-icon');btn.setAttribute('aria-label',label);btn.title=label;btn.innerHTML=sprite(i);find('.jb-tools').insertBefore(btn,find('.jb-settings-link'));}
    else find('.jb-dock').append(btn);
   });

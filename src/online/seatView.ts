@@ -1,6 +1,7 @@
 import { wrapAngle } from '../core/math';
-import type { MatchRosterConfig } from '../game/MatchRoster';
-import { other, type PlayerIntent, type Side } from '../game/types';
+import { mainAndPartner, type CourtPicks } from '../game/DoublesLineup';
+import { MatchRoster, type MatchRosterConfig } from '../game/MatchRoster';
+import { other, type PlayerIntent, type SeatId, type Side } from '../game/types';
 import type { RoomState } from '../net/LobbyProtocol';
 import type { NetClient } from '../net/NetClient';
 import { BUTTON, type ButtonName } from '../net/Protocol';
@@ -47,10 +48,16 @@ export function feedIntent(client: Pick<NetClient, 'set' | 'press'>, i: PlayerIn
 }
 
 /** The lineup for Game: the own seat is local controller and viewer, so camera, aim and touch follow it. */
-export function onlineRoster(room: RoomState, side: Side): MatchRosterConfig {
-  const id = side === 'near' ? 's1' : 's2';
+export function onlineRoster(room: RoomState, id: SeatId): MatchRosterConfig {
   return { localControllerSeatId: id, viewerSeatId: id, seats: room.players.map(p => ({
-    id: p.side === 'near' ? 's1' : 's2', teamId: p.side === 'near' ? 'A' : 'B', side: p.side, characterId: p.character,
-    displayName: p.name, inputSource: p.side === side ? 'keyboard' : 'remote', accountId: String(p.id),
+    id: p.seat, teamId: p.side === 'near' ? 'A' : 'B', side: p.side, characterId: p.character,
+    displayName: p.name, inputSource: p.seat === id ? 'keyboard' : p.bot ? 'bot' : 'remote', ...(!p.bot && { accountId: String(p.id) }),
   })) };
+}
+/** Who stands where on this screen: the own seat is the main figure of its side. */
+export function onlinePicks(room: RoomState, id: SeatId): CourtPicks {
+  const roster = new MatchRoster(onlineRoster(room, id));
+  if (room.format === 'singles') return { near: roster.seatsOnSide('near')[0].characterId, far: roster.seatsOnSide('far')[0].characterId };
+  const [near, mate] = mainAndPartner(roster, 'near'), [far, rival] = mainAndPartner(roster, 'far');
+  return { near: near.characterId, far: far.characterId, partners: { near: mate.characterId, far: rival.characterId } };
 }

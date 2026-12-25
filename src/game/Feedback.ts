@@ -17,7 +17,7 @@ export function feedbackFor(e: GameEventMap['shuttleHit']): { sounds: string[]; 
 type AudioHooks = Partial<Pick<AudioManager, 'racketHit' | 'smashBoom' | 'softTap' | 'ting' | 'netRustle' | 'floorTap' | 'crowd' | 'squeak'>>;
 export interface FeedbackHooks {
   audio?: AudioHooks; hitStop?(seconds: number): void; shake?(pos: Vector3, magnitude: number): void;
-  trail?(color: number): void; sparks?(pos: Vector3): void; dust?(pos: Vector3): void;
+  trail?(color: number): void; sparks?(pos: Vector3, hit: GameEventMap['shuttleHit']): void; dust?(pos: Vector3): void;
 }
 /** Translate queued game events into presentation, without scoring or mutating simulation. */
 export class Feedback {
@@ -30,7 +30,7 @@ export class Feedback {
       if (f.sounds.includes('smashBoom')) a?.smashBoom?.(e.speed);
       if (f.hitStop) hooks.hitStop?.(f.hitStop);
       if (f.shake) hooks.shake?.(e.pos, f.shake);
-      hooks.trail?.(f.trailColor); hooks.sparks?.(e.pos);
+      hooks.trail?.(f.trailColor); hooks.sparks?.(e.pos, e);
       if (++this.hits === 11) a?.crowd?.('ooh');
     });
     events.on('shuttleLanded', () => hooks.audio?.floorTap?.());

@@ -23,9 +23,9 @@ class FakeSocket implements SocketLike {
 }
 const me = { id: 1, name: 'Lan', avatar: null };
 const room = (state: RoomState['state'], own: Side = 'near', extra: Partial<RoomState> = {}, away?: { side: Side; graceMs: number }): RoomState => ({
-  code: 'ABC234', points: 11, court: COURT, state,
+  format: 'singles', code: 'ABC234', points: 11, court: COURT, state,
   players: ([['near', own === 'near' ? 1 : 2], ['far', own === 'near' ? 2 : 1]] as const).slice(0, state === 'waiting' ? 1 : 2).map(([side, id]) => ({
-    id, name: 'P' + id, avatar: null, character: id === 1 ? 'mai' : 'bona', side, connected: away?.side !== side, rematch: false,
+    seat: side === 'near' ? 's1' : 's2', id, name: 'P' + id, avatar: null, character: id === 1 ? 'mai' : 'bona', side, connected: away?.side !== side, rematch: false,
     ...(away?.side === side && { graceMs: away.graceMs }),
   })), ...extra });
 const snapshot = (match: string, tick: number, events: MatchEvent[] = [], winner: Side | null = null): Snapshot => ({

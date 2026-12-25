@@ -1,0 +1,13 @@
+/* The operators' section of the hub. Lists, questions and forms are those of club.css. */
+.jb-operator-on{color:#8dffb0;font-weight:800}
+.jb-operator-off{color:#ffe27a;font-weight:800}
+.jb-operator-filter{display:flex;flex-wrap:wrap;gap:6px}
+.jb-operator-filter>*{flex:1 1 130px;min-width:0}
+.jb-hub-section details{border:1px solid #4987c577;border-radius:10px;background:#07214699}
+.jb-hub-section details>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:44px;padding:4px 12px;cursor:pointer}
+.jb-hub-section details>summary:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.jb-hub-section details>summary strong{flex:1 1 130px}
+.jb-hub-section details>:is(ul,p){margin:0;padding:4px 12px 10px;list-style:none}
+.jb-hub-section details li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 0}
+.jb-hub-section details code{overflow-wrap:anywhere;user-select:all}
+.jb-hub-section details small{color:#bcd7f3}

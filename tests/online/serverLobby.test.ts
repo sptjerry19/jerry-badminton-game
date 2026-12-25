@@ -19,6 +19,7 @@ class FakeMatch implements LobbyMatch {
   score = { near: 0, far: 0 };
   readonly got: [Side | undefined, unknown][] = [];
   constructor(readonly setup: MatchSetup) {}
+  get decided() { return this.winner; }
   rejoin(side: Side) { return `${matches.indexOf(this)}-${side}-${++this.joins}`; }
   receive(side: Side | undefined, raw: unknown) { this.got.push([side, raw]); }
   step() {

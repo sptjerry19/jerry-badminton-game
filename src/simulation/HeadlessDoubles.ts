@@ -8,6 +8,7 @@ import type { PlayerIntent, SeatId } from '../game/types';
 import { DoublesRules } from '../match/DoublesRules';
 import { MatchFlow } from '../match/MatchFlow';
 import { RallyReferee } from '../match/RallyReferee';
+import { motionStyles } from '../player/MotionStyle';
 import { PlayerController } from '../player/PlayerController';
 import { ShuttleController, type BodyCapsule } from '../shuttle/ShuttleController';
 import { advanceSimulationFigure } from './AdvanceFigure';
@@ -19,6 +20,10 @@ export interface HeadlessDoublesOptions {
   readonly seed: number;
   readonly points: 11 | 21;
   readonly difficulty: Difficulty;
+  /** Seats that play at another difficulty than the rest. */
+  readonly difficulties?: Partial<Record<SeatId, Difficulty>>;
+  /** Give every player their character's motion and racket hand, as in HeadlessSingles. Off keeps one motion per side. */
+  readonly characterMotion?: boolean;
   /** Four seats; any seat whose input source is not `bot` runs through the human input path. */
   readonly roster: MatchRoster;
   readonly firstServer: SeatId;
@@ -76,8 +81,9 @@ export class HeadlessDoubles {
   static async create(template: Group, options: HeadlessDoublesOptions): Promise<HeadlessDoubles> {
     const events = new GameEvents(), shuttle = new ShuttleController(events), rng = mulberry32(options.seed);
     const seats = await Promise.all((options.order ?? options.roster.seats.map(s => s.id)).map(async id => {
-      const { side } = options.roster.seat(id)!, player = new PlayerController(side === 'near' ? 'kai' : 'mai', side, id);
-      return createDoublesSeat(player, await createSimulationFigure(template, player, shuttle, events, rng), options.difficulty, rng);
+      const { side, characterId } = options.roster.seat(id)!, player = new PlayerController(side === 'near' ? 'kai' : 'mai', side, id);
+      if (options.characterMotion) player.motion = motionStyles[characterId];
+      return createDoublesSeat(player, await createSimulationFigure(template, player, shuttle, events, rng), options.difficulties?.[id] ?? options.difficulty, rng);
     }));
     return new HeadlessDoubles(options, events, shuttle, seats);
   }

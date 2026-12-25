@@ -6,11 +6,13 @@ import { JbamSession } from '../../src/social/JbamSession';
 import { SessionVault, TOKEN_KEY, USER_KEY } from '../../src/social/SessionVault';
 import { localProgress } from '../../src/social/localProgress';
 import { GuestProfileStore } from '../../src/profile/GuestProfileStore';
-import { defaultOutfit, type Outfit } from '../../src/wardrobe/WardrobeCatalog';
+import { clothingSlots, defaultOutfit, type Outfit } from '../../src/wardrobe/WardrobeCatalog';
 import { deferred, fakeFetch, jwt, member, MemoryStorage, NOW, settle, type Handler } from './fakes';
 
 const match = (id: string, at = 0) => ({ id, for: 21, against: 10, at });
-const yellow = { ...defaultOutfit(), shirt: 'shirt-preview' }, night = { ...defaultOutfit(), racket: 'racket-b' };
+/** The record at Jbam holds the clothing only; accessories are the match server's. */
+const clothes = Object.fromEntries(clothingSlots.map(slot => [slot, defaultOutfit()[slot]])) as Outfit;
+const yellow = { ...clothes, shirt: 'shirt-preview' }, night = { ...clothes, racket: 'racket-b' };
 
 describe('mergeProgress', () => {
   const a = progress({ academy: { 1: 3, 2: 1 }, academyBest: { 1: { correct: 10, smashKmh: 0 } }, purchased: ['shirt-preview'], recent: [match('m2', 20), match('m1', 10)], equipped: yellow, outfitAt: 5 });
@@ -100,9 +102,9 @@ describe('ProgressSync', () => {
   it('merges with a newer copy after a conflict and saves both devices’ work', async () => {
     const s = server(), a = device(s.handler), b = device(s.handler);
     await a.signIn(1); await b.signIn(1);
-    a.locals.write('jbam-1', progress({ academy: { 1: 3 }, purchased: ['racket-d'] })); a.sync.changed(); await a.sync.flush();
-    b.locals.write('jbam-1', progress({ academy: { 2: 1 }, purchased: ['shirt-preview'], equipped: yellow })); b.sync.changed(); await b.sync.flush();
-    expect(s.rows[1]).toMatchObject({ version: 2, data: { academy: { 1: 3, 2: 1 }, purchased: ['racket-d', 'shirt-preview'], equipped: yellow } });
+    a.locals.write('jbam-1', progress({ academy: { 1: 3 } })); a.sync.changed(); await a.sync.flush();
+    b.locals.write('jbam-1', progress({ academy: { 2: 1 } })); b.sync.changed(); await b.sync.flush();
+    expect(s.rows[1]).toMatchObject({ version: 2, data: { academy: { 1: 3, 2: 1 } } });
     expect(b.locals.read('jbam-1').academy).toEqual({ 1: 3, 2: 1 });
   });
   it('keeps two members of one computer apart', async () => {
@@ -126,12 +128,12 @@ describe('ProgressSync', () => {
     let online = true;
     const s = server(), handler: Handler = call => online ? s.handler(call) : new TypeError('offline'), d = device(handler);
     await d.signIn(1); online = false;
-    d.locals.write('jbam-1', progress({ equipped: night })); d.sync.changed(); await d.sync.flush();
+    d.locals.write('jbam-1', progress({ academy: { 4: 2 } })); d.sync.changed(); await d.sync.flush();
     expect(d.sync.status).toBe('error');
     online = true;
     const again = device(handler, d.storage, d.locals);
     await settle();
-    expect(s.rows[1]!.data!.equipped).toEqual(night);
+    expect(s.rows[1]!.data!.academy).toEqual({ 4: 2 });
     expect(again.sync.status).toBe('saved');
   });
   it('retries by itself after a failure', async () => {
@@ -149,6 +151,41 @@ describe('ProgressSync', () => {
     d.locals.write('jbam-1', progress({ academy: { 1: 1 } })); d.sync.changed(); await d.sync.flush();
     expect(d.puts()).toHaveLength(0);
     expect(d.sync.status).toBe('outdated');
+  });
+  it('leaves coins, items and outfit to the match server, and keeps what an older game saved of them', async () => {
+    const old = progress({ academy: { 1: 1 }, purchased: ['shirt-preview'], equipped: yellow, outfitAt: 4 }), s = server({ 1: { version: 3, data: old } }), d = device(s.handler);
+    await d.signIn(1);
+    d.locals.write('jbam-1', progress({ academy: { 1: 3 }, purchased: ['racket-d'], equipped: night })); d.sync.changed(); await d.sync.flush();
+    expect(s.rows[1]!.data).toEqual({ ...old, academy: { 1: 3 } });
+  });
+  it('names the outfit from before the match server kept it, once the account is loaded', async () => {
+    const s = server({ 1: { version: 3, data: progress({ equipped: yellow, outfitAt: 4 }) } }), late = deferred<void>();
+    const d = device(async call => { const reply = s.handler(call); if (call.path.endsWith('game-progress')) await late.promise; return reply; });
+    expect(d.sync.earlierOutfit).toBeNull();
+    await d.signIn(1);
+    expect(d.sync.earlierOutfit).toBeNull();
+    const heard = vi.fn(() => d.sync.earlierOutfit); d.sync.subscribe(heard);
+    late.resolve(); await settle();
+    expect(heard).toHaveLastReturnedWith(yellow);
+    await d.signOut();
+    expect(d.sync.earlierOutfit).toBeNull();
+  });
+  it('F04-03 takes the outfit of an accepted guest, not its purchases, and never over one the account had', async () => {
+    const s = server({ 2: { version: 1, data: progress({ equipped: night, outfitAt: 5 }) } }), guest = progress({ academy: { 1: 3 }, purchased: ['shirt-preview'], equipped: yellow });
+    const d = device(s.handler), e = device(s.handler);
+    d.locals.write('default', guest); e.locals.write('default', guest);
+    await d.signIn(1); expect(d.sync.earlierOutfit).toBeNull();
+    await d.sync.answerGuestOffer(true);
+    expect(d.sync.earlierOutfit).toEqual(yellow);
+    expect(s.rows[1]!.data!.purchased).toEqual([]);
+    await e.signIn(2); await e.sync.answerGuestOffer(true);
+    expect(s.rows[2]!.data).toMatchObject({ academy: { 1: 3 }, equipped: night });
+  });
+  it('does not offer a guest that only bought items, for nothing would be copied', async () => {
+    const d = device(server().handler);
+    d.locals.write('default', progress({ purchased: ['shirt-preview'], equipped: defaultOutfit() }));
+    await d.signIn(1);
+    expect(d.sync.guestOffer).toBe(false);
   });
   it('imports the guest only on a yes, once, and never into a second account', async () => {
     const s = server(), d = device(s.handler), guest = progress({ academy: { 1: 3 }, purchased: ['shirt-preview'], equipped: yellow, recent: [match('g2'), match('g1')] });
@@ -187,15 +224,11 @@ describe('ProgressSync', () => {
 });
 
 describe('localProgress', () => {
-  it('writes an account into the game’s own stores and reads the same back', () => {
+  it('writes an account into the game’s own store and reads the same back; the outfit is only read', () => {
     const profiles = new GuestProfileStore(() => { const map = new Map<string, string>(); return { getItem: k => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); }, key: () => null, length: 0 }; });
-    const worn = new Map<string, { purchased: readonly string[]; equipped: Outfit }>();
-    const local = localProgress(profiles, {
-      open: id => worn.get(id) ?? { purchased: [], equipped: defaultOutfit() },
-      adopt: (id, purchased, equipped) => { worn.set(id, { purchased, equipped: equipped ?? defaultOutfit() }); },
-    });
-    local.write('jbam-1', progress({ academy: { 1: 3 }, academyBest: { 1: { correct: 9, smashKmh: 0 } }, recent: [match('m1', 7)], purchased: ['shirt-preview'], equipped: yellow, outfitAt: 3 }));
-    expect(local.read('jbam-1')).toEqual(progress({ academy: { 1: 3 }, academyBest: { 1: { correct: 9, smashKmh: 0 } }, recent: [match('m1')], purchased: ['shirt-preview'], equipped: yellow }));
-    expect(local.read('default')).toEqual(progress({ equipped: defaultOutfit() }));
+    const local = localProgress(profiles, { open: id => ({ equipped: id === 'default' ? yellow : defaultOutfit() }) });
+    local.write('jbam-1', progress({ academy: { 1: 3 }, academyBest: { 1: { correct: 9, smashKmh: 0 } }, recent: [match('m1', 7)] }));
+    expect(local.read('jbam-1')).toEqual(progress({ academy: { 1: 3 }, academyBest: { 1: { correct: 9, smashKmh: 0 } }, recent: [match('m1')], equipped: defaultOutfit() }));
+    expect(local.read('default')).toEqual(progress({ equipped: yellow }));
   });
 });

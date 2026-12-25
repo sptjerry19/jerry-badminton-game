@@ -28,7 +28,7 @@ describe('D08-04 · tắt riêng từng phần', () => {
   it('tắt ghép trận: từ chối với lý do riêng, phòng riêng và chat vẫn dùng được', async () => {
     const table = new OnlineTable({ matchmaking: false }), { a, b } = await privateMatch(table);
     a.session.chat('nice'); await table.run(.2);
-    expect(b.heard).toEqual([{ phrase: 'nice', name: 'Tên 1', mine: false }]);
+    expect(b.heard).toMatchObject([{ phrase: 'nice', name: 'Tên 1', mine: false }]);
 
     const c = new Seat(table, 3);
     c.session.quick(CHOICE); await table.until(() => c.state.problem !== null, 5);

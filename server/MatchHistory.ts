@@ -1,8 +1,9 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import type { MatchResult } from '../src/net/MatchResult';
-import type { HistoryMatch, HistoryPage } from '../src/online/history';
+import type { Side } from '../src/game/types';
+import type { MatchResult, MatchResultPlayer } from '../src/net/MatchResult';
+import type { HistoryMatch, HistoryPage, HistoryPerson } from '../src/online/history';
 
 /** History tunables. */
 export const historyConfig = {
@@ -21,13 +22,18 @@ interface Entry { result: MatchResult; players: { id: number; name: string }[] }
 type Log = (event: string, detail: Record<string, unknown>) => void;
 
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-/** What was read back is only used when everything shown or counted from it is there. */
-function isEntry(value: any): value is Entry {
-  const r = value?.result, ids = Array.isArray(r?.players) ? r.players.map((p: any) => p?.id) : [];
-  return typeof r?.match === 'string' && ids.length === 2 && ids.every(Number.isSafeInteger) && ids[0] !== ids[1]
-    && ['score', 'left', 'timeout', 'service'].includes(r.end) && (r.end === 'service' ? r.winner === null : ids.includes(r.winner))
-    && r.players.every((p: any) => isCount(p.score) && isCount(p.smashKmh)) && isCount(r.longestRally) && isCount(r.seconds) && !Number.isNaN(Date.parse(r.endedAt))
+/** What was read back, completed when it is from before `v: 2`; null unless everything shown or counted from it is there. */
+function readEntry(value: any): Entry | null {
+  const r = value?.result, seated: any[] = Array.isArray(r?.players) ? r.players : [];
+  if (typeof r?.match !== 'string' || ![2, 4].includes(seated.length) || !['score', 'left', 'timeout', 'service'].includes(r.end)) return null;
+  const players = seated.map(p => ({ ...p, seat: p?.seat ?? (p?.side === 'near' ? 's1' : 's2') })), accounts = players.filter(p => !p.bot).map(p => p.id);
+  const won = r.won === undefined ? players.find(p => p.id === r.winner)?.side ?? null : r.won, distinct = (list: unknown[]) => new Set(list).size === list.length;
+  const good = players.every(p => (p.bot ? p.id === 0 : Number.isSafeInteger(p.id) && p.id > 0) && ['s1', 's2', 's3', 's4'].includes(p.seat) && isCount(p.score) && isCount(p.smashKmh))
+    && accounts.length > 0 && distinct(accounts) && distinct(players.map(p => p.seat)) && ['near', 'far'].every(side => players.filter(p => p.side === side).length === players.length / 2)
+    && (r.end === 'service' ? won === null && r.winner === null : won === 'near' || won === 'far') && (players.length === 4 || r.end === 'service' || players.find(p => p.side === won).id === r.winner)
+    && isCount(r.longestRally) && isCount(r.seconds) && !Number.isNaN(Date.parse(r.endedAt))
     && Array.isArray(value.players) && value.players.every((p: any) => Number.isSafeInteger(p?.id) && typeof p.name === 'string');
+  return good ? { result: { ...r, won, players }, players: value.players } : null;
 }
 
 /**
@@ -49,17 +55,19 @@ export class MatchHistory {
     try { text = readFileSync(file, 'utf8'); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
     for (const line of text.split('\n')) {
       if (!line.trim()) continue;
-      let entry: unknown;
-      try { entry = JSON.parse(line); } catch { /* Counted below. */ }
-      if (isEntry(entry)) this.keep(entry); else damaged++;
+      let entry: Entry | null = null;
+      try { entry = readEntry(JSON.parse(line)); } catch { /* Counted below. */ }
+      if (entry) this.keep(entry); else damaged++;
     }
     if (damaged) log('history-damaged', { lines: damaged });
   }
   get size(): number { return this.entries.size; }
+  /** Every match with the accounts that played it, in the order they were stored. */
+  finished(): Iterable<Readonly<Entry>> { return this.entries.values(); }
 
   /** Store a finished match. The same record again changes nothing; other content under a known id is refused. Never throws for a full or failing disk. */
   add(result: MatchResult, players: readonly { id: number; name: string }[]): void {
-    const entry: Entry = { result, players: players.map(({ id, name }) => ({ id, name })) };
+    const entry: Entry = { result, players: players.filter(p => p.id > 0).map(({ id, name }) => ({ id, name })) };
     if (!this.keep(entry) || !this.file) return;
     this.unsaved.push(entry);
     this.flush();
@@ -79,9 +87,9 @@ export class MatchHistory {
     const all = this.byPlayer.get(userId) ?? [], summary = { played: 0, won: 0, streak: 0, smashKmh: 0 };
     for (const { result } of all) {
       if (result.end === 'service') continue;
-      const won = result.winner === userId;
+      const own = result.players.find(p => p.id === userId)!, won = result.won === own.side;
       summary.played++; summary.won += Number(won); summary.streak = won ? summary.streak + 1 : 0;
-      summary.smashKmh = Math.max(summary.smashKmh, result.players.find(p => p.id === userId)!.smashKmh);
+      summary.smashKmh = Math.max(summary.smashKmh, own.smashKmh);
     }
     // An id this account does not have gives nothing.
     const end = before === undefined ? all.length : Math.max(0, all.findIndex(e => e.result.match === before));
@@ -91,7 +99,7 @@ export class MatchHistory {
   /** When a match of this account ended; null for any other match, known or not. */
   endedAt(match: string, userId: number): string | null {
     const result = this.entries.get(match)?.result;
-    return result?.players.some(p => p.id === userId) ? result.endedAt : null;
+    return result?.players.some(p => !p.bot && p.id === userId) ? result.endedAt : null;
   }
   /** Hidden Elo estimate, for pairing strangers only: never show or send it. Null without a counted match. */
   skill(userId: number): number | null { return this.skills.get(userId) ?? null; }
@@ -104,24 +112,27 @@ export class MatchHistory {
       return false;
     }
     this.entries.set(result.match, entry);
-    for (const { id } of result.players) {
+    for (const { id, bot } of result.players) {
+      if (bot) continue;
       const list = this.byPlayer.get(id);
       if (list) list.push(entry); else this.byPlayer.set(id, [entry]);
     }
     if (result.end !== 'service') this.rate(result);
     return true;
   }
-  private rate({ players: [a, b], winner }: MatchResult): void {
+  /** A pair counts as the average of its two; a bot plays like a new account. */
+  private rate({ players, won }: MatchResult): void {
     const { startSkill, skillStep, skillScale } = historyConfig, of = (id: number) => this.skills.get(id) ?? startSkill;
-    const change = skillStep * (Number(winner === a.id) - 1 / (1 + 10 ** ((of(b.id) - of(a.id)) / skillScale)));
-    const next = [of(a.id) + change, of(b.id) - change];
-    this.skills.set(a.id, next[0]); this.skills.set(b.id, next[1]);
+    const team = (side: Side) => { const own = players.filter(p => p.side === side); return own.reduce((sum, p) => sum + of(p.id), 0) / own.length; };
+    const change = skillStep * (Number(won === 'near') - 1 / (1 + 10 ** ((team('far') - team('near')) / skillScale)));
+    for (const { id, side, bot } of players) if (!bot) this.skills.set(id, of(id) + (side === 'near' ? change : -change));
   }
 }
 
 function view({ result, players }: Entry, userId: number): HistoryMatch {
-  const own = result.players.find(p => p.id === userId)!, foe = result.players.find(p => p.id !== userId)!;
-  return { match: result.match, outcome: result.end === 'service' ? 'cancelled' : result.winner === userId ? 'won' : 'lost', end: result.end,
-    opponent: { id: foe.id, name: players.find(p => p.id === foe.id)?.name ?? `Người chơi ${foe.id}` }, score: [own.score, foe.score],
+  const { won, gone } = result, own = result.players.find(p => p.id === userId)!, partner = result.players.find(p => p.side === own.side && p !== own), foes = result.players.filter(p => p.side !== own.side);
+  const person = ({ id, bot }: MatchResultPlayer): HistoryPerson => ({ id, name: bot ? 'Máy' : players.find(p => p.id === id)?.name ?? `Người chơi ${id}` });
+  return { match: result.match, outcome: won === null ? 'cancelled' : won === own.side ? 'won' : 'lost', end: result.end,
+    ...(partner ? { partner: person(partner), opponents: foes.map(person), ...(partner.id === gone && { partnerLeft: true as const }) } : { opponent: person(foes[0]) }), score: [own.score, foes[0].score],
     longestRally: result.longestRally, smashKmh: own.smashKmh, seconds: result.seconds, endedAt: result.endedAt };
 }
