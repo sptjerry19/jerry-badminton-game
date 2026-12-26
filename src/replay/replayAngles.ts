@@ -11,7 +11,7 @@ export const replayAngles: readonly ReplayAngle[] = [
   { label: 'Từ trên cao', from: [.85, 11.4, 0], at: [.85, 0, 0], up: [-1, 0, 0], fov: 50 },
 ];
 /** Put the camera there. */
-export function placeCamera(camera: PerspectiveCamera, { from, at, up, fov }: ReplayAngle): void {
+export function placeCamera(camera: PerspectiveCamera, { from, at, up, fov }: Omit<ReplayAngle, 'label'>): void {
   camera.position.set(...from); camera.up.set(...up); camera.lookAt(...at);
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }

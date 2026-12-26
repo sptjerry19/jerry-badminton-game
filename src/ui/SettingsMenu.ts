@@ -23,6 +23,7 @@ export class SettingsMenu extends MenuPanel{
    <label data-section="3">${icon('sound')} Âm lượng${slider('volume',0,1,.01)}</label>
    <label data-section="1">${icon('mouse')} Độ nhạy ngắm${slider('sensitivity',.0005,.008,.0001)}</label>
    <label data-section="1"><b>↕</b> Đảo trục dọc${toggle('invertY','Đảo trục dọc')}</label>
+   <label data-section="1" class="jb-assist-row"><b>⇄</b> <span>Hỗ trợ di chuyển<small>Tự chạy tới cầu. Bạn chỉ chọn bỏ nhỏ hoặc phông.</small></span>${toggle('moveAssist','Hỗ trợ di chuyển')}</label>
    <div data-section="2"><b>◎</b> Điểm rơi<div class="jb-segment"></div></div>
    <div data-section="1"><b>☝︎</b> Tay thuận<div class="jb-segment"></div></div>
    <label data-section="1" data-more data-touch><b>⤢</b> Cỡ nút${slider('buttonSize',.8,1.4,.05)}</label>
@@ -97,4 +98,10 @@ export class SettingsMenu extends MenuPanel{
   this.refreshProfile();
  }
  reloadProfile():void{this.refreshProfile();}
+ /** Hold the move assist switch while it must not be used, and say why; null frees it. */
+ lockAssist(reason:string|null):void{
+  const row=this.content.querySelector('.jb-assist-row')!;
+  row.querySelector('input')!.disabled=reason!==null;
+  row.querySelector('small')!.textContent=reason??'Tự chạy tới cầu. Bạn chỉ chọn bỏ nhỏ hoặc phông.';
+ }
 }

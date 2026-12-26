@@ -1,0 +1,89 @@
+{
+ "flow": "xa",
+ "rttAdded": 80,
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "side": "far",
+ "cut": {
+  "during": {
+   "status": "reconnecting",
+   "side": "far",
+   "problem": null,
+   "room": "playing"
+  },
+  "ordersBefore": 12,
+  "back": true,
+  "pending": {
+   "far": 0,
+   "order": null,
+   "state": "rally",
+   "ownHits": []
+  },
+  "hitsAfter": 20,
+  "ownHitsLater": 6
+ },
+ "serverStallsMs": [
+  101,
+  126,
+  97,
+  88,
+  120,
+  142,
+  83,
+  92,
+  83,
+  85,
+  83,
+  177
+ ],
+ "swipes": 21,
+ "a": {
+  "score": {
+   "near": 4,
+   "far": 6
+  },
+  "orders": 21,
+  "fps": 176,
+  "jump": 0.4,
+  "jumpAt": "-0.93,-4.35,-0.69,-4.01,2.20",
+  "jumps": {
+   "over10cm": 34,
+   "over30cm": 1
+  },
+  "ping": 92,
+  "corrections": {
+   "n": 19,
+   "max": 0.25
+  },
+  "own": {
+   "far:drop": 7,
+   "far:clear": 3,
+   "far:serveLong": 5,
+   "far:serveShort": 1
+  }
+ },
+ "b": {
+  "score": {
+   "near": 4,
+   "far": 6
+  },
+  "orders": 0,
+  "fps": 174,
+  "jump": 0.27,
+  "jumpAt": "2.34,2.62,2.34,2.95,9.00",
+  "jumps": {
+   "over10cm": 12,
+   "over30cm": 0
+  },
+  "ping": 83,
+  "corrections": {
+   "n": 20,
+   "max": 0.26
+  },
+  "seenOfA": 16
+ },
+ "errors": [
+  [],
+  []
+ ]
+}

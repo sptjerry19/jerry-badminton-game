@@ -1,0 +1,78 @@
+{
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "afterReload": true,
+ "bot": {
+  "assisted": true,
+  "hud": true,
+  "prompts": "Chuột phải Bỏ nhỏ Chuột trái Phông"
+ },
+ "keys": {
+  "moved": 0,
+  "y": 0,
+  "state": "serving",
+  "stamina": 100,
+  "swing": "ready"
+ },
+ "idle": {
+  "swings": 0,
+  "farthest": 4,
+  "score": {
+   "near": 0,
+   "far": 1
+  }
+ },
+ "off": {
+  "assisted": false,
+  "hud": false,
+  "prompts": "WASD Di chuyển Q Cứu cầu Space Nhảy E Đập Đánh"
+ },
+ "still": {
+  "vel": 0,
+  "move": [
+   0,
+   0
+  ],
+  "swing": "ready"
+ },
+ "pad": {
+  "assisted": true,
+  "hud": true,
+  "prompts": "LT Bỏ nhỏ RT Phông"
+ },
+ "padKeys": {
+  "y": 0,
+  "action": "none",
+  "swing": "ready"
+ },
+ "danh-doi": {
+  "assisted": false,
+  "hud": false,
+  "prompts": "WASD Di chuyển Q Cứu cầu Space Nhảy E Đập Đánh",
+  "toast": "Hỗ trợ di chuyển chưa có trong đánh đôi"
+ },
+ "hoc-vien": {
+  "assisted": false,
+  "hud": false,
+  "prompts": "WASD Di chuyển Q Cứu cầu Space Nhảy E Đập Đánh",
+  "toast": "Hỗ trợ di chuyển tắt trong bài học"
+ },
+ "tap-tu-do": {
+  "assisted": true,
+  "hud": true,
+  "prompts": "Chuột phải Bỏ nhỏ Chuột trái Phông",
+  "toast": ""
+ },
+ "tran-don": {
+  "assisted": true,
+  "hud": true,
+  "prompts": "Chuột phải Bỏ nhỏ Chuột trái Phông",
+  "toast": "Chuột phải giao ngắn · Chuột trái giao dài"
+ },
+ "profiles": {
+  "first": "default",
+  "keys": 1,
+  "methods": "function"
+ },
+ "errors": []
+}

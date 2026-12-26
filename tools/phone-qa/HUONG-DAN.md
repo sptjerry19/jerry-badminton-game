@@ -20,7 +20,7 @@ node tools/phone-qa/run.mjs --lan --https
 `--lan` mở trang cho các máy trong mạng Wi-Fi của bạn. Windows có thể hỏi cho phép Node.js: chọn mạng riêng (Private).
 Lệnh in ra địa chỉ cho từng máy, có mã 6 ký tự ở cuối. Giữ cửa sổ này mở; `Ctrl+C` để dừng.
 
-## 2. Trên mỗi điện thoại (20 phút chơi, rồi 90 phút để máy tự đo)
+## 2. Trên mỗi điện thoại (30 phút chơi, rồi 90 phút để máy tự đo)
 
 **Kết nối an toàn, làm một lần.** Chơi khi mất mạng (C03-03) chỉ chạy trên địa chỉ an toàn.
 
@@ -33,6 +33,7 @@ Lệnh in ra địa chỉ cho từng máy, có mã 6 ký tự ở cuối. Giữ 
 
 **Chơi các ca.** Tắt khóa xoay màn hình. Bấm nút xanh **Tiếp** và làm theo dòng chữ dưới màn hình. Bấm sai thì chọn Làm lại; nút ☰ để bỏ qua.
 Tải lại trang, khóa máy hay hết pin đều không mất kết quả: mở lại đúng địa chỉ đó là đi tiếp.
+Ca C10-05 cầm máy dọc; các ca khác cầm ngang. Nếu ca này không đạt, bảng kết quả có tốc độ của từng cú vuốt để chỉnh ngưỡng `config.assist.swipe.strong`.
 Ca cuối, C03-03, chỉ cách cài game lên màn hình chính. Từ lúc đó mở game bằng biểu tượng vừa cài.
 
 **Tự đo.** Bấm **Tiếp: đo tự động**, cắm sạc, đặt máy nằm ngang và đi làm việc khác. Hai điện thoại đo cùng lúc được.
@@ -56,7 +57,7 @@ node tools/phone-qa/run.mjs --lan --https --online --backend=<thư mục mã ngu
 
 | Ca | Cần |
 |---|---|
-| C01-02, C01-03, C01-04, C02-02, C02-04, C03-01, C03-03, G01-04, D08-01 | Đạt trên cả Android và iPhone |
+| C01-02, C01-03, C01-04, C02-02, C02-04, C10-05, C03-01, C03-03, G01-04, D08-01 | Đạt trên cả Android và iPhone |
 | B01-01, C04-01, C03-02, G01-01, G01-03 | Đạt trên một máy; làm trên Android |
 
 - C01, C02, C03 đóng được khi mọi dòng của chúng đạt. G01, B01, C04 và D08 còn các ca không cần điện thoại, xem trong roadmap.

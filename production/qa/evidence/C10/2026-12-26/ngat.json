@@ -1,0 +1,64 @@
+{
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "sizes": {
+  "360x640": [],
+  "412x915": []
+ },
+ "upright": {
+  "view": "play",
+  "orders": 0,
+  "fov": 51,
+  "y": 11.3,
+  "hint": false,
+  "stick": false,
+  "swipe": true
+ },
+ "tapAgain": 2,
+ "turned": {
+  "view": "pause",
+  "orders": 1,
+  "fov": 72,
+  "y": 1.4,
+  "hint": false,
+  "stick": false,
+  "swipe": false
+ },
+ "sideways": {
+  "view": "play",
+  "orders": 1,
+  "fov": 72,
+  "y": 1.4,
+  "hint": false,
+  "stick": false,
+  "swipe": true
+ },
+ "back": {
+  "view": "play",
+  "orders": 2,
+  "fov": 51,
+  "y": 11.3,
+  "hint": false,
+  "stick": false,
+  "swipe": true
+ },
+ "off": {
+  "view": "play",
+  "orders": 3,
+  "fov": 72,
+  "y": 1.4,
+  "hint": true,
+  "stick": true,
+  "swipe": false
+ },
+ "doubles": {
+  "view": "play",
+  "orders": 3,
+  "fov": 72,
+  "y": 1.4,
+  "hint": true,
+  "stick": true,
+  "swipe": false
+ },
+ "errors": []
+}

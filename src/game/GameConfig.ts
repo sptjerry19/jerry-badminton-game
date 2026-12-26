@@ -79,6 +79,20 @@ export const config = {
     /** Trong menu: lặp lại khi giữ hướng (ms), số nấc đi hết một thanh trượt, px/giây khi cuộn bằng cần phải. */
     repeatDelayMs: 380, repeatMs: 110, sliderSteps: 20, scrollSpeed: 1100, noteMs: 3500,
   },
+  /** Hỗ trợ di chuyển (C09, C10): mét, giây. Cân bằng đo bằng scripts/measure-assist.mjs. */
+  assist: {
+    /** Giây từ lúc đối thủ chạm cầu tới lúc bắt đầu chạy; ngắn hơn thì chế độ này thắng cả bot Khó. */
+    reaction: 0.25,
+    baseZ: 3.0, stopRadius: 0.06, slowRadius: 0.2, /** Cầu rơi ngoài biên quá mức này thì không đuổi. */ outMargin: 0.3,
+    /** Chỗ đứng: từ điểm rơi kéo về phía cầu ở độ cao contactY, tối đa maxShift, rồi lệch để cầu qua bên cầm vợt. */
+    contactY: 1.1, maxShift: 0.7, standX: 0.35, standZ: 0.25,
+    /** Lệnh ra trước khi đối thủ chạm cầu còn được giữ bấy nhiêu giây. */ earlySeconds: 0.5,
+    aimX: 1.6, dropZ: 1.2, clearZ: 5.6, serveShortZ: 2.6, serveLongZ: 6.0,
+    /** Độ dài và tốc độ vuốt (mỗi giây) tính theo cạnh ngắn màn hình. strong là giá trị thử, chốt ở C10-05. */
+    swipe: { straight: .15, minLength: 0.08, strong: 2.2, sampleMs: 80, edgePx: 24 },
+    /** Camera màn hình dọc: cao, lùi sau lưới, điểm nhìn; halfWidthTan giữ bề ngang sân khi màn hình hẹp hơn. */
+    portrait: { maxAspect: 0.75, height: 11.3, back: 12.4, lookY: 1, lookZ: 3, fov: 51, halfWidthTan: 0.2204 },
+  },
   training: { mode: 'smash' as TrainingMode, autoFeed: true, feedInterval: 3.0, assist: true },
   /** Hồ sơ chọn preset và fps; fps chỉ giới hạn số khung vẽ, mô phỏng luôn chạy theo physics.fixedDt. */
   graphics: {

@@ -19,6 +19,11 @@ type TimingAction='soft'|'power'|'leftClick'|'rightRelease'|'smash';
 export function timingPrompt(seconds:number,button:TimingAction):string{
  return button==='smash'&&seconds>=-.05?'Bấm E để đập':seconds>0.04?'Chuẩn bị':seconds< -0.05?'Muộn':button==='soft'?'Bấm chuột phải':button==='leftClick'?'Bấm chuột trái':button==='rightRelease'?'Nhả chuột phải':'Nhả chuột trái';
 }
+/** Keys and strokes of move assist (C09), light stroke first. */
+export const assistPrompts=(pad:PadLabels|null):[string,string][]=>[[pad?.lt??'Chuột phải','Bỏ nhỏ'],[pad?.rt??'Chuột trái','Phông']];
+/** How to serve with move assist. */
+export const assistServeHint=(pad:PadLabels|null,touch:boolean):string=>touch?'Vuốt nhẹ giao ngắn · Vuốt mạnh giao dài'
+ :`${pad?.lt??'Chuột phải'} giao ngắn · ${pad?.rt??'Chuột trái'} giao dài`;
 const SERVE_LIMIT_S=netConfig.server.serveLimitTicks/netConfig.tickRate;
 export interface HUDState {points?:number;score:Record<Side,number>; labels?:Readonly<Record<Side,string>>; server:Side; stamina:number; flashT:number; training?:ReturnType<TrainingStats['snapshot']>; interval?:boolean; serveReady?:boolean; serveKind?:'short'|'long'; aimHeight?:-1|0|1;
  /** Online only: round trip, null while unknown. */ pingMs?:number|null;}
@@ -41,6 +46,7 @@ export class HUD{
  private readonly net=document.createElement('div');
  /** Controller in use; its buttons take the place of keys, mouse and touch in every hint. */
  private pad:PadLabels|null=null;
+ private assist=false;
  private get touch(){return !this.pad&&document.body.matches('.jb-touch,.touch-match');}
  constructor(parent:HTMLElement){
   this.el.className='jb-hud';this.top.className='jb-score';this.stamina.max=100;this.stamina.className='jb-stamina';
@@ -61,11 +67,19 @@ export class HUD{
  /** Show the buttons of the controller in use, or those of keyboard and mouse. */
  setPad(labels:PadLabels|null):void{
   this.pad=labels;
+  if(this.assist)this.prompts.innerHTML=assistPrompts(labels).map(([key,does])=>`<strong><kbd>${key}</kbd> ${does}</strong>`).join('');
+  else{
   const keys=labels?[['LS','Di chuyển'],['RS','Ngắm'],[labels.b,'Cứu cầu'],[labels.a,'Nhảy'],[labels.x,'Đập']]:[['WASD','Di chuyển'],['Q','Cứu cầu'],['Space','Nhảy'],['E','Đập']];
   this.prompts.innerHTML=keys.map(([key,does])=>`<span><kbd>${key}</kbd> ${does}</span>`).join('')
    +(labels?`<strong><kbd>${labels.rt}</kbd> Đánh trên</strong><strong><kbd>${labels.lt}</kbd> Đánh dưới</strong>`
     :'<strong><svg><use href="'+import.meta.env.BASE_URL+'ui/controls.svg#mouse"/></svg> Đánh</strong>');
+  }
   this.pause.title=labels?`Tạm dừng (${labels.start})`:'Tạm dừng (Esc)';
+ }
+ /** Move assist is running: only its two strokes are named, and `body.jb-assist` lays the screen out for it. */
+ setAssist(on:boolean):void{
+  if(on===this.assist)return;
+  this.assist=on;document.body.classList.toggle('jb-assist',on);this.setPad(this.pad);
  }
  private words(hint:string):string{return this.pad?padText(hint,this.pad):hint;}
  /** Update the current display and advance the notification timer. */
@@ -99,7 +113,7 @@ export class HUD{
   if(this.staminaValue.textContent!==value)this.staminaValue.textContent=value;
   this.timer=Math.max(0,this.timer-dt);
   if(s.interval)this.hint('Nghỉ giữa ván');
-  else if(s.serveReady&&this.timer===0)this.hint((s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':this.words(' · Bấm chuột trái'))+(s.pingMs===undefined?'':' · Quá '+SERVE_LIMIT_S+' giây máy sẽ giao hộ'));
+  else if(s.serveReady&&this.timer===0)this.hint((this.assist?assistServeHint(this.pad,this.touch):(s.serveKind==='short'?'Giao thấp trái tay':'Giao cao thuận tay')+(this.touch?' · Chạm Giao cầu':this.words(' · Bấm chuột trái')))+(s.pingMs===undefined?'':' · Quá '+SERVE_LIMIT_S+' giây máy sẽ giao hộ'));
   else if(this.timer===0)this.hint('');
  }
  /** Display the predicted timing; a missing window never prompts a swing. */
@@ -113,6 +127,8 @@ export class HUD{
  /** Announce one hit. */ notifyHit(grade:Grade,ms:number,speed:number):void{this.showNotice(`${formatGrade(grade,ms)} · ${formatSpeed(speed)}`);}
  /** Announce one call. */ notifyCall(call:Call):void{this.showNotice(formatCall(call));}
  /** Announce one miss. */ notifyMiss():void{this.showNotice(formatMiss());}
+ /** Name the assisted stroke just ordered. */ notifyOrder(text:string):void{this.showNotice(text);}
+ /** Tell something about the whole match at its start. */ announce(text:string):void{this.showNotice(text);this.timer=3;}
  /** Set visibility. */ show():void{this.el.hidden=false;}
  /** Hide overlay. */ hide():void{this.el.hidden=true;}
  /** Called every frame; an unchanged live region must not be announced again. */

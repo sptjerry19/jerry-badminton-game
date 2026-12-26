@@ -2,7 +2,7 @@
 
 [Kế hoạch](./jerry-roadmap.md) · [Bảng tương tác](./jerry-roadmap.html) · [Nguồn và cách chạy](../tests/acceptance/README.md)
 
-**214 ca cho 45 đầu việc.** Đây là kết quả mong đợi. Loại kiểm thử chỉ cách kiểm tra phù hợp. Liên kết Vitest chỉ ra phần có kiểm tra tự động, chưa xác nhận giao diện hay thiết bị thật.
+**226 ca cho 47 đầu việc.** Đây là kết quả mong đợi. Loại kiểm thử chỉ cách kiểm tra phù hợp. Liên kết Vitest chỉ ra phần có kiểm tra tự động, chưa xác nhận giao diện hay thiết bị thật.
 
 P0 kiểm tra hành vi cốt lõi, P1 kiểm tra hồi quy và tình huống bổ sung, P2 kiểm tra ưu tiên thấp hơn. Nếu còn một cấu hình chưa kiểm chứng thì ca đó chưa đạt đầy đủ.
 
@@ -32,6 +32,8 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 | [C06 · Học viện bài 7–12](#task-C06) | 9 | 8 | 1 | 0 |
 | [C07 · Chạy thử Alpha](#task-C07) | 3 | 2 | 1 | 0 |
 | [C08 · Điều khiển bằng tay cầm](#task-C08) | 7 | 3 | 4 | 0 |
+| [C09 · Hỗ trợ di chuyển](#task-C09) | 7 | 4 | 3 | 0 |
+| [C10 · Màn hình dọc và vuốt để đánh](#task-C10) | 5 | 5 | 0 | 0 |
 | [D01 · Thử nghiệm máy chủ sớm](#task-D01) | 3 | 1 | 2 | 0 |
 | [D02 · Hạ tầng và tài khoản](#task-D02) | 5 | 5 | 0 | 0 |
 | [D03 · Đồng bộ trận chính thức](#task-D03) | 6 | 5 | 1 | 0 |
@@ -1337,6 +1339,174 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
    - **Cần đạt** — Không tự trôi. Người thử ngắm được cả bốn góc trong một pha cầu và ghi nhận xét về tốc độ ngắm.
 3. Tắt tay cầm Bluetooth giữa pha cầu rồi bật lại.
    - **Cần đạt** — Trận tạm dừng có lý do, chơi tiếp được sau khi nối lại.
+
+<a id="task-C09"></a>
+## C09 · Hỗ trợ di chuyển
+
+<a id="tc-C09-01"></a>
+### C09-01 · Nhân vật tự chạy tới chỗ đón cầu
+
+**P0** · Tích hợp
+
+**Chuẩn bị** — Bật Hỗ trợ di chuyển, đánh đơn với bot, không chạm phím di chuyển. Thử cả hai phía sân, tay thuận trái và phải.
+
+1. Đối thủ đánh cầu vào trái, phải, sát lưới và cuối sân.
+   - **Cần đạt** — Sau thời gian phản xạ 0,25 giây, nhân vật chạy bằng tốc độ đi bộ tới chỗ đánh được. Không chạy nhanh, không nhảy, không nhoài.
+2. Đánh trả xong và chờ đối thủ đánh.
+   - **Cần đạt** — Nhân vật tự về giữa sân, dừng hẳn, không rung qua lại.
+3. Đối thủ đánh cầu rơi ra ngoài biên hơn 30 cm.
+   - **Cần đạt** — Nhân vật không đuổi theo. Cầu rơi ngoài thì người chơi được điểm.
+
+<a id="tc-C09-02"></a>
+### C09-02 · Hỗ trợ chỉ có bỏ nhỏ và phông theo hai hướng
+
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MoveAssist.test.ts)
+
+**Chuẩn bị** — Bật Hỗ trợ di chuyển. Cấp cầu ở tầm cao, ngang vai và thấp. Dùng chuột rồi dùng tay cầm.
+
+1. Ra lệnh bỏ nhỏ và phông, mỗi loại sang trái và sang phải, ở cả ba tầm cầu.
+   - **Cần đạt** — Bỏ nhỏ rơi cách lưới dưới 2,5 m. Phông rơi cách lưới hơn 4,5 m, cầu thấp hoặc ngang vai thành cú nâng, không thành tạt. Hướng đúng theo góc nhìn của người chơi ở cả hai phía sân.
+2. Bấm W, A, S, D, Space, E, Q, Shift và các nút tương ứng trên tay cầm.
+   - **Cần đạt** — Không di chuyển, nhảy, đập, nhoài hay chạy nhanh.
+3. Không ra lệnh nào trong cả pha cầu.
+   - **Cần đạt** — Nhân vật chạy tới nhưng không vung vợt. Cầu rơi và mất điểm.
+4. Ra lệnh trước khi đối thủ chạm cầu 0,3 giây, rồi đổi sang lệnh khác trước khi cầu tới.
+   - **Cần đạt** — Lệnh sớm được giữ. Lệnh sau cùng được dùng, chỉ vung một lần.
+
+<a id="tc-C09-03"></a>
+### C09-03 · Đấu rank, đánh đôi và bài học không dùng hỗ trợ
+
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MoveAssist.test.ts)
+
+**Chuẩn bị** — Setting Hỗ trợ di chuyển đang bật.
+
+1. Vào trận xếp hạng đơn.
+   - **Cần đạt** — Nhân vật chỉ chạy theo người chơi và có đủ các cú đánh. Màn chờ và đầu trận báo hỗ trợ tắt trong xếp hạng. Không có chỗ bật lại trong trận.
+2. Mở Cài đặt từ menu tạm dừng của trận xếp hạng.
+   - **Cần đạt** — Ô Hỗ trợ di chuyển bị khóa và ghi rõ lý do. Lựa chọn đã lưu không đổi.
+3. Vào trận đôi, rồi vào bài học Học viện.
+   - **Cần đạt** — Điều khiển như khi tắt hỗ trợ.
+4. Vào trận với bot, phòng bạn bè, đấu thường và tập tự do.
+   - **Cần đạt** — Hỗ trợ hoạt động lại mà không phải bật lại.
+
+<a id="tc-C09-04"></a>
+### C09-04 · Bật tắt và lưu setting hỗ trợ di chuyển
+
+**P1** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MoveAssist.test.ts)
+
+**Chuẩn bị** — Hồ sơ mới và một hồ sơ cũ chưa có trường này.
+
+1. Mở hai hồ sơ và xem mục Điều khiển trong Cài đặt.
+   - **Cần đạt** — Hỗ trợ di chuyển tắt ở cả hai. Tên, sao và cài đặt cũ giữ nguyên.
+2. Bật hỗ trợ, tải lại trang, đổi sang hồ sơ khác rồi quay lại.
+   - **Cần đạt** — Lựa chọn được lưu riêng theo từng hồ sơ.
+3. Bật rồi tắt giữa trận với bot từ menu tạm dừng.
+   - **Cần đạt** — Có hiệu lực ngay khi tiếp tục. Không có cú vung hay bước chạy còn sót.
+
+<a id="tc-C09-05"></a>
+### C09-05 · Hỗ trợ di chuyển không mạnh hơn mức đã định
+
+**P1** · Hiệu năng · [Kiểm tra tự động liên quan](../tests/acceptance/MoveAssist.test.ts)
+
+**Chuẩn bị** — Người chơi giả lập ra lệnh sau 0,35 giây, chọn ngẫu nhiên cú và hướng. Chạy mô phỏng với hạt giống cố định, ít nhất 60 pha mỗi mức bot.
+
+1. Đo với bot Dễ, Vừa và Khó.
+   - **Cần đạt** — Thắng 35–65% số pha trước bot Vừa và không quá 60% trước bot Khó. Trước bot Dễ thắng ít nhất 80%.
+2. Tăng thời gian ra lệnh lên 0,9 giây.
+   - **Cần đạt** — Tỷ lệ đón được cầu trong sân giảm rõ so với 0,35 giây, tức ra lệnh nhanh vẫn có ích.
+
+<a id="tc-C09-06"></a>
+### C09-06 · Chơi hết trận trên PC không dùng WASD
+
+**P0** · Đầu cuối
+
+**Chuẩn bị** — Bản production trên Chrome, bật Hỗ trợ di chuyển, trận bot 11 điểm.
+
+1. Giao ngắn bằng chuột phải và giao dài bằng chuột trái, ngắm trái và phải.
+   - **Cần đạt** — Cầu vào đúng ô giao, đúng loại và đúng phía.
+2. Chơi đến hết ván chỉ bằng chuột.
+   - **Cần đạt** — Có màn kết quả. HUD gọi đúng hai cú đánh, không nhắc phím không dùng được. Trang không có lỗi.
+
+<a id="tc-C09-07"></a>
+### C09-07 · Hỗ trợ di chuyển trong trận online thường
+
+**P1** · Tích hợp
+
+**Chuẩn bị** — Hai tài khoản thử, trễ 80 ms, một bên bật hỗ trợ. Mỗi bên chơi ở phía gần và phía xa một lần.
+
+1. Đánh ít nhất 10 pha.
+   - **Cần đạt** — Nhân vật chạy mượt, không giật về chỗ cũ. Cú đánh và điểm do máy chủ quyết định, hai màn hình khớp nhau.
+2. Mất kết nối ngắn rồi nối lại giữa pha.
+   - **Cần đạt** — Không có lệnh cũ chạy tiếp. Pha sau hỗ trợ hoạt động bình thường.
+
+<a id="task-C10"></a>
+## C10 · Màn hình dọc và vuốt để đánh
+
+<a id="tc-C10-01"></a>
+### C10-01 · Phân biệt vuốt nhẹ, vuốt mạnh và hướng vuốt
+
+**P0** · Đơn vị
+
+**Chuẩn bị** — Bộ nhận cử chỉ nhận tọa độ và thời gian giả lập, cỡ màn hình 390×844 và 844×390.
+
+1. Vuốt chéo lên trái và phải, chậm rồi nhanh.
+   - **Cần đạt** — Chậm là bỏ nhỏ, nhanh là phông, đúng hướng. Cùng một lực tay cho cùng kết quả ở hai cỡ màn hình.
+2. Vuốt thẳng đứng ở nửa trái rồi nửa phải màn hình.
+   - **Cần đạt** — Hướng lấy theo nửa màn hình nơi ngón tay nhấc lên.
+3. Chạm nhẹ, vuốt xuống, và vuốt mạnh rồi dừng ngón trước khi nhấc.
+   - **Cần đạt** — Chạm và vuốt xuống không ra lệnh. Vuốt rồi dừng được tính là nhẹ.
+4. Đặt thêm ngón thứ hai khi đang vuốt, và để hệ thống hủy cú chạm.
+   - **Cần đạt** — Mỗi lần vuốt cho tối đa một lệnh, ngón thứ hai bị bỏ qua, cú bị hủy không thành lệnh.
+
+<a id="tc-C10-02"></a>
+### C10-02 · Màn hình dọc thấy đủ sân và không bị che
+
+**P0** · Đầu cuối
+
+**Chuẩn bị** — Bản production, giả lập cảm ứng 390×844, 360×640 và 412×915. Đủ tám sân, chơi ở phía gần và phía xa.
+
+1. Vào trận đơn với hỗ trợ bật và cầm dọc.
+   - **Cần đạt** — Thấy đủ bốn góc sân đơn, cả hai người và vòng điểm rơi. Không có tường, đèn hay cột che sân. Không hiện lời nhắc xoay ngang.
+2. Xem tỷ số, thể lực, nút tạm dừng và thông báo.
+   - **Cần đạt** — Không đè lên nhau, không nằm trong vùng khuyết, không che cầu ở giữa sân.
+3. Tắt hỗ trợ hoặc vào trận xếp hạng, trận đôi khi vẫn cầm dọc.
+   - **Cần đạt** — Trở lại góc nhìn cũ và lời nhắc xoay ngang.
+
+<a id="tc-C10-03"></a>
+### C10-03 · Chơi hết ván bằng một ngón ở màn hình dọc
+
+**P0** · Đầu cuối · [Kiểm tra tự động liên quan](../tests/acceptance/MoveAssist.test.ts)
+
+**Chuẩn bị** — Bản production, giả lập cảm ứng 390×844, trận bot 11 điểm.
+
+1. Vuốt nhẹ và vuốt mạnh để giao cầu sang trái và phải.
+   - **Cần đạt** — Nhẹ là giao ngắn, mạnh là giao dài, cầu vào đúng ô.
+2. Đánh đến hết ván, đấu lại rồi về sảnh.
+   - **Cần đạt** — Mỗi lần vuốt hiện tên cú vừa chọn. Trang không cuộn, không phóng to. Có màn kết quả và không có lỗi.
+
+<a id="tc-C10-04"></a>
+### C10-04 · Xoay máy hoặc bị ngắt giữa lúc vuốt
+
+**P0** · Tích hợp · [Kiểm tra tự động liên quan](../tests/acceptance/MoveAssist.test.ts)
+
+**Chuẩn bị** — Đang trong pha cầu ở màn hình dọc, bật hỗ trợ.
+
+1. Đang vuốt thì xoay ngang, tiếp tục, rồi xoay dọc lại.
+   - **Cần đạt** — Trận với bot tạm dừng khi xoay. Chơi tiếp được ở cả hai chiều, góc nhìn và bố cục đổi đúng, không có cú đánh từ lần vuốt dở.
+2. Đang vuốt thì chuyển ứng dụng hoặc mở tạm dừng.
+   - **Cần đạt** — Lần vuốt bị bỏ. Sau khi tiếp tục, lần vuốt mới hoạt động.
+
+<a id="tc-C10-05"></a>
+### C10-05 · Vuốt nhẹ và mạnh trên điện thoại thật
+
+**P0** · Thủ công
+
+**Chuẩn bị** — Một Android và một iPhone, cầm dọc, một tay. Người thử chưa biết ngưỡng.
+
+1. Mỗi máy vuốt 20 lần nhẹ và 20 lần mạnh theo yêu cầu.
+   - **Cần đạt** — Ít nhất 36/40 lần đúng ý người thử. Nếu chưa đạt thì chỉnh ngưỡng trong cấu hình và thử lại.
+2. Chơi một ván 11 điểm.
+   - **Cần đạt** — Vuốt không kích hoạt thao tác quay lại của trình duyệt. Ghi FPS, cảm nhận độ khó và các lần nhận nhầm.
 
 <a id="task-D01"></a>
 ## D01 · Thử nghiệm máy chủ sớm

@@ -32,13 +32,13 @@
 |---|---|---:|---:|---:|
 | A · V1.0 | Đánh đơn ổn định, mô phỏng chạy độc lập | 6 | 13–25 | 13–25 |
 | B · V1.1 | Sảnh desktop, 4 nhân vật, 4 ô trang bị, 3 sân | 8 | 24–46 | 37–71 |
-| C · V1.2 | Alpha PC/mobile, PWA, hướng dẫn, 12 bài và tay cầm | 8 | 26–46 | 63–117 |
-| D · V1.3 | Tài khoản, phòng bạn bè, đấu thường 1vs1, chat | 8 | 27–47 | 90–164 |
-| E · V1.4 | Đánh đôi với bot, tổ đội và 4 người online | 5 | 18–31 | 108–195 |
-| F · V1.5 | Hai hàng đợi rank, bảng xếp hạng, mùa, nhiệm vụ, shop | 6 | 20–35 | 128–230 |
-| G · Mở rộng | Đủ 8 sân, replay, CLB và giải đấu | 4 | 22–41 | 150–271 |
+| C · V1.2 | Alpha PC/mobile, PWA, hướng dẫn, 12 bài, tay cầm, hỗ trợ di chuyển và màn hình dọc | 10 | 33–57 | 70–128 |
+| D · V1.3 | Tài khoản, phòng bạn bè, đấu thường 1vs1, chat | 8 | 27–47 | 97–175 |
+| E · V1.4 | Đánh đôi với bot, tổ đội và 4 người online | 5 | 18–31 | 115–206 |
+| F · V1.5 | Hai hàng đợi rank, bảng xếp hạng, mùa, nhiệm vụ, shop | 6 | 20–35 | 135–241 |
+| G · Mở rộng | Đủ 8 sân, replay, CLB và giải đấu | 4 | 22–41 | 157–282 |
 
-Một người có 5 ngày công/tuần cần khoảng **13–24 tuần đến Alpha**, **26–46 tuần đến mùa đầu**, **30–55 tuần cho toàn bộ** nếu làm tuần tự, làm tròn lên. Khi lập lịch thực tế nên dự phòng thêm 20% sau khi đo A05, C01, D01. Nếu thử C01 và D01 sớm, chuyển công sức tương ứng lên trước và chỉ tính một lần.
+Một người có 5 ngày công/tuần cần khoảng **14–26 tuần đến Alpha**, **27–49 tuần đến mùa đầu**, **32–57 tuần cho toàn bộ** nếu làm tuần tự, làm tròn lên. Khi lập lịch thực tế nên dự phòng thêm 20% sau khi đo A05, C01, D01. Nếu thử C01 và D01 sớm, chuyển công sức tương ứng lên trước và chỉ tính một lần.
 
 ### Thứ tự thực hiện
 
@@ -62,7 +62,7 @@ Một người có 5 ngày công/tuần cần khoảng **13–24 tuần đến A
 
 **Sảnh và phòng chờ.** Hồ sơ và cài đặt ở trên, nhân vật 3D ở giữa, trang bị và Học viện bên trái, bạn bè và lời mời bên phải, hành động chính ở dưới. Trên mobile thu các mục phụ vào ngăn mở để giữ vùng xem nhân vật. Trong phòng hiển thị ghế, đội, kết nối, sân và trạng thái sẵn sàng. Khi tải lỗi, cho thử lại hoặc về phòng.
 
-**Giả định cần đánh giá ở bản thử.** Giữ các nhân vật có tầm với và chỉ số ngang nhau. Đồ chỉ đổi ngoại hình. Tên và thiết kế Jerry/Bona/Mai được duyệt qua ảnh đứng cạnh Kai trước khi làm toàn bộ trang phục. Ưu tiên trình duyệt di động nằm ngang và PWA. Chưa tính ứng dụng native, thanh toán tiền thật hoặc thuê hạ tầng. Đề xuất cấp độ hồ sơ dùng XP riêng với điểm xếp hạng.
+**Giả định cần đánh giá ở bản thử.** Giữ các nhân vật có tầm với và chỉ số ngang nhau. Đồ chỉ đổi ngoại hình. Tên và thiết kế Jerry/Bona/Mai được duyệt qua ảnh đứng cạnh Kai trước khi làm toàn bộ trang phục. Ưu tiên trình duyệt di động nằm ngang và PWA; màn hình dọc chỉ dùng cho đánh đơn có hỗ trợ di chuyển (C10). Chưa tính ứng dụng native, thanh toán tiền thật hoặc thuê hạ tầng. Đề xuất cấp độ hồ sơ dùng XP riêng với điểm xếp hạng.
 
 <a id="academy"></a>
 
@@ -249,6 +249,16 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - Đọc tay cầm qua Gamepad API và cho cùng đầu ra PlayerIntent với chuột, bàn phím, cảm ứng. Cần trái chạy, cần phải ngắm, RT đánh trên, LT đánh dưới, X đập, A nhảy, B cứu cầu, LB chạy nhanh, Start tạm dừng. Đi được mọi menu bằng tay cầm. Nhãn nút trên HUD và trong bài học đổi theo thiết bị đang dùng, theo kiểu Xbox, PlayStation hoặc Nintendo.
   - **Nghiệm thu** — Từ sảnh vào trận, đánh hết ván 11 điểm, tạm dừng và về sảnh chỉ bằng tay cầm, không cần khóa chuột. Rút tay cầm, chuyển cửa sổ hoặc đổi màn hình không để kẹt lệnh. Chuột, bàn phím và cảm ứng giữ nguyên cách dùng. Thử trên tay cầm Xbox và PlayStation thật.
   - **Ca chuẩn** — [C08-01](./jerry-testcases.md#tc-C08-01) · [C08-02](./jerry-testcases.md#tc-C08-02) · [C08-03](./jerry-testcases.md#tc-C08-03) · [C08-04](./jerry-testcases.md#tc-C08-04) · [C08-05](./jerry-testcases.md#tc-C08-05) · [C08-06](./jerry-testcases.md#tc-C08-06) · [C08-07](./jerry-testcases.md#tc-C08-07)
+
+- [x] **C09 · Hỗ trợ di chuyển** (3–5 ngày công · Cần A05, B02)
+  - Thêm setting Hỗ trợ di chuyển, mặc định tắt. Khi bật, nhân vật tự chạy tới chỗ đón cầu và tự về giữa sân; người chơi chỉ chọn bỏ nhỏ hoặc phông, sang trái hoặc phải. PC dùng chuột phải và chuột trái, hướng theo tâm ngắm. Bản đầu cho đánh đơn: bot, tập tự do, phòng bạn bè, đấu thường. Đấu rank, đánh đôi và bài học không dùng (chủ dự án quyết định 2026-12-26).
+  - **Nghiệm thu** — Chơi hết ván 11 điểm trên PC không dùng WASD. Không ra lệnh thì mất điểm. Tỷ lệ thắng bot nằm trong mức đã định. Trận xếp hạng không bật được hỗ trợ. Tắt setting thì điều khiển giữ nguyên như cũ.
+  - **Ca chuẩn** — [C09-01](./jerry-testcases.md#tc-C09-01) · [C09-02](./jerry-testcases.md#tc-C09-02) · [C09-03](./jerry-testcases.md#tc-C09-03) · [C09-04](./jerry-testcases.md#tc-C09-04) · [C09-05](./jerry-testcases.md#tc-C09-05) · [C09-06](./jerry-testcases.md#tc-C09-06) · [C09-07](./jerry-testcases.md#tc-C09-07)
+
+- [ ] **C10 · Màn hình dọc và vuốt để đánh** (4–6 ngày công · Cần C09, B03)
+  - Khi bật hỗ trợ trên điện thoại, chơi được ở màn hình dọc bằng một ngón: vuốt nhẹ sang trái hoặc phải là bỏ nhỏ, vuốt mạnh là phông, khi giao là giao ngắn và giao dài. Thêm góc nhìn dọc thấy đủ sân, bố cục HUD dọc và tên cú vừa chọn. Cầm ngang vẫn vuốt được. Tắt hỗ trợ thì giữ màn hình ngang và các nút hiện tại.
+  - **Nghiệm thu** — Chơi hết ván 11 điểm ở màn hình dọc bằng một ngón. Thấy đủ sân ở mọi sân và cả hai phía. Xoay máy hoặc bị ngắt không để lại lệnh cũ. Trên Android và iPhone thật, ít nhất 36/40 lần vuốt đúng ý.
+  - **Ca chuẩn** — [C10-01](./jerry-testcases.md#tc-C10-01) · [C10-02](./jerry-testcases.md#tc-C10-02) · [C10-03](./jerry-testcases.md#tc-C10-03) · [C10-04](./jerry-testcases.md#tc-C10-04) · [C10-05](./jerry-testcases.md#tc-C10-05)
 
 
 ### D · V1.3 · Beta online 1vs1

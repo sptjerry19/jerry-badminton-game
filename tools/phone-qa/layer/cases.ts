@@ -212,6 +212,39 @@ async function drillsAndMatch(kit: Kit, d: Data): Promise<void> {
   kit.say('Chạm nút về sảnh.'); await kit.until(() => g.view === 'main'); m.lobby = true; d.input = kit.input;
 }
 
+/** Swipes on request, in mixed order and without telling how the game read them, then a match held upright. */
+async function swipes(kit: Kit, d: Data): Promise<void> {
+  const g = kit.game, { swipe } = g.pad, { profiles, settingsMenu } = g, before = profiles.current().profile.settings.moveAssist;
+  const assist = (moveAssist: boolean) => { profiles.settings({ ...profiles.current().profile.settings, moveAssist }); settingsMenu.reloadProfile(); };
+  const m: Data = d.match ??= {}; let playing = false; const gone = () => { if (playing) { m.left = (m.left ?? 0) + 1; kit.touch('C10-05'); } }; addEventListener('pagehide', gone);
+  try {
+    assist(true); d.swipes ??= []; kit.say('Cầm máy DỌC, một tay.'); await kit.until(() => !landscape());
+    if (d.swipes.length < limits.swipes) {
+      await kit.enter({ kind: 'training', mode: 'free' }); kit.frozen = true; let last: Data | null = null; const read = swipe.up, clear = swipe.clear;
+      // The order is noted here and goes no further, so nothing on screen tells the tester where the threshold lies.
+      swipe.up = function (this: any, ...a: unknown[]) { this.lastSpeed = 0; const held = this.id === a[0], got = read.apply(this, a); if (held) last = { got, speed: Math.round(this.lastSpeed * 100) / 100 }; return null; };
+      try {
+        // Every four swipes hold each stroke and side once, so stopping early keeps both halves even.
+        const four = ['drop', 'clear'].flatMap(stroke => ['left', 'right'].map(side => ({ stroke, side }))); let round: typeof four = [];
+        while (d.swipes.length < limits.swipes) {
+          if (!round.length) round = [...four].sort(() => Math.random() - .5); const want = round.pop()!; last = null;
+          kit.say(`Vuốt ${want.stroke === 'drop' ? 'NHẸ' : 'MẠNH'} sang ${want.side === 'left' ? 'TRÁI' : 'PHẢI'}`, `${d.swipes.length}/${limits.swipes}`); await kit.until(() => last); d.swipes.push({ want, ...last! }); d.input = { ...kit.input }; kit.touch('C10-05');
+          kit.say('…', `${d.swipes.length}/${limits.swipes}`); await kit.pause(350);
+        }
+      } finally { delete swipe.up; kit.frozen = false; clear.call(swipe); }
+    }
+    Object.assign(m, { over: false, points: limits.points, upright: true }); await kit.enter({ kind: 'match', difficulty: 'easy', points: limits.points }); playing = true;
+    kit.say('Chơi hết trận 11 điểm. Vuốt nhẹ là bỏ nhỏ, vuốt mạnh là phông. Thắng hay thua đều được.'); setTimeout(() => { if (g.view === 'play') kit.say(''); }, 6000);
+    let frames = 0, ms = 0, at = performance.now(), on = true; const draw = () => { const t = performance.now(), gap = t - at; at = t; if (g.view === 'play' && gap < 1000) { frames++; ms += gap; if (landscape()) m.upright = false; } if (on) requestAnimationFrame(draw); }; requestAnimationFrame(draw);
+    try { await kit.until(() => g.view === 'result'); } finally { on = false; }
+    playing = false; Object.assign(m, { score: { ...g.flow.rules.score }, fps: Math.round(frames * 1000 / ms), over: true }); d.input = { ...kit.input }; kit.touch('C10-05');
+    const body = document.createElement('div'); body.className = 'pq-form';
+    const pick = (title: string, options: string[]) => { const l = document.createElement('label'), s = document.createElement('select'); l.textContent = title; s.append(...options.map(t => new Option(t, t))); l.append(s); body.append(l); return s; };
+    const feel = pick('Trận vừa rồi', ['vừa', 'quá dễ', 'dễ', 'khó', 'quá khó']), misread = pick('Số lần game hiểu nhầm cú vuốt', ['0', '1', '2', '3', '4', '5 trở lên']);
+    await kit.card({ title: 'Cảm nhận', text: 'Chọn theo cảm giác của bạn.', body, buttons: { ok: 'Lưu' } }); d.feel = feel.value; d.misread = misread.value;
+  } finally { removeEventListener('pagehide', gone); assist(before); }
+}
+
 async function sameCourt(kit: Kit, d: Data): Promise<void> {
   const g = kit.game, name = (id: string) => ({ 'jerry-outdoor': 'Jerry Outdoor', 'school-court': 'School Court' })[id]!; d.first = COURTS[0];
   const start = async (court: string, how: string) => { await inLobby(kit); kit.say(how); await kit.until(() => { if (g.view === 'play' && g.courtScene.id !== court) { kit.say(`Đó là sân khác. ${how}`); g.show('main'); } return g.view === 'play' && g.courtScene.id === court; }); };
@@ -323,6 +356,7 @@ export const PLAY_CASES: readonly PlayCase[] = [
   { id: 'C01-04', how: 'Đỡ một quả thấp, rồi nhoài cứu một quả xa.', run: lowAndDive },
   { id: 'C02-02', how: 'Tắt khóa xoay màn hình trước. Đang giữ nút thì xoay máy, rồi chuyển ứng dụng.', run: interruptions },
   { id: 'C02-04', how: 'Đi qua năm bài tập, rồi chơi trọn một trận 11 điểm.', run: drillsAndMatch },
+  { id: 'C10-05', how: 'Cầm máy dọc, một tay. Vuốt 40 lần nhẹ hoặc mạnh theo lời nhắc, rồi chơi một trận 11 điểm chỉ bằng vuốt.', run: swipes },
   { id: 'G01-01', how: 'Đổi sang sân khác rồi quay lại sân đầu, tất cả từ sảnh.', run: sameCourt },
   { id: 'C03-02', how: 'Nhìn ba mức đồ họa. Phần đo 10 phút chạy cùng lượt đo tự động.', run: presets },
   { id: 'G01-03', how: 'Tám sân, hai phía: chạm vào quả cầu mỗi lần nó hiện ra. Khoảng năm phút.', run: seeShuttle },

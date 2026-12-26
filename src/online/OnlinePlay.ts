@@ -27,6 +27,7 @@ export interface OnlineHost {
   readonly hud: HTMLElement; readonly pause: HTMLElement;
   readonly social: Social;
   readonly choice: OnlineMenuActions['choice'];
+  readonly assisted: OnlineMenuActions['assisted'];
   /** Load both characters and the court; false when that fails. */
   load(picks: CourtPicks, court: CourtVisualId): Promise<boolean>;
   /** Show a match again whose characters and court are loaded; `done()` when it was closed. */
@@ -81,7 +82,7 @@ export class OnlinePlay {
     this.link = new RoomLink(() => host.drawerOpen());
     this.session.subscribe(state => this.follow(state));
     this.menu = new OnlineMenu(host.ui, this.session, {
-      signedIn: () => social.session.user !== null, signIn: () => host.openAccount(), choice: host.choice,
+      signedIn: () => social.session.user !== null, signIn: () => host.openAccount(), choice: host.choice, assisted: host.assisted,
       invite: () => host.openFriends(), ready: () => this.match !== null,
       history: async before => {
         const me = social.session.user?.id, page = await social.matches.get<HistoryPage>('/matches', { before });

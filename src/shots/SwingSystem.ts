@@ -294,7 +294,8 @@ export class SwingSystem {
   else if(this.keyboardSmash==='ground')shot='halfSmash';
   else if(auto){
    const shallow=Math.abs(intent.aim.z)<=cfg.netShotMaxDist;
-   shot=shallow?'drop':zone==='low'?'lift':zone==='high'?'clear':'drive';
+   // The lower button with the combined release is move assist: a deep ball is never a flat drive.
+   shot=shallow?'drop':zone==='high'?'clear':zone==='low'||button==='soft'?'lift':'drive';
   }
   else if(this.humanStroke&&opts.aimHeight){
    const shallow=Math.abs(intent.aim.z)<=cfg.netShotMaxDist;

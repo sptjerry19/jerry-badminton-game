@@ -1,60 +1,21 @@
 import modelUrl from '../../public/models/athlete.glb?url&inline';
-import { Vector3, type Group } from 'three';
+import type { Group } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AutoPlayer } from '../../prototypes/match-server/AutoPlayer';
 import { MatchRoom } from '../../server/MatchRoom';
-import { GameEvents } from '../../src/game/GameEvents';
 import type { Side } from '../../src/game/types';
 import { NetClient } from '../../src/net/NetClient';
 import { netConfig } from '../../src/net/NetConfig';
 import { NetworkSim, type NetworkProfile } from '../../src/net/NetworkSim';
 import type { MatchEvent, Snapshot } from '../../src/net/Protocol';
-import { OnlineMatch } from '../../src/online/OnlineMatch';
-import type { OnlineSession } from '../../src/online/OnlineSession';
-import { motionStyles } from '../../src/player/MotionStyle';
-import { PlayerController } from '../../src/player/PlayerController';
-import { ShuttleController } from '../../src/shuttle/ShuttleController';
-import { createSimulationFigure, parseSimulationTemplate, type SimulationFigure } from '../../src/simulation/SimulationFigure';
+import { parseSimulationTemplate } from '../../src/simulation/SimulationFigure';
+import { Screen, SIDES } from './screen';
 
-const TICK_MS = 1000 / netConfig.tickRate, SIDES = ['near', 'far'] as const, SEED = 42;
+const TICK_MS = 1000 / netConfig.tickRate, SEED = 42;
 let template: Group;
 beforeAll(async () => {
   template = await parseSimulationTemplate(Uint8Array.from(atob(modelUrl.split(',')[1]), c => c.charCodeAt(0)).buffer);
 });
-
-/** One player's screen: Game's figures and shuttle without a renderer. */
-class Screen {
-  readonly players = { near: new PlayerController('kai', 'near'), far: new PlayerController('mai', 'far') };
-  readonly events = new GameEvents();
-  readonly shuttle = new ShuttleController(this.events);
-  readonly figures = {} as Record<Side, SimulationFigure>;
-  readonly struck: { own: boolean; gap: number; swing: string }[] = [];
-  readonly calls: string[] = [];
-  readonly jumps: number[] = [];
-  sounds = 0; missed = 0; match!: OnlineMatch;
-  private last: Vector3 | null = null;
-  constructor(readonly side: Side, readonly client: NetClient) {}
-  async open(): Promise<void> {
-    this.players.near.motion = motionStyles.kai; this.players.far.motion = motionStyles.mai;
-    for (const side of SIDES) this.figures[side] = await createSimulationFigure(template, this.players[side], this.shuttle, this.events, () => .5);
-    const session = { pump() {}, client: this.client, alpha: 1 } as unknown as OnlineSession;
-    this.match = new OnlineMatch(session, this.side, {
-      player: s => this.players[s as Side], figure: s => this.figures[s as Side], shuttle: this.shuttle,
-      effects: { audio: { racketHit: () => { this.sounds++; }, softTap: () => { this.sounds++; } } },
-      placed: () => { this.last = null; }, missed: () => { this.missed++; }, landed() {},
-      called: call => { this.calls.push(call); },
-      struck: ({ own }) => {
-        const f = this.figures[own ? this.side : this.side === 'near' ? 'far' : 'near'];
-        this.struck.push({ own, swing: f.swing.state + f.action, gap: f.rig.racketFaceWorld(new Vector3()).distanceTo(this.shuttle.state.pos) });
-      },
-    });
-  }
-  frame(seconds: number): void {
-    this.match.frame(seconds);
-    if (this.last && this.shuttle.inPlay) this.jumps.push(this.last.distanceTo(this.shuttle.state.pos) / seconds);
-    this.last = this.shuttle.state.pos.clone();
-  }
-}
 
 async function play(profile: NetworkProfile, ticks: number) {
   const room = await MatchRoom.create(template, { id: 'm', seed: SEED, characters: { near: 'kai', far: 'mai' } });
@@ -64,7 +25,7 @@ async function play(profile: NetworkProfile, ticks: number) {
   const clients = {} as Record<Side, NetClient>, screens = {} as Record<Side, Screen>;
   for (const side of SIDES) {
     clients[side] = new NetClient({ match: 'm', side, send: p => up[side].send(now, JSON.stringify(p)) });
-    screens[side] = new Screen(side, clients[side]); await screens[side].open();
+    screens[side] = new Screen(side, clients[side]); await screens[side].open(template);
   }
   const bots = SIDES.map((side, n) => new AutoPlayer(clients[side], side, SEED + n));
   for (let n = 0; n < ticks; n++) {

@@ -115,3 +115,9 @@
  .jb-config-panel .jb-segment{width:56%;min-height:34px}
  .jb-config-panel footer button{min-height:44px;transform:none}
 }
+/* A switch with a line of explanation: the words shrink, never the switch. */
+.jb-config-panel section>.jb-assist-row{flex-wrap:nowrap}
+.jb-assist-row span{flex:1;min-width:0}
+.jb-assist-row small{display:block;font-size:max(.66em,11px);font-weight:600;opacity:.85}
+.jb-assist-row input{flex:none}
+.jb-assist-row input:disabled{opacity:.45}

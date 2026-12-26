@@ -9,6 +9,8 @@ export interface GuestProfile {
  readonly settings:{sensitivity:number;invertY:boolean;volume:number;showLanding:boolean|null;
   /** Touch layout: scale of the buttons, and how far (0–1) the stroke cluster moves inward and up. */
   leftHanded:boolean;buttonSize:number;hitX:number;hitY:number;
+  /** Move assist (C09): the character runs by itself. */
+  moveAssist:boolean;
   practiceAssist:boolean;graphics:GraphicsPreset;fps:30|60;showPerf:boolean;
   /** Effects drawn on court and in the lobby. */
   showTrail:boolean;showSmash:boolean;showCelebration:boolean};
@@ -46,14 +48,14 @@ function defaults(id:string):GuestProfile{
 }
 /** Settings of a new guest, also used by "Đặt lại". */
 export const defaultSettings:GuestProfile['settings']={sensitivity:.0022,invertY:false,volume:.7,showLanding:null,
- leftHanded:false,buttonSize:1,hitX:0,hitY:0,practiceAssist:true,graphics:'high',fps:60,showPerf:false,
+ leftHanded:false,buttonSize:1,hitX:0,hitY:0,moveAssist:false,practiceAssist:true,graphics:'high',fps:60,showPerf:false,
  showTrail:true,showSmash:true,showCelebration:true};
 /** Fields added after the first release: a missing or bad value falls back alone and keeps the rest of the profile. */
 function addedSettings(s:Record<string,unknown>){
  const d=defaultSettings,number=(v:unknown,min:number,max:number,otherwise:number)=>within(v,min,max)?v:otherwise;
  const flag=(v:unknown,otherwise:boolean)=>typeof v==='boolean'?v:otherwise;
  return {leftHanded:flag(s.leftHanded,d.leftHanded),buttonSize:number(s.buttonSize,.8,1.4,d.buttonSize),
-  hitX:number(s.hitX,0,1,d.hitX),hitY:number(s.hitY,0,1,d.hitY),practiceAssist:flag(s.practiceAssist,d.practiceAssist),
+  hitX:number(s.hitX,0,1,d.hitX),hitY:number(s.hitY,0,1,d.hitY),moveAssist:flag(s.moveAssist,d.moveAssist),practiceAssist:flag(s.practiceAssist,d.practiceAssist),
   graphics:s.graphics==='low'||s.graphics==='medium'||s.graphics==='high'?s.graphics:d.graphics,
   fps:s.fps===30||s.fps===60?s.fps:d.fps,showPerf:flag(s.showPerf,d.showPerf),
   showTrail:flag(s.showTrail,d.showTrail),showSmash:flag(s.showSmash,d.showSmash),showCelebration:flag(s.showCelebration,d.showCelebration)};

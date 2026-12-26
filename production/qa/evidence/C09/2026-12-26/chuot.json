@@ -1,0 +1,170 @@
+{
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "start": {
+  "points": 11,
+  "level": "easy",
+  "locked": true,
+  "prompts": "Chuột phải\nBỏ nhỏ\nChuột trái\nPhông"
+ },
+ "serves": [
+  {
+   "button": "right",
+   "right": true,
+   "kind": "near:serveShort",
+   "at": [
+    -0.64,
+    -2.62
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    2.17,
+    -6.09
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    -0.66,
+    -6.04
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "right",
+   "right": false,
+   "kind": "near:serveShort",
+   "at": [
+    0.2,
+    -2.86
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "right",
+   "right": false,
+   "kind": "near:serveShort",
+   "at": [
+    -2.58,
+    -2.76
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    2.05,
+    -6.17
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "right",
+   "right": false,
+   "kind": "near:serveShort",
+   "at": [
+    -2.25,
+    -2.79
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    2.32,
+    -6.09
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    -0.36,
+    -6.06
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    1.98,
+    -6.03
+   ],
+   "in": true,
+   "side": true
+  },
+  {
+   "button": "left",
+   "right": true,
+   "kind": "near:serveLong",
+   "at": [
+    -0.49,
+    -6.24
+   ],
+   "in": true,
+   "side": true
+  }
+ ],
+ "end": {
+  "view": "result",
+  "state": "gameOver",
+  "server": "near",
+  "serve": "swinging",
+  "score": {
+   "near": 11,
+   "far": 2
+  },
+  "hits": 61,
+  "incoming": false,
+  "box": {
+   "minX": 0,
+   "maxX": 2.59,
+   "minZ": -6.7,
+   "maxZ": -1.98
+  }
+ },
+ "clicks": 37,
+ "orders": {
+  "Giao ngắn trái": 3,
+  "Bỏ nhỏ trái": 6,
+  "Giao dài phải": 4,
+  "Phông trái": 9,
+  "Bỏ nhỏ phải": 7,
+  "Giao dài trái": 3,
+  "Giao ngắn phải": 1,
+  "Phông phải": 2
+ },
+ "own": {
+  "serveShort": 4,
+  "drop": 13,
+  "serveLong": 7,
+  "clear": 11
+ },
+ "keys": [],
+ "errors": []
+}

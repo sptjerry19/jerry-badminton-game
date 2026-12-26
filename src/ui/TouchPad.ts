@@ -1,3 +1,5 @@
+import type {AssistOrder} from '../assist/AssistControl';
+import {SwipeInput} from '../core/SwipeInput';
 import {TouchInput,type TouchFrame,type TouchRole} from '../core/TouchInput';
 import {config} from '../game/GameConfig';
 import {menuButton} from './MainMenu';
@@ -10,6 +12,10 @@ export const practiceCommands=[['Digit1','Đập','smash'],['Digit2','Phòng th�
 /** Mobile controls use the same fixed-tick intent and court aim as the touch lab. */
 export class TouchPad{
  readonly input=new TouchInput();
+ /** Strokes of move assist (C10); its layer takes the place of the stick and the buttons. */
+ readonly swipe=new SwipeInput();
+ private assist=false;
+ private session=0;
  private readonly root=document.createElement('div');
  private readonly stick=document.createElement('b');
  private readonly nub=document.createElement('i');
@@ -19,7 +25,7 @@ export class TouchPad{
  private readonly drills=document.createElement('nav');
  private readonly rotate=document.createElement('p');
  private drillKey='';
- constructor(parent:HTMLElement,frame:()=>TouchFrame,pause:()=>void,practice:(code:string)=>void){
+ constructor(parent:HTMLElement,frame:()=>TouchFrame,pause:()=>void,practice:(code:string)=>void,order:(o:AssistOrder)=>void=()=>{}){
   document.body.classList.add('jb-touch');
   this.root.className='jb-pad';
   parent.append(this.root);
@@ -61,6 +67,17 @@ export class TouchPad{
    el.onpointermove=move;el.onpointerup=e=>{move(e);end(e);};
    el.onpointercancel=el.onlostpointercapture=end;
   }
+  const swipes=document.createElement('div');swipes.className='jb-swipe';
+  swipes.onpointerdown=e=>{
+   // The rest of a press that began before play, or on another layer, is no stroke.
+   if(!this.assist||frame().phase==='inactive'||!this.swipe.down(e.pointerId,e.clientX,e.clientY,e.timeStamp,{width:innerWidth,height:innerHeight}))return;
+   try{swipes.setPointerCapture(e.pointerId);}catch{this.swipe.cancel(e.pointerId);}
+   e.preventDefault();
+  };
+  swipes.onpointermove=e=>{for(const p of e.getCoalescedEvents?.()??[])this.swipe.move(p.pointerId,p.clientX,p.clientY,p.timeStamp);this.swipe.move(e.pointerId,e.clientX,e.clientY,e.timeStamp);};
+  swipes.onpointerup=e=>{const o=this.swipe.up(e.pointerId,e.clientX,e.clientY,e.timeStamp);if(o)order(o);};
+  swipes.onpointercancel=swipes.onlostpointercapture=e=>this.swipe.cancel(e.pointerId);
+  this.root.append(swipes);
   this.drills.className='jb-drills';this.drills.setAttribute('aria-label','Bài tập');this.drills.hidden=true;
   for(const [code,label] of practiceCommands){
    const b=menuButton(label,()=>practice(code));clickAnyFinger(b);this.drills.append(b);
@@ -86,6 +103,7 @@ export class TouchPad{
     if(code==='KeyB'){b.textContent=label+(autoFeed?': Bật':': Tắt');b.setAttribute('aria-pressed',String(autoFeed));}
    });
   }
+  if(frame.session!==this.session){this.session=frame.session;this.swipe.clear();}
   if(frame.phase!==this.phase){
    this.root.dataset.phase=this.phase=frame.phase;
    if(this.phase==='inactive')this.reset();
@@ -93,7 +111,11 @@ export class TouchPad{
  }
  /** The left-handed layout flips the whole pad, so screen offsets flip with it. */
  private mirror(){return document.body.classList.contains('jb-left')?-1:1;}
+ /** Swap the stick and the buttons for swipes, or back. A finger that is down counts for neither. */
+ setAssist(on:boolean){if(on===this.assist)return;this.assist=on;this.reset();}
+ /** The court is drawn for an upright screen, so nobody has to turn the phone. */
+ setUpright(on:boolean){if(this.rotate.hidden!==on)this.rotate.hidden=on;}
  private centre(){this.nub.style.transform=this.stick.style.transform='';}
- reset(){this.contacts.clear();this.centre();this.input.clear();}
+ reset(){this.contacts.clear();this.centre();this.input.clear();this.swipe.clear();}
  dispose(){this.events.abort();this.root.remove();this.drills.remove();this.rotate.remove();document.body.classList.remove('jb-touch');}
 }
