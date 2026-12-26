@@ -12,8 +12,18 @@
   <link rel="icon" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <title>Jerry Badminton</title>
+  <style>
+    #boot-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#153f70,#071a35 65%,#041126);color:white;font:600 16px/1.5 system-ui,sans-serif;text-align:center}
+    #boot-loading .boot-content{display:grid;justify-items:center;gap:20px;padding:28px}
+    #boot-loading strong{font:italic 900 clamp(26px,6vw,42px)/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-.03em;text-shadow:0 3px 12px #0008}
+    #boot-loading .boot-ring{width:42px;height:42px;border:3px solid #255886;border-top-color:#60ecff;border-radius:50%;animation:boot-spin .85s linear infinite}
+    #boot-loading p{margin:0;color:#bde6fa;font-size:14px}
+    @keyframes boot-spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){#boot-loading .boot-ring{animation:none}}
+  </style>
 </head>
 <body>
+  <div id="boot-loading" role="status" aria-live="polite"><div class="boot-content"><strong>JERRY BADMINTON</strong><div class="boot-ring" aria-hidden="true"></div><p>Đang tải sân và nhân vật…</p></div></div>
   <div id="app"><canvas id="game"></canvas></div>
   <div id="ui"></div>
   <div id="start-overlay"><div>Bấm để chơi</div></div>

@@ -13,5 +13,12 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap removed in three r187 (falls back to PCF)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-new Game(canvas, renderer).start();
+try {
+  new Game(canvas, renderer).start();
+  window.setTimeout(() => document.getElementById('boot-loading')?.remove(), 15000);
+} catch (error) {
+  const message = document.querySelector('#boot-loading p');
+  if(message) message.textContent = 'Không tải được game. Vui lòng tải lại trang.';
+  throw error;
+}
 if (import.meta.env.PROD) keepOffline();

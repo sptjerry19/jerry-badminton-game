@@ -1,10 +1,10 @@
 /* The hub around online play. It wears the look of the online menu; only what differs is here. */
 .jb-hub .jb-online-card{width:min(920px,calc(100% - 24px));height:min(600px,calc(100% - 16px));overflow:hidden}
 .jb-hub-columns{flex:1;min-height:0;display:flex;gap:14px}
-.jb-hub nav{flex:none;width:176px;display:grid;align-content:start;gap:6px;overflow:auto;scrollbar-width:thin}
+.jb-hub nav{flex:none;width:176px;display:grid;align-content:start;gap:6px;overflow:auto}
 .jb-hub nav button{padding:4px 8px;white-space:nowrap;outline-offset:-3px}
 .jb-hub nav [aria-current]{background:linear-gradient(#0b7fe0,#0050c4);border-color:#7fe9ff}
-.jb-hub-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4987c5 transparent}
+.jb-hub-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain}
 /* Stays in sight above a long list. */
 .jb-hub .jb-online-notice{position:sticky;top:0;z-index:1}
 .jb-hub-body,.jb-hub-section{display:flex;flex-direction:column;gap:12px}

@@ -11,11 +11,11 @@
 .jb-social-drawer .jb-community-tabs button{padding:6px 4px;font-size:14px;min-height:44px}
 .jb-social-notice{flex:none;padding:8px 10px;border-radius:8px;background:#0f4a63;border:1px solid #58ddff88;font-size:14px}
 .jb-social-notice:empty{display:none}
-.jb-social-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4987c5 transparent}
+.jb-social-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .jb-social-drawer .jb-social-body.jb-community{display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .jb-social-drawer :is(input:not([type=file]),textarea){width:100%;min-height:44px;padding:9px 12px;font:500 16px/1.35 "Segoe UI",Arial,sans-serif;color:#fff;background:#071c3b;border:1px solid #6fa9e0;border-radius:9px;cursor:text;box-shadow:none}
 .jb-social-drawer :is(input,textarea)::placeholder{color:#a9c6e6;opacity:1}
-.jb-social-results{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4987c5 transparent;padding:3px}
+.jb-social-results{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px}
 .jb-social-drawer .jb-community-empty{min-height:0;padding:22px 14px;gap:9px}
 .jb-social-drawer .jb-community-empty strong{font-size:17px}
 .jb-social-drawer .jb-community-empty p{font-size:14px;line-height:1.4;color:#cfe3f9}
@@ -57,7 +57,7 @@
 .jb-chat-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:#5a4204;border:1px solid #ffd766;font-size:14px}
 .jb-chat-bar p{flex:1}
 .jb-chat-bar.is-error{background:#5d1526;border-color:#ff9aac}
-.jb-chat-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin;scrollbar-color:#4987c5 transparent;outline-offset:-3px}
+.jb-chat-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px;outline-offset:-3px}
 .jb-chat-rows{display:flex;flex-direction:column;gap:7px}
 .jb-chat-rows:not(:empty)+.jb-chat-rows:not(:empty){margin-top:7px}
 .jb-bubble{align-self:flex-start;max-width:86%;padding:8px 11px;border-radius:13px 13px 13px 4px;background:#17406f;font-size:15px;font-weight:500}

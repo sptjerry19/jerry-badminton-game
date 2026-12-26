@@ -196,7 +196,7 @@ export function grove(g:THREE.Group, palette:readonly string[]=GREEN_LEAVES, end
     const canopy=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({
       map:leaves(300+i,palette),alphaTest:.47,side:THREE.DoubleSide,
     }),matrices.length);
-    matrices.forEach((m,j)=>canopy.setMatrixAt(j,m));
+    canopy.name='court-foliage'; matrices.forEach((m,j)=>canopy.setMatrixAt(j,m));
     g.add(canopy);
   });
 }

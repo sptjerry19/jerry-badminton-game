@@ -100,9 +100,7 @@ export class PartnerPicker{
   this.picks=picks;this.selfPortrait.src=CHARACTERS[picks.near].avatar;this.selfName.textContent=CHARACTERS[picks.near].label+' · Bạn';
   const {partners}=this.lineup(picks);const teammate=CHARACTERS[partners!.near];this.partnerPortrait.src=teammate.avatar;this.partnerName.textContent='Đồng đội · '+teammate.label+(!this.selects.near.value?' (tự động)':'');
   for(const [side] of SEATS){
-   const {label}=CHARACTERS[partners![side]];
-
-   this.selects[side].options[0]!.text=this.selects[side].value?'Tự động':label+' (tự động)';this.refreshers[side]();
+   this.selects[side].options[0]!.text='Tự động';this.refreshers[side]();
   }
   this.refreshEnemies();
  }

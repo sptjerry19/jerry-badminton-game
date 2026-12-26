@@ -369,6 +369,7 @@ export class Game {
   if(initial)this.enter(initial,false);
   // A room link may have opened its own menu already.
   else if(this.view!=='online')this.show('main');
+  if(initial||this.view==='online')requestAnimationFrame(()=>document.getElementById('boot-loading')?.remove());
  }
  /** Begin the render/simulation loop. */
  start():void{this.loop.start();}
