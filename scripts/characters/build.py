@@ -9,8 +9,10 @@ import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import gear
 import heads
+import pewpew
 import so10
 import so9
+import xemesis
 from kit import lin, material
 
 glb, blend = sys.argv[sys.argv.index('--') + 1:]
@@ -28,7 +30,7 @@ cloth, jacket = material('Cloth', (1, 1, 1), .75), material('Jacket', (1, 1, 1),
 gear.build(collection('COL_Gear'), cloth, jacket)
 for name in heads.STYLES:
     heads.Head(name).export(collection('COL_' + name), skin, face, hair)
-for player in (so10, so9):
+for player in (so10, so9, pewpew, xemesis):
     player.build(collection, cloth, jacket, skin, face, hair)
 for o in bpy.data.objects:
     print('PART', o.name, o['tris'])

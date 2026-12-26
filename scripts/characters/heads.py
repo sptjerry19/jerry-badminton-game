@@ -169,6 +169,28 @@ class Head:
         self.stroke([(x - 1.4, y + 2), (x + .6, y), (x + 1, y - 2.6)], [.15, .6, .15], SHADE, .5, .3, 8)
         self.stroke([(-6, 823.6), (0, 822.8), (6, 823.8)], [.1, .75, .1], SHADE, .4, .3, 10)
 
+    def tint(self, x0, x1, y0, y1, color, amount):
+        """A patch of skin that blends towards `color`; `amount(x, y)` must fall to nothing at its edges."""
+        rows, cols = [], []
+        for i in range(9):
+            y = y0 + (y1 - y0) * i / 8
+            xs = [x0 + (x1 - x0) * j / 20 for j in range(21)]
+            rows.append([self.on_face(x, y, .35) for x in xs])
+            cols.append([mix(SKIN, color, amount(x, y)) for x in xs])
+        self.detail.grid(rows, cols, wrap=False, toward=AHEAD)
+
+    def wire(self, points, radius, color, closed=False):
+        """Thin metal wire along 3D points."""
+        n, rows = len(points), []
+        for i, p in enumerate(points):
+            a = points[(i - 1) % n] if closed or i else p
+            b = points[(i + 1) % n] if closed or i < n - 1 else p
+            way = (b - a).normalized()
+            u = way.cross(Vector((0, 0, 1)) if abs(way.z) < .9 else Vector((0, 1, 0))).normalized()
+            v = way.cross(u)
+            rows.append([p + (u * cos(2 * pi * j / 6) + v * sin(2 * pi * j / 6)) * radius for j in range(6)])
+        self.detail.grid(rows + rows[:1] if closed else rows, color)
+
     # ------------------------------------------------------------ hair
     def crop(self, edge, base=1.2, top=6.5, quiff=False, fade=38, sides=True):
         """Close-cropped base. `edge` lists [angle in degrees, height] of the hairline."""

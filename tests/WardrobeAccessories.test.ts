@@ -2,6 +2,10 @@ import athleteUrl from '../public/models/athlete.glb?url&inline';
 import bonaUrl from '../public/models/roster/bona.glb?url&inline';
 import jerryUrl from '../public/models/roster/jerry.glb?url&inline';
 import maiUrl from '../public/models/roster/mai.glb?url&inline';
+import so10Url from '../public/models/roster/so10.glb?url&inline';
+import so9Url from '../public/models/roster/so9.glb?url&inline';
+import pewpewUrl from '../public/models/roster/pewpew.glb?url&inline';
+import xemesisUrl from '../public/models/roster/xemesis.glb?url&inline';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Line, Mesh, Scene, Vector3, type BufferGeometry, type Material } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -44,7 +48,7 @@ describe('F05-01 · phụ kiện trên bốn nhân vật', () => {
     root.traverse(o => { if (o instanceof Mesh) out.set(o, { geometry: o.geometry, material: o.material }); });
     return out;
   };
-  it.each([['Kai', athleteUrl], ['Mai', maiUrl], ['Jerry', jerryUrl], ['Bona', bonaUrl]])('%s: đeo đúng chỗ, không thêm lượt vẽ, tháo ra như cũ', async (name, url) => {
+  it.each([['Kai', athleteUrl], ['Mai', maiUrl], ['Jerry', jerryUrl], ['Bona', bonaUrl], ['MessBa', so10Url], ['RoNalđộ', so9Url], ['PewPew', pewpewUrl], ['Xemesis', xemesisUrl]])('%s: đeo đúng chỗ, không thêm lượt vẽ, tháo ra như cũ', async (name, url) => {
     const { scene } = await new GLTFLoader().parseAsync(await (await fetch(url)).arrayBuffer(), '');
     const { root, rig } = await loadCharacter(scene, ATHLETE_RIG_DEF), look = new WardrobeLook(root);
     look.apply(defaultOutfit());

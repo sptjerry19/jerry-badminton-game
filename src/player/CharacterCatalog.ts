@@ -26,6 +26,10 @@ export const CHARACTERS: Readonly<Record<CharacterId, RosterCharacter>> = {
     expression: { readyTilt: -.03, successTilt: -.12 } },
   so9: { id: 'so9', label: 'RoNalđộ', model: model('so9'), avatar: portrait('so9'),
     expression: { readyTilt: .05, successTilt: .16 } },
+  pewpew: { id: 'pewpew', label: 'PewPew', model: model('pewpew'), avatar: portrait('pewpew'),
+    expression: { readyTilt: -.05, successTilt: -.16 } },
+  xemesis: { id: 'xemesis', label: 'Xemesis', model: model('xemesis'), avatar: portrait('xemesis'),
+    expression: { readyTilt: .06, successTilt: .18 } },
 };
 export const ROSTER = Object.values(CHARACTERS);
 export type RosterPicks = Readonly<Record<Side, CharacterId>>;

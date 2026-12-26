@@ -125,6 +125,8 @@
  .jb-home .jb-match label:has(>img) select option[value=bona]::before{background-image:url('/models/roster/bona.webp')}
  .jb-home .jb-match label:has(>img) select option[value=so10]::before{background-image:url('/models/roster/so10.webp')}
  .jb-home .jb-match label:has(>img) select option[value=so9]::before{background-image:url('/models/roster/so9.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=pewpew]::before{background-image:url('/models/roster/pewpew.webp')}
+ .jb-home .jb-match label:has(>img) select option[value=xemesis]::before{background-image:url('/models/roster/xemesis.webp')}
 }
 
 /* Selected court controls the lobby background only. */

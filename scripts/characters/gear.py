@@ -59,6 +59,31 @@ def torso():
     return {'Torso_Jacket': body, 'Torso_Cloth': trim}
 
 
+def collar(tree, s=1):
+    """One half of a folded shirt collar, as rows from the back to the point; `s` is 1 for his left. It lies on `tree`."""
+    rows = []
+    for i in range(25):
+        t = 1 - (1 - i / 24) ** 1.5  # closer together towards the point
+        a, w = pi - (pi - .17) * t, pi - (pi - .43) * t
+        fold = Vector((s * 43 * sin(a), 795 - 10 * smooth(.4, 1, t), 41 * cos(a)))
+        foot = Vector((fold.x * .92, fold.y - 11, fold.z * .92))
+        start, ray = outward(s * w, 778.5 - 41 * max(0, (1.25 - w) / .82) ** 1.1)
+        hit, normal, _, _ = tree.ray_cast(Vector(start), Vector(ray))
+        edge = hit + (normal if normal.dot(ray) < 0 else -normal) * 4
+        row = [foot, fold]
+        for q in (.12, .25, .38, .5, .62, .75, .88):
+            p = fold.lerp(edge, q) + Vector((s * sin(a), .7, cos(a))).normalized() * (2.6 * sin(q * pi))
+            over = tree.ray_cast(Vector((p.x, 900, p.z)), Vector((0, -1, 0)))[0]  # keep it above the cloth
+            ahead = tree.ray_cast(Vector((p.x, p.y, 300)), Vector((0, 0, -1)))[0] if cos(w) > .5 else None
+            if ahead and p.z < ahead.z + 4.2:
+                p.z = ahead.z + 4.2
+            elif not ahead and over and p.y < over.y + 4:
+                p.y = over.y + 4
+            row.append(p)
+        rows.append([*row, edge, edge - Vector((s * sin(w), .3, cos(w))) * 3.8])
+    return rows
+
+
 def sleeve():
     """His left sleeve; short and wide like the shop's, over a rounded shoulder that stays closed when the arm lifts."""
     body, trim = Shape(), Shape()
@@ -211,17 +236,22 @@ def racket():
     return {'Handle_Cloth': handle, 'RacketFrame_Cloth': frame}
 
 
-def build(collection, cloth, jacket, prefix='', shirt=None, arm=None, own=None):
+def build(collection, cloth, jacket, prefix='', shirt=None, arm=None, own=None, legs=None):
     """Every rigid part of the outfit, shaded on its own so that moving limbs leave no shadows behind.
 
-    A character with a kit of his own passes a prefix for the part names, his shirt and left sleeve, and
+    A character with a kit of his own passes a prefix for the part names, his shirt and left sleeve, his hips and
+    left leg if they are not the shop's shorts, and
     his paints by their names in this file; the shop's tick is left off his shorts."""
     shop = {name: globals()[name] for name in own or ()}
     globals().update(own or {})
-    parts = [shirt or torso(), hips(), racket()]
+    seat, left_leg = legs or (hips(), None)
+    parts = [shirt or torso(), seat, racket()]
     left = arm or sleeve()
     parts += [left, {k.replace('_L_', '_R_'): v.mirrored() for k, v in left.items()}]
-    parts += [{'Leg_L_Cloth': shorts_leg(bool(own))}, {'Leg_R_Cloth': shorts_leg(True).mirrored()}]
+    for k, v in (left_leg or {}).items():
+        parts += [{k: v}, {k.replace('_L_', '_R_'): v.mirrored()}]
+    if not left_leg:
+        parts += [{'Leg_L_Cloth': shorts_leg(bool(own))}, {'Leg_R_Cloth': shorts_leg(True).mirrored()}]
     pair = shoe()
     parts += [{'Shoe_L_Cloth': pair}, {'Shoe_R_Cloth': pair.mirrored()}]
     for group in parts:

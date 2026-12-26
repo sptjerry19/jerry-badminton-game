@@ -4,6 +4,8 @@ import jerryUrl from '../public/models/roster/jerry.glb?url&inline';
 import maiUrl from '../public/models/roster/mai.glb?url&inline';
 import so10Url from '../public/models/roster/so10.glb?url&inline';
 import so9Url from '../public/models/roster/so9.glb?url&inline';
+import pewpewUrl from '../public/models/roster/pewpew.glb?url&inline';
+import xemesisUrl from '../public/models/roster/xemesis.glb?url&inline';
 import gearSource from '../scripts/characters/gear.py?raw';
 import { describe, expect, it } from 'vitest';
 import { Mesh, type BufferGeometry, type Object3D } from 'three';
@@ -12,7 +14,7 @@ import { gearPaints, repaint, type GearArea, type GearBase } from '../src/wardro
 import { defaultOutfit, wardrobeItems } from '../src/wardrobe/WardrobeCatalog';
 import { WardrobeLook } from '../src/wardrobe/WardrobeLook';
 
-const models = { kai: kaiUrl, mai: maiUrl, jerry: jerryUrl, bona: bonaUrl, so10: so10Url, so9: so9Url };
+const models = { kai: kaiUrl, mai: maiUrl, jerry: jerryUrl, bona: bonaUrl, so10: so10Url, so9: so9Url, pewpew: pewpewUrl, xemesis: xemesisUrl };
 const parts = { racket: ['RacketFrame', 'Handle'], shoes: ['Shoe_L', 'Shoe_R'], pants: ['ShortsHip', 'Leg_L', 'Leg_R'], shirt: ['Torso', 'Arm_L', 'Arm_R'] } as const;
 const marker = 0x00ff00;
 
@@ -42,7 +44,7 @@ describe('màu trang bị', () => {
         expect(own.reduce((sum, g) => sum + painted(g, area, root.userData.gearPaints).length, 0), `${item.id} · ${area}`).toBeGreaterThan(10);
     }
   });
-  it.each([['Kai', kaiUrl], ['MessBa', so10Url], ['RoNalđộ', so9Url]])('%s: mỗi đỉnh chỉ thuộc một vùng của cùng một món', async (_, url) => {
+  it.each([['Kai', kaiUrl], ['MessBa', so10Url], ['RoNalđộ', so9Url], ['PewPew', pewpewUrl], ['Xemesis', xemesisUrl]])('%s: mỗi đỉnh chỉ thuộc một vùng của cùng một món', async (_, url) => {
     const root = await load(url);
     for (const item of wardrobeItems.filter(entry => entry.paint)) for (const g of geometries(root, parts[item.slot as keyof typeof parts])) {
       const all = Object.keys(item.paint!).flatMap(area => painted(g, area as GearArea, root.userData.gearPaints));

@@ -53,9 +53,9 @@ Game dựng sân bằng Three.js trong `src/court` và cập nhật bảng đi�
 
 ## Nhân vật 3D
 
-Có sáu nhân vật: Kai, Mai, Jerry, Bona, MessBa (`so10`) và RoNalđộ (`so9`). Kai dùng [athlete.glb](public/models/athlete.glb), các nhân vật còn lại nằm trong `public/models/roster/`. Danh mục ở `src/player/CharacterCatalog.ts`. Mỗi bên có bộ khớp riêng để chạy, nhảy và đánh cầu. Đối thủ đổi màu vật liệu `Jacket` theo đội, nên hai bên vẫn phân biệt được khi chọn trùng nhân vật.
+Có tám nhân vật: Kai, Mai, Jerry, Bona, MessBa (`so10`), RoNalđộ (`so9`), PewPew (`pewpew`) và Xemesis (`xemesis`). Kai dùng [athlete.glb](public/models/athlete.glb), các nhân vật còn lại nằm trong `public/models/roster/`. Danh mục ở `src/player/CharacterCatalog.ts`. Mỗi bên có bộ khớp riêng để chạy, nhảy và đánh cầu. Đối thủ đổi màu vật liệu `Jacket` theo đội, nên hai bên vẫn phân biệt được khi chọn trùng nhân vật.
 
-Chạy `npm run build:character` để dựng lại cả sáu nhân vật (cần Blender 5; nếu máy không tìm thấy Blender thì đặt biến môi trường `BLENDER`). Đầu, tóc, trang phục và vợt được dựng bằng code trong [scripts/characters](scripts/characters/README.md), rồi mặc lên thân chung `assets/reference-models/athlete-body.glb`. `npm run build:body` dựng lại thân chung này từ `scripts/build-naruto.mjs`.
+Chạy `npm run build:character` để dựng lại cả tám nhân vật (cần Blender 5; nếu máy không tìm thấy Blender thì đặt biến môi trường `BLENDER`). Đầu, tóc, trang phục và vợt được dựng bằng code trong [scripts/characters](scripts/characters/README.md), rồi mặc lên thân chung `assets/reference-models/athlete-body.glb`. `npm run build:body` dựng lại thân chung này từ `scripts/build-naruto.mjs`.
 
 ### Model tham khảo
 

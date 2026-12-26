@@ -42,24 +42,27 @@ export class WardrobeLook{
   const strings=root.getObjectByName('Strings'),frame=root.getObjectByName('RacketFrame');
   const box=strings?new THREE.Box3().setFromObject(strings):new THREE.Box3();
   const center=box.isEmpty()?null:box.getCenter(new THREE.Vector3());
+  const jackets=meshes(root).filter(m=>(m.material as THREE.Material).name==='Jacket');
+  // Long sleeves and trousers reach over the next joint; they belong to the shirt and the pants, not to the wristband or socks.
+  const trousers=meshes(root).filter(m=>/^Trousers/.test(m.name));
   const worn=(name:string,shape:(item:WardrobeItem,side:1|-1)=>THREE.BufferGeometry[])=>([['_L',1],['_R',-1]] as const)
-   .flatMap(([suffix,side])=>meshes(root.getObjectByName(name+suffix)).map((m):Binding=>({...bind(m),accessory:item=>shape(item,side)})));
+   .flatMap(([suffix,side])=>meshes(root.getObjectByName(name+suffix)).filter(m=>!jackets.includes(m)&&!trousers.includes(m)).map((m):Binding=>({...bind(m),accessory:item=>shape(item,side)})));
   // Plain skin comes first in every head, then face and hair. Kai also has a knotted headband of his own, which a worn one replaces.
   const [head,...details]=meshes(root.getObjectByName('Head')).map(m=>bind(m)),knot=details.some(part=>part.mesh.name==='OwnHeadband');
-  const jackets=meshes(root).filter(m=>(m.material as THREE.Material).name==='Jacket');
   const cloths=(name:string)=>meshes(root.getObjectByName(name)).filter(m=>!jackets.includes(m));
   this.parts={
    racket:[...[...meshes(frame),...meshes(strings)].map(m=>bind(m,center?m.worldToLocal(center.clone()):undefined)),
     ...meshes(root.getObjectByName('Handle')).map(m=>bind(m))],
    shoes:[...meshes(root.getObjectByName('Shoe_L')),...meshes(root.getObjectByName('Shoe_R'))].map(m=>bind(m)),
-   pants:['ShortsHip','Leg_L','Leg_R'].flatMap(name=>meshes(root.getObjectByName(name))).map(m=>bind(m)),
+   pants:[...['ShortsHip','Leg_L','Leg_R'].flatMap(name=>meshes(root.getObjectByName(name))),...trousers].map(m=>bind(m)),
    shirt:[...jackets.map(m=>bind(m)),...cloths('Torso').map((m):Binding=>({...bind(m),printOn:jackets.find(j=>j.parent===m.parent)?.geometry})),
     ...[...cloths('Arm_L'),...cloths('Arm_R')].map(m=>bind(m))],
    wristband:worn('Forearm',wristbandShape),socks:worn('Shin',sockShape),
    headband:head?[{...head,accessory:item=>headbandShape(item,knot)},
     ...details.map((part):Binding=>({...part,accessory:(_,body)=>{
      // Kai's fringe hangs over the band on purpose.
-     if(part.mesh.name==='OwnHeadband')body.setIndex([]);else if(!knot)pressUnderHeadband(body);
+     // A hat comes off for it too.
+     if(part.mesh.name==='OwnHeadband'||part.mesh.name==='OwnHat')body.setIndex([]);else if(!knot)pressUnderHeadband(body);
      return [];
     }}))]:[],
   };

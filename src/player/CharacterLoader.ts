@@ -5,6 +5,7 @@ import { addOutline, toonMaterial } from '../court/ToonMaterials';
 import { config } from '../game/GameConfig';
 import { ChibiRig, faceForward, type RigDef } from './ChibiRig';
 import { decimate } from './Decimate';
+import { applyStature, type Stature } from './Stature';
 
 const OUTLINE = 0.012; // world metres
 /** Thin details: an inflated hull would swallow them. */
@@ -143,5 +144,7 @@ export async function loadCharacter(source: string | THREE.Group, def: RigDef, p
   const root = new THREE.Group();
   root.add(holder);
   root.scale.setScalar(config.character.scale);
+  const stature = model.userData.stature as Stature | undefined;
+  if (stature) applyStature(root, rig, stature);
   return { root, rig };
 }

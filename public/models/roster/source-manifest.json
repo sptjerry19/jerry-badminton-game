@@ -38,6 +38,18 @@
       "bytes": 1145624,
       "sha256": "f3b6dbef5f348a29113e66a17c118b0850c0d258a732438ed02dc40318540d96",
       "triangles": 42102
+    },
+    "pewpew": {
+      "file": "roster/pewpew.glb",
+      "bytes": 1328672,
+      "sha256": "5ef084840171199398dc1eeead8b3205c6853079b1b9dae99fad6f7785bdbec0",
+      "triangles": 49846
+    },
+    "xemesis": {
+      "file": "roster/xemesis.glb",
+      "bytes": 1506608,
+      "sha256": "5ee08af542c2595bed90f3ffa0cedef7d6d24d9e5249fdcd4c9e7466135d0251",
+      "triangles": 56818
     }
   }
 }

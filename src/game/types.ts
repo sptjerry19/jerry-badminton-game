@@ -7,7 +7,7 @@ export type SeatId = 's1'|'s2'|'s3'|'s4';
 /** Scoring team identity, independent of court side. */
 export type TeamId = 'A'|'B';
 /** Selectable character and motion profile, independent of input ownership and scoring. */
-export type CharacterId = 'kai'|'mai'|'jerry'|'bona'|'so10'|'so9';
+export type CharacterId = 'kai'|'mai'|'jerry'|'bona'|'so10'|'so9'|'pewpew'|'xemesis';
 /** Where seat commands come from; an unsigned guest may have no account ID. */
 export type InputSource = 'keyboard'|'bot'|'remote';
 export const other = (s: Side): Side => (s === 'near' ? 'far' : 'near');
