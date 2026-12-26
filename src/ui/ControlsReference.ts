@@ -26,6 +26,14 @@ export function controlsReference():HTMLElement{
    ['D-pad','Tập luyện: ← → đổi bài, ↑ bắn cầu, ↓ tự bắn. Đánh đôi: ↑ ← → gọi đồng đội. Online: nhắn nhanh'],
    ['View (Create)','Đặt lại bài tập'],['Menu (Options)','Tạm dừng']
   ]));
+ const assist=document.createElement('h2');assist.textContent='Hỗ trợ di chuyển';
+ section.append(assist,table([
+  ['Bật trong Cài đặt','Nhân vật tự chạy tới cầu và về giữa sân. Bạn chỉ ra lệnh đánh, vợt tự vung khi cầu vào tầm.'],
+  ['Bỏ nhỏ','Chuột phải, LT (L2) hoặc vuốt nhẹ'],['Phông','Chuột trái, RT (R2) hoặc vuốt mạnh'],
+  ['Trái / phải','Ngắm sang nửa sân bên đó, hoặc vuốt về bên đó'],
+  ['Giao cầu','Bỏ nhỏ là giao ngắn, phông là giao dài'],
+  ['Không dùng được','Đấu xếp hạng, đánh đôi và bài học']
+ ]));
  return section;
 }
 function table(rows:readonly (readonly [string,string])[]):HTMLElement{

@@ -1484,5 +1484,263 @@
       "controls",
       "device"
     ]
+  },
+  {
+    "id": "C09-01",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Nhân vật tự chạy tới chỗ đón cầu",
+    "pre": "Bật Hỗ trợ di chuyển, đánh đơn với bot, không chạm phím di chuyển. Thử cả hai phía sân, tay thuận trái và phải.",
+    "steps": [
+      "Đối thủ đánh cầu vào trái, phải, sát lưới và cuối sân.",
+      "Đánh trả xong và chờ đối thủ đánh.",
+      "Đối thủ đánh cầu rơi ra ngoài biên hơn 30 cm."
+    ],
+    "expected": [
+      "Sau thời gian phản xạ 0,25 giây, nhân vật chạy bằng tốc độ đi bộ tới chỗ đánh được. Không chạy nhanh, không nhảy, không nhoài.",
+      "Nhân vật tự về giữa sân, dừng hẳn, không rung qua lại.",
+      "Nhân vật không đuổi theo. Cầu rơi ngoài thì người chơi được điểm."
+    ],
+    "tags": [
+      "assist",
+      "movement"
+    ]
+  },
+  {
+    "id": "C09-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hỗ trợ chỉ có bỏ nhỏ và phông theo hai hướng",
+    "pre": "Bật Hỗ trợ di chuyển. Cấp cầu ở tầm cao, ngang vai và thấp. Dùng chuột rồi dùng tay cầm.",
+    "steps": [
+      "Ra lệnh bỏ nhỏ và phông, mỗi loại sang trái và sang phải, ở cả ba tầm cầu.",
+      "Bấm W, A, S, D, Space, E, Q, Shift và các nút tương ứng trên tay cầm.",
+      "Không ra lệnh nào trong cả pha cầu.",
+      "Ra lệnh trước khi đối thủ chạm cầu 0,3 giây, rồi đổi sang lệnh khác trước khi cầu tới."
+    ],
+    "expected": [
+      "Bỏ nhỏ rơi cách lưới dưới 2,5 m. Phông rơi cách lưới hơn 4,5 m, cầu thấp hoặc ngang vai thành cú nâng, không thành tạt. Hướng đúng theo góc nhìn của người chơi ở cả hai phía sân.",
+      "Không di chuyển, nhảy, đập, nhoài hay chạy nhanh.",
+      "Nhân vật chạy tới nhưng không vung vợt. Cầu rơi và mất điểm.",
+      "Lệnh sớm được giữ. Lệnh sau cùng được dùng, chỉ vung một lần."
+    ],
+    "tags": [
+      "assist",
+      "shots",
+      "controls"
+    ]
+  },
+  {
+    "id": "C09-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Đấu rank, đánh đôi và bài học không dùng hỗ trợ",
+    "pre": "Setting Hỗ trợ di chuyển đang bật.",
+    "steps": [
+      "Vào trận xếp hạng đơn.",
+      "Mở Cài đặt từ menu tạm dừng của trận xếp hạng.",
+      "Vào trận đôi, rồi vào bài học Học viện.",
+      "Vào trận với bot, phòng bạn bè, đấu thường và tập tự do."
+    ],
+    "expected": [
+      "Nhân vật chỉ chạy theo người chơi và có đủ các cú đánh. Màn chờ và đầu trận báo hỗ trợ tắt trong xếp hạng. Không có chỗ bật lại trong trận.",
+      "Ô Hỗ trợ di chuyển bị khóa và ghi rõ lý do. Lựa chọn đã lưu không đổi.",
+      "Điều khiển như khi tắt hỗ trợ.",
+      "Hỗ trợ hoạt động lại mà không phải bật lại."
+    ],
+    "tags": [
+      "assist",
+      "ranked",
+      "settings"
+    ]
+  },
+  {
+    "id": "C09-04",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Bật tắt và lưu setting hỗ trợ di chuyển",
+    "pre": "Hồ sơ mới và một hồ sơ cũ chưa có trường này.",
+    "steps": [
+      "Mở hai hồ sơ và xem mục Điều khiển trong Cài đặt.",
+      "Bật hỗ trợ, tải lại trang, đổi sang hồ sơ khác rồi quay lại.",
+      "Bật rồi tắt giữa trận với bot từ menu tạm dừng."
+    ],
+    "expected": [
+      "Hỗ trợ di chuyển tắt ở cả hai. Tên, sao và cài đặt cũ giữ nguyên.",
+      "Lựa chọn được lưu riêng theo từng hồ sơ.",
+      "Có hiệu lực ngay khi tiếp tục. Không có cú vung hay bước chạy còn sót."
+    ],
+    "tags": [
+      "assist",
+      "settings",
+      "profile"
+    ]
+  },
+  {
+    "id": "C09-05",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Hỗ trợ di chuyển không mạnh hơn mức đã định",
+    "pre": "Người chơi giả lập ra lệnh sau 0,35 giây, chọn ngẫu nhiên cú và hướng. Chạy mô phỏng với hạt giống cố định, ít nhất 60 pha mỗi mức bot.",
+    "steps": [
+      "Đo với bot Dễ, Vừa và Khó.",
+      "Tăng thời gian ra lệnh lên 0,9 giây."
+    ],
+    "expected": [
+      "Thắng 35–65% số pha trước bot Vừa và không quá 60% trước bot Khó. Trước bot Dễ thắng ít nhất 80%.",
+      "Tỷ lệ đón được cầu trong sân giảm rõ so với 0,35 giây, tức ra lệnh nhanh vẫn có ích."
+    ],
+    "tags": [
+      "assist",
+      "balance",
+      "bot"
+    ]
+  },
+  {
+    "id": "C09-06",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Chơi hết trận trên PC không dùng WASD",
+    "pre": "Bản production trên Chrome, bật Hỗ trợ di chuyển, trận bot 11 điểm.",
+    "steps": [
+      "Giao ngắn bằng chuột phải và giao dài bằng chuột trái, ngắm trái và phải.",
+      "Chơi đến hết ván chỉ bằng chuột."
+    ],
+    "expected": [
+      "Cầu vào đúng ô giao, đúng loại và đúng phía.",
+      "Có màn kết quả. HUD gọi đúng hai cú đánh, không nhắc phím không dùng được. Trang không có lỗi."
+    ],
+    "tags": [
+      "assist",
+      "match",
+      "desktop"
+    ]
+  },
+  {
+    "id": "C09-07",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Hỗ trợ di chuyển trong trận online thường",
+    "pre": "Hai tài khoản thử, trễ 80 ms, một bên bật hỗ trợ. Mỗi bên chơi ở phía gần và phía xa một lần.",
+    "steps": [
+      "Đánh ít nhất 10 pha.",
+      "Mất kết nối ngắn rồi nối lại giữa pha."
+    ],
+    "expected": [
+      "Nhân vật chạy mượt, không giật về chỗ cũ. Cú đánh và điểm do máy chủ quyết định, hai màn hình khớp nhau.",
+      "Không có lệnh cũ chạy tiếp. Pha sau hỗ trợ hoạt động bình thường."
+    ],
+    "tags": [
+      "assist",
+      "online"
+    ]
+  },
+  {
+    "id": "C10-01",
+    "priority": "P0",
+    "type": "unit",
+    "title": "Phân biệt vuốt nhẹ, vuốt mạnh và hướng vuốt",
+    "pre": "Bộ nhận cử chỉ nhận tọa độ và thời gian giả lập, cỡ màn hình 390×844 và 844×390.",
+    "steps": [
+      "Vuốt chéo lên trái và phải, chậm rồi nhanh.",
+      "Vuốt thẳng đứng ở nửa trái rồi nửa phải màn hình.",
+      "Chạm nhẹ, vuốt xuống, và vuốt mạnh rồi dừng ngón trước khi nhấc.",
+      "Đặt thêm ngón thứ hai khi đang vuốt, và để hệ thống hủy cú chạm."
+    ],
+    "expected": [
+      "Chậm là bỏ nhỏ, nhanh là phông, đúng hướng. Cùng một lực tay cho cùng kết quả ở hai cỡ màn hình.",
+      "Hướng lấy theo nửa màn hình nơi ngón tay nhấc lên.",
+      "Chạm và vuốt xuống không ra lệnh. Vuốt rồi dừng được tính là nhẹ.",
+      "Mỗi lần vuốt cho tối đa một lệnh, ngón thứ hai bị bỏ qua, cú bị hủy không thành lệnh."
+    ],
+    "tags": [
+      "assist",
+      "touch",
+      "swipe"
+    ]
+  },
+  {
+    "id": "C10-02",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Màn hình dọc thấy đủ sân và không bị che",
+    "pre": "Bản production, giả lập cảm ứng 390×844, 360×640 và 412×915. Đủ tám sân, chơi ở phía gần và phía xa.",
+    "steps": [
+      "Vào trận đơn với hỗ trợ bật và cầm dọc.",
+      "Xem tỷ số, thể lực, nút tạm dừng và thông báo.",
+      "Tắt hỗ trợ hoặc vào trận xếp hạng, trận đôi khi vẫn cầm dọc."
+    ],
+    "expected": [
+      "Thấy đủ bốn góc sân đơn, cả hai người và vòng điểm rơi. Không có tường, đèn hay cột che sân. Không hiện lời nhắc xoay ngang.",
+      "Không đè lên nhau, không nằm trong vùng khuyết, không che cầu ở giữa sân.",
+      "Trở lại góc nhìn cũ và lời nhắc xoay ngang."
+    ],
+    "tags": [
+      "assist",
+      "portrait",
+      "camera",
+      "hud"
+    ]
+  },
+  {
+    "id": "C10-03",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Chơi hết ván bằng một ngón ở màn hình dọc",
+    "pre": "Bản production, giả lập cảm ứng 390×844, trận bot 11 điểm.",
+    "steps": [
+      "Vuốt nhẹ và vuốt mạnh để giao cầu sang trái và phải.",
+      "Đánh đến hết ván, đấu lại rồi về sảnh."
+    ],
+    "expected": [
+      "Nhẹ là giao ngắn, mạnh là giao dài, cầu vào đúng ô.",
+      "Mỗi lần vuốt hiện tên cú vừa chọn. Trang không cuộn, không phóng to. Có màn kết quả và không có lỗi."
+    ],
+    "tags": [
+      "assist",
+      "portrait",
+      "swipe",
+      "match"
+    ]
+  },
+  {
+    "id": "C10-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Xoay máy hoặc bị ngắt giữa lúc vuốt",
+    "pre": "Đang trong pha cầu ở màn hình dọc, bật hỗ trợ.",
+    "steps": [
+      "Đang vuốt thì xoay ngang, tiếp tục, rồi xoay dọc lại.",
+      "Đang vuốt thì chuyển ứng dụng hoặc mở tạm dừng."
+    ],
+    "expected": [
+      "Trận với bot tạm dừng khi xoay. Chơi tiếp được ở cả hai chiều, góc nhìn và bố cục đổi đúng, không có cú đánh từ lần vuốt dở.",
+      "Lần vuốt bị bỏ. Sau khi tiếp tục, lần vuốt mới hoạt động."
+    ],
+    "tags": [
+      "assist",
+      "portrait",
+      "recovery"
+    ]
+  },
+  {
+    "id": "C10-05",
+    "priority": "P0",
+    "type": "manual",
+    "title": "Vuốt nhẹ và mạnh trên điện thoại thật",
+    "pre": "Một Android và một iPhone, cầm dọc, một tay. Người thử chưa biết ngưỡng.",
+    "steps": [
+      "Mỗi máy vuốt 20 lần nhẹ và 20 lần mạnh theo yêu cầu.",
+      "Chơi một ván 11 điểm."
+    ],
+    "expected": [
+      "Ít nhất 36/40 lần đúng ý người thử. Nếu chưa đạt thì chỉnh ngưỡng trong cấu hình và thử lại.",
+      "Vuốt không kích hoạt thao tác quay lại của trình duyệt. Ghi FPS, cảm nhận độ khó và các lần nhận nhầm."
+    ],
+    "tags": [
+      "assist",
+      "swipe",
+      "device"
+    ]
   }
 ]

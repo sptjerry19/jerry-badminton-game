@@ -1,0 +1,125 @@
+{
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "start": {
+  "points": 11,
+  "level": "easy",
+  "upright": true,
+  "doubles": false
+ },
+ "serves": [
+  {
+   "strong": false,
+   "right": true,
+   "kind": "near:serveShort",
+   "order": "Giao ngắn phải",
+   "in": true
+  },
+  {
+   "strong": true,
+   "right": true,
+   "kind": "near:serveLong",
+   "order": "Giao dài phải",
+   "in": true
+  },
+  {
+   "strong": true,
+   "right": true,
+   "kind": "near:serveLong",
+   "order": "Giao dài phải",
+   "in": true
+  },
+  {
+   "strong": false,
+   "right": false,
+   "kind": "near:serveShort",
+   "order": "Giao ngắn trái",
+   "in": true
+  },
+  {
+   "strong": false,
+   "right": false,
+   "kind": "near:serveShort",
+   "order": "Giao ngắn trái",
+   "in": true
+  },
+  {
+   "strong": true,
+   "right": true,
+   "kind": "near:serveLong",
+   "order": "Giao dài phải",
+   "in": true
+  },
+  {
+   "strong": false,
+   "right": false,
+   "kind": "near:serveShort",
+   "order": "Giao ngắn trái",
+   "in": true
+  },
+  {
+   "strong": true,
+   "right": true,
+   "kind": "near:serveLong",
+   "order": "Giao dài phải",
+   "in": true
+  },
+  {
+   "strong": false,
+   "right": false,
+   "kind": "near:serveShort",
+   "order": "Giao ngắn trái",
+   "in": true
+  },
+  {
+   "strong": true,
+   "right": true,
+   "kind": "near:serveLong",
+   "order": "Giao dài phải",
+   "in": true
+  },
+  {
+   "strong": true,
+   "right": true,
+   "kind": "near:serveLong",
+   "order": "Giao dài phải",
+   "in": true
+  }
+ ],
+ "end": {
+  "view": "result",
+  "state": "gameOver",
+  "server": "near",
+  "serve": "swinging",
+  "score": {
+   "near": 11,
+   "far": 0
+  },
+  "hits": 47,
+  "incoming": false,
+  "scroll": "0,0,1"
+ },
+ "swipes": 29,
+ "moved": 0,
+ "orders": {
+  "Giao ngắn phải": 1,
+  "Bỏ nhỏ trái": 3,
+  "Giao dài phải": 6,
+  "Phông trái": 7,
+  "Bỏ nhỏ phải": 7,
+  "Giao ngắn trái": 4,
+  "Phông phải": 1
+ },
+ "own": {
+  "serveShort": 5,
+  "drop": 10,
+  "serveLong": 6,
+  "clear": 8
+ },
+ "rematch": {
+  "near": 0,
+  "far": 0
+ },
+ "lobby": true,
+ "errors": []
+}

@@ -4,7 +4,7 @@
 .jb-menu.jb-online.is-overlay{background:#061530a6}
 .jb-menu.jb-online.is-overlay::before{display:none}
 .jb-online :is(p,h1,h2){margin:0}
-.jb-online-card{position:relative;width:min(820px,calc(100% - 24px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:18px;background:linear-gradient(155deg,#163b6af7,#061d41fa 65%,#0a2b54fc);border:2px solid #58ddff;border-radius:16px;box-shadow:0 8px 25px #021b4d99;scrollbar-width:thin;scrollbar-color:#4987c5 transparent}
+.jb-online-card{position:relative;width:min(820px,calc(100% - 24px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:18px;background:linear-gradient(155deg,#163b6af7,#061d41fa 65%,#0a2b54fc);border:2px solid #58ddff;border-radius:16px;box-shadow:0 8px 25px #021b4d99}
 .jb-online-card:is([data-screen=signed-out],[data-screen=failed],[data-screen=queued],[data-screen=offer],[data-screen=pause]){width:min(480px,calc(100% - 24px))}
 .jb-online-card:is([data-screen=over],[data-screen=loading]){width:min(620px,calc(100% - 24px))}
 .jb-online-head{display:flex;align-items:center;gap:12px}
@@ -110,7 +110,7 @@
 .jb-chat-mute{display:flex;flex-wrap:wrap;gap:6px}
 .jb-chat-mute:empty{display:none}
 .jb-chat .jb-chat-mute button{font-size:13px;padding:4px 10px}
-.jb-chat:not(.is-court) .jb-chat-feed{max-height:9.5em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4987c5 transparent}
+.jb-chat:not(.is-court) .jb-chat-feed{max-height:9.5em;overflow:auto;overscroll-behavior:contain}
 .jb-chat-feed{display:flex;flex-direction:column-reverse;min-height:1.3em}
 .jb-chat-feed>*{flex:none;display:flex;flex-direction:column;gap:3px}
 .jb-chat .is-mine b{color:#8dffb0}

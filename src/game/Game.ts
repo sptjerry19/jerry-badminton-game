@@ -91,6 +91,10 @@ import { ReplayRecorder } from '../replay/ReplayRecorder';
 import { ReplayScreen } from '../ui/ReplayScreen';
 import type { Outfit } from '../wardrobe/WardrobeCatalog';
 import type { OnlineMatchStage } from '../online/OnlineMatch';
+import { portraitView } from '../camera/portraitView';
+import { holdLandscape } from '../ui/Fullscreen';
+import { AssistControl, orderLabel } from '../assist/AssistControl';
+import { assistAllowed, assistOffText, type AssistCase } from '../assist/assistRules';
 import { feedIntent, onlineRoster, turnPair, turnSide } from '../online/seatView';
 import type { RoomState } from '../net/LobbyProtocol';
 import type { PlayerKey } from '../net/Protocol';
@@ -234,6 +238,8 @@ export class Game {
  private senseFar=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
  private senseNear=new BotPerception(difficultyParams('normal'),this.rng,config.bot.rallyAssist.coarseReaction);
  private autopilot=false;
+ private readonly assist=new AssistControl();
+ private moveAssist=false;
  private hitStop=0;
  private time=0;
  private reactionTime=0;
@@ -263,7 +269,7 @@ export class Game {
   document.body.append(this.ui);
   this.hud.pause.onclick=()=>{if(this.view==='play')this.doPause();};
   if(!initial&&matchMedia('(pointer: coarse)').matches){
-   this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch(),code=>this.practiceCommand(code));
+   this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch(),code=>this.practiceCommand(code),order=>{if(this.assisted)this.assist.order(order);});
    this.setTouchInput(this.pad.input);
   }
   this.menu=new MainMenu(this.ui,{social:this.social,joinRoom:code=>this.online.join(code),roomFor:()=>this.online.roomFor(),
@@ -283,6 +289,7 @@ export class Game {
   },enter:()=>this.finishCharacterLoad(),back:()=>this.backFromCharacterLoad()});
   this.settingsMenu=new SettingsMenu(this.ui,()=>this.show(this.backView),s=>{this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);
    this.perf.el.hidden=!s.showPerf;
+   if(s.moveAssist!==this.moveAssist){this.moveAssist=s.moveAssist;this.assist.clear();holdLandscape(!s.moveAssist);}
    // Other sliders report every step of a drag; resizing the renderer for them would stutter.
    const graphics=s.graphics+s.fps;if(graphics!==this.appliedGraphics){this.appliedGraphics=graphics;this.applyGraphics();}},this.profiles);
   this.profileMenu=new GuestProfileMenu(this.ui,this.profiles,()=>this.applyProfile(),()=>this.show('main'),
@@ -369,6 +376,7 @@ export class Game {
   if(initial)this.enter(initial,false);
   // A room link may have opened its own menu already.
   else if(this.view!=='online')this.show('main');
+  if(initial||this.view==='online')requestAnimationFrame(()=>document.getElementById('boot-loading')?.remove());
  }
  /** Begin the render/simulation loop. */
  start():void{this.loop.start();}
@@ -475,7 +483,7 @@ export class Game {
   else if(shown==='academy')this.show('academy');
  }
  private createOnline():OnlinePlay{
-  return new OnlinePlay({ui:this.ui,hud:this.hud.el,pause:this.pauseMenu.el.querySelector<HTMLElement>('.jb-card')!,social:this.social,choice:()=>this.menu.choice(),
+  return new OnlinePlay({ui:this.ui,hud:this.hud.el,pause:this.pauseMenu.el.querySelector<HTMLElement>('.jb-card')!,social:this.social,choice:()=>this.menu.choice(),assisted:()=>this.moveAssist,
    load:(picks,court)=>this.loadCourt(picks,court),watch:(replay,done)=>this.watch(replay,done),
    stage:(room,seat)=>this.stageOnline(room,seat),show:view=>this.showOnline(view),
    lock:()=>{if(this.view==='play')this.lock();},
@@ -563,6 +571,7 @@ export class Game {
   this.matchRecord=null;this.dropRecording();
   if(mode.doubles)this.setupDoubles(roster,mode);
   else this.flow=new MatchFlow(new MatchRules(room.points),new RallyReferee(),{emit(){}},roster);
+  this.tellAssist(room.ranked);
   const at=(key:PlayerKey)=>this.doubles?this.doubles.seats.find(s=>s.id===key)!:{player:this.player(key as Side),figure:this.figure[key as Side]!};
   return {player:key=>at(key).player,figure:key=>at(key).figure,shuttle:this.shuttle,effects:this.effects,
    placed:server=>{if(server===(mode.doubles?seat:side))this.centerServeAim();this.impact.update(null);},
@@ -594,7 +603,7 @@ export class Game {
   if(view==='main'||view==='profiles'||view==='result')this.lessons.abandon();
   this.lessons.setCourtVisible(view==='play');
   if(this.touchInput&&view!=='play'&&this.view==='play'){this.touchInput.clear();this.touchSession++;}
-  this.view=this.ui.dataset.view=view;this.flow.paused=view!=='play';
+  this.view=this.ui.dataset.view=view;this.flow.paused=view!=='play';this.assist.clear();
   // Keys pressed on a menu stay latched, so drop them before the court reads input.
   if(view!=='play')this.pad?.reset();else this.input.state.clear();
   this.gamepad.clear();
@@ -610,7 +619,7 @@ export class Game {
    this.updateAcademy();this.academyMenu.show();}
   if(view==='wardrobe')this.wardrobeMenu.show();
   if(view==='hub')this.hub.show(...this.hubAt);
-  if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause'){this.pauseMenu.setOnline(Boolean(this.online.match));this.pauseMenu.show();}if(view==='settings')this.settingsMenu.show();
+  if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause'){this.pauseMenu.setOnline(Boolean(this.online.match));this.pauseMenu.show();}if(view==='settings'){this.settingsMenu.lockAssist(this.assistCase().ranked?assistOffText({...this.assistCase(),setting:true}):null);this.settingsMenu.show();}
   if(view==='controls')this.controls.show();if(view==='result')this.result.show();if(view==='play'){this.syncWardrobe();this.hud.show();}if(view==='replay')this.syncWardrobe();
   if(view==='modelLoad'){this.characterLoadMenu.update(this.roster.stage);this.characterLoadMenu.show();}
  }
@@ -711,6 +720,7 @@ export class Game {
    this.feeder.visible=false;this.zones.visible=false;this.lessons.startAcademy(mode.academy);
   }
   if(mode.kind==='training'&&mode.movementLesson)this.lessons.startMovement();
+  this.tellAssist();
   if(lock)this.lock();
  }
  /** Build the chosen court before anything else changes. One that fails leaves the old court up and the player in the lobby, told what to do. */
@@ -725,7 +735,7 @@ export class Game {
  }
  /** Put everything on court back to the start of a session of this kind, before its flow begins. `farCamera`: seen from the end with the scoreboard. */
  private resetCourt(mode:StartMode,roster:MatchRoster|null,court?:CourtVisualId,farCamera=false):void{
-  this.lessons.reset();this.hud.clearNotice();
+  this.lessons.reset();this.hud.clearNotice();this.assist.clear();
   this.kai.stamina.reset();this.mai.stamina.reset();
   if(court)this.courtScene.switchTo(court);
   this.renderer.localClippingEnabled=farCamera;this.courtScene.openFarEnd(farCamera);
@@ -950,8 +960,28 @@ export class Game {
    }
   }
  }
+ private assistCase(ranked=Boolean(this.online.match&&this.online.session.state.room?.ranked)):AssistCase{
+  const {mode}=this,lesson=mode.kind==='training'&&Boolean(mode.academy||mode.movementLesson);
+  return {setting:this.moveAssist,doubles:mode.kind==='match'&&Boolean(mode.doubles),ranked,lesson};
+ }
+ /** Move assist (C09) runs the local player now. */
+ private get assisted():boolean{return !this.autopilot&&this.controlSide()!==null&&assistAllowed(this.assistCase());}
+ /** Someone used to the assist would otherwise wait for a character that does not run. */
+ private tellAssist(ranked?:boolean):void{const text=assistOffText(this.assistCase(ranked));if(text)this.hud.announce(text);}
  private buildIntent(dt:number):PlayerIntent{
   const demo=this.lessons.demo(this.intent);if(demo)return demo;
+  const i=this.readIntent(dt);
+  if(!this.assisted)return i;
+  const side=this.controlSide()!,{phase}=this.getTouchFrame(),serving=phase==='serve',playing=serving||phase==='rally';
+  // In the serve drill the server keeps the place between two services.
+  const drill=this.mode.kind==='training'&&this.training.mode==='serve'&&!serving;
+  const order=this.assist.apply(dt,{phase:drill&&playing?'waiting':phase,player:this.player(side),shuttle:this.online.match?.ownShuttle??this.shuttle,
+   racketReady:this.figure[side]?.swing.state==='ready'},i);
+  if(order&&playing)this.hud.notifyOrder(orderLabel(order,serving));
+  return i;
+ }
+ /** What keyboard, mouse, controller or touch ask for. */
+ private readIntent(dt:number):PlayerIntent{
   if(this.touchInput&&this.onTouch){
    this.touchInput.sync(this.getTouchFrame());
    const target=this.touchInput.target();
@@ -1016,6 +1046,7 @@ export class Game {
   const {client}=this.online.session,local=this.controlSide()!;
   if(this.localServes())this.constrainServeAim(this.courtAim);
   const i=this.buildIntent(dt);
+  if(this.localServes())this.constrainServeAim(i.aim);
   if(client&&!this.online.covered)feedIntent(client,i);
   this.aimPoint.copy(i.aim);this.aimValid=aimIsValid(i.aim,local);
  }
@@ -1086,9 +1117,12 @@ export class Game {
   const controlled=this.player(local??v),a=local?this.figure[local]:undefined;
   if(!this.runtime.freeCam){
    this.pivot.copy((seen?.figure??this.figure[v])?.root.position??viewed.pos);this.pivot.y+=config.camera.targetHeight;
-   this.cam.update(dt,this.pivot,{sprinting:viewed.sprinting});
+   const upright=this.onTouch&&this.assisted?portraitView(this.camera.aspect,v):null;
+   if(upright)placeCamera(this.camera,upright);else this.cam.update(dt,this.pivot,{sprinting:viewed.sprinting});
+   this.pad?.setUpright(upright!==null);
   }
-  const play=this.view==='play',practice=this.mode.kind==='training',live=play&&this.shuttle.inPlay;
+  const play=this.view==='play',practice=this.mode.kind==='training',live=play&&this.shuttle.inPlay,assisted=this.assisted;
+  if(play){this.hud.setAssist(assisted);this.pad?.setAssist(assisted);}
   if(play&&this.pad)this.pad.update(this.getTouchFrame(),practice&&!this.lessons.active);
   const labels=this.rosterLabels();this.courtScene.updateScore(this.flow.rules.score,practice,labels);
   this.aimRing.update(this.aimPoint,this.aimValid);this.aimRing.setVisible(play&&local!==null);
@@ -1124,7 +1158,9 @@ export class Game {
     keyboardSmash:keyMode,playerVy:controlled.airborne?controlled.vel.y:undefined,
     jumpStartsAfter:keyQueued==='air'&&controlled.grounded?config.jump.startup:undefined})
    :null;
-  this.hud.updateTiming(keyCue??cue,keyCue?'smash':charging==='power'?'power':charging==='soft'?'rightRelease':cue?.button==='power'?'leftClick':'soft',
+  // The racket times itself for an assisted player; only a waiting order is worth telling.
+  if(assisted)this.hud.updateTiming(null,'soft',live&&Boolean(buffered));
+  else this.hud.updateTiming(keyCue??cue,keyCue?'smash':charging==='power'?'power':charging==='soft'?'rightRelease':cue?.button==='power'?'leftClick':'soft',
    live&&Boolean(buffered),inReceiveZone&&(swing==='ready'||swing==='charging'));
   if(d){
    const targets=[this.pivot,this.shuttleRender];if(live&&this.landing)targets.push(this.landing);

@@ -22,6 +22,8 @@ export interface OnlineMenuActions {
   signIn(): void;
   /** Character and court picked in the lobby. */
   choice(): { character: CharacterId; court: CourtVisualId };
+  /** The member plays with move assist, which ranked play turns off. */
+  assisted?(): boolean;
   /** "Mời bạn bè" was pressed in the waiting room. */
   invite(code: string): void;
   /** The running match can be seen; until then a notice says that it is about to start. */
@@ -373,7 +375,7 @@ export class OnlineMenu {
       this.title('Chơi online');
       const { queue } = this, problem = serviceProblem(service, true, queue.ranked), off = problem === 'matchmaking-off' || problem === 'ranked-off';
       kind.textContent = queueText(queue);
-      about.textContent = off ? problemText(problem) : aboutQueue(queue);
+      about.textContent = off ? problemText(problem) : aboutQueue(queue) + this.assistNote(queue);
       const { character, court: id } = this.actions.choice(), waiting = busy || status === 'reconnecting';
       face.src = CHARACTERS[character].avatar; court.src = `${import.meta.env.BASE_URL}courts/${id}.webp`;
       choice.textContent = `${CHARACTERS[character].label} · ${COURT_VISUALS[id].name}`;
@@ -437,6 +439,7 @@ export class OnlineMenu {
     return b;
   }
 
+  private assistNote({ ranked }: Queue): string { return ranked && this.actions.assisted?.() ? ' Hỗ trợ di chuyển tắt trong xếp hạng.' : ''; }
   /** Searching, alone or as a party from its room. */
   private queued(): Screen {
     const kind = h('strong'), text = h('p'), slow = h('p', 'jb-online-notice is-error'), time = h('strong', 'jb-online-clock');
@@ -450,7 +453,7 @@ export class OnlineMenu {
         const mates = room?.players.filter(p => p.id !== user?.id) ?? [], warning = slowText(search, user?.id, mates[0]?.name);
         kind.textContent = queueText(search);
         text.textContent = room ? mates.every(p => p.connected) ? `Đội của bạn và ${namesOf(mates)}. Phòng đang khóa cho tới khi tìm xong.` : `${namesOf(mates)} mất kết nối, đội chưa được ghép cho tới khi quay lại.`
-          : search.format === 'doubles' ? 'Đang chờ đủ bốn người chơi. Không có máy đánh thay.' : 'Đang chờ một người chơi khác vào tìm trận.';
+          : search.format === 'doubles' ? 'Đang chờ đủ bốn người chơi. Không có máy đánh thay.' : `Đang chờ một người chơi khác vào tìm trận.${this.assistNote(search)}`;
         if (slow.textContent !== warning) slow.textContent = warning;
         cancel.disabled = status === 'reconnecting';
       } };

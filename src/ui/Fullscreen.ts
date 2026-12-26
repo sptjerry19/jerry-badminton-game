@@ -4,12 +4,22 @@ const canFullscreen=()=>typeof document.documentElement.requestFullscreen==='fun
 /** Opened from the home screen, so the browser bars are already gone. */
 const installed=()=>matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||(navigator as {standalone?:boolean}).standalone===true;
 
-/** Hide the browser bars and hold landscape. Must run inside a tap; a refusal leaves the page as it was. */
+let landscape=true;
+const orientation=()=>screen.orientation as unknown as {lock?(o:string):Promise<void>;unlock?():void}|undefined;
+/** Whether a full screen is held sideways; upright play (C10) needs it free. Takes effect at once. */
+export function holdLandscape(on:boolean):void{
+ if(on===landscape)return;
+ landscape=on;
+ if(typeof document==='undefined'||!document.fullscreenElement)return;
+ if(on)void orientation()?.lock?.('landscape')?.catch(()=>{/* The hint to turn the phone remains. */});
+ else orientation()?.unlock?.();
+}
+/** Hide the browser bars and hold landscape, unless upright play is on. Must run inside a tap; a refusal leaves the page as it was. */
 export async function enterFullscreen():Promise<void>{
  if(!canFullscreen()||document.fullscreenElement)return;
  try{
   await document.documentElement.requestFullscreen({navigationUI:'hide'});
-  await (screen.orientation as unknown as {lock?(o:string):Promise<void>}|undefined)?.lock?.('landscape');
+  if(landscape)await orientation()?.lock?.('landscape');
  }catch{/* The game stays playable in the browser window. */}
 }
 

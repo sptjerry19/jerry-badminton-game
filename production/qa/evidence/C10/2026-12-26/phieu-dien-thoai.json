@@ -1,0 +1,109 @@
+{
+ "problems": [],
+ "swipes": 40,
+ "card": "GIẢ LẬP · không tính kết quả\n\ngiả lập: chạy hết · Vuốt nhẹ và mạnh khi cầm dọc\n\n40/40 lần đúng ý; tốc độ nhẹ 0.5–0.8, mạnh 5.7–6.3\n\ntrận 11–9, 174 FPS, độ khó: vừa, nhận nhầm khi chơi: 0\n\nCa C10-05\nCa tiếp theo",
+ "sample": [
+  {
+   "want": {
+    "stroke": "drop",
+    "side": "left"
+   },
+   "got": {
+    "stroke": "drop",
+    "side": "left"
+   },
+   "speed": 0.79
+  },
+  {
+   "want": {
+    "stroke": "clear",
+    "side": "right"
+   },
+   "got": {
+    "stroke": "clear",
+    "side": "right"
+   },
+   "speed": 5.83
+  },
+  {
+   "want": {
+    "stroke": "clear",
+    "side": "left"
+   },
+   "got": {
+    "stroke": "clear",
+    "side": "left"
+   },
+   "speed": 5.8
+  },
+  {
+   "want": {
+    "stroke": "drop",
+    "side": "right"
+   },
+   "got": {
+    "stroke": "drop",
+    "side": "right"
+   },
+   "speed": 0.59
+  }
+ ],
+ "match": {
+  "over": true,
+  "points": 11,
+  "upright": true,
+  "score": {
+   "near": 11,
+   "far": 9
+  },
+  "fps": 174
+ },
+ "feel": "vừa",
+ "speeds": {
+  "drop": [
+   0.53,
+   0.55,
+   0.58,
+   0.59,
+   0.61,
+   0.65,
+   0.66,
+   0.68,
+   0.68,
+   0.69,
+   0.69,
+   0.71,
+   0.71,
+   0.72,
+   0.72,
+   0.72,
+   0.73,
+   0.74,
+   0.76,
+   0.79
+  ],
+  "clear": [
+   5.67,
+   5.69,
+   5.75,
+   5.76,
+   5.79,
+   5.8,
+   5.83,
+   5.92,
+   5.94,
+   5.98,
+   5.99,
+   6.01,
+   6.01,
+   6.06,
+   6.14,
+   6.17,
+   6.22,
+   6.23,
+   6.24,
+   6.25
+  ]
+ },
+ "assistAfter": false
+}

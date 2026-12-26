@@ -85,10 +85,11 @@ export class MainMenu extends MenuPanel{
    if(generation!==this.generation)return;
    this.modelled=near;this.viewer.setCourt(this.picker.value);this.model.hidden=false;this.hero.hidden=true;this.el.classList.add("jb-preview-live");
    this.viewer.fit(equipped);
-  }catch{/* The roster portrait remains available when a model fails to load. */}
+  }catch{/* The roster portrait remains available when a model fails to load. */}finally{
+   if(generation===this.generation)requestAnimationFrame(()=>{if(generation===this.generation)document.getElementById('boot-loading')?.remove();});
+  }
  }
  private readonly rival=document.createElement('img');
- private readonly character=document.createElement('button');
  private readonly court=document.createElement('button');
  setCharacterDefault(id:CharacterId):void{this.local.value=id;this.updatePortraits();}
  private picks():RosterPicks{return{near:rosterCharacterId(this.local.value,'kai'),far:rosterCharacterId(this.bot.value,'mai')};}
@@ -96,7 +97,7 @@ export class MainMenu extends MenuPanel{
   const {near,far}=this.picks();
   this.hero.src=near==='kai'?import.meta.env.BASE_URL+'ui/kai.webp':CHARACTERS[near].avatar;
   this.hero.classList.toggle('portrait',near!=='kai');
-  this.hero.alt=this.character.textContent=CHARACTERS[near].label;
+  this.hero.alt=CHARACTERS[near].label;
   this.rival.src=CHARACTERS[far].avatar;
   this.partners.sync({near,far});
   if(!this.el.hidden)void this.preview(near);
@@ -149,7 +150,7 @@ export class MainMenu extends MenuPanel{
     <button class="jb-settings-link jb-header-icon" aria-label="Cài đặt" title="Cài đặt">${icon('gear')}</button></div>
    </header>
    <nav class="jb-dock"></nav>
-   <div class="jb-hero"></div><div class="jb-switch"></div>
+   <div class="jb-hero"></div>
    <footer class="jb-social"><button class="jb-hub-open">${icon('trophy')}<span>Khu online</span></button><button class="jb-friends">${icon('users')}<span>Bạn bè</span><b class="jb-count" hidden></b></button><button class="jb-messages">${icon('chat')}<span>Tin nhắn</span><b class="jb-count" hidden></b></button></footer>
    <section class="jb-match">
     <div class="jb-team"><button type="button" aria-pressed="true">${icon('shuttle')} Đánh đơn</button><button type="button" aria-pressed="false">${icon('users')} Đánh đôi</button></div>
@@ -227,18 +228,7 @@ export class MainMenu extends MenuPanel{
   const ask=()=>{const turn=++asked;void askService().then(answer=>{if(turn===asked){service=answer;follow();}});};
   mode.onchange=()=>{follow();if(mode.value!=='bot')ask();};follow();
   this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
-  const demo=document.createElement('div');demo.className='jb-preview-controls';
-  const hint=document.createElement('span');hint.textContent='WASD · Space · E/Q/F/R';demo.append(hint);
-  const demoButton=(label:string,fn:()=>void)=>menuButton(label,()=>{fn();this.model.focus({preventScroll:true});});
-  demo.append(demoButton('Jump',()=>this.viewer?.jump()),demoButton('Smash',()=>this.viewer?.action('halfSmash')),
-   demoButton('Drive',()=>this.viewer?.action('drive')),demoButton('Lift',()=>this.viewer?.action('lift')),demoButton('Clear',()=>this.viewer?.action('clear')));
-  this.content.append(demo);
-  const cycle=(dir:number)=>{
-   this.local.selectedIndex=(this.local.selectedIndex+dir+players.length)%players.length;this.updatePortraits();
-  };
   const choose=()=>this.open('Chọn nhân vật',visualChoices(this.local,id=>{const img=document.createElement('img');img.src=portrait(id);img.alt='';return img;},'characters'));
-  this.character.onclick=choose;
-  find('.jb-switch').append(menuButton('❮',()=>cycle(-1)),this.character,menuButton('❯',()=>cycle(1)));
   this.updatePortraits();
   const drill=document.createElement('select');drill.setAttribute('aria-label','Bài tập');
   for(const [id,text] of [['smash','Đập cầu'],['defense','Phòng thủ'],['net','Bỏ nhỏ'],['serve','Giao cầu'],['free','Tự do']])drill.add(new Option(text,id));

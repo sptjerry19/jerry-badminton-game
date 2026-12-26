@@ -6,7 +6,7 @@
   "start_url": "/badminton/",
   "scope": "/badminton/",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#0b1418",
   "theme_color": "#218ab0",
   "icons": [

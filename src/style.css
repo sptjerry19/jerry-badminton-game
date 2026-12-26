@@ -21,3 +21,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1418; fon
 @media(max-height:450px){.jb-court-picker{gap:.25rem;padding:.1rem}.jb-court-picker img{aspect-ratio:2.2;object-fit:cover}}
 .jb-court-picker label:has(:checked){background:#1c5a8a}
 .jb-court-picker label:has(:focus-visible){outline:2px solid #ffd56a}
+/* Shared game scrollbar */
+:root{--jb-scroll-track:#0a2442;--jb-scroll-thumb:#51c8ea;--jb-scroll-hover:#8ceeff}
+*{scrollbar-width:thin;scrollbar-color:var(--jb-scroll-thumb) var(--jb-scroll-track)}
+@supports selector(::-webkit-scrollbar){
+ *{scrollbar-width:auto;scrollbar-color:auto}
+ ::-webkit-scrollbar{width:8px;height:8px}
+ ::-webkit-scrollbar-track{background:var(--jb-scroll-track);border-radius:10px}
+ ::-webkit-scrollbar-thumb{background:#51c8ea;border:1px solid var(--jb-scroll-track);border-radius:10px;min-height:24px}
+ ::-webkit-scrollbar-thumb:hover{background:var(--jb-scroll-hover)}
+ ::-webkit-scrollbar-corner{background:var(--jb-scroll-track)}
+}

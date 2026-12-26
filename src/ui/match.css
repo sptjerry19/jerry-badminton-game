@@ -72,3 +72,12 @@
 /* No room beside the score: the calls go below it, and a raised stroke cluster stops lower. */
 @media(max-width:750px){.jb-hud{--hit-top:64dvh}.jb-touch .jb-calls{top:calc(max(2.8dvh,env(safe-area-inset-top)) + 46px);max-width:none}.jb-touch .jb-calls output{flex-basis:100%;text-align:left}.jb-touch .jb-hud:has(.jb-calls:not([hidden])) .jb-toast{top:35%}}
 @media(orientation:portrait){.jb-touch .jb-calls{top:calc(max(2.8dvh,env(safe-area-inset-top)) + 60px)}.jb-drills{margin-top:24px}.jb-touch .jb-hud:has(.jb-calls:not([hidden])) .jb-toast{top:25%}}
+
+/* Move assist: swipes take the place of the stick and the buttons. */
+.jb-swipe{display:none;position:absolute;inset:18% 0 0;touch-action:none;pointer-events:auto}
+.jb-assist .jb-pad:not([data-phase=inactive]) .jb-swipe{display:block}
+.jb-assist .jb-pad[data-phase] button[data-role][data-role]{display:none}
+.jb-rotate[hidden][hidden]{display:none!important}
+/* Upright: the court fills the middle, so words go between it and the thumb. */
+@media(orientation:portrait){.jb-touch.jb-assist .jb-hud[class] .jb-toast.jb-toast{top:80%;font-size:clamp(13px,3.7vw,22px)}
+ .jb-touch.jb-assist .jb-hud[class] .jb-timing-cue{display:none}}

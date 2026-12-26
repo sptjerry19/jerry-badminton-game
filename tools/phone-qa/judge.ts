@@ -17,6 +17,8 @@ export const limits = {
   pointAtPx: 40,
   /** Speed below which a player stands still, m/s. */
   still: .05, running: .5,
+  /** C10-05: swipes asked for, half of them light, and how many have to be read as meant. */
+  swipes: 40, swipesRight: 36,
   /** Matches of D08-01 per phone, and the one with the lost connection. */
   duels: 10, cutAt: 5,
 };
@@ -112,6 +114,9 @@ export const lowOk = (t: any): boolean => t?.shots?.length === 1 && t.over === t
 export const saveOk = (t: any): boolean => t?.shots?.length === 1 && t.dived === true && t.spent?.length === 1 && Math.abs(t.spent[0] - limits.diveCost) < .5 && t.recovered === true && t.movedAfter === true;
 export const serveOk = (t: any): boolean => t?.in === true && t.shot === (t.depth === 'short' ? 'serveShort' : 'serveLong');
 
+/** The game read the swipe as the tester was asked to make it, stroke and side. */
+export const swipeOk = (s: any): boolean => Boolean(s?.got) && s.got.stroke === s.want?.stroke && s.got.side === s.want.side;
+
 export const CASES: readonly CaseRule[] = [
   { id: 'B01-01', task: 'B01', title: 'Vào trận mặc định trong ba thao tác', phones: 'one', judge: d => settle(
     [[d.started !== undefined, 'chưa vào được sân']],
@@ -163,6 +168,14 @@ export const CASES: readonly CaseRule[] = [
       [t.off === true, 'chưa thử tắt tự bắn'], [t.manual === true, 'chưa bắn tay đúng một quả'], [t.on === true, 'chưa bật lại tự bắn'], [t.reset === true, 'chưa đặt lại số liệu'], ...byTouch(d.input).slice(0, 1)],
     [...byTouch(d.input).slice(1), [!m.over || m.points === limits.points && top >= limits.points && (top === limits.points || top - low <= 2), `tỷ số cuối không hợp lệ: ${a}–${b}`], [!m.auto, 'trận có đoạn máy tự đánh thay người'],
       [!t.offFeeds, `đã tắt tự bắn mà vẫn ra ${t.offFeeds} quả`], [!(t.manualFeeds > 1), `bắn tay ra ${t.manualFeeds} quả`]], [`trận ${a}–${b}, đủ năm bài`]);
+  } },
+
+  { id: 'C10-05', task: 'C10', title: 'Vuốt nhẹ và mạnh khi cầm dọc', phones: 'each', judge: d => {
+    const all = list(d.swipes), right = all.filter(swipeOk).length, m = d.match ?? {}, wrong = all.length - right, allowed = limits.swipes - limits.swipesRight;
+    const range = (stroke: string) => { const v = all.filter(s => s.want?.stroke === stroke && num(s.speed) > 0).map(s => s.speed).sort((a, b) => a - b); return v.length ? `${v[0].toFixed(1)}–${v.at(-1).toFixed(1)}` : 'không có'; };
+    return settle([[all.length >= limits.swipes, `mới vuốt ${all.length}/${limits.swipes} lần`], [m.over === true, 'trận 11 điểm chưa kết thúc'], [Boolean(d.feel), 'chưa ghi cảm nhận độ khó'], ...byTouch(d.input).slice(0, 1)],
+      [...byTouch(d.input).slice(1), [wrong <= allowed, `${wrong} lần game hiểu sai ý, tối đa ${allowed}; tốc độ nhẹ ${range('drop')}, mạnh ${range('clear')}`], [!m.left, `trang bị rời đi ${m.left} lần khi đang vuốt`], [m.upright !== false, 'có lúc không cầm dọc']],
+      [`${right}/${all.length} lần đúng ý; tốc độ nhẹ ${range('drop')}, mạnh ${range('clear')}`, `trận ${m.score?.near}–${m.score?.far}, ${m.fps} FPS, độ khó: ${d.feel}, nhận nhầm khi chơi: ${d.misread}`]);
   } },
 
   { id: 'G01-01', task: 'G01', title: 'Chọn lại sân đầu và đấu lại', phones: 'one', judge: d => settle(

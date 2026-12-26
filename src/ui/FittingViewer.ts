@@ -46,6 +46,10 @@ export class FittingViewer{
  private jumpTime=-1;
  private activeShot?:{family:'side'|'under'|'overhead';shot:ShotType;time:number};
  private lastControl=0;
+ private orbitAngle=Math.PI*1.10;
+ private readonly foliageClip=new THREE.Plane();
+ private readonly viewDirection=new THREE.Vector3();
+ private readonly clipPoint=new THREE.Vector3();
  private readonly keyDown=(e:KeyboardEvent)=>{
   if(!this.court||!this.canvas.clientWidth||!this.canvas.clientHeight||this.canvas.closest('.jb-home')?.querySelector('dialog[open]'))return;
   const target=e.target as HTMLElement|null;
@@ -65,9 +69,10 @@ export class FittingViewer{
  private readonly clearKeys=()=>{this.keys.clear();};
  setCourt(id:CourtVisualId):void{
   if(this.disposed)return;
-  if(this.court){this.court.switchTo(id);this.draw();return;}
+  if(this.court){this.court.switchTo(id);this.clipLobbyFoliage();this.draw();return;}
   // CourtScene owns all the existing visual assets; no second match simulation.
   this.court=new CourtScene(this.scene,id);
+  this.clipLobbyFoliage();
   this.camera.fov=43;this.camera.far=120;this.camera.updateProjectionMatrix();
   this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.parent.position.set(0,0,-3.75);
@@ -75,6 +80,14 @@ export class FittingViewer{
   window.addEventListener('keydown',this.keyDown);window.addEventListener('keyup',this.keyUp);window.addEventListener('blur',this.clearKeys);
   this.canvas.addEventListener('blur',this.clearKeys);
   this.draw();
+ }
+ private clipLobbyFoliage():void{
+  this.renderer.localClippingEnabled=true;
+  this.court?.root.traverse(object=>{
+   if(object.name==='court-foliage'&&object instanceof THREE.Mesh&&!Array.isArray(object.material)){
+    object.material.clippingPlanes=[this.foliageClip];object.material.needsUpdate=true;
+   }
+  });
  }
  jump():void{if(this.court&&this.jumpTime<0){this.jumpTime=0;this.lastControl=performance.now();}}
  action(shot:ShotType):void{
@@ -158,6 +171,7 @@ export class FittingViewer{
    }
    if(ms-this.lastFrame>=1000/30){
     const dt=Math.min(.05,Math.max(0,(ms-this.lastFrame)*.001));this.lastFrame=ms;
+    if(this.court)this.orbitAngle=(this.orbitAngle+dt*2*Math.PI/82)%(2*Math.PI);
     const t=Math.max(0,(ms-this.animationStart)*.001),cycle=t%12;
     const pose=this.showcasePose;
     // The ready posture uses the real game's planted feet and articulated elbows.
@@ -234,10 +248,18 @@ export class FittingViewer{
   if(w!==this.drawWidth||h!==this.drawHeight){this.drawWidth=w;this.drawHeight=h;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
   this.parent.rotation.y=Number(this.rotate.value)*Math.PI/180;
   if(this.court){
-   const {x,y,z}=this.parent.position;
-   this.camera.position.set(x*.6,2.4+y*.25,z-4.2);
-   // Upright phones centre the player below the menu; landscape leaves room beside it.
-   const upright=h>w;this.camera.lookAt(x*.6-(upright?0:.37),(upright?1.2:1.12)+y*.35,z+.15);
+   // Cinematic lobby orbit: keep the lens inside indoor halls and below their ceilings.
+   const enclosed=this.court.id==='training-center'||this.court.id==='professional-arena';
+   const upright=h>w, angle=this.orbitAngle;
+   const radiusX=enclosed?7.0:5.1, radiusZ=enclosed?10.4:10.8;
+   const endView=Math.cos(angle)**2;
+   const height=6.3+2.1*endView;
+   const fov=upright?70:56-7*endView;
+   if(this.camera.fov!==fov){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
+   this.camera.position.set(Math.sin(angle)*radiusX,height,Math.cos(angle)*radiusZ);
+   this.camera.lookAt(0,1.05,-.4);
+   this.camera.getWorldDirection(this.viewDirection);
+   this.foliageClip.setFromNormalAndCoplanarPoint(this.viewDirection,this.clipPoint.copy(this.camera.position).addScaledVector(this.viewDirection,5.5));
   }
   this.drawFlight();
   this.renderer.render(this.scene,this.camera);

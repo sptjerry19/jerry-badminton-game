@@ -1,0 +1,61 @@
+{
+ "flow": "rank",
+ "rttAdded": 0,
+ "problems": [],
+ "browser": "158.0.8127.108",
+ "searching": "Đang tìm đối thủ\nXếp hạng · đánh đơn\n\nĐang chờ một người chơi khác vào tìm trận. Hỗ trợ di chuyển tắt trong xếp hạng.\n\n0:00\nHủy tìm trận",
+ "notes": [
+  [
+   "Hỗ trợ di chuyển tắt trong xếp hạng"
+  ],
+  [
+   "Hỗ trợ di chuyển tắt trong xếp hạng"
+  ]
+ ],
+ "court": [
+  {
+   "ranked": true,
+   "assisted": false,
+   "kept": true,
+   "dressed": false,
+   "rotateShown": true,
+   "buttons": [
+    "Tạm dừng",
+    "Di chuyển",
+    "Giao cầu",
+    "Xoay góc nhìn và ngắm",
+    "Chat"
+   ]
+  },
+  {
+   "ranked": true,
+   "assisted": false,
+   "kept": true,
+   "dressed": false,
+   "rotateShown": null,
+   "buttons": []
+  }
+ ],
+ "idle": {
+  "frames": 200,
+  "far": 0
+ },
+ "manual": {
+  "ran": 1.3,
+  "jumped": 1.1
+ },
+ "locked": {
+  "disabled": true,
+  "on": true,
+  "text": "⇄\nHỗ trợ di chuyển\nHỗ trợ di chuyển tắt trong xếp hạng"
+ },
+ "after": {
+  "free": true,
+  "on": true
+ },
+ "again": true,
+ "errors": [
+  [],
+  []
+ ]
+}
