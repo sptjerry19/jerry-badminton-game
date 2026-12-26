@@ -69,6 +69,7 @@ export class HeadlessSingles {
       this.sense.near.onShuttleHit(this.shuttle.state, this.time); this.sense.far.onShuttleHit(this.shuttle.state, this.time);
     });
     this.events.on('shuttleNet', () => this.flow.onNet());
+    this.events.on('shuttleUnderNet', e => this.flow.onUnderNet(e.pos, e.lastHitter));
     this.events.on('shuttleLanded', (e) => {
       const side = this.controlSide(); if (side) this.figures[side]?.swing.clearBufferedStroke();
       this.flow.onLanded(e.pos, e.lastHitter);

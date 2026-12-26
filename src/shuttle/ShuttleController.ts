@@ -4,11 +4,11 @@ import type { GameEvents } from '../game/GameEvents';
 import type { SeatId, Side } from '../game/types';
 import { COURT, HALL, netTopY } from '../court/CourtGeometry';
 import { integrateShuttle, type ShuttleState } from './ShuttlePhysics';
-import { sweptShuttleNet, sweptSphereCapsule, sweptSpherePlaneY, type SweepHit } from './ShuttleCollision';
+import { NET_MESH_BOTTOM, sweptShuttleNet, sweptSphereCapsule, sweptSpherePlaneY, type SweepHit } from './ShuttleCollision';
 
 export interface BodyCapsule { owner: Side; seatId?: SeatId; a0: THREE.Vector3; a1: THREE.Vector3; b0: THREE.Vector3; b1: THREE.Vector3; r: number }
 
-type Hit = SweepHit & { kind: 'floor' | 'net' | 'body'; part?: 'mesh' | 'tape' | 'post'; body?: BodyCapsule };
+type Hit = SweepHit & { kind: 'floor' | 'net' | 'body' | 'underNet'; part?: 'mesh' | 'tape' | 'post'; body?: BodyCapsule };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -29,6 +29,7 @@ export class ShuttleController {
   /** Seconds since the last strike, for timing the receiver's split step. */
   get flightAge(): number { return this.inPlay && !this.held ? this.sinceLaunch : Infinity; }
   private restTimer = 0;
+  private underNetReported = false; // once per struck flight
   private tapeContact = false;  // already reported touching the tape
   private falling = false;     // dead shuttle (hit a body): keeps dropping to the floor, no more events
 
@@ -36,7 +37,7 @@ export class ShuttleController {
 
   launch(pos: THREE.Vector3, vel: THREE.Vector3, hitter: Side, seatId?: SeatId): void {
     this.state.pos.copy(pos); this.prevPos.copy(pos); this.state.vel.copy(vel);
-    this.lastHitter = hitter; this.lastHitterSeat = seatId; this.inPlay = true; this.held = false; this.falling = false; this.tapeContact = false;
+    this.lastHitter = hitter; this.lastHitterSeat = seatId; this.inPlay = true; this.held = false; this.falling = false; this.tapeContact = false; this.underNetReported = false;
     this.restTimer = 0; this.sinceLaunch = 0;
     this.flipFrom.copy(this.orientation); this.flipT = 0;
     this.aimTarget();
@@ -44,7 +45,7 @@ export class ShuttleController {
 
   hold(pos: THREE.Vector3): void {
     this.state.pos.copy(pos); this.prevPos.copy(pos); this.state.vel.set(0, 0, 0);
-    this.held = true; this.inPlay = false; this.falling = false; this.restTimer = 0; this.lastHitter = null; this.lastHitterSeat = undefined; this.tapeContact = false;
+    this.held = true; this.inPlay = false; this.falling = false; this.restTimer = 0; this.lastHitter = null; this.lastHitterSeat = undefined; this.tapeContact = false; this.underNetReported = false;
   }
 
   release(vel: THREE.Vector3): void {
@@ -118,6 +119,17 @@ export class ShuttleController {
     if (!this.inPlay) return best;
     const net = sweptShuttleNet(p0, p1, p.radius);
     if (net) take(net, 'net', { part: net.part });
+    // The gap below the mesh remains physically open; passing through it is a rules fault,
+    // not a collision. Sweep the centre plane so fast shots cannot skip the judgement.
+    if (!this.underNetReported && this.lastHitter) {
+      const side = this.lastHitter === 'near' ? 1 : -1;
+      if (side * p0.z >= 0 && side * p1.z < 0) {
+        const t = -p0.z / (p1.z - p0.z);
+        const point = new THREE.Vector3().lerpVectors(p0, p1, t);
+        if (Math.abs(point.x) <= COURT.postX && point.y < NET_MESH_BOTTOM)
+          take({ t, point, normal: new THREE.Vector3(0, 0, side) }, 'underNet');
+      }
+    }
     for (const b of bodies) {
       if (b.owner === this.lastHitter && b.seatId === this.lastHitterSeat && this.sinceLaunch < p.selfBodyGrace) continue;
       _a.lerpVectors(b.a0, b.a1, f0); _b.lerpVectors(b.a0, b.a1, f1);
@@ -134,6 +146,12 @@ export class ShuttleController {
       const wasPlay = this.inPlay;
       this.inPlay = false; this.falling = false;
       if (wasPlay) this.events.emit('shuttleLanded', { pos: s.pos.clone(), lastHitter: this.lastHitter });
+      return;
+    }
+    if (hit.kind === 'underNet') {
+      this.underNetReported = true;
+      if (this.lastHitter) this.events.emit('shuttleUnderNet', { pos: s.pos.clone(), lastHitter: this.lastHitter });
+      // No impulse: the shuttle still falls naturally; the referee ends the rally.
       return;
     }
     if (hit.kind === 'body') {

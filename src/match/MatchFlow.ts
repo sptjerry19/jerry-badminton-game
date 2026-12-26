@@ -103,6 +103,11 @@ export class MatchFlow {
   /** Record net contact without ending the rally. */
   onNet(): void { if (!this.paused && this.state === 'rally') this.referee.onNet(); }
 
+  /** End the rally immediately if the hitter sends the shuttle underneath the net. */
+  onUnderNet(pos: Vector3, owner: Side): void {
+    if (!this.paused && this.state === 'rally') this.finish(this.referee.judgeUnderNet(owner, pos));
+  }
+
   /** Resolve a shot hitting either player. */
   onBody(owner: Side): void {
     if (!this.paused && this.state === 'rally') this.finish(this.referee.judgeBody(owner));

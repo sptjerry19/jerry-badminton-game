@@ -58,6 +58,11 @@ export class RallyReferee {
     return { winner: good ? lastHitter : other(lastHitter), call: good ? 'in' : 'out', pos: landing };
   }
 
+  /** Crossing underneath the net is a fault, even if the next landing is in court. */
+  judgeUnderNet(lastHitter: Side, pos: Vector3): RallyResult {
+    return { winner: other(lastHitter), call: this.service ? 'serveFault' : 'net', pos: pos.clone() };
+  }
+
   /** A player struck by the shuttle loses the rally. */
   judgeBody(owner: Side): RallyResult { return { winner: other(owner), call: 'body' }; }
 

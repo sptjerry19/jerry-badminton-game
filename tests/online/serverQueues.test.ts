@@ -134,7 +134,7 @@ describe('F02-03 · phiên bản và cấu hình trận chung', () => {
     const old = table.lobby.open({ send: text => { got.push(JSON.parse(text)); }, close: code => { closed.push(code); }, buffered: 0, pingMs: 40 });
     for (const m of [{ type: 'hello', v: LOBBY_VERSION - 1, token: 'user-2' }, { type: 'quick', ...CHOICE, ranked: true }]) table.lobby.receive(old, JSON.stringify(m));
     await table.run(30);
-    expect(LOBBY_VERSION).toBe(6);
+    expect(LOBBY_VERSION).toBe(7);
     expect(got.map(m => m.type === 'error' && m.code)).toEqual(['version']); expect(closed).toEqual([CLOSE.version]); expect(problemText('version')).toContain('tải lại trang');
     expect(statuses(a)).toEqual(['queued']); expect(table.lobby.stats).toMatchObject({ queue: 1, offers: 0, rooms: 0 }); expect(table.matches).toEqual([]); expect(table.records).toEqual([]);
 
@@ -427,7 +427,8 @@ describe('sau trận từ hàng đợi', () => {
       expect(a.room).toMatchObject({ state: 'over', ranked: true }); expect(a.of('error')).toHaveLength(1); expect(table.matches).toHaveLength(1);
       const [record] = table.records, won = record.won === a.state.side ? 1 : 2;
       expect(record).toMatchObject({ kind: 'ranked', points: 21, court: 'jerry-outdoor', end: 'score' }); expect(Math.max(...record.players.map(p => p.score))).toBeGreaterThanOrEqual(21);
-      expect(changes(t.store).map(c => [c.match, c.account, c.change])).toEqual([[record.match, won, 16], [record.match, 3 - won, -16]]);
+      // Written in seat order, whoever won.
+      expect(changes(t.store).map(c => [c.match, c.account, c.change]).sort((x, y) => Number(y[2]) - Number(x[2]))).toEqual([[record.match, won, 16], [record.match, 3 - won, -16]]);
       // "Tìm trận mới" of the first one is a `leave` too; the other one still reads how it ended.
       const [mine, theirs] = [2, 1].map(id => record.players.find(p => p.id === id)!.score);
       a.session.leave(); await table.run(.2); expect(b.state).toMatchObject({ status: 'lobby', room: null });

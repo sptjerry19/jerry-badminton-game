@@ -70,6 +70,7 @@ export class HeadlessDoubles {
     events.on('serveReady', () => setupDoublesServe(this.tick));
     events.on('shuttleHit', e => registerDoublesHit(this.tick, e, this.time));
     events.on('shuttleNet', () => this.flow.onNet());
+    events.on('shuttleUnderNet', e => this.flow.onUnderNet(e.pos, e.lastHitter));
     events.on('shuttleLanded', e => this.flow.onLanded(e.pos, e.lastHitter));
     events.on('shuttleBody', e => this.flow.onBody(e.owner));
     events.on('shuttleOutOfHall', () => this.flow.onOutOfHall());

@@ -399,6 +399,7 @@ export class Game {
    this.lessons.onMiss(e,this.figure.near?.swing.hitbox.curr);
   });
   this.events.on('shuttleNet',()=>{if(this.mode.kind==='match')this.flow.onNet();});
+  this.events.on('shuttleUnderNet',e=>{if(this.mode.kind==='match')this.flow.onUnderNet(e.pos,e.lastHitter);});
   this.events.on('shuttleLanded',e=>{
    this.lessons.onAttemptLanded(e);
    if(this.directTouchServeDrill()&&e.lastHitter==='near'){

@@ -9,7 +9,7 @@ import type { ClientPacket, Snapshot } from './Protocol';
  * Bump on any change the other end cannot live with; a client with another version is told to reload, so roll client and server back together.
  * That includes new court and character ids: a client fails on one it does not know. New optional fields and error codes need no bump.
  */
-export const LOBBY_VERSION = 6;
+export const LOBBY_VERSION = 7;
 /** Room codes: no 0/O/1/I, so they can be read aloud. */
 export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 /**

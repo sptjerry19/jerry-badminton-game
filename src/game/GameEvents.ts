@@ -9,6 +9,8 @@ export interface GameEventMap extends MatchFlowEvents {
   /** Chạm sàn lần đầu; sau đó inPlay = false. */
   shuttleLanded: { pos: THREE.Vector3; lastHitter: Side | null; academyAttemptId?:number };
   shuttleNet: { pos: THREE.Vector3; part: NetHitPart; speed: number };
+  /** The shuttle crossed the centre plane below the physical net. */
+  shuttleUnderNet: { pos: THREE.Vector3; lastHitter: Side };
   shuttleBody: { pos: THREE.Vector3; owner: Side; seatId?: SeatId };
   shuttleOutOfHall: { pos: THREE.Vector3 };
   /** Phát ở Task 9. */
