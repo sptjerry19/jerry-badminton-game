@@ -1,0 +1,21 @@
+/* Profile shares the same navy/cyan choices and tab navigation as the lobby. */
+.jb-menu .jb-card.jb-guest-profile{width:min(1080px,94vw)}
+.jb-profile-tabs .jb-training-tablist{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jb-guest-summary{display:flex;align-items:center;gap:.8rem;padding:.65rem;background:var(--ink);border:var(--line);border-radius:.65rem}
+.jb-guest-summary img{width:64px;aspect-ratio:1;object-fit:cover;object-position:center 30%;border-radius:.5rem;border:1px solid var(--cyan)}
+.jb-guest-summary>div{display:grid;gap:.25rem}.jb-guest-summary strong{font-size:1.25rem}.jb-guest-summary small{font-size:.8rem;color:#b9defa}
+.jb-profile-appearance{display:grid;gap:.6rem}
+.jb-profile-choice{min-width:0;display:grid;gap:.4rem;padding:.55rem;border:var(--line);border-radius:.6rem;background:#102e51}
+.jb-profile-choice .jb-choice-avatars{grid-template-columns:repeat(6,minmax(0,1fr))}
+.jb-profile-court .jb-choice-avatars{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jb-profile-court .jb-choice-avatars img{width:100%;max-width:none;aspect-ratio:8/5;object-fit:cover}
+.jb-profile-guests .jb-choice-avatars{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));max-height:260px;overflow:auto}
+.jb-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.jb-guest-profile label{gap:.6rem;flex-wrap:wrap}.jb-guest-profile input[type=text]{flex:1;min-width:150px}
+.jb-profile-status{margin:.25rem 0;color:#ffe58a}
+.jb-profile-lessons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.jb-profile-lessons article{display:grid;gap:.3rem;padding:.4rem;background:#102e51;border:var(--line);border-radius:.55rem;font-size:.8rem;line-height:1.3}
+.jb-profile-history{padding:0;list-style:none;display:grid;gap:.45rem;margin:0}
+.jb-profile-history li{display:flex;justify-content:space-between;align-items:center;gap:1rem;border:var(--line);border-radius:.5rem;padding:.65rem;background:#102e51}
+.jb-profile-history li strong{font-size:1.2rem}.jb-history-win{color:#7cf6b7}.jb-history-loss{color:#ffb28f}
+@media(max-width:650px){.jb-profile-choice .jb-choice-avatars{grid-template-columns:repeat(3,minmax(0,1fr))}.jb-profile-court .jb-choice-avatars,.jb-profile-lessons{grid-template-columns:repeat(2,minmax(0,1fr))}.jb-profile-tabs .jb-training-tablist button{font-size:.74rem}}

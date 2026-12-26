@@ -82,7 +82,7 @@ export function lessonIllustration(id:number):HTMLElement{
  art.innerHTML='<svg viewBox="0 0 220 120" focusable="false" aria-hidden="true"><g fill="none" stroke="#69c9f3" stroke-width="1.6" opacity=".55">'+court+'</g><path d="'+paths[id]+'" fill="none" stroke="'+(id===6||id===7?'#ffcd53':'#78f4ff')+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 4"/><circle cx="'+(top?110:40)+'" cy="'+(top?60:91)+'" r="7" fill="#fff" opacity=".9"/></svg>';
  return art;
 }
-export function trainingTabs(sections:readonly (readonly [string,...HTMLElement[]])[]):HTMLElement{
+export function trainingTabs(sections:readonly (readonly [string,...HTMLElement[]])[],scope='training'):HTMLElement{
  const root=document.createElement('div');root.className='jb-training-tabs';
  const list=document.createElement('div');list.className='jb-training-tablist';list.setAttribute('role','tablist');
  const tabs:HTMLButtonElement[]=[],panels:HTMLElement[]=[];
@@ -91,8 +91,8 @@ export function trainingTabs(sections:readonly (readonly [string,...HTMLElement[
   if(focus)tabs[index].focus();
  }
  sections.forEach(([title,...children],i)=>{
-  const button=document.createElement('button');button.type='button';button.id='jb-training-tab-'+i;button.textContent=title;button.setAttribute('role','tab');
-  const panel=document.createElement('div');panel.id='jb-training-panel-'+i;panel.className='jb-training-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);button.setAttribute('aria-controls',panel.id);
+  const button=document.createElement('button');button.type='button';button.id='jb-'+scope+'-tab-'+i;button.textContent=title;button.setAttribute('role','tab');
+  const panel=document.createElement('div');panel.id='jb-'+scope+'-panel-'+i;panel.className='jb-training-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);button.setAttribute('aria-controls',panel.id);
   button.onclick=()=>choose(i);
   button.onkeydown=e=>{const j=e.key==='ArrowRight'?(i+1)%sections.length:e.key==='ArrowLeft'?(i+sections.length-1)%sections.length:e.key==='Home'?0:e.key==='End'?sections.length-1:-1;if(j>=0){e.preventDefault();choose(j,true);}};
   panel.append(...children);tabs.push(button);panels.push(panel);list.append(button);
