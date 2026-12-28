@@ -113,6 +113,35 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now jbam-deploy.timer
 ```
 
+## Bật bot cho tìm trận online
+
+Khi bật, người tìm trận quá 8–20 giây mà không có ai sẽ được ghép với tài khoản bot. Mặc định là tắt.
+
+1. Backend phải chạy bản có lệnh `badminton:bots`. Tạo tài khoản và lấy danh sách:
+
+   ```bash
+   docker exec bam_backend-backend-1 php artisan badminton:bots > ~/bots.json
+   ```
+
+   Tên container xem bằng `docker ps`. Chạy lại lệnh này không tạo trùng.
+
+2. Chép danh sách vào data của máy chủ trận:
+
+   ```bash
+   docker cp ~/bots.json "$(docker ps -qf name=badminton-match)":/data/bots.json
+   ```
+
+3. Thêm vào `~/jbam-deploy/env/game.env` rồi chạy `redeploy game`:
+
+   ```ini
+   ONLINE_BOTS=on
+   BOT_ACCOUNTS_FILE=/data/bots.json
+   ```
+
+Muốn tắt thì đặt `ONLINE_BOTS=off` và giữ nguyên dòng `BOT_ACCOUNTS_FILE`. Bỏ dòng đó thì các trận cũ với bot bị tính lại như gặp người thật. Tệp thiếu hoặc sai thì máy chủ trận không khởi động và ghi lý do trong log.
+
+Trang "Vận hành" trong game có số trận ghép được và số trận có bot trong đó.
+
 ## Dùng hằng ngày
 
 Muốn phát hành thì gộp code vào nhánh phát hành. Vài phút sau web có bản mới.

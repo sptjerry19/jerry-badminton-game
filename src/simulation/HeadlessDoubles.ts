@@ -1,4 +1,5 @@
 import type { Group } from 'three';
+import type { BotStrength } from '../ai/Difficulty';
 import { DoublesTactics } from '../ai/DoublesTactics';
 import { mulberry32 } from '../core/rng';
 import { config, type Difficulty } from '../game/GameConfig';
@@ -20,8 +21,8 @@ export interface HeadlessDoublesOptions {
   readonly seed: number;
   readonly points: 11 | 21;
   readonly difficulty: Difficulty;
-  /** Seats that play at another difficulty than the rest. */
-  readonly difficulties?: Partial<Record<SeatId, Difficulty>>;
+  /** Seats that play at another strength than the rest. */
+  readonly difficulties?: Partial<Record<SeatId, BotStrength>>;
   /** Give every player their character's motion and racket hand, as in HeadlessSingles. Off keeps one motion per side. */
   readonly characterMotion?: boolean;
   /** Four seats; any seat whose input source is not `bot` runs through the human input path. */

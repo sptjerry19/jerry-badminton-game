@@ -33,6 +33,16 @@ export const lobbyConfig = {
   matchCandidates: 6,
   /** Those who wait are compared again after this long, for time alone makes more opponents acceptable. */
   matchEveryMs: 200,
+  /** Bot accounts (only with ONLINE_BOTS) take the empty places of a search after a random wait between these two. */
+  botWaitMs: [8_000, 20_000] as readonly [number, number],
+  /** How long such a bot takes to accept a match, to load the court, and after a match to ask for another one or to go. */
+  botAcceptMs: [1_000, 5_000] as readonly [number, number],
+  botLoadMs: [1_000, 4_000] as readonly [number, number],
+  botAfterMs: [2_000, 6_000] as readonly [number, number],
+  /** How often it plays again, from 0 to 1. */
+  botRematch: .6,
+  /** Matches with bots begin only while at least this many rooms are free, so that they never keep people out. */
+  botSpareRooms: 2,
   finishedRoomMs: 2 * 60_000,
   /** Time a dropped player has to return, during which play is paused. */
   graceMs: 30_000,

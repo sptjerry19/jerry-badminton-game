@@ -14,6 +14,8 @@ interface Options {
   log?(event: string, detail: Record<string, unknown>): void;
   /** Wall clock, in milliseconds since 1970. */
   now?(): number;
+  /** How strong a bot account was before this match, null for a person. People gain and lose against it as against anybody, but it has no rating itself, so it is in no table and gets no reward. */
+  bot?(account: number, format: RankedFormat, match: string): number | null;
 }
 
 /**
@@ -34,7 +36,9 @@ const TABLES = `
 
 /** Seasons, and the rating of each member per season and format. Only finished ranked matches change it. */
 export class Ranked {
-  constructor(private readonly store: GameStore, { log = () => {}, now = Date.now }: Options = {}) {
+  private readonly bot: NonNullable<Options['bot']>;
+  constructor(private readonly store: GameStore, { log = () => {}, now = Date.now, bot = () => null }: Options = {}) {
+    this.bot = bot;
     store.migrate('ranked', [TABLES]);
     store.transaction(() => {
       // Not "none open": between two seasons there is none, also after a restart.
@@ -63,11 +67,15 @@ export class Ranked {
   }
 
   private score({ match, end, won, players }: MatchResult, season: number, at: number): void {
-    const format: RankedFormat = players.length === rankingConfig.queues.singles.teamSize * 2 ? 'singles' : 'doubles', winner = won!;
-    const side = (of: typeof winner) => players.filter(p => p.side === of), rank = (id: number): PlayerRank => ({ ...newRank(), [format]: this.rating(id, format, season) });
+    const format: RankedFormat = players.length === rankingConfig.queues.singles.teamSize * 2 ? 'singles' : 'doubles', winner = won!, bots = new Map(players.map(p => [p.id, this.bot(p.id, format, match)]));
+    const side = (of: typeof winner) => players.filter(p => p.side === of), rank = (id: number): PlayerRank => {
+      const strength = bots.get(id) ?? null;
+      return { ...newRank(), [format]: strength === null ? this.rating(id, format, season) : { rating: Math.round(strength), played: rankingConfig.placementMatches } };
+    };
     const teams = { near: side('near').map(p => rank(p.id)), far: side('far').map(p => rank(p.id)) };
     const { change, ranks } = rateMatch(format, teams, end === 'left' || end === 'timeout' ? { end, gone: other(winner) } : { end: 'score', winner });
     for (const own of ['near', 'far'] as const) side(own).forEach(({ id }, n) => {
+      if (bots.get(id) !== null) return;
       const before = teams[own][n][format].rating, { rating: after, played } = ranks[own][n][format];
       this.store.sql('INSERT INTO rating_changes (match, account, season, format, before, change, after, won, reason, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .run(match, id, season, format, before, change[own][n], after, Number(own === winner), end, at);

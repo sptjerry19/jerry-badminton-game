@@ -33,12 +33,12 @@
 | A · V1.0 | Đánh đơn ổn định, mô phỏng chạy độc lập | 6 | 13–25 | 13–25 |
 | B · V1.1 | Sảnh desktop, 4 nhân vật, 4 ô trang bị, 3 sân | 8 | 24–46 | 37–71 |
 | C · V1.2 | Alpha PC/mobile, PWA, hướng dẫn, 12 bài, tay cầm, hỗ trợ di chuyển và màn hình dọc | 10 | 33–57 | 70–128 |
-| D · V1.3 | Tài khoản, phòng bạn bè, đấu thường 1vs1, chat | 8 | 27–47 | 97–175 |
-| E · V1.4 | Đánh đôi với bot, tổ đội và 4 người online | 5 | 18–31 | 115–206 |
-| F · V1.5 | Hai hàng đợi rank, bảng xếp hạng, mùa, nhiệm vụ, shop | 6 | 20–35 | 135–241 |
-| G · Mở rộng | Đủ 8 sân, replay, CLB và giải đấu | 4 | 22–41 | 157–282 |
+| D · V1.3 | Tài khoản, phòng bạn bè, đấu thường 1vs1, chat | 9 | 31–54 | 101–182 |
+| E · V1.4 | Đánh đôi với bot, tổ đội và 4 người online | 5 | 18–31 | 119–213 |
+| F · V1.5 | Hai hàng đợi rank, bảng xếp hạng, mùa, nhiệm vụ, shop | 6 | 20–35 | 139–248 |
+| G · Mở rộng | Đủ 8 sân, replay, CLB và giải đấu | 4 | 22–41 | 161–289 |
 
-Một người có 5 ngày công/tuần cần khoảng **14–26 tuần đến Alpha**, **27–49 tuần đến mùa đầu**, **32–57 tuần cho toàn bộ** nếu làm tuần tự, làm tròn lên. Khi lập lịch thực tế nên dự phòng thêm 20% sau khi đo A05, C01, D01. Nếu thử C01 và D01 sớm, chuyển công sức tương ứng lên trước và chỉ tính một lần.
+Một người có 5 ngày công/tuần cần khoảng **14–26 tuần đến Alpha**, **28–50 tuần đến mùa đầu**, **33–58 tuần cho toàn bộ** nếu làm tuần tự, làm tròn lên. Khi lập lịch thực tế nên dự phòng thêm 20% sau khi đo A05, C01, D01. Nếu thử C01 và D01 sớm, chuyển công sức tương ứng lên trước và chỉ tính một lần.
 
 ### Thứ tự thực hiện
 
@@ -56,8 +56,8 @@ Một người có 5 ngày công/tuần cần khoảng **14–26 tuần đến A
 |---|---|---|---|
 | Đấu máy | Người + 1 bot | Người + 3 bot | Chơi khách, 11/21, 3 độ khó. Lưu thành tích cục bộ. |
 | Phòng bạn bè | 2 người qua mã hoặc mời | 1–4 người, bot lấp chỗ khi chủ phòng chọn | Chủ chọn sân, điểm, đội. Không tính rank. |
-| Đấu thường | 2 người ghép tự động | Ghép lẻ hoặc đi cùng bạn | Lưu kết quả online. Nếu thiếu người, đề nghị chuyển sang phòng bot khi người chơi đồng ý. |
-| Xếp hạng | 2 người thật | 4 người thật, vào lẻ hoặc đi theo cặp | Cần tài khoản. Đề xuất 21 điểm, cùng mức hỗ trợ, không chọn đối thủ, tìm lại trận sau khi đánh. |
+| Đấu thường | 2 người ghép tự động | Ghép lẻ hoặc đi cùng bạn | Lưu kết quả online. Thiếu người sau 8–20 giây thì bot mang tài khoản Jbam vào thay (D09). |
+| Xếp hạng | 2 người, ưu tiên người thật | 4 người, ưu tiên người thật, vào lẻ hoặc đi theo cặp | Cần tài khoản. Thiếu người thì bot vào thay, bot không lên bảng xếp hạng (D09). Đề xuất 21 điểm, cùng mức hỗ trợ, không chọn đối thủ, tìm lại trận sau khi đánh. |
 | Học viện | Máy bắn hoặc bot | Bài phối hợp để sau nếu có nhu cầu | 5 bài nhanh + lộ trình 12 bài. Chỉ điểm được máy chủ xác nhận mới vào bảng công khai. |
 
 **Sảnh và phòng chờ.** Hồ sơ và cài đặt ở trên, nhân vật 3D ở giữa, trang bị và Học viện bên trái, bạn bè và lời mời bên phải, hành động chính ở dưới. Trên mobile thu các mục phụ vào ngăn mở để giữ vùng xem nhân vật. Trong phòng hiển thị ghế, đội, kết nối, sân và trạng thái sẵn sàng. Khi tải lỗi, cho thử lại hoặc về phòng.
@@ -303,6 +303,11 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — 10 trận riêng và 10 trận thường kết thúc nhất quán. Diễn tập mất mạng, lỗi lưu và quay về phiên bản trước. Bot vẫn dùng được khi tắt online.
   - **Ca chuẩn** — [D08-01](./jerry-testcases.md#tc-D08-01) · [D08-02](./jerry-testcases.md#tc-D08-02) · [D08-03](./jerry-testcases.md#tc-D08-03) · [D08-04](./jerry-testcases.md#tc-D08-04)
 
+- [x] **D09 · Bot thay người khi tìm trận** (4–7 ngày công · Cần D05, F02)
+  - Khi quá hạn chờ mà thiếu người, bot mang tài khoản Jbam vào lấp chỗ ở cả đơn, đôi, đấu thường và xếp hạng. Sức bot ngang hoặc nhỉnh hơn người chơi. Tài khoản bot tạo bằng lệnh riêng trong Jbam.
+  - **Nghiệm thu** — Một mình tìm trận vẫn có trận trong khoảng 20 giây. Người thật luôn được ghép trước. Chỉ số người chơi tính bình thường, bot không lên bảng xếp hạng. Game không cho biết đối thủ là bot.
+  - **Ca chuẩn** — [D09-01](./jerry-testcases.md#tc-D09-01) · [D09-02](./jerry-testcases.md#tc-D09-02) · [D09-03](./jerry-testcases.md#tc-D09-03) · [D09-04](./jerry-testcases.md#tc-D09-04) · [D09-05](./jerry-testcases.md#tc-D09-05) · [D09-06](./jerry-testcases.md#tc-D09-06) · [D09-07](./jerry-testcases.md#tc-D09-07) · [D09-08](./jerry-testcases.md#tc-D09-08) · [D09-09](./jerry-testcases.md#tc-D09-09)
+
 
 ### E · V1.4 · Đánh đôi 2vs2
 
@@ -340,8 +345,8 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Ca chuẩn** — [F01-01](./jerry-testcases.md#tc-F01-01) · [F01-02](./jerry-testcases.md#tc-F01-02) · [F01-03](./jerry-testcases.md#tc-F01-03) · [F01-04](./jerry-testcases.md#tc-F01-04) · [F01-05](./jerry-testcases.md#tc-F01-05) · [F01-06](./jerry-testcases.md#tc-F01-06)
 
 - [ ] **F02 · Ghép rank và ghi điểm** (4–7 ngày công · Cần F01)
-  - Mở hai hàng đợi riêng cho người thật, hỗ trợ cặp bạn bè đánh đôi. Máy chủ kiểm tra ghế, lượt, nhịp đánh, trạng thái và phiên bản. Ghi kết quả, thay đổi điểm, lý do và lịch sử cùng giao dịch.
-  - **Nghiệm thu** — Gửi lại kết quả nhiều lần chỉ tính một lần. Phòng tùy chỉnh, bot, đấu thường, trận hủy và dữ liệu tập cục bộ không làm đổi rank.
+  - Mở hai hàng đợi riêng, ưu tiên người thật, hỗ trợ cặp bạn bè đánh đôi. Máy chủ kiểm tra ghế, lượt, nhịp đánh, trạng thái và phiên bản. Ghi kết quả, thay đổi điểm, lý do và lịch sử cùng giao dịch.
+  - **Nghiệm thu** — Gửi lại kết quả nhiều lần chỉ tính một lần. Phòng tùy chỉnh, đấu máy, đấu thường, trận hủy và dữ liệu tập cục bộ không làm đổi rank.
   - **Ca chuẩn** — [F02-01](./jerry-testcases.md#tc-F02-01) · [F02-02](./jerry-testcases.md#tc-F02-02) · [F02-03](./jerry-testcases.md#tc-F02-03) · [F02-04](./jerry-testcases.md#tc-F02-04) · [F02-05](./jerry-testcases.md#tc-F02-05) · [F02-06](./jerry-testcases.md#tc-F02-06)
 
 - [ ] **F03 · Bảng xếp hạng và hồ sơ** (3–5 ngày công · Cần F02)

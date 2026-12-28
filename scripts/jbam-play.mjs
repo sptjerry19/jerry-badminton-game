@@ -106,7 +106,7 @@ export async function drive(page, { mode = 'idle', seed = 42 } = {}) {
     const [{ NetClient }, { AutoPlayer }, { OnlineSession }] = await Promise.all([load('src/net/NetClient.ts'), load('prototypes/match-server/AutoPlayer.ts'), load('src/online/OnlineSession.ts')]);
     const qa = window.__qa = { mode, clients: [], shown: [], states: [], hits: [], frames: 0, session: null }, bots = new WeakMap(), { advance, receive } = NetClient.prototype, { patch } = OnlineSession.prototype;
     NetClient.prototype.advance = function () {
-      if (!bots.has(this)) { bots.set(this, new AutoPlayer(this, this.player.side, seed)); qa.clients.push(this); }
+      if (!bots.has(this)) { bots.set(this, new AutoPlayer(this, this.player.side, seed, qa.session?.state.room?.format === 'doubles' ? qa.session.state.seat : undefined)); qa.clients.push(this); }
       const s = this.latest, me = this.player.side;
       if (qa.mode === 'auto' || (qa.mode === 'serve' && s?.phase === 'serving' && s.server === me)) bots.get(this).think();
       else if (qa.mode === 'serve') this.set({ moveX: 0, moveY: 0, buttons: 0 });
@@ -146,9 +146,14 @@ export async function openGame(context, door, options) {
 }
 const press = (page, name) => page.getByRole('button', { name, exact: true }).and(page.locator(':visible')).first().click();
 export { press };
-/** From the lobby to the online part: `room` or `quick`. */
-export async function goOnline(page, mode) {
-  await page.locator('.jb-play-entry').click(); await page.locator('.jb-mode select').selectOption(mode); await page.locator('dialog .jb-match .jb-primary').click();
+const MODES = { bot: 'Đấu máy', room: 'Phòng bạn bè', quick: 'Đấu thường', ranked: 'Xếp hạng' };
+/** From the lobby to the online part: `room`, `quick` or `ranked`. */
+export async function goOnline(page, mode, doubles = false) {
+  const dialog = page.locator('dialog:has(.jb-match)');
+  await page.locator('.jb-play-entry').click();
+  await dialog.getByRole('button', { name: doubles ? 'Đánh đôi' : 'Đánh đơn' }).click();
+  await dialog.getByRole('group', { name: 'Chế độ' }).getByRole('button', { name: MODES[mode], exact: true }).click();
+  await dialog.locator('.jb-match .jb-primary').click();
 }
 /** Two signed-in pages in the lobby become a private match: `a` makes the room, `b` types its code, both press "Sẵn sàng". */
 export async function privateMatch(a, b) {

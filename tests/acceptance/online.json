@@ -424,13 +424,13 @@
     "priority": "P0",
     "type": "integration",
     "title": "Không ghép người trong phòng riêng và trận đang chạy",
-    "pre": "Hàng đợi đánh đơn thường trên môi trường thử độc lập. A và B ở phòng riêng, C tìm thường một mình.",
+    "pre": "Hàng đợi đánh đơn thường trên môi trường thử độc lập, tính năng bot thay người đang bật. A và B ở phòng riêng, C tìm thường một mình.",
     "steps": [
       "C chờ qua thời gian mở rộng tìm đối thủ.",
       "A và B bắt đầu đấu. Thử tìm thường bằng tài khoản A trên máy thứ hai."
     ],
     "expected": [
-      "Không lấy A hoặc B khỏi phòng. C không bị đưa vào phòng bot nếu chưa chọn.",
+      "Không lấy A hoặc B khỏi phòng. C được đề nghị một trận với tài khoản bot, và từ chối được như với người thật.",
       "Yêu cầu bị từ chối, A chỉ có một trận đang hoạt động và không có mục tìm thường."
     ],
     "tags": [
@@ -744,6 +744,186 @@
       "online",
       "desktop",
       "mobile"
+    ]
+  },
+  {
+    "id": "D09-01",
+    "priority": "P0",
+    "type": "e2e",
+    "title": "Một mình tìm trận ở cả bốn hàng chờ",
+    "pre": "Tính năng bot thay người đang bật, có 60 tài khoản bot. Chỉ có tài khoản A đang online.",
+    "steps": [
+      "A lần lượt tìm Đấu thường đơn, Đấu thường đôi, Xếp hạng đơn và Xếp hạng đôi.",
+      "A nhận trận và đánh tới điểm cuối."
+    ],
+    "expected": [
+      "Mỗi lần có đề nghị trận sau 8–20 giây. Các đối thủ và đồng đội nhận trận sau 1–5 giây.",
+      "Trận đủ ghế, điểm chạy đúng luật. Kết quả vào lịch sử của A đúng một lần."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-02",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Người thật luôn được ghép trước bot",
+    "pre": "A và B cùng tìm đơn thường, điểm trình độ chênh 800. C, D, E cùng tìm đôi thường.",
+    "steps": [
+      "Chờ tới khi hạn chờ của A hoặc C kết thúc.",
+      "Cho F tìm đơn thường khi không còn ai chờ."
+    ],
+    "expected": [
+      "A gặp B. C, D, E ở cùng một trận, chỉ một ghế là bot.",
+      "F gặp bot sau hạn chờ của mình."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-03",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Hai người bạn tìm trận đôi khi không có đối thủ",
+    "pre": "A và B lập đội đôi. Không có ai khác đang tìm.",
+    "steps": [
+      "A bấm tìm đối thủ và chờ hết hạn, cả hai nhận trận.",
+      "B mất mạng khi đối thủ đang nhận trận, rồi tìm lại sau khi có mạng."
+    ],
+    "expected": [
+      "A và B cùng phía, hai ghế bên kia là tài khoản bot khác nhau.",
+      "Không có trận ma và không mất điểm. Hai tài khoản bot kia lại sẵn sàng cho trận khác."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-04",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Điểm hạng khi gặp bot",
+    "pre": "A đã phân hạng 1540 điểm. Có bot điểm sức 1500 và 1600.",
+    "steps": [
+      "A thắng bot 1500 rồi thua bot 1600 trong Xếp hạng.",
+      "Mở bảng xếp hạng điểm, bảng tốc độ đập và bảng thưởng mùa."
+    ],
+    "expected": [
+      "Điểm của A đổi đúng công thức Elo theo điểm sức của từng bot, mỗi trận một lần.",
+      "Không có tài khoản bot nào. Thứ hạng của người thật không bị bot chiếm."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-05",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Game không cho biết đối thủ là bot",
+    "pre": "Một trận toàn người thật và một trận có bot, cùng loại hàng chờ.",
+    "steps": [
+      "Ghi mọi tin máy chủ gửi về máy A trong hai trận, từ tìm trận tới sau kết quả.",
+      "Mở lịch sử, hồ sơ đối thủ và bản xem lại, rồi tìm trong mã của trang."
+    ],
+    "expected": [
+      "Hai trận có cùng loại tin, cùng các trường. Không có dấu bot, ID bằng 0 hay tên “Máy”.",
+      "Không nơi nào cho biết đối thủ là bot hay online có dùng bot."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-06",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Mười mức bot xếp đúng thứ tự",
+    "pre": "Mô phỏng không đồ họa, seed cố định, cả đơn và đôi.",
+    "steps": [
+      "Cho mỗi mức đấu với mức ngay dưới nó.",
+      "Cho mức 10 đấu với bot Khó, rồi chạy lại các trận offline có seed cũ."
+    ],
+    "expected": [
+      "Mức nào cũng thắng quá nửa số trận trước mức ngay dưới, ở cả hai thể thức.",
+      "Mức 10 thắng ít nhất 60% số trận. Trận offline giống hệt trước khi thêm mức."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-07",
+    "priority": "P1",
+    "type": "performance",
+    "title": "Sức bot theo kịp người chơi",
+    "pre": "Người chơi mô phỏng có sức cố định, nằm trong dải của mười mức, chưa có trận nào.",
+    "steps": [
+      "Đánh 20 trận làm quen với bot do máy chủ chọn.",
+      "Đánh tiếp và tính tỷ lệ thắng."
+    ],
+    "expected": [
+      "Bot mạnh dần khi người chơi thắng liên tiếp và nhẹ dần khi thua liên tiếp.",
+      "Người chơi thắng 35–50% số trận."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-08",
+    "priority": "P1",
+    "type": "integration",
+    "title": "Đấu lại, hết chỗ và tắt bot",
+    "pre": "Đấu thường với bot. Giới hạn phòng và số tài khoản bot đặt nhỏ cho môi trường thử.",
+    "steps": [
+      "Sau trận, A bấm Đấu lại nhiều lần qua nhiều trận.",
+      "Cho hết bot rảnh, hết phòng, rồi tắt tính năng."
+    ],
+    "expected": [
+      "Bot có lúc đồng ý, có lúc rời phòng. Trận đấu lại có ID mới và đổi phía sân.",
+      "A chờ tiếp như khi chưa có bot, không có lỗi. Trận đang đánh không bị cắt."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
+    ]
+  },
+  {
+    "id": "D09-09",
+    "priority": "P0",
+    "type": "integration",
+    "title": "Tạo tài khoản bot trong Jbam",
+    "pre": "Cơ sở dữ liệu Jbam thử có người dùng và thành viên thật.",
+    "steps": [
+      "Chạy lệnh tạo tài khoản hai lần.",
+      "Thử đăng nhập bằng tài khoản bot và đọc hồ sơ của nó bằng tài khoản thường."
+    ],
+    "expected": [
+      "Có đúng 60 tài khoản, 6 cho mỗi mức, tên không trùng nhau hay trùng người dùng khác. Số thành viên của shop không đổi.",
+      "Không đăng nhập được. Hồ sơ không có dấu bot."
+    ],
+    "tags": [
+      "online",
+      "matchmaking",
+      "bot"
     ]
   },
   {

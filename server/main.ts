@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { parseSimulationTemplate } from '../src/simulation/SimulationFigure';
+import { Bots, readBots, startOfBots } from './Bots';
 import { Academy } from './game/Academy';
 import { tool } from './game/Backup';
 import { Channels } from './game/Channels';
@@ -53,7 +55,10 @@ const ids = (name: string): number[] => (process.env[name] ?? '').split(',').map
 
 const origins = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(o => o.trim()).filter(Boolean);
 const historyFile = process.env.MATCH_HISTORY_FILE || null;
-const history = new MatchHistory(historyFile, log), running = new RunningMatches(historyFile, log);
+// The accounts are read also while bots are off: their earlier matches still count as those of bots.
+const botFile = process.env.BOT_ACCOUNTS_FILE || null, accounts = botFile ? readBots(readFileSync(botFile, 'utf8')) : [], withBots = on('ONLINE_BOTS', 'off');
+if (withBots && !botFile) throw new Error('ONLINE_BOTS=on needs BOT_ACCOUNTS_FILE');
+const history = new MatchHistory(historyFile, log, startOfBots(accounts)), bots = new Bots(accounts, { history }), isBot = (id: number) => bots.has(id), running = new RunningMatches(historyFile, log);
 // The last process was killed during these. A match that had its record already keeps it.
 for (const { result, players } of running.left()) { log('result', { ...result }); history.add(result, players); }
 const apiUrl = process.env.JBAM_API_URL || 'http://localhost:8080/api', key = process.env.BADMINTON_SERVER_KEY;
@@ -63,7 +68,7 @@ const gameFile = process.env.GAME_DB_FILE || null, operators = ids('OPERATOR_IDS
 const store = new GameStore(gameFile, { log }), api = new GameApi({ store, log, operators });
 // Features: tables, match hooks and routes. All of them before `catchUp`, so that no hook misses a match.
 /** Seasons and ratings; `ranked.rating()` is for pairing and must not be shown before placement is finished. */
-const ranked = new Ranked(store, { log }), switches = new Switches(store, api, { ranked: on('RANKED', 'off') });
+const ranked = new Ranked(store, { log, bot: (id, format, match) => bots.has(id) ? history.strength(id, format, match) : null }), switches = new Switches(store, api, { ranked: on('RANKED', 'off') });
 const gifts = new Gifts(store), sending = on('JBAM_GIFTS', 'off') && Boolean(key);
 if (on('JBAM_GIFTS', 'off') && !key) log('gifts-off', { reason: 'BADMINTON_SERVER_KEY is not set' });
 const friends = jbamFriends(apiUrl), clubs = new Clubs(store, api);
@@ -73,14 +78,14 @@ const rooms: EventRooms = {
   reserve: room => { if (!server) throw new Error('not ready'); return server.lobby.reserve(room); },
   release: key => server?.lobby.release(key),
 };
-const profiles = new Profiles(store, api, { ranked, history, titles: account => tournaments.titles(account) });
+const profiles = new Profiles(store, api, { ranked, history, titles: account => tournaments.titles(account), isBot });
 const tournaments = new Tournaments(store, api, { clubs, gifts, rooms, friends, log });
 new Friendlies(store, api, { clubs, ranked, gifts, rooms, log });
 new Leaderboard(store, api, { ranked, friends, server: (process.env.SERVER_NAME ?? '').trim().slice(0, 40) || 'Jerry', open: () => switches.ranked,
   lessons: on('ACADEMY_BOARD', 'off') ? new Academy(store, api) : undefined });
 const channels = new Channels(store, api, { clubs, operators, log });
 new Seasons(store, api, { ranked, gifts, sending });
-metrics = new Metrics(store, api, { history, log });
+metrics = new Metrics(store, api, { history, log, ...(accounts.length && { isBot }) });
 const sweep = () => { channels.sweep(); try { metrics!.sweep(); } catch (error) { log('metric-failed', { error: String(error) }); } };
 sweep();
 setInterval(sweep, 3600_000).unref();
@@ -109,13 +114,14 @@ server = await startMatchServer({
   // Asked while anybody waits, so closing the switch reaches them within a moment.
   rankedOpen: () => switches.ranked && ranked.seasonAt(Date.now()) !== null,
   rating: (id, format) => ranked.rating(id, format).rating,
+  bots: withBots ? bots : null,
   history,
   replays,
   api,
   limits: { roomCap: count('ROOM_CAP', lobbyConfig.roomCap), online: on('ONLINE_PLAY'), matchmaking: on('MATCHMAKING'), chat: on('QUICK_CHAT'), text: on('ROOM_CHAT') },
   log,
 });
-log('listening', { port: server.port, off: server.lobby.off, origins: origins.length ? origins : 'any', history: historyFile ?? 'in memory only, lost on restart', matches: history.size, game: gameFile ?? 'in memory only, lost on restart', operators: operators.length, replays: replayDir ?? 'off', rewards: rewards ? 'on' : 'off, BADMINTON_SERVER_KEY is not set', gifts: sending ? 'on' : 'off, gifts wait in the database' });
+log('listening', { port: server.port, off: server.lobby.off, origins: origins.length ? origins : 'any', history: historyFile ?? 'in memory only, lost on restart', matches: history.size, game: gameFile ?? 'in memory only, lost on restart', operators: operators.length, replays: replayDir ?? 'off', bots: withBots ? accounts.length : 'off', rewards: rewards ? 'on' : 'off, BADMINTON_SERVER_KEY is not set', gifts: sending ? 'on' : 'off, gifts wait in the database' });
 const giftSender = sending ? new GiftReporter({ apiUrl, key: key!, gifts, log }) : null;
 
 setInterval(() => running.save(server!.lobby.running), 1000);

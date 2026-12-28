@@ -1,5 +1,6 @@
 import type { Group } from 'three';
 import type { TeamCall } from '../src/ai/DoublesTactics';
+import type { BotStrength } from '../src/ai/Difficulty';
 import type { Difficulty } from '../src/game/GameConfig';
 import { MatchRoster } from '../src/game/MatchRoster';
 import type { CourtVisualId } from '../src/court/CourtRegistry';
@@ -18,8 +19,8 @@ import { oneClickServe } from '../src/shots/OneClickServe';
 /** Why a packet or command was not used. `rally`: a stroke meant for a rally that is over. `turn`: one while this seat may neither serve nor play. */
 export type Rejection = 'seat' | 'malformed' | 'match' | 'rate' | 'queue' | 'gap' | 'order' | 'future' | 'duplicate' | 'rally' | 'turn';
 export interface Outgoing { side: Side; /** Doubles only. */ seat?: SeatId; snapshot: Snapshot }
-/** One seat of a doubles match; the server plays those with a difficulty in `bot`. */
-export interface DoublesPlayer { readonly id: SeatId; readonly character: CharacterId; readonly name: string; readonly bot?: Difficulty }
+/** One seat of a doubles match; the server plays those with a strength in `bot`. */
+export interface DoublesPlayer { readonly id: SeatId; readonly character: CharacterId; readonly name: string; readonly bot?: BotStrength }
 type EventBody = MatchEvent extends infer E ? E extends MatchEvent ? Omit<E, 'id' | 'tick'> : never : never;
 
 interface Seat {
@@ -46,6 +47,8 @@ export interface MatchRoomOptions {
   /** Only for the recording. */
   court?: CourtVisualId;
   names?: Readonly<Record<Side, string>>;
+  /** Singles: the sides the server plays, and how well. */
+  bots?: Readonly<Partial<Record<Side, BotStrength>>>;
   /** All four seats of a doubles match, in place of `characters` and `names`. */
   doubles?: readonly DoublesPlayer[];
   /** Help all people get, named after the difficulty that has it. */
@@ -117,13 +120,13 @@ export class MatchRoom {
       room.game.start();
       return room;
     }
-    const { near, far } = options.characters ?? { near: 'kai', far: 'mai' }, names = options.names ?? { near: 'A', far: 'B' };
+    const { near, far } = options.characters ?? { near: 'kai', far: 'mai' }, names = options.names ?? { near: 'A', far: 'B' }, { bots = {} } = options;
     const roster = new MatchRoster({ localControllerSeatId: null, viewerSeatId: null, seats: [
-      { id: 's1', teamId: 'A', side: 'near', characterId: near, displayName: names.near, inputSource: 'remote' },
-      { id: 's2', teamId: 'B', side: 'far', characterId: far, displayName: names.far, inputSource: 'remote' },
+      { id: 's1', teamId: 'A', side: 'near', characterId: near, displayName: names.near, inputSource: bots.near ? 'bot' : 'remote' },
+      { id: 's2', teamId: 'B', side: 'far', characterId: far, displayName: names.far, inputSource: bots.far ? 'bot' : 'remote' },
     ] });
     const room = new MatchRoom(options.id, await HeadlessSingles.create(template,
-      { seed, points, difficulty, roster }), options, roster);
+      { seed, points, difficulty, roster, bots }), options, roster);
     room.game.start();
     return room;
   }

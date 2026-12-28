@@ -26,7 +26,7 @@ export const profileConfig = {
   /** Stands for somebody who hides their history, in the history of somebody else. */
   hiddenName: 'Người chơi ẩn tên',
 };
-interface Options { ranked: Ranked; history: Pick<MatchHistory, 'page' | 'finished'>; /** Tournaments an account has won. */ titles?(account: number): Title[] }
+interface Options { ranked: Ranked; history: Pick<MatchHistory, 'page' | 'finished'>; /** Tournaments an account has won. */ titles?(account: number): Title[]; /** Whether the server plays this account. It is in no table and shows no numbers; that looks like somebody who hides them. */ isBot?(account: number): boolean }
 
 /**
  * `appearances`: every finished match of an account; `won` is null when it says nothing about the player, because it was
@@ -46,8 +46,9 @@ export class Profiles {
   private readonly ranked: Ranked;
   private readonly history: Options['history'];
   private readonly titles: NonNullable<Options['titles']>;
-  constructor(private readonly store: GameStore, api: GameApi, { ranked, history, titles = () => [] }: Options) {
-    this.ranked = ranked; this.history = history; this.titles = titles;
+  private readonly isBot: NonNullable<Options['isBot']>;
+  constructor(private readonly store: GameStore, api: GameApi, { ranked, history, titles = () => [], isBot = () => false }: Options) {
+    this.ranked = ranked; this.history = history; this.titles = titles; this.isBot = isBot;
     store.migrate('profiles', [TABLES]);
     this.takeOver();
     store.onMatch('profiles', (result, { players, endedAt }) => this.count(result, players.map(p => p.id), endedAt));
@@ -131,6 +132,10 @@ export class Profiles {
     for (const account of accounts) {
       const smash = counts ? Math.round(result.players.find(p => p.id === account)!.smashKmh) : 0;
       this.store.sql('INSERT INTO appearances (account, match, at, won, smash) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING').run(account, result.match, at, counts ? Number(won.includes(account)) : null, smash);
+      if (this.isBot(account)) {
+        this.store.sql("INSERT INTO profiles (account, statistics) VALUES (?, 'private') ON CONFLICT DO UPDATE SET statistics = excluded.statistics WHERE statistics IS NULL").run(account);
+        continue;
+      }
       if (smash && season) this.store.sql(`INSERT INTO smashes (season, format, account, kmh, reached) VALUES (?, ?, ?, ?, ?)
         ON CONFLICT DO UPDATE SET kmh = excluded.kmh, reached = excluded.reached WHERE excluded.kmh > kmh`).run(season.id, result.players.length === 2 ? 'singles' : 'doubles', account, smash, at);
     }

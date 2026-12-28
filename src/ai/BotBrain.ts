@@ -7,7 +7,7 @@ import { integrateShuttle,type ShuttleState } from '../shuttle/ShuttlePhysics';
 import { computeOutcome } from '../shots/ShotOutcome';
 import type { BotPerception } from './BotPerception';
 import { diveSpot,smashSpot,smashTarget,type SmashSpot } from './BotSkills';
-import { difficultyParams } from './Difficulty';
+import { botStyle,difficultyParams,type BotParams,type BotStrength } from './Difficulty';
 /** World data the AI can act upon. Actual rally shots come from perception. */
 export interface BotView {self:PlayerController;opponentPos:Vector3;shuttle:ShuttleState|null;shuttleInPlay:boolean;lastHitter:Side|null;serving:boolean;serveKind?:'long'|'short';racketReady?:boolean;
  /** Doubles: where to wait when not playing the shuttle; the default is the middle of the half. */
@@ -70,7 +70,8 @@ const aimYaw=(a:Vector3,b:Vector3)=>Math.atan2(a.x-b.x,a.z-b.z);
 /** Plans movement, interception and input edges without directly mutating players. */
 export class BotBrain {
  debug:{intercept?:Vector3;plannedShot?:ShotType;target?:Vector3}={};
- private params;
+ private readonly difficulty:Difficulty;
+ private readonly params:BotParams;
  private serve: {short:boolean;wait:number;toss:number;release:number;done:boolean}|null=null;
  private charging=false;
  private cool=0;
@@ -88,8 +89,8 @@ export class BotBrain {
  private attackDecided=false;
  private diveDecided=false;
  private hardRead:{fast:boolean;smashPace:boolean;age:number}|null=null;
- constructor(private difficulty:Difficulty, private rng:()=>number, private options:BotBrainOptions={}) {
-  this.params=difficultyParams(difficulty);
+ constructor(private readonly strength:BotStrength, private rng:()=>number, private options:BotBrainOptions={}) {
+  this.difficulty=botStyle(strength);this.params=difficultyParams(strength);
  }
  /** Signed timing bias in seconds, sampled once per shot. */
  sampleTiming():number {return Math.sqrt(-2*Math.log(Math.max(1e-8,this.rng())))*Math.cos(2*Math.PI*this.rng())*this.params.timingSigmaMs/1000;}
@@ -276,7 +277,8 @@ export class BotBrain {
   if(confirmed&&!hit?.reachable&&this.rescue(i,view,shuttle))return i;
   if(!hit){this.debug={};this.move(i,self,view.home??new Vector3(0,0,-m*config.bot.baseZ));return i;}
   if(this.rallyTiming===null){
-   const sigma=this.difficulty==='easy'?30:this.difficulty==='hard'?(this.hardRead?.fast?6:12):tune.settledTimingSigmaMs;
+   const own=typeof this.strength==='string'?null:this.strength.rallySigmaMs;
+   const sigma=this.difficulty==='easy'?own??30:this.difficulty==='hard'?(own??12)*(this.hardRead?.fast?.5:1):own??tune.settledTimingSigmaMs;
    this.rallyTiming=this.sampleTiming()*sigma/Math.max(1,this.params.timingSigmaMs);
   }
   const distance=this.move(i,self,hit.stand);

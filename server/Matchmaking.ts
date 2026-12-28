@@ -64,6 +64,16 @@ export function slowest<M extends Searcher>(members: readonly M[], maxPingMs: nu
   return worst;
 }
 
+/** Whether everybody here is connected, and near enough for these rules. */
+export function canPlay({ members }: Entry, { maxPingMs }: PairingRules): boolean {
+  return members.every(({ client }) => client && (maxPingMs === null || known(client.conn.pingMs) && client.conn.pingMs <= maxPingMs));
+}
+/** Whether these two entries may be in one match by now, on whichever side, when it is not only for people. */
+export function fits(a: Entry, b: Entry, now: number, rules: PairingRules): boolean {
+  const [one, two] = [a, b].map(({ members }) => rules.skill(members.map(m => m.skill))), gap = known(one) && known(two) ? Math.abs(one - two) / rules.skillUnit : 0;
+  return canPlay(a, rules) && canPlay(b, rules) && gap <= rules.allowed(now - Math.min(a.since, b.since));
+}
+
 /** One side of a possible match. Flat numbers, for with many waiting these are compared by the ten thousand: NaN and the empty range (min above max) are "unknown". */
 interface Side<T> { readonly entries: readonly T[]; readonly skills: readonly (number | null)[]; readonly skill: number; readonly min: number; readonly max: number; /** Whether everybody's ping is known. */ readonly measured: boolean; gone: boolean }
 
@@ -81,7 +91,7 @@ export function pickMatches<T extends Entry>(queue: readonly T[], now: number, t
     const skills = [a.skills[0], b.skills[0]];
     return { entries: [a.entries[0], b.entries[0]], skills, skill: rules.skill(skills) ?? NaN, min: Math.min(a.min, b.min), max: Math.max(a.max, b.max), measured: a.measured && b.measured, gone: false };
   };
-  const present = queue.filter(e => e.members.every(({ client }) => client && (rules.maxPingMs === null || known(client.conn.pingMs) && client.conn.pingMs <= rules.maxPingMs))).map(alone);
+  const present = queue.filter(e => canPlay(e, rules)).map(alone);
   const found: Pairing<T>[] = [], size = (s: Side<T>) => s.skills.length;
   for (const [n, first] of present.entries()) {
     if (first.gone) continue;
