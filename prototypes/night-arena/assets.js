@@ -1,0 +1,14 @@
+import kai from '../../public/models/athlete.glb?url';
+import mai from '../../public/models/roster/mai.glb?url';
+import jerry from '../../public/models/roster/jerry.glb?url';
+import bona from '../../public/models/roster/bona.glb?url';
+import kaiFace from '../../public/models/roster/kai.webp?url';
+import maiFace from '../../public/models/roster/mai.webp?url';
+import jerryFace from '../../public/models/roster/jerry.webp?url';
+import bonaFace from '../../public/models/roster/bona.webp?url';
+import night from '../../public/courts/night-stadium.webp?url';
+import sunset from '../../public/courts/sunset-park.webp?url';
+import neon from '../../public/courts/championship-arena.webp?url';
+export const models = [kai, mai, jerry, bona];
+export const portraits = [kaiFace, maiFace, jerryFace, bonaFace];
+export const courts = [night, sunset, neon];
