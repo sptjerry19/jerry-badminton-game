@@ -278,12 +278,12 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Mô phỏng mạng theo bảng kiểm. Cả hai máy thống nhất điểm, người giao, kết quả. Lệnh trùng không tạo thêm một cú đánh.
   - **Ca chuẩn** — [D03-01](./jerry-testcases.md#tc-D03-01) · [D03-02](./jerry-testcases.md#tc-D03-02) · [D03-03](./jerry-testcases.md#tc-D03-03) · [D03-04](./jerry-testcases.md#tc-D03-04) · [D03-05](./jerry-testcases.md#tc-D03-05) · [D03-06](./jerry-testcases.md#tc-D03-06)
 
-- [ ] **D04 · Bạn bè và phòng riêng** (3–5 ngày công · Cần D02)
+- [x] **D04 · Bạn bè và phòng riêng** (3–5 ngày công · Cần D02)
   - Tìm theo tên/mã, gửi, nhận, từ chối, hủy, xóa, chặn, trạng thái online. Tạo mã phòng, mời, đổi chủ, chọn sân/điểm, xác nhận sẵn sàng, hết hạn lời mời.
   - **Nghiệm thu** — Hai tài khoản vào đúng phòng qua mã hoặc lời mời. Đủ chỗ thì từ chối người mới. Đổi luật xóa trạng thái sẵn sàng, chủ thoát có người thay.
   - **Ca chuẩn** — [D04-01](./jerry-testcases.md#tc-D04-01) · [D04-02](./jerry-testcases.md#tc-D04-02) · [D04-03](./jerry-testcases.md#tc-D04-03) · [D04-04](./jerry-testcases.md#tc-D04-04) · [D04-05](./jerry-testcases.md#tc-D04-05)
 
-- [ ] **D05 · Đấu thường và ghép trận đơn** (3–5 ngày công · Cần D03, D04)
+- [x] **D05 · Đấu thường và ghép trận đơn** (3–5 ngày công · Cần D03, D04)
   - Thêm hàng đợi theo khu vực, độ trễ, trình độ gần nhau. Có thời gian chờ, hủy, xác nhận, xử lý từ chối, trả về sảnh, tái đấu. Giữ phòng bạn bè riêng.
   - **Nghiệm thu** — Hai người lạ chơi trọn trận. Hủy đúng lúc ghép không tạo trận ma. Người đang đấu không thể vào hàng đợi thứ hai.
   - **Ca chuẩn** — [D05-01](./jerry-testcases.md#tc-D05-01) · [D05-02](./jerry-testcases.md#tc-D05-02) · [D05-03](./jerry-testcases.md#tc-D05-03) · [D05-04](./jerry-testcases.md#tc-D05-04)
@@ -326,7 +326,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Một người và ba bot hoàn tất trận 11 và 21. Xem lại 20 quả giữa sân, ghi tình huống hai bot bỏ cầu hoặc tranh nhau để điều chỉnh.
   - **Ca chuẩn** — [E03-01](./jerry-testcases.md#tc-E03-01) · [E03-02](./jerry-testcases.md#tc-E03-02) · [E03-03](./jerry-testcases.md#tc-E03-03) · [E03-04](./jerry-testcases.md#tc-E03-04)
 
-- [ ] **E04 · Phòng đôi, tổ đội và chat đội** (4–7 ngày công · Cần D08, E03)
+- [x] **E04 · Phòng đôi, tổ đội và chat đội** (4–7 ngày công · Cần D08, E03)
   - Cho chọn đội, đổi ghế, mời bạn vào tổ đội, ghép đôi lẻ, hai người đấu hai bot, phối hợp người và bot trong phòng. Kiểm tra quyền nhận tin theo đội tại thời điểm gửi.
   - **Nghiệm thu** — Thử 1+3 bot, 2+2 bot, 3+1 bot và 4 người. Đổi đội không lộ tin cũ. Tổ đội vào đúng bên. Rời trận vẫn trở lại đúng chỗ.
   - **Ca chuẩn** — [E04-01](./jerry-testcases.md#tc-E04-01) · [E04-02](./jerry-testcases.md#tc-E04-02) · [E04-03](./jerry-testcases.md#tc-E04-03) · [E04-04](./jerry-testcases.md#tc-E04-04) · [E04-05](./jerry-testcases.md#tc-E04-05) · [E04-06](./jerry-testcases.md#tc-E04-06)
@@ -339,17 +339,17 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
 
 ### F · V1.5 · Rank và mùa đầu
 
-- [ ] **F01 · Luật xếp hạng và mùa giải** (3–5 ngày công · Cần D08, E05)
+- [x] **F01 · Luật xếp hạng và mùa giải** (3–5 ngày công · Cần D08, E05)
   - Mô phỏng điểm xếp hạng đơn và đôi tách biệt, trận phân hạng, tìm đối thủ, dải rank, quy tắc bỏ trận và mùa mới. Chốt luật, số điểm thắng, hỗ trợ ngắm và sân dùng chung cho từng hàng đợi.
   - **Nghiệm thu** — Có bảng kết quả mẫu cho thắng, thua, chênh trình, tổ đội, bỏ trận, hủy và chuyển mùa. Chạy thử trên dữ liệu giả trước khi mở.
   - **Ca chuẩn** — [F01-01](./jerry-testcases.md#tc-F01-01) · [F01-02](./jerry-testcases.md#tc-F01-02) · [F01-03](./jerry-testcases.md#tc-F01-03) · [F01-04](./jerry-testcases.md#tc-F01-04) · [F01-05](./jerry-testcases.md#tc-F01-05) · [F01-06](./jerry-testcases.md#tc-F01-06)
 
-- [ ] **F02 · Ghép rank và ghi điểm** (4–7 ngày công · Cần F01)
+- [x] **F02 · Ghép rank và ghi điểm** (4–7 ngày công · Cần F01)
   - Mở hai hàng đợi riêng, ưu tiên người thật, hỗ trợ cặp bạn bè đánh đôi. Máy chủ kiểm tra ghế, lượt, nhịp đánh, trạng thái và phiên bản. Ghi kết quả, thay đổi điểm, lý do và lịch sử cùng giao dịch.
   - **Nghiệm thu** — Gửi lại kết quả nhiều lần chỉ tính một lần. Phòng tùy chỉnh, đấu máy, đấu thường, trận hủy và dữ liệu tập cục bộ không làm đổi rank.
   - **Ca chuẩn** — [F02-01](./jerry-testcases.md#tc-F02-01) · [F02-02](./jerry-testcases.md#tc-F02-02) · [F02-03](./jerry-testcases.md#tc-F02-03) · [F02-04](./jerry-testcases.md#tc-F02-04) · [F02-05](./jerry-testcases.md#tc-F02-05) · [F02-06](./jerry-testcases.md#tc-F02-06)
 
-- [ ] **F03 · Bảng xếp hạng và hồ sơ** (3–5 ngày công · Cần F02)
+- [x] **F03 · Bảng xếp hạng và hồ sơ** (3–5 ngày công · Cần F02)
   - Top theo máy chủ, bạn bè, mùa, đơn/đôi. Hiển thị vị trí bản thân, chuỗi thắng, tốc độ đập, thành tích Academy có xác minh. Hồ sơ có avatar, cấp độ, tỷ lệ thắng, lịch sử và thành tích.
   - **Nghiệm thu** — Kiểm tra đồng điểm, phân trang, ngoài top, không có bạn bè, đổi mùa và hồ sơ riêng tư. Chỉ số từng người lấy từ sự kiện đúng người đánh.
   - **Ca chuẩn** — [F03-01](./jerry-testcases.md#tc-F03-01) · [F03-02](./jerry-testcases.md#tc-F03-02) · [F03-03](./jerry-testcases.md#tc-F03-03) · [F03-04](./jerry-testcases.md#tc-F03-04) · [F03-05](./jerry-testcases.md#tc-F03-05)
@@ -364,7 +364,7 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Mốc reset hiển thị rõ. Nhận thưởng lặp, đổi giờ máy và đăng nhập lại không cấp trùng. Trang bị không đổi hitbox hoặc kết quả mô phỏng.
   - **Ca chuẩn** — [F05-01](./jerry-testcases.md#tc-F05-01) · [F05-02](./jerry-testcases.md#tc-F05-02) · [F05-03](./jerry-testcases.md#tc-F05-03) · [F05-04](./jerry-testcases.md#tc-F05-04) · [F05-05](./jerry-testcases.md#tc-F05-05)
 
-- [ ] **F06 · Phát hành mùa đầu** (3–6 ngày công · Cần F03, F05)
+- [x] **F06 · Phát hành mùa đầu** (3–6 ngày công · Cần F03, F05)
   - Chạy mùa giả lập ngắn, khóa kết quả, lưu ảnh bảng, cấp thưởng, mở mùa mới. Theo dõi bỏ trận, khiếu nại, điểm bất thường, thời gian chờ, lỗi máy chủ và tốc độ khung hình.
   - **Nghiệm thu** — Diễn tập hoàn tác điểm sai có nhật ký, phục hồi bản lưu, tạm đóng rank mà vẫn chơi thường, kiểm tra thưởng và bảng mùa cũ.
   - **Ca chuẩn** — [F06-01](./jerry-testcases.md#tc-F06-01) · [F06-02](./jerry-testcases.md#tc-F06-02) · [F06-03](./jerry-testcases.md#tc-F06-03) · [F06-04](./jerry-testcases.md#tc-F06-04) · [F06-05](./jerry-testcases.md#tc-F06-05)
@@ -377,12 +377,12 @@ Các chỉ tiêu sau là **mục tiêu đề xuất**, chưa phải kết quả 
   - **Nghiệm thu** — Tám sân chọn được, cùng kịch bản biên và va chạm cho cùng kết quả. Chỉ bật sân đạt ngân sách hiệu năng cho rank.
   - **Ca chuẩn** — [G01-01](./jerry-testcases.md#tc-G01-01) · [G01-02](./jerry-testcases.md#tc-G01-02) · [G01-03](./jerry-testcases.md#tc-G01-03) · [G01-04](./jerry-testcases.md#tc-G01-04)
 
-- [ ] **G02 · Xem lại và highlight** (5–9 ngày công · Cần D06, E05)
+- [x] **G02 · Xem lại và highlight** (5–9 ngày công · Cần D06, E05)
   - Lưu phiên bản mô phỏng, cấu hình, đội, trạng thái mốc và sự kiện có thứ tự. Cho tua theo điểm, đổi góc nhìn, đánh dấu pha dài và đập nhanh. Có thời hạn lưu và quyền xem.
   - **Nghiệm thu** — Mở lại một trận đơn và đôi đúng tỷ số, không chứa chat riêng. Phiên bản cũ không tương thích hiển thị thông báo, không phát sai.
   - **Ca chuẩn** — [G02-01](./jerry-testcases.md#tc-G02-01) · [G02-02](./jerry-testcases.md#tc-G02-02) · [G02-03](./jerry-testcases.md#tc-G02-03) · [G02-04](./jerry-testcases.md#tc-G02-04)
 
-- [ ] **G03 · Câu lạc bộ** (5–9 ngày công · Cần F06)
+- [x] **G03 · Câu lạc bộ** (5–9 ngày công · Cần F06)
   - Tạo, tìm, xin vào, duyệt, phân vai chủ/quản lý/thành viên, rời, chuyển quyền, mời đấu giao hữu, kênh CLB và bảng thành tích riêng.
   - **Nghiệm thu** — Thử chuyển chủ, giải tán có xác nhận, bị loại mất quyền chat. Kết quả giao hữu không tính rank.
   - **Ca chuẩn** — [G03-01](./jerry-testcases.md#tc-G03-01) · [G03-02](./jerry-testcases.md#tc-G03-02) · [G03-03](./jerry-testcases.md#tc-G03-03) · [G03-04](./jerry-testcases.md#tc-G03-04) · [G03-05](./jerry-testcases.md#tc-G03-05)

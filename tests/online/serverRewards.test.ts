@@ -14,19 +14,21 @@ const result = (match: string, change: Partial<MatchResult> = {}): MatchResult =
 });
 
 let dir: string, file: string, logged: [string, Record<string, unknown>][];
-/** Jbam, reduced to what the reporter sees: `status` answers every report, 0 is no connection. */
+/** Jbam, reduced to what the reporter sees: `status` answers every report but those in `broken`, which have their own; 0 is no connection. */
 function jbam(status = 200) {
   const got: { url: string; match: string; signed: boolean }[] = [], bodies: MatchResult[] = [];
-  const service = { status, got, bodies, request: vi.fn(async (url: string, init: RequestInit) => {
+  const broken: Record<string, number> = {};
+  const service = { status, broken, got, bodies, request: vi.fn(async (url: string, init: RequestInit) => {
     const body = String(init.body), signature = new Headers(init.headers).get('x-badminton-signature');
-    if (!service.status) throw new TypeError('fetch failed');
-    bodies.push(JSON.parse(body)); got.push({ url, match: JSON.parse(body).match, signed: signature === createHmac('sha256', KEY).update(body).digest('hex') });
-    return new Response('{}', { status: service.status });
+    const { match } = JSON.parse(body), status = broken[match] ?? service.status;
+    if (!status) throw new TypeError('fetch failed');
+    bodies.push(JSON.parse(body)); got.push({ url, match, signed: signature === createHmac('sha256', KEY).update(body).digest('hex') });
+    return new Response('{}', { status });
   }) };
   return service;
 }
-const reporter = (service: ReturnType<typeof jbam>, path: string | null = file) =>
-  new RewardReporter({ apiUrl: 'http://api/api/', key: KEY, file: path, request: service.request as never, log: (event, detail) => logged.push([event, detail]) });
+const reporter = (service: ReturnType<typeof jbam>, path: string | null = file, v2 = false) =>
+  new RewardReporter({ v2, apiUrl: 'http://api/api/', key: KEY, file: path, request: service.request as never, log: (event, detail) => logged.push([event, detail]) });
 const settle = () => vi.advanceTimersByTimeAsync(0);
 beforeEach(() => { vi.useFakeTimers(); dir = mkdtempSync(join(tmpdir(), 'jb-rewards-')); file = join(dir, 'data', 'rewards.json'); logged = []; });
 afterEach(() => { vi.useRealTimers(); rmSync(dir, { recursive: true }); });
@@ -52,6 +54,14 @@ describe('F04-05 · báo trận đã xong cho Jbam', () => {
     expect(logged).toEqual([['report-left-out', { match: 'm2' }]]);
   });
 
+  it('khi Jbam đọc được dạng 2 thì gửi nguyên bản ghi, cả trận đôi có Máy lẫn loại trận', async () => {
+    const service = jbam(), r = reporter(service, file, true), single = result('m1', { kind: 'ranked' }), [near, far] = single.players;
+    const doubles = result('m2', { kind: 'tournament', event: 'tournament:3:1', winner: null, players: [near, { ...near, id: 3, seat: 's2' }, { ...far, seat: 's3' }, { ...far, id: 0, seat: 's4', bot: true }] });
+    r.add(single); r.add(doubles); r.add(result('m3', { end: 'service', winner: null, won: null })); await settle();
+    expect(service.bodies).toEqual([single, doubles]);
+    expect(logged).toEqual([]);
+  });
+
   it('F02: trận đơn xếp hạng được báo là quick vì Jbam chỉ biết hai loại; bản chờ gửi vẫn ghi ranked', async () => {
     const service = jbam(0), r = reporter(service);
     r.add(result('m1', { kind: 'ranked', points: 21 })); await settle();
@@ -60,18 +70,35 @@ describe('F04-05 · báo trận đã xong cho Jbam', () => {
     expect(service.bodies).toMatchObject([{ v: 1, match: 'm1', kind: 'quick', points: 21 }]);
   });
 
-  it('Jbam lỗi thì thử lại thưa dần cho tới khi nhận, giữ đúng thứ tự', async () => {
+  it('Jbam lỗi thì thử lại thưa dần, lần lượt từng trận, cho tới khi nhận mỗi trận một lần', async () => {
     const service = jbam(0), r = reporter(service);
     r.add(result('m1')); await settle();
     r.add(result('m2')); await settle();
     service.status = 500; await vi.advanceTimersByTimeAsync(reportConfig.retryMs * 20);
     const tries = service.request.mock.calls.length;
     expect(tries).toBeGreaterThan(4); expect(tries).toBeLessThan(8);
-    expect(service.got.every(({ match }) => match === 'm1')).toBe(true);
+    expect(new Set(service.got.map(({ match }) => match))).toEqual(new Set(['m1', 'm2']));
     service.status = 200; service.got.length = 0;
     await vi.advanceTimersByTimeAsync(reportConfig.maxRetryMs);
-    expect(service.got.map(({ match }) => match)).toEqual(['m1', 'm2']);
+    expect(service.got.map(({ match }) => match).sort()).toEqual(['m1', 'm2']);
     expect(logged[0]).toEqual(['report-failed', { match: 'm1', waiting: 1, error: 'TypeError: fetch failed' }]);
+  });
+
+  it.each([400, 500, 0])('một trận mà Jbam luôn trả lỗi (%i) không chặn các trận khác, và vẫn được giữ để gửi lại', async status => {
+    const service = jbam(), r = reporter(service), taken = () => service.got.map(({ match }) => match).filter(match => match !== 'bad');
+    service.broken.bad = status;
+    r.add(result('bad')); r.add(result('m1')); r.add(result('m2')); await settle();
+    await vi.advanceTimersByTimeAsync(reportConfig.retryMs);
+    expect(taken()).toEqual(['m1', 'm2']);
+    // Alone it is tried ever more rarely; a new match does not wait for that.
+    await vi.advanceTimersByTimeAsync(reportConfig.maxRetryMs * 4);
+    r.add(result('m3')); await settle();
+    expect(taken()).toEqual(['m1', 'm2', 'm3']);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject([{ match: 'bad' }]);
+    delete service.broken.bad; service.got.length = 0;
+    await vi.advanceTimersByTimeAsync(reportConfig.maxRetryMs);
+    expect(service.got.map(({ match }) => match)).toEqual(['bad']);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual([]);
   });
 
   it('khởi động lại máy chủ trận thì gửi tiếp trận chưa được nhận', async () => {

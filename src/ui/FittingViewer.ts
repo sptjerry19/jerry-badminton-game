@@ -74,7 +74,7 @@ export class FittingViewer{
   this.court=new CourtScene(this.scene,id);
   this.clipLobbyFoliage();
   this.camera.fov=43;this.camera.far=120;this.camera.updateProjectionMatrix();
-  this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;
   this.parent.position.set(0,0,-3.75);
   this.canvas.tabIndex=0;this.canvas.setAttribute('aria-label','3D court preview: WASD, Space, E, Q, F, R');
   window.addEventListener('keydown',this.keyDown);window.addEventListener('keyup',this.keyUp);window.addEventListener('blur',this.clearKeys);

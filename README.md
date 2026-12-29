@@ -8,7 +8,7 @@ Game cầu lông 3D chibi trên web. Tài liệu gốc của Claude Code Game St
 
 ## Chạy và kiểm thử
 
-Cần Node 22.12 trở lên (`.nvmrc` ghi bản 22, dùng `nvm use`).
+Cần Node 22.16 trở lên (`.nvmrc` ghi bản 22, dùng `nvm use`).
 
 ```powershell
 npm ci

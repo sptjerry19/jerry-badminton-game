@@ -67,7 +67,7 @@ Gửi từng món một. Chỉ bật khi `JBAM_GIFTS=on` và có khóa; trong l�
 - Jbam quyết định mức XP/xu cho từng loại. Vẫn trả đúng một lần theo `match`.
 - Trả lời như hiện nay: 2xx là đã nhận (kể cả lặp), 422 là bỏ hẳn, còn lại thử lại.
 
-Máy chủ trận chỉ chuyển sang `v: 2` sau khi Jbam xác nhận đã đọc được nó; việc đó cần sửa thêm ở `server/RewardReporter.ts`.
+Máy chủ trận đã gửi được `v: 2`, nhưng mặc định vẫn gửi `v: 1`. Đặt `JBAM_REPORTS_V2=on` sau khi Jbam xác nhận đã đọc được nó. Đừng bật sớm: Jbam hiện nay trả 422 cho trận đôi, tức là bỏ hẳn. Trận đôi đánh trong lúc còn tắt không được giữ lại để trả sau.
 
 ## Cần Jbam trả lời
 

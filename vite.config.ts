@@ -45,5 +45,7 @@ export default defineConfig({
   server: { port: 5181, proxy },
   preview: { proxy },
   plugins: [offlineBuild()],
+  // three.js apart from the game: it stays in the browser's cache when only the game changes.
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }] } } } },
   test: { environment: 'node', include: ['tests/**/*.test.ts'], pool: 'forks' },
 } as never);

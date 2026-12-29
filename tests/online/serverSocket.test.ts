@@ -41,6 +41,27 @@ describe('match socket', () => {
     expect((await connect({ origin: 'https://jbam.test' })).status).toBe(503);
   });
 
+  it('lets one address hold only some of the places, and gives them back', async () => {
+    await start({ maxSocketsPerAddress: 2 });
+    const from = (address: string) => connect({ 'x-forwarded-for': address }), first = await from('203.0.113.7');
+    expect((await from('203.0.113.7')).status).toBe(101);
+    // What the caller wrote in front does not count.
+    expect((await from('198.51.100.1, 203.0.113.7')).status).toBe(429);
+    expect((await from('203.0.113.8')).status).toBe(101);
+    first.ws.close(); await first.closed;
+    await vi.waitFor(async () => expect((await from('203.0.113.7')).status).toBe(101));
+  });
+
+  it('counts one IPv6 network as one address, and does not limit callers behind an unknown proxy', async () => {
+    await start({ maxSocketsPerAddress: 1 });
+    const from = async (address: string) => (await connect({ 'x-forwarded-for': address })).status;
+    expect(await from('2001:db8:1:2:3:4:5:6')).toBe(101);
+    expect(await from('2001:db8:1:2::9')).toBe(429);
+    expect(await from('2001:db8:1:3::9')).toBe(101);
+    expect(await from('2001:db8::1')).toBe(101); expect(await from('2001:db8:0:0:1::')).toBe(429);
+    expect([await from('172.18.0.5'), await from('172.18.0.5')]).toEqual([101, 101]);
+  });
+
   it('cuts oversized and binary messages, and sockets that stop answering pings', async () => {
     await start({ pingMs: 60 });
     const big = await connect(), binary = await connect(), dead = await connect();

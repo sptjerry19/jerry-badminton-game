@@ -63,7 +63,7 @@ const history = new MatchHistory(historyFile, log, startOfBots(accounts)), bots 
 for (const { result, players } of running.left()) { log('result', { ...result }); history.add(result, players); }
 const apiUrl = process.env.JBAM_API_URL || 'http://localhost:8080/api', key = process.env.BADMINTON_SERVER_KEY;
 // Without the key Jbam would refuse every report, so matches are played without XP and coins.
-const rewards = key ? new RewardReporter({ apiUrl, key, file: historyFile && `${historyFile}.unpaid`, log }) : null;
+const rewards = key ? new RewardReporter({ apiUrl, key, v2: on('JBAM_REPORTS_V2', 'off'), file: historyFile && `${historyFile}.unpaid`, log }) : null;
 const gameFile = process.env.GAME_DB_FILE || null, operators = ids('OPERATOR_IDS');
 const store = new GameStore(gameFile, { log }), api = new GameApi({ store, log, operators });
 // Features: tables, match hooks and routes. All of them before `catchUp`, so that no hook misses a match.
