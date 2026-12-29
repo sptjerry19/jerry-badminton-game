@@ -1,6 +1,6 @@
 import { config, type Difficulty } from '../game/GameConfig';
 /** Reaction, movement and shot tuning of a bot. */
-export type BotParams = Readonly<{ reaction: number; speedMul: number; timingSigmaMs: number; scatterMul: number;
+export type BotParams = Readonly<{ reaction: number; speedMul: number; timingSigmaMs: number; scatterMul: number; patience?: number;
   skills: Readonly<{ smash: number; jumpSmash: number; dive: number; buildUp: number }> }>;
 /** A bot between, below or above the three difficulties: it plays in the style of one of them with its own numbers. */
 export interface BotLevel {

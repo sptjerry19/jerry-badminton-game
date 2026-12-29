@@ -325,6 +325,21 @@
  .jb-home .jb-header:has(.jb-tools>button:nth-child(7)) .jb-tools{width:100%;justify-content:space-between;margin:0}
  .jb-home .jb-header:has(.jb-tools>button:nth-child(7)) .jb-login{top:0;right:0}
 }
+/* Fingers need 44px, more than the shares of a phone's height above. */
+@media(pointer:coarse){
+ .jb-home :is(.jb-header,.jb-social){min-height:44px}
+ .jb-home dialog .jb-match .jb-team{height:48px}
+ .jb-home dialog .jb-match .jb-choice-grid button,.jb-home dialog>button{min-height:44px}
+}
+@media(pointer:coarse) and (orientation:landscape){.jb-home .jb-dock{min-height:194px;gap:6px}.jb-home .jb-header-icon .jb-sprite{width:90%;height:auto}}
+@media(pointer:coarse) and (orientation:portrait){.jb-home .jb-header{--header-tile:clamp(44px,9.7vw,60px)}.jb-home .jb-dock{bottom:max(8%,2% + 52px)}}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:560px){
+ .jb-home .jb-header{flex-wrap:wrap;height:auto}
+ .jb-home .jb-header .jb-brand{flex:0 1 96px}
+ .jb-home .jb-header .jb-tools{width:100%;justify-content:space-between;margin:0}
+ .jb-home .jb-header .jb-tools>button{flex:0 1 var(--header-tile);min-width:0}
+ .jb-home .jb-header .jb-login{top:0;right:0}
+}
 /* Doubles: both sides use the same roster grid and seat-card dimensions. */
 .jb-home dialog .jb-match .jb-lineup-doubles .jb-lineup-side{grid-template-rows:auto auto minmax(0,1fr);align-content:start;align-items:stretch;min-width:0}
 .jb-lineup-doubles .jb-lineup-side .jb-choice-avatars{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
