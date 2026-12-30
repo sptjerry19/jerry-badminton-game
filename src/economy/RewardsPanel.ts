@@ -23,10 +23,10 @@ export const moment = (iso: string): string => `${clock(iso)} ${day(iso)}`;
 export const period = (from: string, to: string): string => day(from) === day(to) ? `${clock(from)}–${clock(to)} ${day(from)}` : `${moment(from)} – ${moment(to)}`;
 const zone = (): string => new Intl.DateTimeFormat('vi-VN', { timeZoneName: 'shortOffset' }).formatToParts().find(part => part.type === 'timeZoneName')?.value ?? '';
 
-/** Quests, events and letters of the member. Place `el` in a dialog and call `open` and `close` with it. */
+/** Quests, events and letters of the member. Place `el` in a screen and call `open` and `close` with it. */
 export class RewardsPanel {
   readonly el = h('div', 'jb-community jb-rewards');
-  private readonly tabs = h('div', 'jb-community-tabs');
+  private readonly tabs = h('div', 'seg');
   private readonly said = h('p', 'jb-rewards-said');
   private readonly list = h('div', 'jb-rewards-list');
   private readonly stop: () => void;
@@ -87,7 +87,7 @@ export class RewardsPanel {
     if (this.tab === 'quests') return [money, ...quests.map(quest => {
       const [span, when] = QUEST[quest.id], wins = Math.min(quest.wins, quest.goal);
       return this.row(quest.id, `Nhiệm vụ ${span}: thắng ${quest.goal} trận online ${when}`, `Đã thắng ${wins}/${quest.goal} · Làm mới lúc ${moment(quest.resetsAt)}`,
-        this.claim('quest-' + quest.id, quest, quest.wins >= quest.goal, () => this.economy.claimQuest(quest.id)));
+        this.claim('quest-' + quest.id, quest, quest.wins >= quest.goal, () => this.economy.claimQuest(quest.id)), '', wins / quest.goal);
     }), note(`Giờ hiển thị theo múi giờ của bạn (${zone()}). Trận với máy không tính.`)];
     if (this.tab === 'mails') return mails.length ? [money, ...mails.map(mail => this.row('mail-' + mail.id, mail.title, mail.body, mail.coins ? this.claim('mail-' + mail.id, mail, true, () => this.economy.claimMail(mail.id)) : null, moment(mail.sentAt)))] : [note('Hộp thư trống.')];
     if (!events.length) return [note('Chưa có sự kiện nào.')];
@@ -97,9 +97,15 @@ export class RewardsPanel {
         : this.action('join-' + event.id, 'Tham gia', () => void this.run(() => this.economy.join(event.id), 'Đã ghi danh.'), phase(event) === 'open'),
       `${PHASE[phase(event)]} · ${period(event.opensAt, event.closesAt)}`)), note(`Giờ hiển thị theo múi giờ của bạn (${zone()}).`)];
   }
-  private row(id: string, title: string, text: string, action: HTMLElement | null, when = ''): HTMLElement {
+  private row(id: string, title: string, text: string, action: HTMLElement | null, when = '', progress?: number): HTMLElement {
     const row = h('article', 'jb-rewards-row', h('div', '', h('strong', '', title), when && h('small', '', when), h('p', '', text)), action);
     row.dataset.row = id;
+    if (progress !== undefined) {
+      const bar = h('i', 'jb-rewards-progress');
+      // The text above says the same in numbers.
+      bar.ariaHidden = 'true'; bar.style.setProperty('--done', `${progress * 100}%`);
+      row.firstElementChild!.append(bar);
+    }
     return row;
   }
   private claim(key: string, { claimed, coins: amount }: { claimed: boolean; coins: number }, ready: boolean, work: () => Promise<void>): HTMLElement {

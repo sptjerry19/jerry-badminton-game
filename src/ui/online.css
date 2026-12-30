@@ -1,101 +1,103 @@
 /* Online play: rooms, queue, connection notices and results. Fixed sizes, so text stays readable at every scale. */
-.jb-menu.jb-online{background:#218ab0 url('/ui/court.webp') center/cover;backdrop-filter:none;font:600 15px/1.4 "Segoe UI",Arial,sans-serif;color:#fff}
-.jb-menu.jb-online::before{content:'';position:absolute;inset:0;backdrop-filter:blur(5px);background:#03163780}
-.jb-menu.jb-online.is-overlay{background:#061530a6}
-.jb-menu.jb-online.is-overlay::before{display:none}
+.jb-menu.jb-online{font:500 15px/1.4 "Be Vietnam Pro",Arial,sans-serif;color:#fff}
 .jb-online :is(p,h1,h2){margin:0}
-.jb-online-card{position:relative;width:min(820px,calc(100% - 24px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:18px;background:linear-gradient(155deg,#163b6af7,#061d41fa 65%,#0a2b54fc);border:2px solid #58ddff;border-radius:16px;box-shadow:0 8px 25px #021b4d99}
-.jb-online-card:is([data-screen=signed-out],[data-screen=failed],[data-screen=queued],[data-screen=offer],[data-screen=pause]){width:min(480px,calc(100% - 24px))}
-.jb-online-card:is([data-screen=over],[data-screen=loading]){width:min(620px,calc(100% - 24px))}
-.jb-online-head{display:flex;align-items:center;gap:12px}
-.jb-online-head h1{flex:1;font:italic 900 26px/1.2 "Segoe UI",Arial,sans-serif;text-shadow:0 2px 4px #001636;overflow-wrap:anywhere}
+.jb-online [hidden]{display:none}
+/* Header, result of the last action, and what the screen is about, which scrolls */
+.jb-menu.jb-night .jb-page.jb-online-card{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
 /* Focused only by the game, to start reading here. */
-.jb-menu.jb-online h1:focus-visible{outline:none}
-.jb-online :is(button,input){min-height:44px;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
+.jb-menu.jb-online :is(h1,h2):focus-visible{outline:none}
+.jb-online :is(button,input,select){min-height:44px;font:700 15px/1.25 "Be Vietnam Pro",Arial,sans-serif}
 .jb-online button{padding:8px 16px}
-.jb-online .jb-online-back{width:44px;padding:0;font-size:20px}
-.jb-menu.jb-online .jb-primary{min-height:52px;font:italic 900 19px/1.2 "Segoe UI",Arial,sans-serif}
-.jb-menu.jb-online .jb-online-accent{background:linear-gradient(#0b7fe0,#0050c4);border-color:#7fe9ff}
-.jb-menu.jb-online .jb-online-quiet{background:none;box-shadow:none}
-.jb-menu.jb-online .jb-online-quiet.is-sure{background:#a3203a;border-color:#ff9aac}
-.jb-online-notice{padding:9px 12px;border-radius:9px;background:#0f4a63;border:1px solid #58ddff88}
+.jb-menu.jb-online .jb-primary{min-height:52px;font-size:24px}
+.jb-menu.jb-online .jb-online-accent{background:var(--sky);border-color:var(--sky);color:#03172c}
+.jb-menu.jb-online .jb-online-accent:hover:enabled{background:#b4f0ff}
+.jb-menu.jb-online .jb-online-quiet{background:none}
+.jb-menu.jb-online .jb-online-quiet.is-sure{background:#8c1f35;border-color:#ff9aac}
+.jb-online-notice{grid-row:2;justify-self:center;width:min(100%,1160px);margin-bottom:8px;padding:9px 14px;border-left:3px solid var(--sky);background:#123a55}
 .jb-online-notice.is-error{background:#5d1526;border-color:#ff9aac}
 .jb-online-notice:empty{display:none}
-.jb-online-body{display:flex;flex-direction:column;gap:12px}
-.jb-online-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.jb-online-panel{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;background:#0a2a55;border:1px solid #4987c5;border-radius:12px}
-.jb-online-panel h2{font:italic 800 18px/1.2 "Segoe UI",Arial,sans-serif}
-.jb-online-panel>p{color:#d6e8fb;font-weight:500}
-.jb-online-segment{display:flex;gap:6px}
-.jb-online-segment button{flex:1}
-.jb-online-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin-top:auto;padding-top:10px;border-top:1px solid #4987c577}
-.jb-online-join label{grid-column:1/-1;font-size:14px;color:#d6e8fb}
-.jb-menu.jb-online input{width:100%;padding:9px 12px;background:#071c3b;border:1px solid #6fa9e0;border-radius:9px;box-shadow:none;cursor:text;font-size:17px}
+.jb-online-body{grid-row:3;justify-self:center;width:min(100%,1160px);min-height:0;display:flex;flex-direction:column;gap:14px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97c7ff66 transparent}
+/* In the middle while it fits; a long one starts at its top. */
+.jb-online-card:not([data-screen=history])>.jb-online-body::before,.jb-online-card:not([data-screen=history])>.jb-online-body::after{content:'';margin:auto}
+.jb-online-card:is([data-screen=over],[data-screen=loading])>.jb-online-body{width:min(100%,720px)}
+/* Over a match that goes on, the screen is a dialog. */
+.jb-menu.jb-night.jb-online.is-overlay{display:grid;grid-template:none;place-items:center;background:#01081699}
+.is-overlay .jb-page.jb-online-card{width:min(480px,calc(100% - 24px));height:auto;margin:0;max-height:calc(100% - 16px);padding:18px 20px 20px;border:1px solid #7fe1ff66;border-radius:10px;background:linear-gradient(135deg,#132e48f7,#051227fa);box-shadow:0 24px 90px #000a}
+.jb-online-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.jb-online-panel{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px 20px;background:#0b2444a6;border:1px solid var(--edge);border-radius:10px}
+.jb-online-panel h2{font:var(--display);font-size:27px;line-height:1.15;text-transform:uppercase}
+.jb-online-panel>p{color:#d7ecff}
+.jb-online-segment{display:flex;gap:4px;padding:3px;border:1px solid var(--edge);border-radius:7px;background:#0311269c}
+.jb-menu.jb-night .jb-online-segment button{flex:1;padding:4px 8px;border:0;background:none;color:var(--muted)}
+.jb-menu.jb-night .jb-online-segment button[aria-pressed=true]{background:var(--sky);color:#03172c}
+.jb-online-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--edge)}
+.jb-online-join label{grid-column:1/-1;font-size:14px;color:#d7ecff}
+.jb-menu.jb-online :is(input:not([type=checkbox]),select){padding:9px 12px;background:#0311269c;border:1px solid #c5ddff80;border-radius:6px;color:#fff;box-shadow:none}
+.jb-menu.jb-online input{width:100%;cursor:text;font-size:17px}
+.jb-menu.jb-online option{background:#0b2036}
 .jb-online-join input{text-transform:uppercase;letter-spacing:.12em}
-.jb-online input::placeholder{color:#a9c6e6;opacity:1;letter-spacing:normal;text-transform:none;font-size:15px}
+.jb-online input::placeholder{color:#a9bfd6;opacity:1;letter-spacing:normal;text-transform:none;font-size:15px}
 .jb-menu.jb-online input[aria-invalid=true]{border-color:#ff9aac}
-.jb-online-choice{display:flex;align-items:center;gap:8px;flex:1}
-.jb-online-choice img{height:54px;border-radius:9px;border:1px solid #58ddff;object-fit:cover}
-.jb-online-choice img:first-child{width:54px;background:#197ce8}
-.jb-online-choice img:nth-child(2){width:84px}
-.jb-online-choice p{min-width:0;font-size:14px}
+/* The court of a quick match, with who plays on it */
+.jb-online-choice{position:relative;flex:1;display:flex;align-items:flex-end;gap:12px;min-height:130px;padding:12px;overflow:hidden;border:1px solid var(--edge);border-radius:7px}
+.jb-online-choice::after{content:'';position:absolute;inset:0;background:linear-gradient(#0308141a 30%,#030d20e6)}
+.jb-online-choice img:nth-child(2){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jb-online-choice img:first-child{z-index:1;width:56px;height:56px;border-radius:50%;border:1px solid #add7ffa0;object-fit:cover;object-position:center 30%;background:#192961}
+.jb-online-choice p{z-index:1;min-width:0;align-self:flex-end;padding-bottom:16px;font-weight:700}
 .jb-online-cancel{align-self:center}
-.jb-online-message{display:grid;justify-items:center;gap:12px;padding:8px 4px;text-align:center;font-size:16px}
-.jb-online-message .jb-symbol{width:44px;height:44px;color:#87e8ff}
+.jb-online-message{display:grid;justify-items:center;gap:14px;padding:8px 4px;text-align:center;font-size:17px}
+.jb-online-message>p{max-width:34em}
+.jb-online-message .jb-symbol{box-sizing:content-box;width:36px;height:36px;padding:20px;border:1px solid var(--sky);border-radius:50%;background:#77e2ff1a;color:var(--sky)}
 .jb-online-message button{min-width:180px}
-.jb-online-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.jb-online-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .jb-online-panel .jb-online-row button,.jb-online-card[data-screen=over] .jb-online-row button{flex:1}
-.jb-online-clock{font:italic 900 36px/1.1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
-.jb-online-code{display:block;text-align:center;font:800 clamp(30px,5.4vw,46px)/1.15 Consolas,"Courier New",monospace;letter-spacing:.14em;margin-right:-.14em;color:#ffe45c;user-select:all}
-.jb-online-invite .jb-primary{margin-top:auto}
-.jb-online-info{text-align:center}
+.jb-online-clock{font:var(--display);font-size:64px;font-variant-numeric:tabular-nums;color:var(--hot)}
+.jb-online-code{display:block;text-align:center;font:var(--display);font-size:clamp(48px,6vw,78px);letter-spacing:.12em;margin-right:-.12em;color:var(--hot);user-select:all}
+.jb-online-info{text-align:center;color:#d7ecff}
 .jb-online-wait{display:flex;align-items:center;justify-content:center;gap:9px;margin:auto 0}
-.jb-online-spinner{flex:none;width:20px;height:20px;border:3px solid #58ddff55;border-top-color:#58ddff;border-radius:50%;animation:jb-online-spin 1s linear infinite}
-.jb-online-message .jb-online-spinner{width:36px;height:36px;border-width:4px}
+.jb-online-spinner{flex:none;width:20px;height:20px;border:3px solid #77e2ff44;border-top-color:var(--sky);border-radius:50%;animation:jb-online-spin 1s linear infinite}
+.jb-online-message .jb-online-spinner{width:44px;height:44px;border-width:4px}
 @keyframes jb-online-spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.jb-online-spinner{animation-duration:4s}}
-.jb-online-seats{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
-.jb-online-seat{display:grid;align-content:start;justify-items:center;gap:3px;min-width:0;padding:10px 8px;border:1px solid #4987c577;border-radius:12px;background:#07214699;text-align:center}
+.jb-online-seats{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.jb-online-seat{display:grid;align-content:start;justify-items:center;gap:3px;min-width:0;padding:12px 8px;border:1px solid var(--edge);border-radius:7px;background:#0311269c;text-align:center}
 .jb-online-seat strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jb-online-seat small{font-size:13px;color:#bcd7f3}
+.jb-online-seat small{font-size:13px;color:var(--muted)}
 .jb-online-seat.is-empty{border-style:dashed}
-.jb-online-seat.is-empty .jb-avatar{width:52px;height:52px;background:#0a2a55;border-style:dashed}
-.jb-online-seat.is-winner{border:2px solid #ffe45c}
+.jb-online-seat.is-empty .jb-avatar{width:52px;height:52px;background:none;border-style:dashed}
+.jb-online-seat.is-winner{border-color:var(--hot);background:#c9fc421f}
 .jb-online-seat.is-ready small{color:#8dffb0}
 .jb-online-seat.is-failed small{color:#ffb3bf}
 /* Doubles: a team is a column of seats, each with what one may do about it. */
-.jb-online-card.is-doubles{width:min(940px,calc(100% - 24px))}
-.jb-online-card.is-doubles .jb-online-columns{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
-.jb-online-seats.is-doubles{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px 10px}
+.is-doubles .jb-online-columns{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+.jb-online-seats.is-doubles{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px 12px}
 .jb-online-team{display:grid;gap:6px;min-width:0}
-.jb-online-team h3{margin:0;text-align:center;font:italic 800 15px/1.2 "Segoe UI",Arial,sans-serif;color:#87e8ff}
+.jb-online-team h3{margin:0;text-align:center;font:700 13px/1.2 "Be Vietnam Pro",Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--sky)}
+.jb-online-team+.jb-online-team h3{color:#ffd99a}
 .jb-online-team .jb-online-seat{grid-template-columns:auto minmax(0,1fr);align-content:center;justify-items:start;gap:1px 9px;padding:7px 9px;text-align:left}
 .jb-online-team .jb-online-faces{grid-row:span 2;align-self:center}
 .jb-online-team .jb-online-seat>.jb-avatar{grid-row:span 2;width:42px;height:42px}
 .jb-online-team .jb-online-faces>*{width:42px;height:42px}
-.jb-online-bot{font-size:12px;background:#4a5a78}
-.jb-online-seat.is-bot{background:#26334e99}
+.jb-online-faces .jb-online-bot{font-size:11px;background:#3d5068}
 .jb-online-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;width:100%;margin-top:4px}
 .jb-online-acts>*{flex:1 1 auto;min-width:0}
 .jb-menu.jb-online .jb-online-acts :is(button,select){min-height:44px;padding:4px 8px;font-size:14px}
 .jb-online-asks{display:grid;gap:6px}
-.jb-online-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:7px 10px;border-radius:9px;background:#0f4a63;border:1px solid #58ddff88}
+.jb-online-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:7px 12px;border-left:3px solid var(--sky);background:#77e2ff1a}
 .jb-online-ask>:first-child{flex:1 1 150px}
 .jb-online-faces{display:flex}
 .jb-online-faces>*{width:52px;height:52px;border-radius:50%}
-.jb-online-face{margin-left:-12px;object-fit:cover;background:#197ce8;border:1px solid #58ddff}
-.jb-online-versus{font:italic 900 20px/1 "Segoe UI",Arial,sans-serif;color:#87e8ff}
-.jb-online-score{text-align:center;font:italic 900 52px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
+.jb-online-face{margin-left:-12px;object-fit:cover;object-position:center 30%;background:#192961;border:1px solid #add7ffa0}
+.jb-online-versus{font:var(--display);font-size:30px;color:var(--sky)}
+.jb-online-score{text-align:center;font:var(--display);font-size:clamp(64px,10vw,104px);font-variant-numeric:tabular-nums;color:var(--hot)}
 /* Waiting room: rules of the host, ready, and Quick Chat once both are in. */
-.jb-online [hidden]{display:none}
-.jb-online-rules{display:flex;flex-wrap:wrap;gap:6px}
+.jb-online-rules{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .jb-online-rules>*{flex:1 1 150px}
 /* As wide as the longest court name. */
 .jb-online-rules select{flex:0 0 auto;max-width:100%}
-.jb-online-rules button{padding:8px 4px;white-space:nowrap}
-.jb-menu.jb-online select{min-height:44px;padding:8px 12px;border:1px solid #6fa9e0;border-radius:9px;background:#071c3b;color:#fff;font:700 15px/1.25 "Segoe UI",Arial,sans-serif}
+.jb-online-rules button{white-space:nowrap}
 .jb-online-invite-ways,.jb-online-talk{display:flex;flex-direction:column;gap:10px;flex:1}
-.jb-online-info{color:#d6e8fb}
+.jb-online-invite .jb-primary{margin-top:auto}
 .jb-chat[hidden],.jb-chat [hidden]{display:none}
 .jb-chat{display:flex;flex-direction:column;gap:8px;font:700 15px/1.3 "Segoe UI",Arial,sans-serif;text-align:left}
 .jb-chat-phrases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -136,46 +138,57 @@
  .jb-touch .jb-hud:has(.jb-chat.is-court:not([hidden]) .jb-chat-phrases:not([hidden])) .jb-toast{top:40%}
 }
 .jb-card>.jb-chat{margin-top:10px}
-/* The friends drawer can be shown beside the waiting room. */
-.jb-online .jb-community-drawer{position:absolute;z-index:3;right:2.3%;top:5%;bottom:5%;display:flex;flex-direction:column;background:linear-gradient(155deg,#163b6af6,#061d41f8 65%,#0a2b54fa);border:2px solid #58ddff;border-radius:14px;box-shadow:0 8px 25px #021b4d99}
-/* History: the way back stays in view above a long list. */
-.jb-online-card[data-screen=history]{padding:0 18px 14px}
-[data-screen=history] .jb-online-head{position:sticky;top:0;z-index:1;margin:0 -18px;padding:8px 18px;background:#123463;border-bottom:1px solid #4987c5}
-.jb-online-history{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+/* The chat in a menu; on court it keeps the look of the match. */
+.jb-online .jb-chat{font:500 15px/1.4 "Be Vietnam Pro",Arial,sans-serif}
+.jb-online .jb-chat .is-refused{color:#ffd99a}
+/* History: how it ended is told by the word and the colour at the edge. */
+.jb-online-history{display:grid;margin:0;padding:0;list-style:none}
 .jb-online-history:empty,[data-screen=history] .jb-online-info:empty{display:none}
-.jb-online-history li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:baseline;gap:2px 10px;padding:8px 12px;border:1px solid #4987c577;border-left:4px solid #a7bad6;border-radius:10px;background:#07214699;scroll-margin-top:64px}
+.jb-online-history li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;padding:10px 14px;border-bottom:1px solid var(--edge);border-left:4px solid #a7bad6}
 .jb-online-history .is-won{border-left-color:#8dffb0}
 .jb-online-history .is-lost{border-left-color:#ff9aac}
 .jb-online-history .is-won b{color:#8dffb0}
 .jb-online-history .is-lost b{color:#ffb3bf}
 .jb-online-history strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jb-online-history small{grid-column:2/-1;font-size:13px;color:#bcd7f3}
+.jb-online-history small{grid-column:2/-1;font-size:13px;color:var(--muted)}
 .jb-online-history li:has(button) small{grid-column:2}
-/* Stays in sight for a match far down the list. */
-[data-screen=history] .jb-online-notice{position:sticky;top:68px;z-index:1}
 .jb-online-history [aria-disabled]{opacity:.6}
-.jb-online-history-score{font:italic 900 20px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffe45c}
+.jb-online-history-score{justify-self:end;font:var(--display);font-size:26px;font-variant-numeric:tabular-nums;color:var(--hot)}
+@media(max-width:980px),(max-height:550px){
+ .jb-menu.jb-online .jb-primary{min-height:46px;font-size:20px}
+ .jb-online-body,.jb-online-columns{gap:10px}
+ .jb-online-panel{padding:10px 14px;gap:8px}
+ .jb-online-panel h2{font-size:22px}
+ .jb-online-clock{font-size:46px}
+}
 @media(max-height:500px){
- .jb-online-card{padding:10px 14px;gap:8px}
- .jb-online-body,.jb-online-columns{gap:8px}
- .jb-online-panel{padding:10px 12px;gap:8px}
- .jb-online-head h1{font-size:21px}
- .jb-menu.jb-online .jb-primary{min-height:46px;font-size:17px}
- .jb-online-notice{padding:6px 10px;font-size:14px}
+ .jb-online-notice{margin-bottom:6px;padding:5px 12px;font-size:14px}
+ .jb-online-message{gap:10px;font-size:16px}
+ .jb-online-message .jb-symbol{width:26px;height:26px;padding:13px}
  .jb-online-seat{padding:7px 6px}
- .jb-online-score{font-size:34px}
+ .jb-online-panel{padding:8px 14px;gap:6px}
+ .jb-online-code{font-size:46px}
+ .jb-online-score{font-size:46px}
+ .jb-online-choice{min-height:80px;padding:8px}
  /* What was said comes first, or it would lie below the screen. Its height is fixed, so no button moves away under a finger. */
  .jb-chat:not(.is-court) .jb-chat-feed{order:-1;height:2.7em;font-size:14px}
  .jb-online-talk h2{display:none}
  .jb-online-invite-ways{flex:none}
  [data-screen=over] .jb-chat{gap:4px}
- [data-screen=over] .jb-online-body>.jb-online-row:last-child{position:sticky;bottom:-10px;z-index:1;margin:0 -14px -10px;padding:6px 14px;background:#0a2a55;border-top:1px solid #4987c577}
  .jb-online-join{padding-top:8px}
- /* Four seats are taller than the screen; what starts the match stays in reach. */
- .is-doubles[data-screen=waiting] .jb-online-panel>.jb-online-row:last-child{position:sticky;bottom:-10px;z-index:1;margin:0 -12px -10px;padding:6px 12px;background:#0a2a55;border-top:1px solid #4987c577;border-radius:0 0 12px 12px}
+}
+@media(max-height:500px),(max-width:600px){
+ /* What comes next stays in reach: the buttons of the result, and those that start the match. */
+ [data-screen=over] .jb-online-body>.jb-online-row:last-child,[data-screen=waiting] .jb-online-panel>.jb-online-row:last-child{position:sticky;bottom:0;z-index:1;padding:6px 0;background:#081a33;border-top:1px solid var(--edge)}
 }
 @media(max-width:600px){
- .jb-online-columns{grid-template-columns:minmax(0,1fr)}
+ .jb-online-columns,.is-doubles .jb-online-columns{grid-template-columns:minmax(0,1fr)}
+ .jb-online-panel{padding:12px}
+}
+/* The narrowest phones: names matter more than the second picture. */
+@media(max-width:380px){
+ .jb-online-team .jb-online-face{display:none}
+ .jb-menu.jb-night .jb-online-card h1{font-size:1.6em}
 }
 /* On court: connection, and a way back to the mouse after a notice covered the match. */
 .jb-hud :is(.jb-lock,.jb-net)[hidden],.jb-touch .jb-lock{display:none}
@@ -187,8 +200,3 @@
 .jb-net[data-level=poor]::before{border-radius:0;background:#ff6856;rotate:45deg}
 .jb-lock{position:absolute;left:50%;top:76%;transform:translateX(-50%);min-height:48px;padding:.5em 1.2em;border:2px solid #fff0ad;border-radius:.6em;background:linear-gradient(155deg,#ffcd1d,#ff7f0c);color:#131f3f;font:800 18px "Segoe UI",Arial,sans-serif;pointer-events:auto;cursor:pointer}
 .jb-menu .jb-pause-online{margin:0 0 .4em;text-align:center;font-weight:700;color:#ffe27a}
-.jb-match .jb-online-about{grid-row:3/7;align-self:center;margin:0;padding:0 .6em;font-size:.95em;line-height:1.45;color:#d7ecff}
-.jb-match:has(.jb-online-about:not([hidden])) .jb-primary{grid-row:7}
-.jb-home dialog .jb-match .jb-online-about{grid-row:auto}
-.jb-home dialog .jb-match:has(.jb-online-about:not([hidden])) .jb-primary{grid-row:auto}
-.jb-home dialog .jb-match:has(.jb-online-about:not([hidden])){grid-template-rows:repeat(3,minmax(44px,auto)) 52px}

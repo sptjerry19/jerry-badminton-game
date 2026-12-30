@@ -1,16 +1,24 @@
-.jb-home dialog:has(.jb-rewards){grid-template-rows:auto minmax(0,1fr) auto}
-.jb-rewards{grid-template-rows:auto auto minmax(0,1fr);min-height:0}
-.jb-rewards .jb-community-tabs button{gap:.4em}
+/* Quests, events and letters, in a screen of the lobby. */
+.jb-rewards{display:grid;gap:1em;font-weight:500}
+.jb-rewards>.seg{justify-self:start}
+.jb-rewards .jb-count{background:var(--hot);color:#0a1730;font-weight:800}
+.jb-rewards [aria-pressed=true] .jb-count{background:#03172c;color:var(--sky)}
 .jb-rewards-said:empty{display:none}
-.jb-rewards-said{margin:0;color:#ffe27a}
-.jb-rewards-list{display:grid;gap:.6em;align-content:start;overflow:auto;min-height:8em}
-.jb-rewards-list>p{margin:.4em 0}
-.jb-rewards-money{display:flex;align-items:center;gap:.3em;font-weight:800}
+.jb-rewards-said{color:var(--hot);font-weight:700}
+.jb-rewards-list{display:grid;gap:.6em;align-content:start}
+.jb-rewards-money{display:flex;align-items:center;justify-self:end;gap:.35em;font-weight:700;font-variant-numeric:tabular-nums}
 .jb-rewards-money .jb-sprite,.jb-rewards-row button .jb-sprite{width:1.4em;height:1.4em}
-.jb-rewards-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8em;padding:.7em .9em;border:1px solid #4987c577;border-radius:.8em;background:linear-gradient(155deg,#143b67,#081a35);overflow-wrap:anywhere}
+.jb-rewards-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1em;padding:.9em 1em;border:1px solid var(--edge);border-radius:6px;background:#0b2448b3;overflow-wrap:anywhere}
+.jb-rewards-row:has(button:enabled){border-color:#d3fc4780}
 .jb-rewards-row strong,.jb-rewards-row small{display:block}
-.jb-rewards-row small{color:#8fe9ff;font-size:.8em}
-.jb-rewards-row p{margin:.2em 0 0;color:#cfe4fb;font-size:.86em;white-space:pre-line}
-.jb-home dialog .jb-rewards-row button{min-width:7em;min-height:44px;gap:.3em}
-.jb-home dialog .jb-rewards button:disabled{opacity:.55}
-.jb-rewards-note{color:#b6d5f7;font-size:.8em}
+.jb-rewards-row small{margin-top:.15em;color:var(--sky);font-size:.86em}
+.jb-night .jb-rewards-row p{margin:.25em 0 0;color:var(--muted);font-size:.9em;white-space:pre-line}
+.jb-rewards-progress{display:block;height:6px;margin-top:.6em;border-radius:3px;background:linear-gradient(var(--sky) 0 0) 0/var(--done) 100% no-repeat #ffffff24}
+.jb-rewards-row:has(button:enabled) .jb-rewards-progress{background-image:linear-gradient(var(--hot) 0 0)}
+.jb-night .jb-rewards-row button{min-width:7.4em;gap:.35em;font-weight:700}
+.jb-night .jb-rewards :is(.jb-rewards-row button,[data-key=sign-in],[data-key=retry]):enabled{border-color:var(--hot);background:var(--hot);color:#081427}
+.jb-night .jb-rewards :is(.jb-rewards-row button,[data-key=sign-in],[data-key=retry]):hover:enabled{background:#efff9b}
+.jb-rewards :is([data-key=sign-in],[data-key=retry]){justify-self:start;padding-inline:1.4em;font-weight:700}
+.jb-night .jb-rewards button:disabled{opacity:.6}
+.jb-rewards-note{color:var(--muted);font-size:.86em}
+@media(max-width:480px){.jb-night .jb-rewards-row button{min-width:6.4em;padding-inline:.5em}.jb-rewards-row{padding:.75em .8em;gap:.7em}}

@@ -47,8 +47,11 @@ async function lobbyMatch(kit: Kit, d: Data): Promise<void> {
   let taps = 0, typed = false; const tap = (e: Event) => { if (e.isTrusted && !(e.target as Element).closest('.pq')) taps++; }, write = () => { typed = true; };
   addEventListener('pointerdown', tap, true); addEventListener('beforeinput', write, true);
   try {
-    kit.say('Vào một trận với lựa chọn có sẵn: chạm Chơi ngay rồi Vào sân.');
-    await kit.until(() => { const s = [...document.querySelectorAll<HTMLSelectElement>('.jb-home dialog[open] select')], pick = (name: string) => s.find(x => x.ariaLabel === name)?.value; if (pick('Độ khó')) d.shown = { difficulty: pick('Độ khó'), points: Number(pick('Điểm thắng')) }; return g.view !== 'main'; });
+    kit.say('Vào một trận với lựa chọn có sẵn: chạm Vào sân.');
+    await kit.until(() => {
+      const facts = document.querySelector('.jb-night:not([hidden]) .meta')?.textContent ?? '', difficulty = { 'Dễ': 'easy', 'Vừa': 'normal', 'Khó': 'hard' }[/Dễ|Vừa|Khó/.exec(facts)?.[0] ?? ''], points = /(\d+) điểm/.exec(facts)?.[1];
+      if (difficulty && points) d.shown = { difficulty, points: Number(points) }; return g.view !== 'main';
+    });
     d.taps = taps; d.typed = typed;
     await kit.until(() => g.view === 'play'); const { kind, difficulty, points, doubles = false } = g.mode; d.started = { kind, difficulty, points, doubles };
   } finally { removeEventListener('pointerdown', tap, true); removeEventListener('beforeinput', write, true); }

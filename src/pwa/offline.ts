@@ -42,7 +42,7 @@ function createStatus(): (text: string) => void {
   const el = document.createElement('div');
   el.setAttribute('role', 'status');
   // A thin strip on the bottom edge covers neither the menu buttons nor the score.
-  el.style.cssText = 'position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:50;max-width:90vw;'
+  el.style.cssText = 'position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:50;width:max-content;max-width:90vw;'
     + 'padding:.15rem .8rem calc(.15rem + env(safe-area-inset-bottom));border-radius:.6rem .6rem 0 0;background:#0b1418e6;color:#fff;'
     + 'font-size:12px;text-align:center;pointer-events:none';
   document.body.append(el);

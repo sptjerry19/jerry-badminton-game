@@ -1,22 +1,22 @@
-import type {Difficulty,TrainingMode} from '../game/GameConfig';
 import './style.css';
-import { CourtPicker } from './CourtPicker';
-import {COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
-import { CHARACTERS, ROSTER, rosterCharacterId, type RosterPicks } from '../player/CharacterCatalog';
-import type { CharacterId } from '../game/types';
-import {FittingViewer} from './FittingViewer';
-import {createFullscreenButton} from './Fullscreen';
-import {motionStyles} from '../player/MotionStyle';
-import {type Outfit} from '../wardrobe/WardrobeCatalog';
-import type { Group } from 'three';
-import { askService, serviceProblem, type Service } from '../online/service';
-import { aboutQueue, problemText, type Queue } from '../online/texts';
-import type { Social } from '../social';
-import { LobbySocial, type LobbySocialActions } from './LobbySocial';
-import { PartnerPicker } from './PartnerPicker';
-import {visualChoices,drillIllustration,lessonCards,trainingTabs,choiceRow} from './VisualChoice';
-import {controlsReference} from './ControlsReference';
-import { RewardsPanel, type RewardsTab } from '../economy/RewardsPanel';
+import type {Difficulty,TrainingMode} from '../game/GameConfig';
+import type {CharacterId} from '../game/types';
+import {withPartners,type CourtPicks} from '../game/DoublesLineup';
+import {COURT_VISUALS,type CourtVisualId} from '../court/CourtRegistry';
+import {CHARACTERS,ROSTER,type RosterPicks} from '../player/CharacterCatalog';
+import {defaultOutfit,type Outfit} from '../wardrobe/WardrobeCatalog';
+import {askService,serviceProblem,type Service} from '../online/service';
+import {aboutQueue,problemText,type Queue} from '../online/texts';
+import type {RoomFormat} from '../net/LobbyProtocol';
+import type {Social} from '../social';
+import {LobbySocial,type LobbySocialActions} from './LobbySocial';
+import {RewardsPanel,type RewardsTab} from '../economy/RewardsPanel';
+import {coins,portrait} from './Visuals';
+import {act,ask,bar,block,draw,foot,iconButton,nightIcon,OFF_ON,primary,row,seg,slideIn,tile} from './NightParts';
+import type {NightShell,Place} from './NightShell';
+import type {StageView} from './NightStage';
+import './arena.css';
+import './night.css';
 /** Build a button with a typed click callback. */
 export function menuButton(label:string,action:()=>void):HTMLButtonElement{
  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;
@@ -38,227 +38,254 @@ export class MenuPanel{
   this.el.hidden=true;
  }
 }
-import {icon,sprite,coins,portrait} from './Visuals';
-import './arena.css';
 export interface MainActions extends Pick<LobbySocialActions,'joinRoom'|'roomFor'> {
  /** Look for strangers in this queue, or, without one, open the friends' rooms. */
- online(queue?:Queue):void;
+ /** Look for a match, or open the rooms to play one of this format. */
+ online(to:Queue|RoomFormat):void;
  /** Open the hub with the online profile and everything around online matches, at the section open last or at this one of `hubSections`. */
  hub(sectionId?:string,params?:Record<string,string>):void;
  social:Social;
  match:(difficulty:Difficulty,points:21|11,court:CourtVisualId,roster:RosterPicks,doubles:boolean)=>void;
  training:(mode:TrainingMode,court:CourtVisualId,roster:RosterPicks)=>void;
- settings():void; controls():void; profiles():void; academy(lesson?:number):void;
+ /** Load these athletes before they are needed, so that the match starts with one press. */
+ prepare(picks:CourtPicks):void;
+ profiles():void; academy():void;
  wardrobe(shop:boolean):void; account():{name:string;avatar:string;/** Null while a member's coins are not known. */balance:number|null;equipped:Outfit};
- template(model:string):Promise<Group>;
 }
+/** A page in the Night Arena look: a way back and the title on top, `side` at the right of them. */
+export abstract class MenuPage extends MenuPanel{
+ constructor(parent:HTMLElement,title:string,back:()=>void,...side:HTMLElement[]){
+  super(parent,title);this.el.classList.add('jb-night');this.content.className='jb-page panel reveal';
+  const head=bar(title,back);head.querySelector('.over')!.replaceWith(...side);
+  this.content.replaceChildren(head);
+ }
+ protected set title(text:string){this.content.querySelector('.bar h2')!.textContent=text;}
+}
+type LobbyView='home'|'match'|'player'|'bot'|'mate'|'rival'|'venue'|'training'|'online'|'social'|'profile'|'rewards';
+/** Seats a match is set up with. The last two are only for doubles; without a choice anybody free takes them. */
+type Seat='player'|'bot'|'mate'|'rival';
+const SEAT_TITLES:Readonly<Record<Seat,string>>={player:'Vận động viên',bot:'Chọn đối thủ',mate:'Chọn đồng đội',rival:'Chọn đối thủ 2'};
+const FORMATS=[['Đánh đơn',false],['Đánh đôi',true]] as const;
+const LEVELS=[['Dễ','easy'],['Vừa','normal'],['Khó','hard']] as const;
+const POINTS=[['11 điểm',11],['21 điểm',21]] as const;
+const DRILLS:readonly (readonly [string,TrainingMode])[]=[['Đập cầu','smash'],['Phòng thủ','defense'],['Bỏ nhỏ','net'],['Giao cầu','serve'],['Tự do','free']];
+const TOPICS=[['friends','Bạn bè','Mời bạn vào sân hoặc xem ai đang chơi.','Mở bạn bè'],['messages','Tin nhắn','Xem tin nhắn và lời mời đấu.','Mở tin nhắn'],
+ ['clubs','Câu lạc bộ','Tìm đội để tập luyện và thi đấu cùng nhau.','Mở câu lạc bộ'],['ranking','Bảng xếp hạng','So sánh thành tích đánh đơn và đôi theo mùa.','Xem xếp hạng'],
+ ['tournaments','Giải đấu','Theo dõi lịch thi đấu và kết quả.','Xem giải đấu'],['me','Hồ sơ online','Xem thành tích, thứ hạng và lịch sử đấu của bạn.','Xem hồ sơ']] as const;
+/** Leafing through the athletes loads only the one the player stays at. */
+const PREPARE_MS=350;
+const named=(list:readonly (readonly [string,unknown])[],value:unknown)=>list.find(([,v])=>v===value)![0];
+const face=(id:CharacterId)=>'<img class="avatar" alt="" src="'+CHARACTERS[id].avatar+'">';
+const courtArt=(id:CourtVisualId)=>import.meta.env.BASE_URL+'courts/'+id+'.webp';
+const COURTS=Object.keys(COURT_VISUALS) as CourtVisualId[];
+
+/** The lobby: home and the screens that open from it, with the markup of prototypes/night-arena/ui.js. */
 export class MainMenu extends MenuPanel{
- private readonly picker=new CourtPicker();
- private readonly local=document.createElement('select');
- private readonly bot=document.createElement('select');
- private readonly partners=new PartnerPicker();
  private readonly dialog=document.createElement('dialog');
  /** Jbam account, friends and messages. */
  readonly social:LobbySocial;
- /** Opened the hub last, and has the focus again after it. */
- hubButton:HTMLElement;
  private readonly rewards:RewardsPanel;
- private readonly hero=document.createElement('img');
- private readonly model=document.createElement('canvas');
- private viewer?:FittingViewer;
- private generation=0;
  private readonly events=new AbortController();
- private modelled?:CharacterId;
- dispose(){this.events.abort();this.rewards.dispose();this.social.dispose();this.generation++;this.viewer?.dispose();}
- private async preview(near:CharacterId){
-  const generation=++this.generation;
-  const {equipped}=this.a.account();
-  if(near!==this.modelled){this.model.hidden=true;this.hero.hidden=false;this.el.classList.remove("jb-preview-live");}
+ private view:LobbyView='home';
+ private prepareTimer?:ReturnType<typeof setTimeout>;
+ /** Where the way back leads: the screen, the button pressed on it and how far it was scrolled. */
+ private stack:{view:LobbyView;key?:string;top:number}[]=[];
+ private readonly seats:Partial<Record<Seat,CharacterId>>&{player:CharacterId;bot:CharacterId}={player:'kai',bot:'mai'};
+ private court:CourtVisualId='jerry-outdoor';
+ private doubles=false;
+ private level:Difficulty='normal';
+ private points:11|21=11;
+ private drill=0;
+ private topic=0;
+ private room=false;
+ private ranked=false;
+ // Ranked play cannot be chosen before the match server has said that it is open.
+ private service:Service=['ranked'];
+ private asked=0;
+ /** What the camera frames for each screen, and what draws it. */
+ private readonly screens:Readonly<Record<LobbyView,readonly [StageView,()=>HTMLElement]>>={
+  home:['home',()=>this.home()],match:['match',()=>this.match()],player:['player',()=>this.people('player')],bot:['player',()=>this.people('bot')],
+  mate:['player',()=>this.people('mate')],rival:['player',()=>this.people('rival')],venue:['venue',()=>this.venue()],training:['training',()=>this.training()],
+  online:['online',()=>this.online()],social:['social',()=>this.community()],profile:['profile',()=>this.profile()],rewards:['profile',()=>this.prizes()],
+ };
+ /** These keep their marks while the screens around them are drawn anew. */
+ private readonly topics=TOPICS.map(([,label],i)=>act('tab/'+i,'<span>'+label+'</span><b class="jb-count" hidden></b>',()=>{this.topic=i;this.render(false,'.info');}));
+ private readonly prizesMark=block('b','jb-count');
+ private rewardsTab:RewardsTab='quests';
+ private readonly login=act('login','Đăng nhập Jbam '+nightIcon('next'),()=>this.social.openAccount());
 
-  try{
-   const template=await this.a.template(CHARACTERS[near].model);
-   if(generation!==this.generation)return;
-   const angle=document.createElement('input');
-   angle.type='range';angle.min='-180';angle.max='180';angle.value='0';
-   this.viewer??=new FittingViewer(this.model,angle,true);
-   await this.viewer.load(template,motionStyles[near].hand);
-   if(generation!==this.generation)return;
-   this.modelled=near;this.viewer.setCourt(this.picker.value);this.model.hidden=false;this.hero.hidden=true;this.el.classList.add("jb-preview-live");
-   this.viewer.fit(equipped);
-  }catch{/* The roster portrait remains available when a model fails to load. */}finally{
-   if(generation===this.generation)requestAnimationFrame(()=>{if(generation===this.generation)document.getElementById('boot-loading')?.remove();});
-  }
+ constructor(parent:HTMLElement,private readonly shell:NightShell,private readonly a:MainActions){
+  super(parent,'Jerry Badminton');
+  this.el.classList.add('jb-night','jb-lobby');this.content.className='jb-screen';this.content.replaceChildren();
+  this.el.append(this.dialog);
+  shell.profile.append(this.prizesMark);this.mark();
+  this.rewards=new RewardsPanel(a.social.economy,()=>this.social.openAccount());
+  this.events.signal.addEventListener('abort',a.social.economy.subscribe(()=>{this.mark();if(!this.el.hidden&&this.view==='profile')this.render(false);}));
+  this.social=new LobbySocial(this.el,a.social,{profile:shell.profile,login:this.login,friends:this.topics[0]!,messages:this.topics[1]!,community:shell.community},
+   {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
+  // What a screen says depends on who is signed in.
+  this.events.signal.addEventListener('abort',a.social.session.subscribe(()=>{if(!this.el.hidden&&this.view!=='home')this.render(false);}));
  }
- private readonly rival=document.createElement('img');
- private readonly court=document.createElement('button');
- setCharacterDefault(id:CharacterId):void{this.local.value=id;this.updatePortraits();}
- private picks():RosterPicks{return{near:rosterCharacterId(this.local.value,'kai'),far:rosterCharacterId(this.bot.value,'mai')};}
- private updatePortraits():void{
-  const {near,far}=this.picks();
-  this.hero.src=near==='kai'?import.meta.env.BASE_URL+'ui/kai.webp':CHARACTERS[near].avatar;
-  this.hero.classList.toggle('portrait',near!=='kai');
-  this.hero.alt=CHARACTERS[near].label;
-  this.rival.src=CHARACTERS[far].avatar;
-  this.partners.sync({near,far});
-  if(!this.el.hidden)void this.preview(near);
- }
- setCourtDefault(id:CourtVisualId):void{
-  this.picker.value=id;this.viewer?.setCourt(id);
-  // Shown until the 3D court is ready. Courts without a picture of their own size use their small one.
-  const art=id==='jerry-outdoor'?'ui/court.webp':id==='training-center'||id==='professional-arena'?'ui/'+id+'-lobby.webp':'courts/'+id+'.webp';
-  this.el.style.setProperty('--jb-lobby-court', 'url(' + import.meta.env.BASE_URL + art + ')');
-  this.court.innerHTML='<img src="'+import.meta.env.BASE_URL+'courts/'+id+'.webp" alt=""><span>Chọn map<small>'+COURT_VISUALS[id].name+'</small></span>';
- }
- override show(){
-  const profile=this.a.account();
-  this.content.querySelector('.jb-money')!.innerHTML=coins(profile.balance??'…');
-  this.markRewards();
+ dispose():void{clearTimeout(this.prepareTimer);this.events.abort();this.rewards.dispose();this.social.dispose();}
+ setCharacterDefault(id:CharacterId):void{this.seat('player',id);this.follow();}
+ setCourtDefault(id:CourtVisualId):void{this.court=id;this.follow();}
+ /** What the camera frames on the screen shown now. */
+ get stage():StageView{return this.screens[this.view][0];}
+ /** Character and court picked now. */
+ choice():{character:CharacterId;court:CourtVisualId}{return{character:this.seats.player,court:this.court};}
+ override show():void{
+  const {name,avatar}=this.a.account(),fresh=Boolean(this.el.hidden);
   super.show();
-  this.social.show({name:profile.name,picture:portrait(profile.avatar)});
-  void this.preview(this.picks().near);
+  this.social.show({name,picture:portrait(avatar)});
+  if(fresh&&this.view==='rewards')this.rewards.open(this.rewardsTab);
+  this.follow();this.render(fresh);
  }
  /** `keepDrawer`: another menu takes over the open account or friends drawer. */
- override hide(keepDrawer=false){if(!keepDrawer)this.social.close();this.dialog.close();super.hide();}
- /** Character and court picked now. */
- choice():{character:CharacterId;court:CourtVisualId}{return{character:this.picks().near,court:this.picker.value};}
- private openRewards(tab:RewardsTab){this.open('Nhiệm vụ và sự kiện',this.rewards.el);this.rewards.open(tab);}
- /** Count what waits to be claimed on the buttons that lead to it. */
- private markRewards(){
-  const {quests,mails}=this.a.social.economy.claimable;
-  for(const [selector,name,count] of [['.jb-events','Sự kiện',quests],['.jb-mail','Hộp thư',mails]] as const){
-   const button=this.content.querySelector(selector)!,badge=button.querySelector('b')!;
-   badge.textContent=String(count);badge.hidden=!count;
-   button.setAttribute('aria-label',count?name+', '+count+' phần thưởng chưa nhận':name);
-  }
- }
+ override hide(keepDrawer=false):void{if(!keepDrawer)this.social.close();this.dialog.close();this.rewards.close();super.hide();}
  /** Tell the player something over the lobby. */
- notice(title:string,text:string){const p=document.createElement('p');p.textContent=text;this.open(title,p);}
- private open(title:string,...children:HTMLElement[]){
-  const h=document.createElement('h2');h.textContent=title;
-  const close=menuButton('Đóng',()=>this.dialog.close());
-  this.dialog.replaceChildren(h,...children,close);
-  this.dialog.showModal();
+ notice(title:string,text:string):void{this.dialog.close();ask(this.dialog,title,text,act('close','Đã hiểu',()=>this.dialog.close(),'primary'));}
+ /** Go to a place of the header, whatever was open before. `here`: the lobby was already open, so that its face button leads there and back. */
+ place(place:Exclude<Place,'settings'>,here:boolean):void{
+  this.social.close();
+  if(place==='profile'){if(here||this.view!=='profile')this.go('profile','go/profile');return;}
+  this.stack=place==='home'?[]:[{view:'home',key:'go/'+place,top:0}];this.open(place);
  }
- constructor(parent:HTMLElement,private readonly a:MainActions){
-  super(parent,'Jerry Badminton');
-  this.el.classList.add('jb-home');
-  this.content.innerHTML=`<header class="jb-header">
-    <h1 class="jb-brand">${icon('shuttle')}<span>JERRY<br>BADMINTON</span></h1>
-    <button class="jb-profile" aria-label="Hồ sơ khách"><i class="jb-face"></i><span></span><b class="jb-count" hidden>!</b></button>
-    <button class="jb-login">Đăng nhập Jbam</button>
-    <div class="jb-tools"><button class="jb-money" aria-label="Xu trong cửa hàng"></button><button class="jb-mail jb-header-icon" title="Hộp thư">${icon('mail')}<b class="jb-count" hidden></b></button>
-    <button class="jb-settings-link jb-header-icon" aria-label="Cài đặt" title="Cài đặt">${icon('gear')}</button></div>
-   </header>
-   <nav class="jb-dock"></nav>
-   <div class="jb-hero"></div>
-   <footer class="jb-social"><button class="jb-hub-open">${icon('trophy')}<span>Khu online</span></button><button class="jb-friends">${icon('users')}<span>Bạn bè</span><b class="jb-count" hidden></b></button><button class="jb-messages">${icon('chat')}<span>Tin nhắn</span><b class="jb-count" hidden></b></button></footer>
-   <section class="jb-match">
-    <div class="jb-team"><button type="button" aria-pressed="true">${icon('shuttle')} Đánh đơn</button><button type="button" aria-pressed="false">${icon('users')} Đánh đôi</button></div>
-    <label class="jb-mode">${icon('screen')}<select aria-label="Chế độ"><option value="bot">Đấu máy</option><option value="room">Phòng bạn bè</option><option value="quick">Đấu thường</option><option value="ranked" disabled>Xếp hạng</option></select></label>
-   </section>`;
-  const find=(selector:string)=>this.content.querySelector<HTMLElement>(selector)!;
-  find('.jb-settings-link').onclick=a.settings;
-  if(matchMedia('(pointer: coarse)').matches){
-   const full=createFullscreenButton(text=>this.notice('Toàn màn hình',text),this.events.signal);
-   full.classList.add('jb-header-icon');find('.jb-tools').append(full);
-  }
-  find('.jb-money').onclick=()=>a.wardrobe(true);
-  this.hubButton=find('.jb-hub-open');this.hubButton.onclick=()=>a.hub();
-  find('.jb-mail').onclick=()=>this.openRewards('mails');
-  this.rewards=new RewardsPanel(a.social.economy,()=>{this.dialog.close();this.social.openAccount();});
-  this.dialog.addEventListener('close',()=>this.rewards.close());
-  this.events.signal.addEventListener('abort',a.social.economy.subscribe(()=>this.markRewards()));
-  this.social=new LobbySocial(this.content,a.social,{profile:find('.jb-profile'),login:find('.jb-login'),friends:find('.jb-friends'),messages:find('.jb-messages')},
-   {profiles:a.profiles,joinRoom:a.joinRoom,roomFor:a.roomFor,failed:text=>this.notice('Jbam',text)});
-  const panel=find('.jb-match');
-  const [single,double]=find('.jb-team').querySelectorAll('button');
-  const setDoubles=(on:boolean)=>{single.ariaPressed=String(!on);double.ariaPressed=String(on);follow();};
-  single.onclick=()=>setDoubles(false);double.onclick=()=>setDoubles(true);
-  const row=(name:string,art:string,s:HTMLSelectElement,items:string[][])=>{
-   const label=document.createElement('label');label.innerHTML=art;
-   s.setAttribute('aria-label',name);
-   s.replaceChildren(...items.map(([id,text])=>new Option(text,id)));
-   label.append(s);panel.append(label);return s;
-  };
-  const players=ROSTER.map(c=>[c.id,c.label+(motionStyles[c.id].hand===-1?' · Tay trái':' · Tay phải')]);
-  row('Đối thủ máy','',this.bot,players).parentElement!.prepend(this.rival);
-  panel.append(this.partners.el);
-  this.bot.value='mai';this.bot.onchange=()=>this.updatePortraits();
-  this.local.setAttribute('aria-label','Người chơi');
-  this.local.replaceChildren(...players.map(([id,text])=>new Option(text,id)));
-  this.local.onchange=()=>{this.updatePortraits();this.dialog.close();};
-  const d=row('Độ khó',icon('bars'),document.createElement('select'),[['easy','Dễ'],['normal','Vừa'],['hard','Khó']]);d.value='normal';
-  const points=row('Điểm thắng',icon('trophy'),document.createElement('select'),[['11','11 điểm'],['21','21 điểm']]);
-  this.court.className='jb-court';this.court.setAttribute('aria-label','Chọn sân');
-  this.court.onclick=()=>this.open('Sân thi đấu',this.picker.el);
-  this.picker.el.onchange=()=>{this.setCourtDefault(this.picker.value);this.dialog.close();};
-  this.setCourtDefault(this.picker.value);
-  const mode=find('.jb-mode select') as HTMLSelectElement;
-  const play=menuButton('Vào sân',()=>{this.dialog.close();
-   const doubles=double.ariaPressed==='true';
-   if(mode.value!=='bot'){a.online(queue());return;}
-   const picks=this.picks();
-   a.match(d.value as Difficulty,Number(points.value) as 11|21,this.picker.value,doubles?this.partners.lineup(picks):picks,doubles);});
-  play.className='jb-primary';panel.append(play);panel.remove();
-  const about=document.createElement('p');about.className='jb-online-about';about.setAttribute('role','status');panel.insertBefore(about,play);
-  const replaceRow=(select:HTMLSelectElement,avatars=false)=>{
-   const old=select.parentElement!,view=choiceRow(select,avatars?portrait:undefined);
-   old.replaceWith(view.el);return view;
-  };
-  const modeView=replaceRow(mode);
-  const localViews=[replaceRow(this.bot,true),replaceRow(d),replaceRow(points)];
-  this.partners.setOpponent(localViews[0].el);const local=localViews.slice(1).map(view=>view.el);
-  // Ranked play cannot be chosen before the match server has said that it is open.
-  const ranked=mode.querySelector<HTMLOptionElement>('[value=ranked]')!;
-  let service:Service=['ranked'],asked=0;
-  const queue=():Queue|undefined=>mode.value==='room'?undefined:{format:double.ariaPressed==='true'?'doubles':'singles',ranked:mode.value==='ranked'};
-  const follow=()=>{
-   const online=mode.value!=='bot',room=mode.value==='room',problem=online&&serviceProblem(service,!room,mode.value==='ranked'),search=queue();
-   ranked.disabled=serviceProblem(service,true,true)!==null;ranked.textContent=ranked.disabled?'Xếp hạng · chưa mở':'Xếp hạng';
-   for(const row of local)row.hidden=online;modeView.refresh();localViews.forEach(view=>view.refresh());
-   // The kind of a friends' room is chosen where it is made.
-   for(const b of [single,double])b.disabled=room;
-   double.title=online?'':'Bạn và một bot đấu hai bot';
-   this.partners.setMode(double.ariaPressed==='true',online);
-   about.hidden=!online;
-   about.textContent=problem?problemText(problem):!search?'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.'
-    :aboutQueue(search)+(search.format==='doubles'?' Muốn đi cùng một người bạn, hãy chọn Phòng bạn bè, tạo phòng đôi rồi tìm đối thủ từ đó.':'');
-   play.textContent=room?'Mở phòng':online?'Tìm trận':'Vào sân';play.disabled=mode.value==='ranked'&&ranked.disabled;
-  };
-  const ask=()=>{const turn=++asked;void askService().then(answer=>{if(turn===asked){service=answer;follow();}});};
-  mode.onchange=()=>{follow();if(mode.value!=='bot')ask();};follow();
-  this.hero.draggable=false;this.model.hidden=true;find('.jb-hero').append(this.hero,this.model);
-  const choose=()=>this.open('Chọn nhân vật',visualChoices(this.local,id=>{const img=document.createElement('img');img.src=portrait(id);img.alt='';return img;},'characters'));
-  this.updatePortraits();
-  const drill=document.createElement('select');drill.setAttribute('aria-label','Bài tập');
-  for(const [id,text] of [['smash','Đập cầu'],['defense','Phòng thủ'],['net','Bỏ nhỏ'],['serve','Giao cầu'],['free','Tự do']])drill.add(new Option(text,id));
-  const academy=()=>{
-   const play=menuButton('Tập luyện',()=>{this.dialog.close();a.training(drill.value as TrainingMode,this.picker.value,this.picks());});
-   play.classList.add('jb-primary');
-   this.open('Học viện',trainingTabs([
-    ['Tập luyện',visualChoices(drill,drillIllustration,'drills'),play],
-    ['Bài học và thử thách',lessonCards(id=>{this.dialog.close();a.academy(id);})],
-    ['Điều khiển',controlsReference()],
-   ]));
-  };
-  const actions=[academy,choose,()=>a.wardrobe(false),()=>a.wardrobe(true),()=>this.openRewards(a.social.economy.claimable.quests?'quests':'events')];
-  ['Học viện','Nhân vật','Trang bị','Cửa hàng','Sự kiện'].forEach((label,i)=>{
-   const btn=document.createElement('button');btn.innerHTML=sprite(i)+(i===0?'Tập luyện':label);
-   if(actions[i])btn.onclick=actions[i];else btn.disabled=true;
-   if(i>=2){btn.classList.add('jb-header-icon');btn.setAttribute('aria-label',label);btn.title=label;btn.innerHTML=sprite(i)+(i===4?'<b class="jb-count" hidden></b>':'');if(i===4)btn.classList.add('jb-events');find('.jb-tools').insertBefore(btn,find('.jb-settings-link'));}
-   else find('.jb-dock').append(btn);
-  });
-  // The character and the court are picked behind this dialog, so repeat them next to the other choices.
-  const summary=document.createElement('small');summary.className='jb-match-summary';
-  const playEntry=menuButton('Chơi ngay',()=>{
-   const {character,court}=this.choice();
-   summary.textContent=CHARACTERS[character].label+' · '+COURT_VISUALS[court].name;
-   ask();
-   this.open('Chơi ngay',panel);
-   this.dialog.querySelector('h2')!.append(summary);
-  });
-  playEntry.className='jb-primary jb-play-entry';playEntry.innerHTML=icon('shuttle')+' Chơi ngay';
-  find('.jb-dock').prepend(playEntry);find('.jb-dock').append(this.court);
-  this.el.append(this.dialog);
+ /** Put the focus back on what opened the hub. */
+ focusHub():void{this.content.querySelector<HTMLElement>('.info .primary')?.focus({preventScroll:true});}
+
+ private go(view:LobbyView,key?:string):void{
+  if(view===this.view){this.back();return;}
+  this.stack.push({view:this.view,key,top:this.content.querySelector('.scroll')?.scrollTop??0});this.open(view);
  }
+ private back():void{
+  const last=this.stack.pop();this.open(last?.view??'home',false);
+  const scroll=this.content.querySelector('.scroll');if(last&&scroll)scroll.scrollTop=last.top;
+  if(last?.key)this.el.querySelector<HTMLElement>('[data-a="'+CSS.escape(last.key)+'"]')?.focus({preventScroll:true});
+ }
+ private open(view:LobbyView,forward=true):void{
+  if(this.view==='rewards')this.rewards.close();
+  this.view=view;
+  if(view==='rewards')this.rewards.open(this.rewardsTab);
+  if(view==='online'){const turn=++this.asked;void askService().then(answer=>{if(turn!==this.asked)return;this.service=answer;if(!this.el.hidden&&this.view==='online')this.render(false);});}
+  this.follow();this.render(true);this.shell.slash();
+  if(forward&&!this.shell.pointer)this.content.querySelector<HTMLElement>('.jb-return')?.focus({preventScroll:true});
+ }
+ private openRewards(tab:RewardsTab,key:string):void{this.rewardsTab=tab;this.go('rewards',key);}
+ /** Rewards to claim show at the player's face, whatever screen is open. */
+ private mark():void{const {quests,mails}=this.a.social.economy.claimable,n=quests+mails;this.prizesMark.textContent=String(n);this.prizesMark.hidden=!n;}
+ /** Bring stage and header after a choice. */
+ private follow():void{
+  if(this.el.hidden)return;
+  // Another seat shows who is to sit there, in the clothes that bots wear.
+  const {view,seats}=this,other=view==='bot'||view==='mate'||view==='rival'?seats[view]:undefined;
+  this.shell.dress(other??seats.player,other?defaultOutfit():this.a.account().equipped,this.court);
+ }
+ /** Draw the screen. `fresh`: it was just opened. `moved`: the part that slides in after a choice. */
+ private render(fresh:boolean,moved=''):void{
+  clearTimeout(this.prepareTimer);this.prepareTimer=setTimeout(()=>{if(!this.el.hidden)this.a.prepare(this.picks());},PREPARE_MS);
+  const {view}=this,[stage,build]=this.screens[view],screen=build();
+  if(view!=='home')screen.classList.add('panel');
+  draw(this.content,screen,fresh);this.shell.look(stage,this.drill);
+  if(moved)slideIn(this.content.querySelector(moved));
+ }
+ /** Give a seat to a character. False when somebody of the match sits there already. */
+ private seat(seat:Seat,id:CharacterId|undefined):boolean{
+  const {seats}=this,old=seats[seat];
+  if(seat==='player'){
+   if(id===seats.bot)seats.bot=old!;
+  }else if(id&&(id===seats.player||seat!=='bot'&&id===seats.bot))return false;
+  for(const other of ['mate','rival'] as const)if(other!==seat&&id&&seats[other]===id)seats[other]=undefined;
+  // A swap may hand the opponent somebody who was already picked for doubles.
+  for(const other of ['mate','rival'] as const)if(seats[other]===seats.bot&&other!==seat)seats[other]=undefined;
+  if(id||seat==='mate'||seat==='rival')seats[seat]=id as CharacterId;
+  return true;
+ }
+ private lineup():CourtPicks{const {player,bot,mate,rival}=this.seats;return withPartners({near:player,far:bot,partners:{near:mate,far:rival}});}
+ private queue():Queue|undefined{return this.room?undefined:{format:this.doubles?'doubles':'singles',ranked:this.ranked};}
+ /** Who plays now: two, or four with whoever is free. */
+ private picks():CourtPicks{const {partners,...pair}=this.lineup();return this.doubles?{...pair,partners}:pair;}
+ private readonly play=():void=>{
+  this.leave();this.a.match(this.level,this.points,this.court,this.picks(),this.doubles);
+ };
+ /** The next visit starts at home again. */
+ private leave():void{this.view='home';this.stack=[];}
+ private choose<T>(name:string,options:readonly (readonly [string,NoInfer<T>])[],value:T,set:(value:T)=>void):HTMLElement{return seg(name,options,value,v=>{set(v);this.render(false);});}
+ private formatRow():HTMLElement{return row('Thể thức',this.choose('Thể thức',FORMATS,this.doubles,v=>{this.doubles=v;}));}
+ private step(by:number):void{
+  const at=ROSTER.findIndex(c=>c.id===this.seats.player);
+  this.seat('player',ROSTER[(at+by+ROSTER.length)%ROSTER.length]!.id);this.follow();this.shell.slash();this.render(false,'.name strong');
+ }
+
+ private home():HTMLElement{
+  const {player,bot}=this.seats,open=(view:LobbyView,html:string,className='')=>act(view,html,()=>this.go(view,view),className);
+  const meta=block('div','meta','<span>'+nightIcon('bars')+named(LEVELS,this.level)+'</span><span>'+nightIcon('score')+named(POINTS,this.points)+'</span><span>'+face(bot)+CHARACTERS[bot].label+'</span>');
+  const drag=block('div','drag');drag.title='Kéo để xoay nhân vật';
+  return block('main','hero','<div class="tag"><i class="stripes"></i>Đấu máy</div><h1>'+named(FORMATS,this.doubles)+'</h1>',meta,
+   block('div','flex actions','',primary('play','Vào sân',this.play),open('match',nightIcon('tune')+'Tùy chỉnh','secondary')),
+   open('online',nightIcon('globe')+' Chơi online '+nightIcon('next'),'online'),drag,
+   block('div','deck','',open('venue','<img class="thumbnail" alt="" src="'+courtArt(this.court)+'"><div><small>Đổi sân</small>'+COURT_VISUALS[this.court].name+'</div>'+nightIcon('right'),'world'),
+    block('div','flex name','',iconButton('prev','left','Nhân vật trước',()=>this.step(-1)),open('player','<small>Nhân vật</small><strong>'+CHARACTERS[player].label+'</strong>'),iconButton('next','right','Nhân vật sau',()=>this.step(1)))));
+ }
+ private match():HTMLElement{
+  const {bot,mate,rival}=this.seats,who=(seat:Seat,id?:CharacterId)=>act(seat,(id?face(id)+CHARACTERS[id].label:'Tự động')+nightIcon('next'),()=>this.go(seat,seat));
+  const summary=[named(FORMATS,this.doubles),named(LEVELS,this.level),named(POINTS,this.points)].join(' · ');
+  return block('main','','',bar('Tùy chỉnh trận',()=>this.back(),'Đấu máy'),block('div','scroll config','',this.formatRow(),
+   row('Độ khó',this.choose('Độ khó',LEVELS,this.level,v=>{this.level=v;})),row('Điểm thắng',this.choose('Điểm thắng',POINTS,this.points,v=>{this.points=v;})),
+   row('Sân',act('venue',COURT_VISUALS[this.court].name+nightIcon('next'),()=>this.go('venue','venue'))),row(this.doubles?'Đối thủ chính':'Đối thủ',who('bot',bot)),
+   ...(this.doubles?[row('Đối thủ 2',who('rival',rival)),row('Đồng đội',who('mate',mate))]:[])),foot(summary,primary('play','Vào sân',this.play)));
+ }
+ private people(seat:Seat):HTMLElement{
+  const held=this.seats[seat],optional=seat==='mate'||seat==='rival',pick=(id?:CharacterId)=>{
+   if(!this.seat(seat,id)){this.shell.toast('Hãy chọn đối thủ khác nhân vật của bạn.');return;}
+   if(seat!=='player'){this.back();return;}
+   this.follow();this.shell.slash();this.render(false);
+  };
+  const tiles=ROSTER.map((c,i)=>tile('pick/'+c.id,'<img alt="" src="'+c.avatar+'"><strong>'+c.label+'</strong>',i,held===c.id,()=>pick(c.id)));
+  if(optional)tiles.unshift(tile('pick/auto','<strong>Tự động</strong>',0,!held,()=>pick()));
+  return block('main','','',bar(SEAT_TITLES[seat],()=>this.back()),block('div','scroll','',block('div','tiles','',...tiles)),foot('Đang chọn · '+(held?CHARACTERS[held].label:'Tự động'),
+   seat==='player'?act('kit',nightIcon('kit')+' Tủ đồ',()=>this.a.wardrobe(false),'secondary'):act('back','Xong',()=>this.back(),'secondary')));
+ }
+ private venue():HTMLElement{
+  const tiles=COURTS.map((id,i)=>tile('pick/'+id,'<img alt="" src="'+courtArt(id)+'"><strong>'+COURT_VISUALS[id].name+'</strong>',i,id===this.court,()=>{this.court=id;this.follow();this.shell.slash();this.render(false,'footer');},'court'));
+  return block('main','','',bar('Chọn sân',()=>this.back(),String(COURTS.length).padStart(2,'0')+' sân'),block('div','scroll','',...tiles),foot(COURT_VISUALS[this.court].name,act('back','Xong',()=>this.back(),'secondary')));
+ }
+ private training():HTMLElement{
+  const tiles=DRILLS.map(([label],i)=>tile('pick/'+i,'<small>0'+(i+1)+'</small><b>'+label+'</b>',i,i===this.drill,()=>{this.drill=i;this.render(false);}));
+  const academy=act('academy','<small>12 bài học</small><b>Học viện</b>',()=>this.a.academy(),'tile');academy.style.setProperty('--i','5');
+  const [label,mode]=DRILLS[this.drill]!;
+  return block('main','','',bar('Tập luyện',()=>this.back(),'Chọn bài'),block('div','scroll','',block('div','tiles','',...tiles,academy)),
+   foot(label,primary('play','Vào sân',()=>{const {near,far}=this.lineup();this.leave();this.a.training(mode,this.court,{near,far});})));
+ }
+ private online():HTMLElement{
+  const {service,room}=this,member=Boolean(this.a.social.session.user),closed=serviceProblem(service,true,true)!==null;
+  if(closed)this.ranked=false;
+  const problem=serviceProblem(service,!room),note=problem?problemText(problem):!member?'Cần tài khoản Jbam':room?'Tạo phòng riêng, mời bạn bè hoặc nhập mã phòng.':aboutQueue(this.queue()!);
+  return block('main','','',bar('Chơi online',()=>this.back()),block('div','scroll','',this.formatRow(),
+   row('Chế độ',this.choose('Chế độ',[['Đấu thường',false],['Phòng bạn bè',true]],room,v=>{this.room=v;})),
+   row('Xếp hạng',closed||room?block('span','muted',closed?'Chưa mở':'Không áp dụng'):this.choose('Xếp hạng',OFF_ON,this.ranked,v=>{this.ranked=v;}))),
+   foot(note,primary('find',room?'Vào phòng':'Tìm trận',()=>{if(member)this.a.online(this.queue()??(this.doubles?'doubles':'singles'));else this.social.openAccount();})));
+ }
+ private community():HTMLElement{
+  const {session,player}=this.a.social,member=Boolean(session.user);
+  // The last topic is about a member's own matches.
+  if(!member&&this.topic===TOPICS.length-1)this.topic=0;
+  const [id,label,about,open]=TOPICS[this.topic]!,over=member?(player.current??session.user!).name:'Khách';
+  this.topics.forEach((b,i)=>{b.ariaCurrent=i===this.topic?'page':null;b.hidden=!member&&i===TOPICS.length-1;});
+  return block('main','','',bar('Cộng đồng',()=>this.back(),over),block('div','layout','',block('aside','','',...this.topics),
+   block('div','info scroll','<h3>'+label+'</h3><p class="muted">'+about+'</p>',member?primary('topic',open,()=>{if(id==='friends'||id==='messages')this.social.toggle(id);else this.a.hub(id);}):primary('login','Đăng nhập Jbam',()=>this.social.openAccount()))));
+ }
+ private profile():HTMLElement{
+  const {session,economy}=this.a.social,{balance}=this.a.account(),{quests,mails}=economy.claimable,next=nightIcon('next'),count=(n:number)=>n?'<b class="jb-count" aria-label="'+n+' phần thưởng chưa nhận">'+n+'</b>':'';
+  const who=this.seats.player,member=session.user,account=act('account','<span></span>'+next,()=>this.social.openAccount());
+  account.firstElementChild!.textContent=member?.name??'Đang kiểm tra…';
+  return block('main','','',bar(member?'Hồ sơ':'Hồ sơ khách',()=>this.back()),block('div','scroll','',
+   row('Vận động viên',act('player',face(who)+CHARACTERS[who].label+next,()=>this.go('player','player'))),
+   row('Tủ đồ',act('kit','Đổi trang phục '+next,()=>this.a.wardrobe(false))),
+   row('Tài khoản',session.state.status==='signed-out'?this.login:account),
+   row('Nhiệm vụ',act('reward',count(quests)+'Xem tiến độ '+next,()=>this.openRewards('quests','reward'))),
+   row('Hộp thư',act('mail',count(mails)+'Xem thư '+next,()=>this.openRewards('mails','mail'))),
+   row('Cửa hàng',act('shop',coins(balance??'…')+next,()=>this.a.wardrobe(true))),
+   row('Hồ sơ trên máy',act('profiles','Tên, diện mạo, lịch sử đấu '+next,()=>this.a.profiles()))));
+ }
+ private prizes():HTMLElement{return block('main','','',bar('Nhiệm vụ',()=>this.back()),block('div','scroll','',this.rewards.el));}
 }

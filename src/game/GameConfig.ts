@@ -126,6 +126,8 @@ export const config = {
     /** Pháo giấy trên đầu người thắng pha: mét, mét/giây, giây. */
     confetti: { count: 36, height: 1.5, spread: 1.1, rise: 2.6, fall: 4.2, life: 1.5, colors: [0xffd23f, 0xff5a7a, 0x35bfff, 0x5be08a, 0xffffff] },
   },
+  /** Sảnh: máy quay, nhân vật và menu có chuyển động hay không. */
+  menu: { motion: true },
   character: { scale: 1.4, racketScale: 1.25 },
 };
 

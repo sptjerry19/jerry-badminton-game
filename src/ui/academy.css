@@ -5,30 +5,95 @@
 /* Long advice wraps before it reaches the pause button. */
 .jb-touch .jb-lesson{top:max(calc(2.8dvh + 38px),calc(env(safe-area-inset-top) + 38px));margin:0;max-width:calc(100vw - 2*(max(3vw,env(safe-area-inset-left),env(safe-area-inset-right)) + 56px));padding:4px 10px;font:600 13px/1.3 "Segoe UI",Arial,sans-serif}
 .jb-touch :has(>.jb-lesson:not([hidden])) .jb-toast{top:max(27dvh,104px)}
-/* A phone held sideways shows every choice without scrolling. */
-@media(max-height:500px) and (orientation:landscape){
- .jb-menu .jb-academy{width:min(46rem,92vw);grid-template-columns:1fr 1fr;padding:.7em 1.1em;gap:.4em .6em;font-size:14px}
- .jb-academy>:is(h1,label,p,ul){grid-column:1/-1;margin:0}
- .jb-academy h1{font-size:1.4em}
- .jb-academy ul{padding-left:1.2em}
-}
 
-/* Academy and training share the visual lesson gallery. */
+/* Academy, training and the guest profile share tabs and lesson pictures. */
 .jb-training-tabs,.jb-training-panel{display:grid;gap:.75rem;min-width:0}
 .jb-training-tablist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
-.jb-training-tablist button{font-size:.95rem;min-height:42px;line-height:1.2}
-.jb-training-tablist button[aria-selected=true]{background:var(--blue);border:2px solid var(--cyan)}
-.jb-menu .jb-card.jb-academy,.jb-home dialog:has(.jb-training-tabs){width:min(1120px,94vw)}
-.jb-lesson-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;grid-column:1/-1}
-.jb-menu .jb-lesson-gallery button{position:relative;display:grid;gap:.2rem;text-align:left;align-content:start;padding:.4rem;min-width:0;font-size:.9rem}
 .jb-lesson-art{display:block;width:100%;aspect-ratio:16/8;border:1px solid #4987c5;border-radius:.45rem;background:linear-gradient(155deg,#174b76,#051628 85%);overflow:hidden}
 .jb-lesson-art svg{display:block;width:100%;height:100%}
-.jb-lesson-badge{font-size:.72rem;color:#9fdaff;text-align:left;margin:.1rem .15rem 0;white-space:normal}
-.jb-lesson-gallery strong{margin:0 .15rem .15rem;line-height:1.15;overflow-wrap:anywhere}
 .jb-controls-reference{display:grid;gap:.65rem;min-width:0;text-align:left}
 .jb-controls-reference dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr);gap:.45rem .7rem;margin:0;font-size:.9rem}
 .jb-controls-reference dt{color:#83edff;font-weight:800}
 .jb-controls-reference dd{margin:0;font-weight:500;line-height:1.35}
 .jb-controls-reference h2{margin:.5rem 0;font-size:1rem}
-@media(max-width:650px){.jb-lesson-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.jb-training-tablist button{font-size:.78rem;padding:.35rem}.jb-controls-reference dl{font-size:.8rem}}
-@media(max-height:500px) and (orientation:landscape){.jb-lesson-gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.jb-lesson-art{aspect-ratio:2.8}.jb-menu .jb-lesson-gallery button{font-size:.75rem}.jb-training-tablist button{min-height:32px;font-size:.8rem}}
+
+/* Lesson cards */
+.jb-lesson-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em}
+.jb-menu.jb-night .jb-lesson-gallery button{display:grid;justify-content:stretch;gap:.1em;align-content:start;text-align:left;padding:.4em;border-radius:6px;min-width:0;font-size:1em;font-weight:700;line-height:1.25}
+.jb-night .jb-lesson-art svg{width:100%;height:100%}
+.jb-night .jb-lesson-art{border-color:var(--edge);border-radius:4px;background:linear-gradient(155deg,#1b4565,#071528 85%)}
+.jb-lesson-badge{margin:.35em .2em 0;color:var(--sky);font-size:.76em;font-weight:600}
+.jb-lesson-gallery [aria-pressed=true] .jb-lesson-badge{color:var(--hot)}
+.jb-lesson-gallery strong{margin:0 .15em .15em;overflow-wrap:anywhere}
+
+/* Training dialog of the lobby */
+.jb-menu.jb-night dialog:has(.jb-training-tabs){width:min(1120px,94vw)}
+.jb-night .jb-training-tabs,.jb-night .jb-training-panel{gap:.9em}
+.jb-night .jb-training-tablist{gap:4px;padding:3px;border:1px solid var(--edge);border-radius:7px;background:#0311269c}
+.jb-menu.jb-night .jb-training-tablist button{min-height:44px;padding:.2em .5em;border:0;background:none;color:var(--muted);font-size:1em}
+.jb-menu.jb-night .jb-training-tablist button[aria-selected=true]{background:var(--sky);color:#03172c;font-weight:700}
+.jb-menu.jb-night dialog .jb-visual-drills{grid-template-columns:repeat(5,minmax(0,1fr));gap:.6em}
+.jb-night .jb-drill-art{background:linear-gradient(155deg,#1b4565,#071528 85%)}
+.jb-night .jb-training-panel>.jb-primary{justify-self:end;min-width:11em;height:54px}
+.jb-night .jb-controls-reference dl{gap:0;font-size:.95em}
+.jb-night .jb-controls-reference :is(dt,dd){padding:.5em 0;border-bottom:1px solid var(--edge)}
+.jb-night .jb-controls-reference dt{color:var(--sky);font-weight:700}
+.jb-night .jb-controls-reference h2{margin:1em 0 .3em;color:var(--hot);font-size:.88em;letter-spacing:.1em;text-transform:uppercase}
+
+/* Academy screen: all lessons on the left, the chosen one and what to do with it on the right */
+.jb-menu.jb-night .jb-page.jb-academy{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,31%)}
+.jb-academy-total{margin-left:auto;color:var(--hot);font-size:1.15em;font-weight:700;font-variant-numeric:tabular-nums}
+.jb-academy>.jb-lesson-gallery{align-content:start;grid-auto-rows:max-content;overflow:auto;padding:4px;margin:-4px;scrollbar-width:thin;scrollbar-color:#97c7ff66 transparent}
+.jb-academy-detail{display:flex;flex-direction:column;gap:1em;min-height:0;padding:1.3em;border:1px solid var(--edge);border-radius:10px;background:#0a1d38d9}
+.jb-academy-about{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#97c7ff66 transparent}
+.jb-academy-about h2{margin:.25em 0 .4em;font:var(--display);font-size:2.5em;line-height:1.1;text-transform:uppercase}
+.jb-academy-about [role=status]{margin:0 0 .8em;line-height:1.5}
+.jb-academy-about [role=status]:empty{display:none}
+.jb-academy-about .jb-lesson-art{margin-bottom:1.1em}
+/* A result takes the place of the picture, which the chosen card shows as well. */
+.jb-academy-about:has([role=status]:not(:empty)) .jb-lesson-art{display:none}
+.jb-academy-about .jb-facts{gap:.3em 1.4em}
+.jb-academy-about .jb-facts span+span{border:0;padding:0}
+.jb-academy-rule{margin:.8em 0 0;color:var(--muted);font-size:.92em}
+.jb-academy-about ul{margin:1em 0 0;padding-left:1.2em;color:var(--muted);font-size:.92em}
+.jb-academy-about li+li{margin-top:.4em}
+.jb-academy-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.jb-academy-actions .jb-primary{order:-1;grid-column:1/-1;height:54px}
+.jb-menu.jb-night .jb-academy-actions button:not(.jb-primary){padding:.4em;font-size:.92em;line-height:1.2}
+@media(min-width:981px){
+ .jb-night .jb-controls-reference{grid-template-columns:1fr 1fr;gap:0 2.4em}
+ .jb-controls-reference section:first-child{grid-row:1/3}
+}
+/* Room to spare: the pictures grow until the lessons fill the height. */
+@media(min-width:981px) and (min-height:551px){
+ .jb-academy>.jb-lesson-gallery{align-content:stretch;grid-auto-rows:minmax(max-content,1fr)}
+ .jb-menu.jb-night .jb-academy>.jb-lesson-gallery button{align-content:stretch;grid-template-rows:minmax(80px,1fr) auto auto}
+ .jb-academy>.jb-lesson-gallery .jb-lesson-art{aspect-ratio:auto;height:100%}
+}
+@media(max-width:980px),(max-height:550px){
+ .jb-menu.jb-night .jb-page.jb-academy{grid-template-columns:minmax(0,1fr) minmax(280px,42%)}
+ .jb-academy>.jb-lesson-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .jb-menu.jb-night .jb-lesson-gallery button{font-size:.88em}
+ .jb-academy-detail{gap:.6em;padding:.8em}
+ .jb-academy-about h2{font-size:1.7em}
+ .jb-academy-about [role=status]{margin-bottom:.4em}
+ .jb-academy-actions{gap:6px}
+ .jb-academy-actions .jb-primary{height:46px}
+ .jb-night .jb-training-panel>.jb-primary{position:sticky;bottom:0;justify-self:stretch;height:48px}
+}
+@media(orientation:portrait){
+ /* The lessons become one row to swipe, so the chosen one and its buttons stay in sight. */
+ .jb-menu.jb-night .jb-page.jb-academy{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+ .jb-academy>.jb-lesson-gallery{grid:auto/auto-flow min(44vw,190px);margin-bottom:12px}
+ .jb-night dialog .jb-lesson-gallery,.jb-menu.jb-night dialog .jb-visual-drills{grid-template-columns:1fr 1fr}
+}
+@media(orientation:portrait) and (max-height:720px){.jb-academy-about .jb-lesson-art{display:none}}
+/* A phone on its side: pictures give way so the buttons need no scrolling. */
+@media(max-height:480px) and (orientation:landscape){
+ .jb-night dialog .jb-lesson-art{aspect-ratio:2.8}
+ .jb-academy-about :is(.jb-lesson-art,.jb-tag){display:none}
+ .jb-academy-about h2{margin-top:0}
+ .jb-academy-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .jb-menu.jb-night .jb-academy-actions button:not(.jb-primary){font-size:.84em}
+ .jb-menu.jb-night .jb-training-tablist button{min-height:44px}
+}

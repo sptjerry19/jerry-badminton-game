@@ -27,7 +27,7 @@ export function pickNext(from: Box, boxes: readonly Box[], way: PadDirection): n
 /** The 3D preview in the lobby takes the focus for its keys, but there is nothing on it to press. */
 const CONTROLS = 'button,select,a[href],input:not([type=hidden]),textarea,summary,[tabindex]:not([tabindex="-1"],canvas)';
 /** Never something that spends coins. */
-const DEFAULTS = '.jb-play-entry,.jb-primary:not(.jb-checkout *)';
+const DEFAULTS = ':is(.primary,.jb-primary):not(.jb-checkout *)';
 /** What opens on top of a screen takes the focus. */
 const PANELS = 'dialog[open],.jb-community-drawer:not([hidden])';
 /** Ways back a menu may offer, by class or by what the button says. */

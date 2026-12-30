@@ -140,20 +140,18 @@ export const look = page => page.evaluate(() => {
 export async function openGame(context, door, options) {
   const page = await context.newPage(); page.problems = [];
   page.on('pageerror', error => page.problems.push(error.message));
-  await page.goto(door.url); await page.locator('.jb-play-entry').waitFor({ timeout: 30_000 });
+  await page.goto(door.url); await page.locator('[data-a=play]:visible').waitFor({ timeout: 30_000 });
   await drive(page, options);
   return page;
 }
 const press = (page, name) => page.getByRole('button', { name, exact: true }).and(page.locator(':visible')).first().click();
 export { press };
-const MODES = { bot: 'Đấu máy', room: 'Phòng bạn bè', quick: 'Đấu thường', ranked: 'Xếp hạng' };
 /** From the lobby to the online part: `room`, `quick` or `ranked`. */
 export async function goOnline(page, mode, doubles = false) {
-  const dialog = page.locator('dialog:has(.jb-match)');
-  await page.locator('.jb-play-entry').click();
-  await dialog.getByRole('button', { name: doubles ? 'Đánh đôi' : 'Đánh đơn' }).click();
-  await dialog.getByRole('group', { name: 'Chế độ' }).getByRole('button', { name: MODES[mode], exact: true }).click();
-  await dialog.locator('.jb-match .jb-primary').click();
+  const tap = key => page.locator(`.jb-night:not([hidden]) [data-a="${key}"]:visible`).click();
+  await tap('go/home'); await tap('online'); await tap(doubles ? 'Thể thức/Đánh đôi' : 'Thể thức/Đánh đơn'); await tap(mode === 'room' ? 'Chế độ/Phòng bạn bè' : 'Chế độ/Đấu thường');
+  if (mode !== 'room') await tap(mode === 'ranked' ? 'Xếp hạng/Bật' : 'Xếp hạng/Tắt');
+  await tap('find');
 }
 /** Two signed-in pages in the lobby become a private match: `a` makes the room, `b` types its code, both press "Sẵn sàng". */
 export async function privateMatch(a, b) {

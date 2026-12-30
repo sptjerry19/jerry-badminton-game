@@ -1,3 +1,4 @@
+import { iconButton } from './NightParts';
 import { COURT_VISUALS, type CourtVisualId } from '../court/CourtRegistry';
 import type { Difficulty } from '../game/GameConfig';
 import { other, type CharacterId, type SeatId } from '../game/types';
@@ -70,10 +71,10 @@ async function copyText(text: string): Promise<boolean> {
 
 /** Private rooms, quick match, the waiting room, connection notices and the result of an online match. */
 export class OnlineMenu {
-  readonly el = h('section', 'jb-menu jb-online');
-  private readonly card = h('div', 'jb-online-card');
+  readonly el = h('section', 'jb-menu jb-night jb-online');
+  private readonly card = h('div', 'jb-page jb-full jb-online-card');
   private readonly heading = h('h1');
-  private readonly backButton = button('❮', () => this.goBack(), 'jb-online-back');
+  private readonly backButton = iconButton('back', 'back', 'Quay lại', () => this.goBack(), 'jb-return');
   private readonly historyButton = button('Lịch sử đấu', () => this.member(() => { this.browsing = true; }));
   /** Spoken and shown result of the last action. */
   private readonly notice = h('p', 'jb-online-notice');
@@ -117,7 +118,7 @@ export class OnlineMenu {
     Object.assign(this.code, { type: 'text', autocomplete: 'off', spellcheck: false, enterKeyHint: 'go', placeholder: 'VD: ABC234' });
     this.code.setAttribute('autocapitalize', 'characters');
     this.code.oninput = () => { this.code.ariaInvalid = null; const code = /[/=]/.test(this.code.value) && roomCode(this.code.value); if (code) this.code.value = code; };
-    this.card.append(h('header', 'jb-online-head', this.backButton, this.heading, this.historyButton), this.notice, this.body);
+    this.card.append(h('div', 'bar', this.backButton, this.heading, this.historyButton), this.notice, this.body);
     this.el.append(this.card);
     // Nothing typed or pressed here is meant for the match.
     this.el.addEventListener('keydown', event => {
@@ -132,7 +133,7 @@ export class OnlineMenu {
   }
 
   /** Show the start page, or the room this player is in. */
-  open(): void { this.active = true; this.browsing = false; this.said = ''; this.paint(); void this.session.check(); }
+  open(format = this.format): void { this.format = format; this.active = true; this.browsing = false; this.said = ''; this.paint(); void this.session.check(); }
   /** Look for any opponent at once. */
   quick(queue = this.queue): void { this.queue = queue; this.member(() => this.session.quick({ ...queue, ...this.actions.choice() })); }
   /** Enter a room from an invite or a `?room=` link. */
@@ -288,7 +289,6 @@ export class OnlineMenu {
     this.card.dataset.screen = name;
     this.card.classList.remove('is-doubles');
     this.backButton.hidden = !['signed-out', 'failed', 'home', 'history'].includes(name);
-    this.backButton.ariaLabel = name === 'history' ? 'Quay lại' : 'Quay lại sảnh';
     this.historyButton.hidden = name !== 'home';
     this.body.replaceChildren(...nodes);
     this.screen = { name, update };
@@ -343,7 +343,6 @@ export class OnlineMenu {
       for (const { points, b } of choices) b.ariaPressed = String(points === this.points);
       for (const { format, b } of formats) b.ariaPressed = String(format === this.format);
     };
-    pick();
     const kinds = h('div', 'jb-online-segment', ...formats.map(f => f.b)), segment = h('div', 'jb-online-segment', ...choices.map(c => c.b));
     kinds.setAttribute('role', 'group'); kinds.ariaLabel = 'Kiểu trận';
     segment.setAttribute('role', 'group'); segment.ariaLabel = 'Điểm thắng';
@@ -372,7 +371,7 @@ export class OnlineMenu {
         h('section', 'jb-online-panel', kind, about, h('div', 'jb-online-choice', face, court, choice), quick)),
       cancel,
     ], update: ({ busy, status, service }) => {
-      this.title('Chơi online');
+      this.title('Chơi online'); pick();
       const { queue } = this, problem = serviceProblem(service, true, queue.ranked), off = problem === 'matchmaking-off' || problem === 'ranked-off';
       kind.textContent = queueText(queue);
       about.textContent = off ? problemText(problem) : aboutQueue(queue) + this.assistNote(queue);
