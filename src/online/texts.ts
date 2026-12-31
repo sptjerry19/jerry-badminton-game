@@ -71,7 +71,7 @@ export const queueText = ({ format, ranked }: Queue): string => `${ranked ? 'X�
 
 /** What one gets in a queue. */
 export const aboutQueue = ({ format, ranked }: Queue): string => {
-  const who = format === 'doubles' ? 'Đánh cùng và gặp những người chơi bất kỳ, đủ bốn người thật mới vào trận' : 'Gặp một người chơi bất kỳ';
+  const who = format === 'doubles' ? 'Đánh cùng và gặp những người chơi bất kỳ, đủ bốn ghế mới vào trận' : 'Gặp một người chơi bất kỳ';
   return `${who}, trận ${ranked ? rankingConfig.queues[format].points + ' điểm có tính hạng. Sân và luật chung cho mọi người' : '11 điểm'}.`;
 };
 

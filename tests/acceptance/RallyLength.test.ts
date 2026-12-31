@@ -1,6 +1,6 @@
 import modelUrl from '../../public/models/athlete.glb?url&inline';
 import { describe, expect, it } from 'vitest';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../../src/core/GltfLoader';
 import { config, type Difficulty } from '../../src/game/GameConfig';
 import { createRallyMeasure, reduceRallyEvents, type RallyLogEvent } from '../../src/game/RallyEventReducer';
 import { HeadlessSingles } from '../../src/simulation/HeadlessSingles';

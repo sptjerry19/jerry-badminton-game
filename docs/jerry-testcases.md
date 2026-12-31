@@ -2,7 +2,7 @@
 
 [Kế hoạch](./jerry-roadmap.md) · [Bảng tương tác](./jerry-roadmap.html) · [Nguồn và cách chạy](../tests/acceptance/README.md)
 
-**226 ca cho 47 đầu việc.** Đây là kết quả mong đợi. Loại kiểm thử chỉ cách kiểm tra phù hợp. Liên kết Vitest chỉ ra phần có kiểm tra tự động, chưa xác nhận giao diện hay thiết bị thật.
+**235 ca cho 48 đầu việc.** Đây là kết quả mong đợi. Loại kiểm thử chỉ cách kiểm tra phù hợp. Liên kết Vitest chỉ ra phần có kiểm tra tự động, chưa xác nhận giao diện hay thiết bị thật.
 
 P0 kiểm tra hành vi cốt lõi, P1 kiểm tra hồi quy và tình huống bổ sung, P2 kiểm tra ưu tiên thấp hơn. Nếu còn một cấu hình chưa kiểm chứng thì ca đó chưa đạt đầy đủ.
 
@@ -42,6 +42,7 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 | [D06 · Kết nối lại, bỏ trận, lịch sử](#task-D06) | 6 | 6 | 0 | 0 |
 | [D07 · Nhắn tin và Quick Chat](#task-D07) | 6 | 4 | 2 | 0 |
 | [D08 · Nghiệm thu Beta đánh đơn](#task-D08) | 4 | 4 | 0 | 0 |
+| [D09 · Bot thay người khi tìm trận](#task-D09) | 9 | 6 | 3 | 0 |
 | [E01 · Luật đánh đôi](#task-E01) | 6 | 6 | 0 | 0 |
 | [E02 · Bốn người và camera](#task-E02) | 5 | 4 | 1 | 0 |
 | [E03 · AI đồng đội và đấu đôi với bot](#task-E03) | 4 | 1 | 3 | 0 |
@@ -1794,10 +1795,10 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
 
 **P0** · Tích hợp
 
-**Chuẩn bị** — Hàng đợi đánh đơn thường trên môi trường thử độc lập. A và B ở phòng riêng, C tìm thường một mình.
+**Chuẩn bị** — Hàng đợi đánh đơn thường trên môi trường thử độc lập, tính năng bot thay người đang bật. A và B ở phòng riêng, C tìm thường một mình.
 
 1. C chờ qua thời gian mở rộng tìm đối thủ.
-   - **Cần đạt** — Không lấy A hoặc B khỏi phòng. C không bị đưa vào phòng bot nếu chưa chọn.
+   - **Cần đạt** — Không lấy A hoặc B khỏi phòng. C được đề nghị một trận với tài khoản bot, và từ chối được như với người thật.
 2. A và B bắt đầu đấu. Thử tìm thường bằng tài khoản A trên máy thứ hai.
    - **Cần đạt** — Yêu cầu bị từ chối, A chỉ có một trận đang hoạt động và không có mục tìm thường.
 
@@ -2001,6 +2002,117 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
    - **Cần đạt** — Khi tắt chat vẫn ghép được. Khi tắt ghép, kênh chat và phòng riêng vẫn hoạt động.
 2. Tắt toàn bộ online và mở đấu bot 11 điểm.
    - **Cần đạt** — Sảnh báo trạng thái dịch vụ nhưng vẫn chơi bot đến kết quả, không cần đăng nhập.
+
+<a id="task-D09"></a>
+## D09 · Bot thay người khi tìm trận
+
+<a id="tc-D09-01"></a>
+### D09-01 · Một mình tìm trận ở cả bốn hàng chờ
+
+**P0** · Đầu cuối
+
+**Chuẩn bị** — Tính năng bot thay người đang bật, có 60 tài khoản bot. Chỉ có tài khoản A đang online.
+
+1. A lần lượt tìm Đấu thường đơn, Đấu thường đôi, Xếp hạng đơn và Xếp hạng đôi.
+   - **Cần đạt** — Mỗi lần có đề nghị trận sau 8–20 giây. Các đối thủ và đồng đội nhận trận sau 1–5 giây.
+2. A nhận trận và đánh tới điểm cuối.
+   - **Cần đạt** — Trận đủ ghế, điểm chạy đúng luật. Kết quả vào lịch sử của A đúng một lần.
+
+<a id="tc-D09-02"></a>
+### D09-02 · Người thật luôn được ghép trước bot
+
+**P0** · Tích hợp
+
+**Chuẩn bị** — A và B cùng tìm đơn thường, điểm trình độ chênh 800. C, D, E cùng tìm đôi thường.
+
+1. Chờ tới khi hạn chờ của A hoặc C kết thúc.
+   - **Cần đạt** — A gặp B. C, D, E ở cùng một trận, chỉ một ghế là bot.
+2. Cho F tìm đơn thường khi không còn ai chờ.
+   - **Cần đạt** — F gặp bot sau hạn chờ của mình.
+
+<a id="tc-D09-03"></a>
+### D09-03 · Hai người bạn tìm trận đôi khi không có đối thủ
+
+**P0** · Tích hợp
+
+**Chuẩn bị** — A và B lập đội đôi. Không có ai khác đang tìm.
+
+1. A bấm tìm đối thủ và chờ hết hạn, cả hai nhận trận.
+   - **Cần đạt** — A và B cùng phía, hai ghế bên kia là tài khoản bot khác nhau.
+2. B mất mạng khi đối thủ đang nhận trận, rồi tìm lại sau khi có mạng.
+   - **Cần đạt** — Không có trận ma và không mất điểm. Hai tài khoản bot kia lại sẵn sàng cho trận khác.
+
+<a id="tc-D09-04"></a>
+### D09-04 · Điểm hạng khi gặp bot
+
+**P0** · Tích hợp
+
+**Chuẩn bị** — A đã phân hạng 1540 điểm. Có bot điểm sức 1500 và 1600.
+
+1. A thắng bot 1500 rồi thua bot 1600 trong Xếp hạng.
+   - **Cần đạt** — Điểm của A đổi đúng công thức Elo theo điểm sức của từng bot, mỗi trận một lần.
+2. Mở bảng xếp hạng điểm, bảng tốc độ đập và bảng thưởng mùa.
+   - **Cần đạt** — Không có tài khoản bot nào. Thứ hạng của người thật không bị bot chiếm.
+
+<a id="tc-D09-05"></a>
+### D09-05 · Game không cho biết đối thủ là bot
+
+**P0** · Tích hợp
+
+**Chuẩn bị** — Một trận toàn người thật và một trận có bot, cùng loại hàng chờ.
+
+1. Ghi mọi tin máy chủ gửi về máy A trong hai trận, từ tìm trận tới sau kết quả.
+   - **Cần đạt** — Hai trận có cùng loại tin, cùng các trường. Không có dấu bot, ID bằng 0 hay tên “Máy”.
+2. Mở lịch sử, hồ sơ đối thủ và bản xem lại, rồi tìm trong mã của trang.
+   - **Cần đạt** — Không nơi nào cho biết đối thủ là bot hay online có dùng bot.
+
+<a id="tc-D09-06"></a>
+### D09-06 · Mười mức bot xếp đúng thứ tự
+
+**P1** · Hiệu năng
+
+**Chuẩn bị** — Mô phỏng không đồ họa, seed cố định, cả đơn và đôi.
+
+1. Cho mỗi mức đấu với mức ngay dưới nó.
+   - **Cần đạt** — Mức nào cũng thắng quá nửa số trận trước mức ngay dưới, ở cả hai thể thức.
+2. Cho mức 10 đấu với bot Khó, rồi chạy lại các trận offline có seed cũ.
+   - **Cần đạt** — Mức 10 thắng ít nhất 60% số trận. Trận offline giống hệt trước khi thêm mức.
+
+<a id="tc-D09-07"></a>
+### D09-07 · Sức bot theo kịp người chơi
+
+**P1** · Hiệu năng
+
+**Chuẩn bị** — Người chơi mô phỏng có sức cố định, nằm trong dải của mười mức, chưa có trận nào.
+
+1. Đánh 20 trận làm quen với bot do máy chủ chọn.
+   - **Cần đạt** — Bot mạnh dần khi người chơi thắng liên tiếp và nhẹ dần khi thua liên tiếp.
+2. Đánh tiếp và tính tỷ lệ thắng.
+   - **Cần đạt** — Người chơi thắng 35–50% số trận.
+
+<a id="tc-D09-08"></a>
+### D09-08 · Đấu lại, hết chỗ và tắt bot
+
+**P1** · Tích hợp
+
+**Chuẩn bị** — Đấu thường với bot. Giới hạn phòng và số tài khoản bot đặt nhỏ cho môi trường thử.
+
+1. Sau trận, A bấm Đấu lại nhiều lần qua nhiều trận.
+   - **Cần đạt** — Bot có lúc đồng ý, có lúc rời phòng. Trận đấu lại có ID mới và đổi phía sân.
+2. Cho hết bot rảnh, hết phòng, rồi tắt tính năng.
+   - **Cần đạt** — A chờ tiếp như khi chưa có bot, không có lỗi. Trận đang đánh không bị cắt.
+
+<a id="tc-D09-09"></a>
+### D09-09 · Tạo tài khoản bot trong Jbam
+
+**P0** · Tích hợp
+
+**Chuẩn bị** — Cơ sở dữ liệu Jbam thử có người dùng và thành viên thật.
+
+1. Chạy lệnh tạo tài khoản hai lần.
+   - **Cần đạt** — Có đúng 60 tài khoản, 6 cho mỗi mức, tên không trùng nhau hay trùng người dùng khác. Số thành viên của shop không đổi.
+2. Thử đăng nhập bằng tài khoản bot và đọc hồ sơ của nó bằng tài khoản thường.
+   - **Cần đạt** — Không đăng nhập được. Hồ sơ không có dấu bot.
 
 <a id="task-E01"></a>
 ## E01 · Luật đánh đôi
@@ -2422,16 +2534,18 @@ Tệp sinh từ JSON bằng npm run plan:sync. Sửa dữ liệu nguồn để g
    - **Cần đạt** — Ghép A với C đúng một lần. B và D vẫn chờ đúng hàng.
 
 <a id="tc-F02-02"></a>
-### F02-02 · Tổ đội bạn bè chỉ gặp người thật
+### F02-02 · Tổ đội bạn bè không bị tách và luôn được ghép người thật trước
 
 **P0** · Đầu cuối
 
-**Chuẩn bị** — A và B lập đội đôi cùng khu vực với C, D. C vào lẻ. D chưa xếp hàng.
+**Chuẩn bị** — A và B lập đội đôi cùng khu vực với C, D. C vào lẻ. D chưa xếp hàng. Bot thay người đang tắt ở bước 1 và 2.
 
 1. Cho A+B và C chờ hết một chu kỳ mở rộng tìm đối thủ.
-   - **Cần đạt** — Không bắt đầu trận ba người hoặc điền bot. Hai bạn vẫn là một đội.
+   - **Cần đạt** — Không bắt đầu trận ba người. Hai bạn vẫn là một đội.
 2. Cho D đủ điều kiện xếp hàng rồi cả bốn xác nhận.
    - **Cần đạt** — A+B gặp C+D. Bốn ghế gắn bốn tài khoản và không ai còn trong hàng chờ.
+3. Bật bot thay người, cho A+B và C chờ quá hạn.
+   - **Cần đạt** — A+B cùng phía, C ở phía kia với một đồng đội bot. Không ai bị tách khỏi bạn mình.
 
 <a id="tc-F02-03"></a>
 ### F02-03 · Kiểm tra phiên bản và cấu hình trận chung

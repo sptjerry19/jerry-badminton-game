@@ -1,331 +1,185 @@
-import * as THREE from 'three';
+import * as T from 'three';
 import { mulberry32 } from '../core/rng';
 import { canvasTex } from './CourtTextures';
-import { buildOutdoorApron } from './CourtView';
-import { grove, sky, skyline } from './Park';
+import { buildFloor, buildOutdoorApron, TREES } from './CourtView';
+import { matte, panorama, props } from './Environment';
+import { Solids } from './Solids';
 import { buildSpectators } from './Spectators';
-import { bleachers, fence, Fixtures } from './Structures';
+import { fence } from './Structures';
 import { buildTournament } from './Tournament';
 
-type Pen = CanvasRenderingContext2D;
-type Point = readonly [number, number, number];
-const TAU = 2 * Math.PI;
 const ENDS = [-1, 1] as const;
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const STEEL = 0x59636e;
+type P3 = [number, number, number];
 
-function ground(g: THREE.Group, color: number, w = 160, l = w): void {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshLambertMaterial({ color }));
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = -.018;
-  g.add(mesh);
-}
-
-/** Copies of one unlit picture, each facing the point `to` picks for it. */
-function panels(g: THREE.Group, map: THREE.Texture, w: number, h: number, at: readonly Point[], to: (p: THREE.Vector3) => THREE.Vector3): void {
-  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, alphaTest: .5 }), at.length);
-  const item = new THREE.Object3D();
-  at.forEach((point, i) => {
-    item.position.set(...point);
-    item.lookAt(to(item.position));
-    item.updateMatrix();
-    mesh.setMatrixAt(i, item.matrix);
-  });
-  g.add(mesh);
-}
-
-/** Small bright pieces hung on sagging wires along both sides of the court, clear of the flight path. */
-function garlands(g: THREE.Group, piece: THREE.BufferGeometry, colors: readonly number[], x: number, y: number, posts: readonly number[]): void {
-  const at: THREE.Vector3[] = [], f = new Fixtures();
-  const perSpan = 9;
+/** Bulbs or pennants on wires that sag between posts along both sides, clear of the flight path. */
+function garlands(g: T.Group, piece: T.BufferGeometry, material: T.Material, colours: readonly number[], x: number, y: number, posts: readonly number[], perSpan = 9): void {
+  const at: P3[] = [], f = new Solids();
   for (const side of ENDS) for (let i = 1; i < posts.length; i++) {
-    const wire = (t: number) => V(side * x, y - Math.sin(Math.PI * t) * .55, posts[i - 1] + (posts[i] - posts[i - 1]) * t);
-    for (let j = 0; j < perSpan; j++) {
-      f.pole(0x3c3f52, wire(j / perSpan), wire((j + 1) / perSpan), .012);
-      at.push(wire((j + .5) / perSpan));
-    }
+    const wire = (t: number): P3 => [side * x, y - Math.sin(Math.PI * t) * .5, posts[i - 1] + (posts[i] - posts[i - 1]) * t];
+    f.bar('rubber', 0x1c1e22, [0, .25, .5, .75, 1].map(wire), .008, 5);
+    for (let j = 0; j < perSpan; j++) { const p = wire((j + .5) / perSpan); at.push(p); f.bar('rubber', 0x1c1e22, [p, [p[0], p[1] - .07, p[2]]], .012, 5); }
   }
-  const mesh = new THREE.InstancedMesh(piece, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), at.length);
-  const matrix = new THREE.Matrix4(), color = new THREE.Color();
-  at.forEach((p, i) => {
-    mesh.setMatrixAt(i, matrix.makeTranslation(p.x, p.y - .12, p.z));
-    mesh.setColorAt(i, color.setHex(colors[i % colors.length]));
-  });
-  g.add(mesh);
+  const mesh = new T.InstancedMesh(piece, material, at.length), matrix = new T.Matrix4(), colour = new T.Color();
+  at.forEach(([px, py, pz], i) => { mesh.setMatrixAt(i, matrix.makeTranslation(px, py - .1, pz)); mesh.setColorAt(i, colour.setHex(colours[i % colours.length])); });
   // Without shadows: thin lines across the mat would look like court lines.
-  f.addTo(g, false);
+  g.add(mesh, f.build(false));
 }
 
-/** One ring of a stadium seen from inside: radius and height at its foot, then at its top. Longer than wide, like the court. */
-function ring(g: THREE.Group, map: THREE.Texture | null, repeat: number, r0: number, y0: number, r1: number, y1: number, color = 0xffffff): void {
-  if (map) {
-    // The inside of a cylinder shows its picture mirrored.
-    map.wrapS = THREE.RepeatWrapping;
-    map.repeat.x = -repeat;
+/** Tapered mast with two LED floodlights on a cross arm. */
+function floodlight(f: Solids, x: number, z: number): void {
+  f.turned('steel', STEEL, [[.2, 0], [.2, .03], [.11, .05], [.1, .4], [.055, 5.6], [0, 5.62]], [x, 0, z], 18);
+  f.bar('steel', STEEL, [[x, 5.45, z - .85], [x, 5.45, z + .85]], .035);
+  for (const d of ENDS) {
+    f.frame.makeRotationZ(Math.sign(x) * .75).setPosition(x - Math.sign(x) * .12, 5.55, z + d * .55);
+    f.box('paint', 0x23282e, .62, .1, .78, [0, 0, 0], .03);
+    for (let i = 0; i < 8; i++) f.box('paint', 0x2f353c, .5, .08, .016, [0, .08, -.32 + i * .09], 0);
+    f.box('plastic', 0xe9edf0, .54, .02, .7, [0, -.052, 0], 0);
+    f.frame.identity();
   }
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 64, 1, true),
-    new THREE.MeshBasicMaterial({ map, color, side: THREE.BackSide }));
-  mesh.position.y = (y0 + y1) / 2;
-  mesh.scale.z = 1.2;
+}
+
+/** Peaked canopies over the officials: stretched cloth on a frame of tubes. */
+function canopies(g: T.Group, f: Solids): void {
+  const at: number[] = [], index: number[] = [], rgb: number[] = [], z = -11.6, n = 12, rise = 7, colour = new T.Color();
+  for (const x of [-4, 0, 4]) {
+    for (const s of ENDS) for (const t of ENDS) {
+      f.bar('steel', 0xc3c9d0, [[x + s * 1.81, 0, z + t * 1.56], [x + s * 1.81, 2.46, z + t * 1.56]], .033); f.box('steel', 0x8b929a, .24, .015, .24, [x + s * 1.81, .01, z + t * 1.56], 0);
+      f.bar('steel', 0xc3c9d0, [[x + s * 1.81, 2.44, z + t * 1.56], [x, 3.2, z]], .018, 6);
+    }
+    for (const t of ENDS) { f.bar('steel', 0xc3c9d0, [[x - 1.81, 2.44, z + t * 1.56], [x + 1.81, 2.44, z + t * 1.56]], .022); f.bar('steel', 0xc3c9d0, [[x + t * 1.81, 2.44, z - 1.56], [x + t * 1.81, 2.44, z + 1.56]], .022); }
+    const corners = [[-1.95, 1.72], [1.95, 1.72], [1.95, -1.72], [-1.95, -1.72]];
+    for (let side = 0; side < 4; side++) {
+      const a = corners[side], b = corners[(side + 1) % 4], base = at.length / 3, high = x ? .78 : 1;
+      for (let j = -1; j <= rise; j++) for (let i = 0; i <= n; i++) {
+        const u = i / n, v = 1 - Math.max(0, j) / rise, px = (a[0] + (b[0] - a[0]) * u) * v, pz = (a[1] + (b[1] - a[1]) * u) * v;
+        // The lowest row is the hanging edge.
+        at.push(x + px, j < 0 ? 2.3 + Math.abs(Math.sin(u * Math.PI * 4)) * .05 : 2.5 + (1 - v) ** 1.65 * high - Math.sin(Math.PI * u) * .07 * v, z + pz);
+        colour.setHex(j < 0 ? 0x24499c : 0xe9ecee); rgb.push(colour.r, colour.g, colour.b);
+      }
+      for (let j = 0; j <= rise; j++) for (let i = 0; i < n; i++) { const k = base + j * (n + 1) + i; index.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1); }
+    }
+  }
+  const cloth = new T.BufferGeometry();
+  cloth.setAttribute('position', new T.Float32BufferAttribute(at, 3)); cloth.setAttribute('color', new T.Float32BufferAttribute(rgb, 3)); cloth.setIndex(index); cloth.computeVertexNormals();
+  const mesh = new T.Mesh(cloth, matte({ vertexColors: true, side: T.DoubleSide }));
+  mesh.castShadow = true;
   g.add(mesh);
 }
 
-/** A block of distant seats and people, as large on screen as a shuttle, so kept dim: the shuttle has to stay brighter than all of them. */
-function crowd(seed: number, seat: string, step: string, shirts: readonly string[]): THREE.CanvasTexture {
-  const rand = mulberry32(seed);
-  return canvasTex(1024, 512, c => {
-    const rows = 12, h = 512 / rows, w = 1024 / 40;
-    c.fillStyle = step; c.fillRect(0, 0, 1024, 512);
-    for (let row = 0; row < rows; row++) {
-      const y = row * h;
-      c.fillStyle = seat; c.fillRect(0, y + h * .55, 1024, h * .45);
-      for (let i = 2; i < 40; i++) {
-        if (rand() < .16) continue;
-        const x = (i + .5) * w + rand() * 5 - 2.5;
-        c.fillStyle = shirts[Math.floor(rand() * shirts.length)];
-        c.beginPath(); c.ellipse(x, y + h * .82, w * .4, h * .34, 0, 0, TAU); c.fill();
-        c.fillStyle = ['#a8714f', '#8a5a40', '#b98260'][Math.floor(rand() * 3)];
-        c.beginPath(); c.arc(x, y + h * .4, w * .27, 0, TAU); c.fill();
-        c.fillStyle = '#231a26';
-        c.beginPath(); c.arc(x, y + h * .34, w * .28, Math.PI, TAU); c.fill();
-      }
-    }
-    c.globalAlpha = .72; c.fillStyle = step; c.fillRect(0, 0, 1024, 512); c.globalAlpha = 1;
-    // Stairs between two blocks.
-    c.fillStyle = step; c.fillRect(0, 0, w * 1.6, 512);
-  });
+/** Jerry Outdoor: a tournament court in a city park. */
+export function park(): T.Group {
+  const g = new T.Group(), f = new Solids();
+  g.add(panorama('jerry-outdoor', .92, 2.3), buildOutdoorApron('track', 1.4, 0xb4604a, 'jerry-outdoor'));
+  buildTournament(g);
+  fence(g); canopies(g, f);
+  for (const x of ENDS) for (const z of ENDS) floodlight(f, x * 8.9, z * 9);
+  g.add(f.build(), props('tree', TREES['jerry-outdoor']), props('bench', ENDS.flatMap(s => [-11.4, 11.4].map(z => ({ x: s * 8.6, z, turn: -s * Math.PI / 2, size: 1.35 })))));
+  return g;
 }
 
-/** Text running round a stadium. */
-function ribbon(text: string, back: string, ink: string): THREE.CanvasTexture {
-  return canvasTex(1024, 64, c => {
-    c.fillStyle = back; c.fillRect(0, 0, 1024, 64);
-    c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = 'italic 900 44px Arial Black, Arial';
-    c.fillText(text, 512, 35, 960);
-  });
+/** Basketball stand: bent post, board with its painted frame, ring and net. */
+function hoop(f: Solids, x: number, z: number): void {
+  const s = -Math.sign(x), board = x + s * .95;
+  f.turned('steel', STEEL, [[.24, 0], [.24, .03], [.09, .06], [.085, .2]], [x, 0, z]);
+  f.bar('steel', STEEL, [[x, .1, z], [x, 2.7, z], [x + s * .12, 3.25, z], [board - s * .08, 3.62, z]], .075, 14);
+  f.bar('steel', STEEL, [[x, 2.3, z], [board - s * .06, 3.25, z]], .03);
+  f.box('plastic', 0xe6eaec, .05, 1.2, 1.85, [board, 3.7, z], .02);
+  for (const [y, h, d, w] of [[3.12, .05, 0, 1.8], [4.28, .05, 0, 1.8], [3.7, 1.2, -.9, .05], [3.7, 1.2, .9, .05], [3.42, .04, 0, .62], [3.86, .04, 0, .62], [3.64, .46, -.3, .04], [3.64, .46, .3, .04]] as const) f.box('paint', 0xb5382a, .012, h, w, [board + s * .03, y, z + d], 0);
+  f.add('steel', 0xc94f22, new T.TorusGeometry(.24, .012, 8, 28), [board + s * .32, 3.34, z, Math.PI / 2]);
+  f.box('steel', 0xc94f22, .1, .1, .16, [board + s * .06, 3.32, z], .01);
+  for (let i = 0; i < 12; i++) for (const turn of ENDS) { const a = i * Math.PI / 6, b = a + turn * .5, c = b + turn * .4; f.bar('cloth', 0xeceff0, [[board + s * .32 + Math.cos(a) * .24, 3.33, z + Math.sin(a) * .24], [board + s * .32 + Math.cos(b) * .18, 3.15, z + Math.sin(b) * .18], [board + s * .32 + Math.cos(c) * .15, 2.95, z + Math.sin(c) * .15]], .004, 3); }
 }
 
-function school(): THREE.Group {
-  const g = new THREE.Group(), f = new Fixtures();
-  ground(g, 0xd8b27c);
-  g.add(sky(), buildOutdoorApron('#7f97b5'), buildSpectators(1, false));
-  grove(g, ['#5c2747', '#7c3357', '#9f4870', '#c1628a', '#d97fa3', '#e898b6', '#f0b0c6', '#f7c6d6'], false);
-  const length = 46, height = 10.5, z = 21;
-  const front = canvasTex(2048, 512, c => {
-    const rand = mulberry32(77);
-    c.fillStyle = '#b4533b'; c.fillRect(0, 0, 2048, 512);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 86; x++) {
-      if (rand() < .55) continue;
-      c.fillStyle = rand() < .5 ? '#a34731' : '#c4644a';
-      c.fillRect(x * 24 + (y % 2) * 12, y * 8, 22, 6);
-    }
-    for (const y of [0, 164, 328, 496]) { c.fillStyle = '#e9c9a0'; c.fillRect(0, y, 2048, 14); }
-    for (let floor = 0; floor < 3; floor++) for (let i = 0; i < 20; i++) {
-      const x = 22 + i * 102, y = 38 + floor * 164;
-      if (floor === 2 && (i === 9 || i === 10)) continue;
-      c.fillStyle = '#e9c9a0'; c.fillRect(x, y, 68, 100);
-      c.fillStyle = '#35618f'; c.fillRect(x + 6, y + 6, 56, 88);
-      c.fillStyle = '#5b8fbd'; c.beginPath(); c.moveTo(x + 6, y + 60); c.lineTo(x + 50, y + 6); c.lineTo(x + 62, y + 6); c.lineTo(x + 6, y + 82); c.fill();
-      c.fillStyle = '#e9c9a0'; c.fillRect(x + 31, y + 6, 6, 88); c.fillRect(x + 6, y + 44, 56, 6);
-    }
-    c.fillStyle = '#e9c9a0'; c.fillRect(930, 344, 188, 168);
-    c.fillStyle = '#2c4668'; c.fillRect(944, 358, 76, 154); c.fillRect(1028, 358, 76, 154);
-  });
-  const blocks: Point[] = ENDS.map(end => [0, height / 2, end * z]);
-  panels(g, front, length, height, blocks, p => V(0, p.y, 0));
-  const clock = canvasTex(256, 256, c => {
-    c.fillStyle = '#f0d9b5'; c.beginPath(); c.arc(128, 128, 126, 0, TAU); c.fill();
-    c.strokeStyle = c.fillStyle = '#2c3550'; c.lineWidth = 12; c.beginPath(); c.arc(128, 128, 116, 0, TAU); c.stroke();
-    for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.beginPath(); c.arc(128 + Math.cos(a) * 94, 128 + Math.sin(a) * 94, i % 3 ? 5 : 10, 0, TAU); c.fill(); }
-    c.lineCap = 'round'; c.beginPath(); c.moveTo(128, 60); c.lineTo(128, 128); c.lineTo(172, 150); c.stroke();
-  });
-  panels(g, clock, 3, 3, ENDS.map(end => [0, 13, end * (z - .9)]), p => V(0, p.y, 0));
-  for (const end of ENDS) {
-    f.box(0x9c3a2c, 0, height + .5, end * (z + 1.6), length + 1.5, .45, 4.6, end * .42);
-    f.box(0xb4533b, 0, height + 1.4, end * (z + 1.2), 4.6, 7.4, 4);
-    f.box(0xe9c9a0, 0, height + 5.2, end * (z + 1.2), 5.2, .4, 4.6);
-    f.box(0x9c3a2c, 0, height + 5.9, end * (z + 1.2), 3.8, 1.1, 3.4);
-    f.box(0xe9c9a0, 0, .12, end * (z - 1), 5, .24, 2);
-  }
-  // Benches for the pupils, and a basketball hoop on each side.
+/** School Court: in the courtyard of an old college, with benches for the pupils and basketball stands. */
+export function school(): T.Group {
+  const g = new T.Group(), f = new Solids(), wood = 0xa9794a;
+  // Paving grey enough for the white shuttle to stand out low over the far baseline.
+  g.add(panorama('school-court', .8, 2.4), buildOutdoorApron('concrete', 3, 0x7b8997, 'school-court'), buildSpectators(1, false));
   for (const side of ENDS) {
-    f.box(0xc98a4b, side * 5.52, .42, 0, .86, .07, 17);
-    for (let i = -8; i <= 8; i += 2) f.box(0x5b4638, side * 5.52, .2, i, .7, .4, .1);
-    const at = side * 7.6, hoop = side * -6.8;
-    f.pole(0x31507c, V(at, 0, hoop), V(at, 3.3, hoop), .09);
-    f.box(0x2c6fb7, at - side * .35, 3.5, hoop, .08, 1.25, 1.9);
-    f.box(0xffb13d, at - side * .41, 3.35, hoop, .05, .5, .7);
-    f.box(0xff6a2b, at - side * .72, 3.12, hoop, .5, .05, .5);
+    // Benches of three planks on concrete feet, with a back rail.
+    for (const z of [-5.65, 0, 5.65]) {
+      for (let i = 0; i < 3; i++) f.box('plastic', wood, .19, .05, 5.5, [side * (5.24 + i * .2), .415, z], .012);
+      f.box('plastic', wood, .045, .2, 5.5, [side * 5.86, .82, z, 0, 0, side * -.14], .012);
+      for (const d of [-2.2, 0, 2.2]) { f.box('paint', 0x8e9294, .5, .39, .14, [side * 5.44, .195, z + d], .02); f.bar('steel', STEEL, [[side * 5.7, .2, z + d], [side * 5.86, .92, z + d]], .022); }
+    }
+    hoop(f, side * 8.2, side * -9.6);
+    for (const z of [-13, -6.5, 0, 6.5, 13]) { f.bar('steel', STEEL, [[side * 8.6, 0, z], [side * 8.6, 4.75, z]], .04); f.turned('steel', STEEL, [[.14, 0], [.14, .02], [.05, .05]], [side * 8.6, 0, z], 14); }
+    // Bicycle stands behind the baseline.
+    for (let i = 0; i < 6; i++) { const x = side * 6 + i * .7 - 1.8, z = side * 12.4; f.bar('steel', 0xaab1b8, [[x, 0, z - .4], [x, .8, z - .36], [x, .92, z - .2], [x, .92, z + .2], [x, .8, z + .36], [x, 0, z + .4]], .024); }
   }
-  garlands(g, new THREE.CircleGeometry(.26, 3, -Math.PI / 2).rotateY(Math.PI / 2), [0xff6a4d, 0xffc23d, 0x3f9be0, 0x57b86b], 8, 4.6, [-13, -6.5, 0, 6.5, 13]);
-  f.addTo(g);
+  const pennant = new T.Shape().moveTo(-.2, 0).lineTo(.2, 0).lineTo(0, -.46);
+  garlands(g, new T.ShapeGeometry(pennant).rotateY(Math.PI / 2), matte({ side: T.DoubleSide }), [0xc9503a, 0xd9a13a, 0x3f7fb5, 0x4d9560], 8.6, 4.7, [-13, -6.5, 0, 6.5, 13]);
+  g.add(f.build(), props('tree', TREES['school-court']), props('bench', ENDS.map(s => ({ x: s * -4, z: s * 12.2, turn: s > 0 ? Math.PI : 0, size: 1.35 }))));
   return g;
 }
 
-function sunset(): THREE.Group {
-  const g = new THREE.Group(), f = new Fixtures(), lit = new Fixtures();
-  ground(g, 0xb58a4a);
-  g.add(sky({
-    stops: [[0, '#3b2a6b'], [.45, '#7a3f8c'], [.68, '#c2557d'], [.84, '#ee7a5a'], [.95, '#ffab57'], [1, '#ffd08a']],
-    streak: 'rgba(255,190,150,.35)', cloud: ['#ffc59a', '#e88a86', '#8f5590'],
-    // One sun at each end, a little to the side of the net. Orange, so a white shuttle still shows on it.
-    paint: c => { for (const x of [3072 - 100, 1024 - 100]) {
-      const glow = c.createRadialGradient(x, 415, 30, x, 415, 300);
-      glow.addColorStop(0, 'rgba(255,160,70,.95)'); glow.addColorStop(.25, 'rgba(250,130,75,.5)'); glow.addColorStop(1, 'rgba(255,120,80,0)');
-      c.fillStyle = glow; c.fillRect(x - 300, 115, 600, 600);
-      c.fillStyle = '#ff9a35'; c.beginPath(); c.ellipse(x, 415, 68, 34, 0, 0, TAU); c.fill();
-    } },
-  }), buildOutdoorApron('#b4705c'));
-  skyline(g, { wall: '#8a5a8e', window: '#5a3b74', lit: '#ffcf7a', litShare: .35, lintel: '#4a2f66',
-    tints: [0xffffff, 0xe6c6ff, 0xffc9c0, 0xd9b8f0], glow: 0x6b3f66 });
-  grove(g, ['#1f1733', '#2c1e3d', '#3d2544', '#522c47', '#6b3546', '#8c4340', '#b45a38', '#d97c36'], true, 0x8a6478);
-  // Low timber fence, benches and lanterns: a park path rather than a stadium.
-  const wood = 0x7a4a35, posts = [-10.5, -5.25, 0, 5.25, 10.5];
+/** Sunset Park: a court on the grass with a timber fence, park benches and lit lanterns. */
+export function sunset(): T.Group {
+  const g = new T.Group(), f = new Solids(), wood = 0x6e4c38, posts = [-10.5, -5.25, 0, 5.25, 10.5];
+  g.add(panorama('sunset-park', .84, 2.4, 0xffe6d2), buildOutdoorApron('track', 1.4, 0x9c5f4c, 'sunset-park'));
+  const random = mulberry32(3);
   for (const side of ENDS) {
-    for (const y of [.45, .85]) { f.box(wood, side * 8.6, y, 0, .09, .13, 26.4); f.box(wood, 0, y, side * 13.2, 17.2, .13, .09); }
-    for (let i = 0; i <= 10; i++) f.box(0x633a2b, side * 8.6, .52, -13.2 + i * 2.64, .16, 1.04, .16);
-    for (let i = 0; i <= 6; i++) f.box(0x633a2b, -8.6 + i * 2.87, .52, side * 13.2, .16, 1.04, .16);
-    for (const at of [-2.6, 2.6]) {
-      f.box(0xb5713f, side * 6.5, .46, at, .62, .08, 2.6);
-      f.box(0xb5713f, side * 6.86, .86, at, .07, .42, 2.6, 0);
-      for (const d of [-1, 1]) f.box(0x3b3346, side * 6.6, .22, at + d, .6, .44, .08);
+    for (const y of [.42, .86]) {
+      for (let i = 0; i < 10; i++) f.box('plastic', wood, .05, .15, 2.62, [side * 8.68, y + random() * .02, -11.88 + i * 2.64, random() * .008], .012);
+      for (let i = 0; i < 6; i++) f.box('plastic', wood, 2.85, .15, .05, [-7.17 + i * 2.87, y + random() * .02, side * 13.28], .012);
     }
-    for (const at of posts) {
-      f.pole(0x3b3346, V(side * 6.6, 0, at), V(side * 6.6, 3.5, at), .06);
-      f.box(0x3b3346, side * 6.6, 3.3, at, .46, .07, .46);
-      lit.box(0xffc46b, side * 6.6, 3.06, at, .3, .4, .3);
-      f.box(0x3b3346, side * 6.6, 2.82, at, .36, .06, .36);
-    }
+    for (let i = 0; i <= 10; i++) f.box('plastic', 0x5c3f2f, .13, 1.12, .13, [side * 8.6, .56, -13.2 + i * 2.64, 0, random() * .05], .02);
+    for (let i = 0; i <= 6; i++) f.box('plastic', 0x5c3f2f, .13, 1.12, .13, [-8.6 + i * 2.87, .56, side * 13.2, 0, random() * .05], .02);
   }
-  garlands(g, new THREE.SphereGeometry(.07, 6, 5), [0xffd27a, 0xff9d5c], 6.6, 3.5, posts);
-  f.addTo(g);
-  lit.addTo(g, false, 1, new THREE.MeshBasicMaterial());
+  garlands(g, new T.SphereGeometry(.055, 12, 8), new T.MeshBasicMaterial(), [0xffdb9a, 0xffc67c], 6.9, 4.7, posts);
+  g.add(f.build(), props('lamp', ENDS.flatMap(s => posts.map(z => ({ x: s * 6.9, z, size: 1.32 })))),
+    props('bench', ENDS.flatMap(s => [-7.9, -2.62, 2.62, 7.9].map(z => ({ x: s * 7.5, z, turn: -s * Math.PI / 2, size: 1.38 }))), true), props('tree', TREES['sunset-park']));
   return g;
 }
 
-function rooftop(): THREE.Group {
-  const g = new THREE.Group(), f = new Fixtures(), lit = new Fixtures();
-  // The roof itself; the towers around it start far below.
-  ground(g, 0x596280, 30, 38);
-  g.add(sky({
-    stops: [[0, '#16225c'], [.5, '#2f4596'], [.74, '#6a62b4'], [.9, '#c77fa8'], [1, '#f0a38c']],
-    streak: 'rgba(210,190,255,.3)',
-    paint: c => { const rand = mulberry32(12); c.fillStyle = '#c9d4ff'; for (let i = 0; i < 260; i++) c.fillRect(rand() * 4096, rand() * 260, 2, 2); },
-  }), buildOutdoorApron('#a39a94', false));
-  skyline(g, { wall: '#2c3a78', window: '#1a2350', lit: '#ffc45e', litShare: .4, lintel: '#151c44',
-    tints: [0xffffff, 0xa8d8ff, 0xd8b0ff, 0x88b4e8], near: .62, drop: 26 });
-  fence(g, f);
+/** Rooftop Court: a caged court on a flat roof among the towers of a city at dusk. */
+export function rooftop(): T.Group {
+  const g = new T.Group(), f = new Solids(), wall = 0x8d8a88, dark = 0x3a4048;
+  // The roof ends at its parapet; beyond it the photograph goes on down to the streets.
+  const deck = buildFloor(25.4, 37.4, 'concrete', 3, 0x8a8886);
+  deck.position.y = -.012;
+  g.add(panorama('rooftop-court', .9), deck, buildOutdoorApron('concrete', 3, 0xa39d98));
+  fence(g, 0x4a525c, '#59636c', 3.6);
   for (const side of ENDS) {
-    // Parapet, air conditioners and a planter row inside the cage.
-    f.box(0x4b5475, side * 10.3, .55, 0, .35, 1.1, 28); f.box(0x4b5475, 0, .55, side * 13.95, 21, 1.1, .35);
-    f.box(0x6d7799, side * 10.3, 1.13, 0, .5, .08, 28); f.box(0x6d7799, 0, 1.13, side * 13.95, 21, .08, .5);
-    for (const at of [-7.6, -5.8, 5.8, 7.6]) {
-      f.box(0xaeb8cf, side * 8.9, .62, at, 1.1, 1.1, 1.45);
-      f.box(0x39425f, side * 8.33, .64, at, .05, .8, .95);
-      f.box(0x6d7799, side * 8.9, .05, at, 1.2, .1, 1.55);
-    }
-    f.box(0x8a5a44, side * 8.7, .28, 0, .7, .56, 6.4);
-    for (let i = 0; i < 9; i++) f.box([0x2f7d5b, 0x3d9468, 0x28694f][i % 3], side * 8.7, .78, -2.8 + i * .7, .62, .5 + (i % 2) * .22, .62);
-    // Stairwell and water tank outside the cage, one of each at both ends.
-    const end = side * 16.2;
-    f.box(0x737da0, side * -7.4, 1.6, end, 4, 3.2, 2.8); f.box(0x4b5475, side * -7.4, 3.28, end, 4.4, .16, 3.2);
-    for (const dx of [-2.6, 2.6]) f.pole(0x39425f, V(side * -7.6 + dx, 0, side * 18.1), V(side * -7.6 + dx, 8.3, side * 18.1), .09);
-    lit.box(0xffcf85, side * -7.4, 1.15, end - side * 1.42, 1.1, 2.1, .05);
-    for (const dx of [-1.1, 1.1]) for (const dz of [-1.1, 1.1]) f.pole(0x39425f, V(side * 7.6 + dx, 0, end + dz), V(side * 7.6 + dx, 2.9, end + dz), .09);
-    f.pole(0xb0654a, V(side * 7.6, 2.9, end), V(side * 7.6, 5.7, end), 1.7);
-    f.pole(0x7c4232, V(side * 7.6, 5.7, end), V(side * 7.6, 6, end), 1.85);
-  }
-  const neon = canvasTex(512, 256, c => {
-    c.fillStyle = '#1b1440'; c.fillRect(0, 0, 512, 256);
-    c.strokeStyle = '#ff5fb0'; c.lineWidth = 10; c.strokeRect(14, 14, 484, 228);
-    c.textAlign = 'center'; c.fillStyle = '#5fe3ff'; c.font = 'italic 900 118px Arial Black, Arial'; c.fillText('JERRY', 256, 132, 440);
-    c.fillStyle = '#ff8ac6'; c.font = '900 54px Arial'; c.fillText('ROOFTOP', 256, 206, 440);
-  });
-  panels(g, neon, 7, 3.5, ENDS.map(side => [side * -7.6, 6.6, side * 18]), p => V(p.x, p.y, 0));
-  garlands(g, new THREE.SphereGeometry(.075, 6, 5), [0xffd27a, 0x7fe0ff, 0xff9ad0], 7.6, 3.9, [-12, -6, 0, 6, 12]);
-  for (const side of ENDS) for (const at of [-12, -6, 0, 6, 12]) f.pole(0x39425f, V(side * 7.6, 0, at), V(side * 7.6, 3.95, at), .05);
-  f.addTo(g);
-  lit.addTo(g, false, 1, new THREE.MeshBasicMaterial());
-  return g;
-}
+    f.box('paint', wall, .3, 1.05, 37.6, [side * 12.7, .52, 0], .02); f.box('paint', wall, 25.7, 1.05, .3, [0, .52, side * 18.7], .02);
+    f.box('steel', 0xa3a9af, .42, .05, 37.8, [side * 12.7, 1.07, 0], .012); f.box('steel', 0xa3a9af, 25.9, .05, .42, [0, 1.07, side * 18.7], .012);
+    for (let i = 0; i < 3; i++) f.bar('steel', 0x9aa1a8, [[side * (11.9 + i * .14), .1, -17], [side * (11.9 + i * .14), .1, 17]], .04 + i * .012, 10);
+    for (let z = -16; z <= 16; z += 3.2) f.box('rubber', 0x2c3035, .6, .06, .1, [side * 12.05, .03, z], .01);
 
-function nightStadium(): THREE.Group {
-  const g = new THREE.Group(), f = new Fixtures();
-  ground(g, 0x2f7a48);
-  g.add(sky({
-    stops: [[0, '#050a20'], [.6, '#0c1a42'], [1, '#27407a']],
-    paint: c => {
-      // No stars: from the court they are as big as a high shuttle, and brighter.
-      for (const x of [3072 + 300, 1024 + 300]) { c.fillStyle = '#f3e2ac'; c.beginPath(); c.ellipse(x, 210, 34, 17, 0, 0, TAU); c.fill(); }
-    },
-  }), buildOutdoorApron('#a8442f', false));
-  buildTournament(g, false);
-  for (const side of ENDS) bleachers(f, side);
-  ring(g, ribbon('JERRY BADMINTON  ★  NIGHT CUP', '#12357e', '#ffb43d'), 9, 16.5, 0, 16.5, 1.5);
-  ring(g, crowd(5, '#22407e', '#131f42', ['#2f62c4', '#c4562e', '#d19a2c', '#4a86c9', '#7f3a78', '#38527f']), 9, 16.5, 1.5, 26, 8.6);
-  ring(g, ribbon('★  ★  ★  ★  ★  ★  ★  ★', '#0c1a3e', '#5fb4ff'), 12, 26, 8.6, 26, 9.4);
-  // Roof edge over the back rows, open above the court.
-  ring(g, null, 1, 26, 10.6, 21.5, 11.8, 0x1b2c58);
-  const lamps = canvasTex(256, 160, c => {
-    c.fillStyle = '#26345c'; c.fillRect(0, 0, 256, 160);
-    for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) {
-      const at = c.createRadialGradient(28 + x * 50, 30 + y * 50, 4, 28 + x * 50, 30 + y * 50, 22);
-      at.addColorStop(0, '#fff8dc'); at.addColorStop(.65, '#ffe9a6'); at.addColorStop(1, '#8a7a52');
-      c.fillStyle = at; c.beginPath(); c.arc(28 + x * 50, 30 + y * 50, 21, 0, TAU); c.fill();
+    const end = side * 16.4, x = side * -7.4;
+    // Stairwell with its door, lamp and flashing.
+    f.box('paint', wall, 4, 3.1, 2.8, [x, 1.55, end], .02); f.box('steel', 0x8d949b, 4.3, .12, 3.1, [x, 3.14, end], .02);
+    f.box('paint', dark, 1.14, 2.2, .06, [x, 1.1, end - side * 1.4], .01); f.box('paint', 0x5f6872, .98, 2.06, .06, [x, 1.05, end - side * 1.43], .01);
+    f.bar('steel', 0xc2c8ce, [[x + .34, 1.0, end - side * 1.47], [x + .34, 1.0, end - side * 1.54], [x + .2, 1.0, end - side * 1.54]], .014, 8);
+    f.box('paint', dark, .3, .12, .18, [x, 2.5, end - side * 1.48], .02); f.box('glow', 0xffd9a0, .24, .02, .12, [x, 2.43, end - side * 1.48], 0);
+    for (let i = 0; i < 9; i++) f.box('paint', 0x4d555e, .9, .05, .02, [x + 1.4, 1.5 + i * .09, end - side * 1.41, side * .4], 0);
+    // Water tank of staves in steel hoops on a braced stand.
+    const tx = side * 7.6, legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
+    legs.forEach(([a, b], i) => { const [c, d] = legs[(i + 1) % 4]; f.bar('steel', dark, [[tx + a * 1.15, 0, end + b * 1.15], [tx + a * 1.05, 2.7, end + b * 1.05]], .07); f.bar('steel', dark, [[tx + a * 1.14, .3, end + b * 1.14], [tx + c * 1.06, 2.5, end + d * 1.06]], .022, 6); f.bar('steel', dark, [[tx + a * 1.05, 2.7, end + b * 1.05], [tx + c * 1.05, 2.7, end + d * 1.05]], .06); });
+    f.turned('steel', dark, [[0, 2.74], [1.62, 2.74], [1.62, 2.82], [0, 2.82]], [tx, 0, end], 32);
+    for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20; f.box('plastic', i % 3 ? 0x7c5a44 : 0x6b4c39, .05, 2.6, .238, [tx + Math.cos(a) * 1.5, 4.12, end + Math.sin(a) * 1.5, 0, -a], 0); }
+    for (const y of [3.0, 3.6, 4.2, 4.8, 5.3]) f.add('steel', 0x4a5058, new T.TorusGeometry(1.535, .018, 6, 40), [tx, y, end, Math.PI / 2]);
+    f.turned('steel', 0x59616a, [[1.68, 5.4], [1.66, 5.46], [.12, 6.15], [.1, 6.3], [0, 6.3]], [tx, 0, end], 32);
+    for (const z of [-12, -6, 0, 6, 12]) f.bar('steel', dark, [[side * 7.9, 0, z], [side * 7.9, 4.05, z]], .04);
+  }
+  // Neon tubes on a frame above each stairwell.
+  const neon = canvasTex(1024, 512, c => {
+    c.fillStyle = '#0c0d14'; c.fillRect(0, 0, 1024, 512);
+    c.textAlign = 'center'; c.lineJoin = 'round';
+    for (const [text, y, font, tone] of [['JERRY', 262, 'italic 700 230px Arial', '#58d6ee'], ['ROOFTOP', 420, '600 108px Arial', '#ff6fae']] as const) {
+      c.font = font; c.shadowColor = c.strokeStyle = tone; c.shadowBlur = 34; c.lineWidth = 11; c.strokeText(text, 512, y, 880); c.shadowBlur = 0; c.strokeStyle = '#fff4fa'; c.lineWidth = 3.5; c.strokeText(text, 512, y, 880);
     }
   });
-  const towers: Point[] = ENDS.flatMap(x => ENDS.map((z): Point => [x * 21, 17, z * 26]));
-  panels(g, lamps, 6.4, 4, towers, () => V(0, 0, 0));
-  for (const [x, y, z] of towers) f.pole(0x4d5b85, V(x * 1.04, 0, z * 1.04), V(x * 1.04, y, z * 1.04), .32);
-  f.addTo(g);
-  return g;
-}
-
-function championship(): THREE.Group {
-  const g = new THREE.Group(), f = new Fixtures(), lit = new Fixtures();
-  ground(g, 0x2a1024, 70, 80);
-  g.add(buildOutdoorApron('#6d1a35', false));
-  buildTournament(g, false, { hoarding: ['#5a0f2c', '#8f1c3c', '#470b24'], wedge: '#b62a4c', stripe: '#d99a2b', tip: '#ffd56a',
-    flag: ['#8f1c3c', '#d99a2b'], dark: 0x35102a, main: 0x8f1c3c });
-  for (const side of ENDS) bleachers(f, side);
-  const seats = crowd(9, '#6b1836', '#2a0d22', ['#a83a3a', '#c98a2c', '#7a3f8f', '#4d5fae', '#b5527a', '#5c3a56']);
-  ring(g, ribbon('CHAMPIONSHIP ARENA  ★  GRAND FINAL', '#3a0a20', '#ffc94d'), 8, 16, 0, 16, 1.6);
-  ring(g, seats, 9, 16, 1.6, 23, 7);
-  ring(g, ribbon('★  JERRY BADMINTON WORLD CHAMPIONSHIP  ★', '#2a0815', '#e8a838'), 8, 23, 7, 23, 8.5);
-  ring(g, seats, 9, 23, 8.5, 31, 15, 0x9a7a94);
-  const roof = new THREE.Mesh(new THREE.CircleGeometry(32, 48), new THREE.MeshBasicMaterial({ color: 0x170a1c }));
-  roof.rotation.x = Math.PI / 2; roof.position.y = 15; roof.scale.y = 1.2;
-  g.add(roof);
-  // Lighting rig above the stands, not above the court, and spotlights falling on the crowd.
+  const lit = new T.MeshBasicMaterial({ map: neon });
   for (const side of ENDS) {
-    const x = side * 9.4;
-    for (const y of [10.4, 11.1]) for (const dx of [-.35, .35]) f.pole(0xb98a3a, V(x + dx, y, -14), V(x + dx, y, 14), .05);
-    for (let i = 0; i < 14; i++) f.pole(0xb98a3a, V(x - .35, i % 2 ? 10.4 : 11.1, -14 + i * 2), V(x + .35, i % 2 ? 11.1 : 10.4, -12 + i * 2), .035);
-    for (let i = 0; i < 7; i++) { f.box(0x231427, x, 10.1, -12 + i * 4, .6, .5, .7); lit.box(0xffe2a0, x, 9.83, -12 + i * 4, .46, .06, .54); }
+    const x = side * -7.4, z = side * 17.2, face = new T.Mesh(new T.PlaneGeometry(4.4, 2.2), lit);
+    face.position.set(x, 5.2, z - side * .09); face.rotation.y = side > 0 ? Math.PI : 0; g.add(face);
+    f.box('paint', 0x1b1d23, 4.56, 2.36, .14, [x, 5.2, z], .03);
+    for (const d of [-1.7, 1.7]) { f.bar('steel', dark, [[x + d, 3.1, z + side * .1], [x + d, 6.3, z + side * .1]], .05); f.bar('steel', dark, [[x + d, 5.6, z + side * .1], [x + d, 3.2, z + side * 1]], .03); }
   }
-  const pennant = canvasTex(256, 640, c => {
-    const bg = c.createLinearGradient(0, 0, 0, 640); bg.addColorStop(0, '#a3203f'); bg.addColorStop(1, '#5c1030');
-    c.fillStyle = bg; c.fill(new Path2D('M0 0 H256 V640 L128 560 L0 640 Z'));
-    c.strokeStyle = c.fillStyle = '#ffc94d'; c.lineWidth = 12; c.stroke(new Path2D('M10 6 H246 V620 L128 546 L10 620 Z'));
-    c.fill(new Path2D('M78 170 H178 V230 Q178 300 140 314 V352 H168 V376 H88 V352 H116 V314 Q78 300 78 230 Z'));
-    c.lineWidth = 14; c.stroke(new Path2D('M78 188 H48 Q48 252 88 262 M178 188 H208 Q208 252 168 262'));
-    c.textAlign = 'center'; c.font = '900 64px Arial'; c.fillText('JERRY', 128, 466, 200);
-  });
-  panels(g, pennant, 2, 5, [-11, -5.5, 5.5, 11].flatMap(x => ENDS.map((end): Point => [x, 9.6, end * 19])), p => V(p.x * .4, p.y, 0));
-  // The cup on its stand, level with the scoreboard.
-  const outline = ([[0, 0], [.34, 0], [.34, .08], [.1, .16], [.08, .42], [.2, .52], [.42, .78], [.5, 1.2], [.46, 1.2], [.36, .8], [0, .62]] as const)
-    .map(([x, y]) => new THREE.Vector2(x, y));
-  const cup = new THREE.Mesh(new THREE.LatheGeometry(outline, 20), new THREE.MeshPhongMaterial({ color: 0xf0b030, emissive: 0x6a3f08, specular: 0xfff0b0, shininess: 60, side: THREE.DoubleSide }));
-  cup.position.set(-4.9, 1.25, -10.1); cup.castShadow = true;
-  g.add(cup);
-  f.box(0x35102a, -4.9, .55, -10.1, 1.3, 1.1, 1.3); f.box(0xd99a2b, -4.9, 1.17, -10.1, 1.45, .14, 1.45);
-  f.addTo(g);
-  lit.addTo(g, false, 1, new THREE.MeshBasicMaterial());
+  garlands(g, new T.SphereGeometry(.06, 12, 8), new T.MeshBasicMaterial(), [0xffdba0, 0xffcf88], 7.9, 4, [-12, -6, 0, 6, 12]);
+  g.add(f.build(), props('aircon', ENDS.flatMap(s => [-9.8, -8.2, 8.2, 9.8].map(z => ({ x: s * 9.1, z, turn: -s * Math.PI / 2, size: 1.5 })))),
+    props('planter', ENDS.flatMap(s => [-3, -1, 1, 3].map(z => ({ x: s * 9.1, z, turn: Math.PI / 2, size: 1.9 })))), props('tree', ENDS.flatMap(s => [-3, -1, 1, 3].map((z, i) => ({ x: s * 9.1, y: .45, z, turn: i * 2 + s, size: .36 })))));
   return g;
 }
-
-/** Scenery of the five courts added in G01. Nothing here is read by collisions, rules or bots. */
-export const VENUES = {
-  'school-court': school, 'sunset-park': sunset, 'rooftop-court': rooftop, 'night-stadium': nightStadium, 'championship-arena': championship,
-};

@@ -5,7 +5,7 @@ import jerryUrl from '../public/models/roster/jerry.glb?url&inline';
 import maiUrl from '../public/models/roster/mai.glb?url&inline';
 import { expect, it } from 'vitest';
 import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { loadCharacter } from '../src/player/CharacterLoader';
 import { ATHLETE_RIG_DEF, KAI_RIG_DEF } from '../src/player/ChibiRig';
 import { createPose } from '../src/player/Pose';
@@ -115,11 +115,16 @@ it('B08-03 · bốn nhân vật mặc cùng một bộ đồ như nhau, đổi �
     expect(look.ready).toBe(true);
     const skin = (name: string) => { const parts: unknown[] = []; root.getObjectByName(name)!.traverse(o => {
       if (o instanceof Mesh) parts.push((o.material as MeshStandardMaterial).color.getHex(), Array.from(o.geometry.getAttribute('color')?.array ?? []).slice(0, 60)); }); return parts; };
+    // Each body is modelled on its own, so the vertices differ; the paints they carry may not.
+    const palette = (name: string) => { const paints = new Set<string>(); root.getObjectByName(name)!.traverse(o => {
+      const c = o instanceof Mesh && o.geometry.getAttribute('color'); if (!c) return;
+      for (let i = 0; i < c.count; i++) { const rgb = [c.getX(i), c.getY(i), c.getZ(i)], top = Math.max(...rgb); paints.add(rgb.map(v => (v / top).toFixed(2)).join()); } });
+      expect(paints.size).toBeGreaterThan(0); return [...paints].sort(); };
     const head = skin('Head'), before = skin('Shoe_L');
     look.apply({ racket: 'racket-b', shoes: 'shoes-b', pants: 'pants-b', shirt: 'shirt-b' });
     expect(skin('Head')).toEqual(head); expect(skin('Shoe_L')).not.toEqual(before);
     return ['Torso', 'ShortsHip', 'Shoe_L', 'Shoe_R', 'RacketFrame'].map(name => name === 'Torso'
-      ? (root.getObjectByName(name)!.children.find(m => m instanceof Mesh && m.material.name === 'Jacket') as Mesh<never, MeshStandardMaterial>).material.color.getHex() : skin(name));
+      ? (root.getObjectByName(name)!.children.find(m => m instanceof Mesh && m.material.name === 'Jacket') as Mesh<never, MeshStandardMaterial>).material.color.getHex() : palette(name));
   };
   const kai = await worn(athleteUrl);
   for (const url of [bonaUrl, jerryUrl, maiUrl]) expect(await worn(url)).toEqual(kai);

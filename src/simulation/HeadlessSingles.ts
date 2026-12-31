@@ -1,7 +1,7 @@
 import type { Group } from 'three';
 import { BotBrain } from '../ai/BotBrain';
 import { BotPerception } from '../ai/BotPerception';
-import { difficultyParams } from '../ai/Difficulty';
+import { botStyle, coarseReaction, difficultyParams, type BotStrength } from '../ai/Difficulty';
 import { config, type Difficulty } from '../game/GameConfig';
 import { GameEvents } from '../game/GameEvents';
 import { emptyIntent, other, type PlayerIntent, type Side } from '../game/types';
@@ -21,7 +21,10 @@ import { createSimulationFigure, type SimulationFigure } from './SimulationFigur
 export interface HeadlessSinglesOptions {
   readonly seed: number;
   readonly points: 11 | 21;
+  /** Of the far bot; 'easy' also gives people its aim assist. */
   readonly difficulty: Difficulty;
+  /** Strength of the bot on a side, without any effect on the help people get. Near is 'normal' and far is `difficulty` when absent. */
+  readonly bots?: Partial<Record<Side, BotStrength>>;
   readonly roster?: MatchRoster;
   /** Generate both sides locally, including the local seat. */
   readonly autopilot?: boolean;
@@ -43,6 +46,7 @@ export class HeadlessSingles {
   readonly figures = {} as Record<Side, SimulationFigure>;
   readonly flow: MatchFlow;
   private readonly rng: () => number;
+  private readonly strength: Readonly<Record<Side, BotStrength>>;
   private readonly sense: Record<Side, BotPerception>;
   private readonly brains: Record<Side, BotBrain>;
   private readonly bodies: BodyCapsule[] = [];
@@ -56,11 +60,12 @@ export class HeadlessSingles {
     this.rng = () => { const v = seeded(); options.onRandomDraw?.(v); return v; };
     this.flow = new MatchFlow(new MatchRules(options.points), new RallyReferee(), this.events, options.roster);
     this.players.near.pos.set(0, 0, 3); this.players.far.pos.set(0, 0, -3);
-    this.sense = { near: new BotPerception(difficultyParams('normal'), this.rng, config.bot.rallyAssist.coarseReaction),
-      far: new BotPerception(difficultyParams(options.difficulty), this.rng, options.difficulty === 'normal' ? config.bot.rallyAssist.coarseReaction : undefined) };
-    this.brains = { near: this.nearBrain(), far: this.farBrain() };
+    this.strength = { near: options.bots?.near ?? 'normal', far: options.bots?.far ?? options.difficulty };
+    const sense = (side: Side) => new BotPerception(difficultyParams(this.strength[side]), this.rng, coarseReaction(this.strength[side]));
+    this.sense = { near: sense('near'), far: sense('far') };
+    this.brains = { near: this.brain('near'), far: this.brain('far') };
     this.events.on('serveReady', () => setupSinglesServe(this.context(), () => {
-      this.brains.far = this.farBrain(); this.brains.near = this.nearBrain();
+      this.brains.far = this.brain('far'); this.brains.near = this.brain('near');
     }, () => {}));
     this.events.on('shuttleHit', (e) => {
       const local = this.controlSide();
@@ -93,8 +98,7 @@ export class HeadlessSingles {
     ]);
     return match;
   }
-  private nearBrain(): BotBrain { return new BotBrain('normal', this.rng, { rallyAssist: true }); }
-  private farBrain(): BotBrain { return new BotBrain(this.options.difficulty, this.rng, { rallyAssist: this.options.difficulty === 'normal' }); }
+  private brain(side: Side): BotBrain { return new BotBrain(this.strength[side], this.rng, { rallyAssist: botStyle(this.strength[side]) === 'normal' }); }
   private context() {
     return { flow: this.flow, shuttle: this.shuttle, player: (s: Side) => this.players[s], figure: (s: Side) => this.figures[s] };
   }

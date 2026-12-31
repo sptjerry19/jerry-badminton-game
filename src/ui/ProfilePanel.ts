@@ -18,7 +18,7 @@ export async function mount(host: HTMLElement, { api, user, params: { id = Strin
   if (statistics) {
     const { played, won, streak, bestStreak, smashKmh } = statistics;
     host.append(h('h2', '', PART_NAMES.statistics), h('dl', 'jb-hub-totals', total('Thắng', `${won}/${played}`), total('Tỷ lệ thắng', winRate(played, won)), total('Chuỗi hiện tại', String(streak)),
-      total('Chuỗi tốt nhất', String(bestStreak)), total('Đập nhanh nhất', smashKmh ? smashKmh + ' km/h' : '–')), h('p', 'jb-rank-note', 'Chỉ tính trận online đã xong giữa người với người.'));
+      total('Chuỗi tốt nhất', String(bestStreak)), total('Đập nhanh nhất', smashKmh ? smashKmh + ' km/h' : '–')), h('p', 'jb-rank-note', 'Chỉ tính trận online đã xong. Phòng riêng có Máy không tính.'));
   }
   if (achievements) host.append(h('h2', '', PART_NAMES.achievements), achievements.length || titles.length ? h('ul', 'jb-rank-badges', ...titles.map(title => h('li', '', titleText(title))), ...achievements.map(key => h('li', '', ACHIEVEMENT_NAMES[key]))) : h('p', 'jb-rank-note', own ? 'Chưa có thành tích nào.' : 'Không có thành tích nào được hiện.'));
   if (history) host.append(h('h2', '', PART_NAMES.history), matches(history));

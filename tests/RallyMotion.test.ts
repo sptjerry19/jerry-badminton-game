@@ -1,4 +1,4 @@
-import { Box3, Vector3 } from 'three';
+import { Mesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import athleteUrl from '../public/models/athlete.glb?url&inline';
 import { config } from '../src/game/GameConfig';
@@ -57,21 +57,26 @@ it('uses a compact net brush and a distinct slice after a common overhead prepar
 
 it('braces with the free hand, tucks a knee and rises over a supporting shoe on the actual rig', async () => {
   const template = await parseSimulationTemplate(await (await fetch(athleteUrl)).arrayBuffer());
-  const { rig } = await loadCharacter(template, ATHLETE_RIG_DEF);
+  const { root, rig } = await loadCharacter(template, ATHLETE_RIG_DEF);
   const { getUpTime, downShare } = config.dive;
-  const floor = (joint: 'armL' | 'legL' | 'legR') => new Box3().setFromObject(rig.pivots[joint], true).min.y;
+  // Lowest vertex that a render would draw, after the bones have moved the skin.
+  const floor = (joint: 'armL' | 'legL' | 'legR') => {
+    let low = Infinity; const p = new Vector3();
+    rig.pivots[joint].traverse(o => { if (o instanceof Mesh) for (let i = 0; i < o.geometry.getAttribute('position').count; i++) low = Math.min(low, o.getVertexPosition(i, p).applyMatrix4(o.matrixWorld).y); });
+    return low;
+  };
   const ankle = () => rig.pivots.ankleL!.getWorldPosition(new Vector3());
   rig.apply(pose({ lunge: 'down', actionT: 0 }));
   const rear = ankle().z;
   for (const t of [0, .25, .5, .75, 1]) {
     rig.apply(pose({ lunge: 'down', actionT: t*getUpTime*downShare }));
-    rig.pivots.root.updateWorldMatrix(true, true);
+    root.updateMatrixWorld(true);
     expect(Math.abs(floor('armL'))).toBeLessThan(.01);
   }
   expect(ankle().z).toBeLessThan(rear - .3);
   for (let i = 0; i <= 24; i++) {
     rig.apply(pose({ lunge: 'getUp', actionT: i/24*getUpTime*(1-downShare) }));
-    rig.pivots.root.updateWorldMatrix(true, true);
+    root.updateMatrixWorld(true);
     expect(Math.abs(floor('legL'))).toBeLessThan(.005);
     expect(floor('legR')).toBeGreaterThan(-.005);
     expect(floor('armL')).toBeGreaterThan(-.005);

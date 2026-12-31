@@ -1,0 +1,41 @@
+TD-003, Intel UHD 730, Chrome, 1600x900. old = tree before the work, new = after. ms.
+frame: wait for the GPU after each frame. stream: 30 frames, one wait, per frame.
+
+court, mode | old q1/median/q3 | new q1/median/q3 | median diff | per-round diff q1 median q3 | MHz old new
+jerry-outdoor frame         | 11.0/11.2/12.0 | 10.3/10.6/11.0 | -0.60 | -0.80 -0.50 -0.40 | 1176 1171
+jerry-outdoor stream        | 8.8/9.1/9.7 | 7.9/8.5/9.2 | -0.60 | -0.89 -0.75 -0.52 | 1372 1363
+training-center frame       | 8.7/9.4/13.7 | 8.9/10.1/14.3 | 0.70 | -0.20 0.00 0.60 | 1011 881
+training-center stream      | 6.8/7.0/8.0 | 6.7/7.0/9.6 | 0.05 | -0.26 0.17 2.24 | 1394 1381
+professional-arena frame    | 14.1/15.5/16.8 | 13.2/15.3/16.9 | -0.20 | -2.50 -0.80 0.30 | 873 920
+professional-arena stream   | 8.1/8.2/8.5 | 7.4/7.5/7.8 | -0.69 | -0.98 -0.74 -0.58 | 1382 1300
+school-court frame          | 8.2/8.6/13.5 | 8.2/8.7/13.1 | 0.10 | -0.10 0.10 0.20 | 827 890
+school-court stream         | 6.0/6.1/6.5 | 6.0/6.0/6.4 | -0.09 | -0.20 -0.10 0.03 | 1381 1378
+sunset-park frame           | 10.1/12.7/14.4 | 10.2/12.7/14.3 | 0.00 | -0.20 0.30 0.50 | 931 958
+sunset-park stream          | 8.4/9.2/10.7 | 8.3/8.9/10.6 | -0.26 | -1.32 -0.25 -0.18 | 1369 1328
+rooftop-court frame         | 13.2/15.1/16.2 | 12.9/14.9/16.1 | -0.20 | -0.30 0.10 0.50 | 1253 1304
+rooftop-court stream        | 6.2/6.7/7.0 | 6.3/6.5/7.0 | -0.18 | -0.67 -0.18 0.06 | 1319 1290
+night-stadium frame         | 14.5/16.9/20.8 | 11.9/14.1/17.1 | -2.80 | -3.20 -1.70 -0.70 | 1145 1087
+night-stadium stream        | 8.2/8.9/9.3 | 8.1/9.6/11.5 | 0.78 | -0.36 0.25 0.81 | 1320 1381
+championship-arena frame    | 11.6/14.8/16.2 | 10.6/12.8/15.4 | -2.00 | -2.20 -0.70 -0.40 | 795 846
+championship-arena stream   | 8.5/8.9/9.1 | 7.7/7.9/8.2 | -0.94 | -1.04 -0.88 -0.75 | 1400 1376
+errors [[],[]]
+
+# training-center, repeated
+court, mode | old q1/median/q3 | new q1/median/q3 | median diff | per-round diff q1 median q3 | MHz old new
+training-center frame       | 12.6/15.2/18.6 | 13.4/16.1/19.5 | 0.90 | -1.20 0.20 1.30 | 874 740
+training-center stream      | 7.4/7.9/8.8 | 7.0/8.1/9.9 | 0.20 | -1.19 -0.02 1.10 | 1371 1337
+errors [[],[]]
+
+# night-stadium, repeated
+court, mode | old q1/median/q3 | new q1/median/q3 | median diff | per-round diff q1 median q3 | MHz old new
+night-stadium frame         | 13.8/15.4/17.6 | 13.8/15.6/17.3 | 0.20 | -0.90 -0.20 0.70 | 941 908
+night-stadium stream        | 8.8/9.3/12.4 | 7.5/8.1/12.8 | -1.15 | -1.96 -1.43 -0.81 | 1376 1370
+errors [[],[]]
+
+# noise: old against old
+court, mode | old q1/median/q3 | new q1/median/q3 | median diff | per-round diff q1 median q3 | MHz old new
+championship-arena frame    | 11.9/14.0/16.7 | 11.6/13.4/15.7 | -0.60 | -1.80 -0.20 -0.10 | 1034 1037
+championship-arena stream   | 8.4/9.2/11.7 | 8.4/8.8/10.7 | -0.39 | -1.08 -0.38 -0.02 | 1438 1395
+training-center frame       | 12.1/13.3/14.9 | 12.6/13.7/15.5 | 0.40 | -0.50 0.10 0.50 | 819 870
+training-center stream      | 6.5/6.8/8.5 | 6.3/6.5/7.3 | -0.23 | -0.27 -0.24 -0.06 | 1428 1428
+errors [[],[]]

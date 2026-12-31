@@ -1,5 +1,5 @@
 import {GuestProfileSession} from '../profile/GuestProfileSession';
-import {MenuPanel,menuButton} from './MainMenu';
+import {MenuPage,menuButton} from './MainMenu';
 import {lessonLabel} from './AcademyPanel';
 import {LESSONS} from '../training/Lessons';
 import type {GuestProfile} from '../profile/GuestProfileStore';
@@ -11,7 +11,7 @@ export type ProfileInventory=Readonly<Record<keyof Appearance,readonly {id:strin
 const APPEARANCE_FIELDS={avatar:'Ảnh đại diện',character:'Nhân vật',outfit:'Trang phục',court:'Sân mặc định'} as const;
 const fields=Object.keys(APPEARANCE_FIELDS) as (keyof Appearance)[];
 /** Local guest management, appearance and completed-match history; for a signed-in member, whose name comes from Jbam, only the last two. */
-export class GuestProfileMenu extends MenuPanel{
+export class GuestProfileMenu extends MenuPage{
  private readonly list=document.createElement('select');
  private readonly name=document.createElement('input');
  private readonly status=document.createElement('p');
@@ -25,7 +25,7 @@ export class GuestProfileMenu extends MenuPanel{
  private readonly appearanceControls:Partial<Record<keyof Appearance,HTMLSelectElement>>={};
  private readonly appearanceRows:Partial<Record<keyof Appearance,ReturnType<typeof choiceRow>>>={};
  constructor(parent:HTMLElement,private readonly profiles:GuestProfileSession,private readonly changed:()=>void,back:()=>void,startMovement:()=>void,private readonly inventory:ProfileInventory,openAcademy?:()=>void,openWardrobe?:()=>void){
-  super(parent,'Hồ sơ khách');this.content.classList.add('jb-guest-profile');
+  super(parent,'Hồ sơ khách',back);this.content.classList.add('jb-full','jb-guest-profile');
   const summary=document.createElement('div');summary.className='jb-guest-summary';this.summaryPortrait.alt='';
   const info=document.createElement('div');info.append(this.summaryName,this.summaryCaption);summary.append(this.summaryPortrait,info);
   this.list.setAttribute('aria-label','Hồ sơ');
@@ -50,16 +50,16 @@ export class GuestProfileMenu extends MenuPanel{
    const row=choiceRow(select,art);row.el.classList.add('jb-profile-choice','jb-profile-'+field);this.appearanceRows[field]=row;appearancePanel.append(row.el);
   }
   const save=menuButton('Lưu diện mạo và sân',()=>this.saveAppearance());save.classList.add('jb-primary');
-  const appearanceActions=[save,...(openWardrobe?[menuButton('Kho đồ · Kai',openWardrobe)]:[])];
+  const appearanceActions=[save,...(openWardrobe?[menuButton('Tủ đồ',openWardrobe)]:[])];
   this.academy.className='jb-profile-lessons';
   const academyActions=[menuButton('Bài 01 · Di chuyển và ngắm',startMovement),...(openAcademy?[menuButton('Học viện',openAcademy)]:[])];
   const tabs=trainingTabs([
    ['Hồ sơ',...this.guestControls],
    ['Diện mạo',appearancePanel,...appearanceActions],
-   ['Học viện',this.academy,...academyActions],
+   ['Học viện',...academyActions,this.academy],
    ['Lịch sử đấu',historyTitle,this.history],
   ],'guest-profile');tabs.classList.add('jb-profile-tabs');
-  this.content.append(summary,tabs,this.status,menuButton('Quay lại',back));
+  this.content.append(summary,tabs,this.status);
  }
  override show():void{this.refresh();super.show();}
  private save(create:boolean):void{
@@ -82,7 +82,7 @@ export class GuestProfileMenu extends MenuPanel{
  }
  private refresh():void{
   const current=this.profiles.current(),list=this.profiles.guests(),profile=current.profile,member=this.profiles.onAccount;
-  this.content.querySelector('h1')!.textContent=member?'Hồ sơ · '+profile.name:'Hồ sơ khách';
+  this.title=member?'Hồ sơ · '+profile.name:'Hồ sơ khách';
   this.summaryPortrait.src=portrait(profile.appearance.avatar);this.summaryName.textContent=profile.name;this.summaryCaption.textContent=member?'Tài khoản JBAM':'Hồ sơ khách · trên thiết bị này';
   for(const node of this.guestControls)node.hidden=member;
   if(this.appearanceRows.avatar)this.appearanceRows.avatar.el.hidden=member;

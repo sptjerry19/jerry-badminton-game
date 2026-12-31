@@ -1,3 +1,5 @@
+/** `sweep` opens a screen, `start` a match. */
+export type MenuSound = 'hover' | 'click' | 'sweep' | 'back' | 'start';
 /** Lazily unlocked, synthesized badminton audio. No samples or network required. */
 export class AudioManager {
   private ctx?: AudioContext;
@@ -22,36 +24,48 @@ export class AudioManager {
   /** Set mute independently of master volume. */
   setMuted(muted: boolean): void { this.enabled = !muted; this.applyVolume(); }
   private applyVolume(): void { if (this.bus) this.bus.gain.value = this.enabled ? this.level : 0; }
-  private envelope(gain: number, duration: number, attack: number): GainNode | null {
+  private envelope(gain: number, duration: number, attack: number, delay = 0): GainNode | null {
     const c = this.ctx;
     if (!c || !this.bus || c.state !== 'running' || !this.enabled) return null;
-    const g = c.createGain(), t = c.currentTime;
+    const g = c.createGain(), t = c.currentTime + delay;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(gain, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     g.connect(this.bus);
     return g;
   }
-  private noise(hz: number, duration: number, gain: number, q = 1, attack = 0.006): void {
+  private noise(hz: number, duration: number, gain: number, q = 1, attack = 0.006, endHz = hz): void {
     const c = this.ctx, g = this.envelope(gain, duration, attack);
     if (!c || !g) return;
     const b = c.createBuffer(1, Math.ceil(c.sampleRate * duration), c.sampleRate);
     const data = b.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     const s = c.createBufferSource(), filter = c.createBiquadFilter();
-    s.buffer = b; filter.type = 'bandpass'; filter.frequency.value = hz; filter.Q.value = q;
+    s.buffer = b; filter.type = 'bandpass'; filter.Q.value = q;
+    filter.frequency.setValueAtTime(hz, c.currentTime); filter.frequency.exponentialRampToValueAtTime(endHz, c.currentTime + duration);
     s.connect(filter); filter.connect(g);
     s.onended = () => { s.disconnect(); filter.disconnect(); g.disconnect(); };
     s.start();
   }
-  private tone(hz: number, duration: number, gain: number, endHz = hz): void {
-    const c = this.ctx, g = this.envelope(gain, duration, 0.005);
+  private tone(hz: number, duration: number, gain: number, endHz = hz, delay = 0): void {
+    const c = this.ctx, g = this.envelope(gain, duration, 0.005, delay);
     if (!c || !g) return;
-    const osc = c.createOscillator(), now = c.currentTime;
+    const osc = c.createOscillator(), now = c.currentTime + delay;
     osc.frequency.setValueAtTime(hz, now);
     osc.frequency.exponentialRampToValueAtTime(endHz, now + duration);
     osc.connect(g); osc.onended = () => { osc.disconnect(); g.disconnect(); };
     osc.start(now); osc.stop(now + duration);
+  }
+  /** Sounds of the menus, after prototypes/night-arena/audio.js. A press may wake the audio; a hover may not. */
+  async ui(kind: MenuSound): Promise<void> {
+    if (kind === 'hover') { this.tone(1130, 0.051, 0.038, 780); return; }
+    await this.unlock();
+    if (kind === 'click') { this.tone(750, 0.113, 0.1, 490); this.tone(1170, 0.16, 0.06, 988, 0.034); return; }
+    const back = kind === 'back';
+    this.tone(155, 0.28, 0.35, 46);
+    this.noise(back ? 1850 : 460, 0.26, 0.15, 1, 0.007, back ? 400 : 2200);
+    this.tone(back ? 605 : 1010, 0.125, 0.05, 540, 0.045);
+    if (kind === 'start') { this.tone(490, 0.37, 0.2, 510, 0.14); this.tone(760, 0.46, 0.19, 740, 0.25); }
   }
   /** Filtered racket strike, with the perfect-timing cue if applicable. */
   racketHit(speed: number, perfect = false): void {

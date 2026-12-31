@@ -138,15 +138,17 @@
     "id": "F02-02",
     "priority": "P0",
     "type": "e2e",
-    "title": "Tổ đội bạn bè chỉ gặp người thật",
-    "pre": "A và B lập đội đôi cùng khu vực với C, D. C vào lẻ. D chưa xếp hàng.",
+    "title": "Tổ đội bạn bè không bị tách và luôn được ghép người thật trước",
+    "pre": "A và B lập đội đôi cùng khu vực với C, D. C vào lẻ. D chưa xếp hàng. Bot thay người đang tắt ở bước 1 và 2.",
     "steps": [
       "Cho A+B và C chờ hết một chu kỳ mở rộng tìm đối thủ.",
-      "Cho D đủ điều kiện xếp hàng rồi cả bốn xác nhận."
+      "Cho D đủ điều kiện xếp hàng rồi cả bốn xác nhận.",
+      "Bật bot thay người, cho A+B và C chờ quá hạn."
     ],
     "expected": [
-      "Không bắt đầu trận ba người hoặc điền bot. Hai bạn vẫn là một đội.",
-      "A+B gặp C+D. Bốn ghế gắn bốn tài khoản và không ai còn trong hàng chờ."
+      "Không bắt đầu trận ba người. Hai bạn vẫn là một đội.",
+      "A+B gặp C+D. Bốn ghế gắn bốn tài khoản và không ai còn trong hàng chờ.",
+      "A+B cùng phía, C ở phía kia với một đồng đội bot. Không ai bị tách khỏi bạn mình."
     ],
     "tags": [
       "rank",

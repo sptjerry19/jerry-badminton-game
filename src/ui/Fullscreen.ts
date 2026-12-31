@@ -1,4 +1,4 @@
-import {menuButton} from './MainMenu';
+import {iconButton} from './NightParts';
 
 const canFullscreen=()=>typeof document.documentElement.requestFullscreen==='function'&&document.fullscreenEnabled!==false;
 /** Opened from the home screen, so the browser bars are already gone. */
@@ -23,17 +23,16 @@ export async function enterFullscreen():Promise<void>{
  }catch{/* The game stays playable in the browser window. */}
 }
 
-/**
- * Touch devices only: the first tap fills the screen, and the returned lobby button toggles it later.
- * Browsers without page fullscreen (iPhone) get the home-screen steps from the button instead.
- */
+/** Fill the screen or give it back. `explain` gets the home-screen steps where a browser has no page fullscreen (iPhone). */
+export function toggleFullscreen(explain:(text:string)=>void):void{
+ if(!canFullscreen())explain('Safari trên iPhone không cho trang web tự mở toàn màn hình. Bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở game từ biểu tượng vừa tạo.');
+ else if(document.fullscreenElement)void document.exitFullscreen();
+ else void enterFullscreen();
+}
+/** Button for the menu header. On touch devices the first tap anywhere fills the screen by itself. */
 export function createFullscreenButton(explain:(text:string)=>void,signal:AbortSignal):HTMLButtonElement{
- const button=menuButton('⛶',()=>{
-  if(!canFullscreen())explain('Safari trên iPhone không cho trang web tự mở toàn màn hình. Bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở game từ biểu tượng vừa tạo.');
-  else if(document.fullscreenElement)void document.exitFullscreen();
-  else void enterFullscreen();
- });
- button.setAttribute('aria-label','Toàn màn hình');button.title='Toàn màn hình';button.hidden=installed();
+ const button=iconButton('full','expand','Toàn màn hình',()=>toggleFullscreen(explain));button.hidden=installed();
+ if(!matchMedia('(pointer: coarse)').matches)return button;
  // One automatic attempt: a player who leaves fullscreen on purpose is not pulled back in.
  const first=(e:MouseEvent)=>{
   // Menus call click() on their own tabs while loading; the browser only honours a real tap.

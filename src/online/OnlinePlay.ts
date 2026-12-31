@@ -1,7 +1,7 @@
 import { createLocalRecordId } from '../core/localRecordId';
 import { other, type SeatId, type Side } from '../game/types';
 import type { CourtVisualId } from '../court/CourtRegistry';
-import type { RoomState } from '../net/LobbyProtocol';
+import type { RoomFormat, RoomState } from '../net/LobbyProtocol';
 import { deviceClass, FrameSample } from '../operator/FrameSample';
 import type { CourtPicks } from '../game/DoublesLineup';
 import { readReplay, replayLineup, type Replay } from '../replay/Replay';
@@ -114,7 +114,7 @@ export class OnlinePlay {
   /** Typical round trip, or null while there is no connection. */
   get pingMs(): number | null { return this.session.state.status === 'room' ? this.session.client?.rttMs ?? null : null; }
 
-  open(): void { this.host.show('online'); this.menu.open(); }
+  open(format?: RoomFormat): void { this.host.show('online'); this.menu.open(format); }
   /** Look for strangers in this queue at once. */
   quick(queue: Queue): void { this.host.show('online'); this.menu.quick(queue); }
   /** Enter the room of an invite. */

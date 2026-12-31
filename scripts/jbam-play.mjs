@@ -106,7 +106,7 @@ export async function drive(page, { mode = 'idle', seed = 42 } = {}) {
     const [{ NetClient }, { AutoPlayer }, { OnlineSession }] = await Promise.all([load('src/net/NetClient.ts'), load('prototypes/match-server/AutoPlayer.ts'), load('src/online/OnlineSession.ts')]);
     const qa = window.__qa = { mode, clients: [], shown: [], states: [], hits: [], frames: 0, session: null }, bots = new WeakMap(), { advance, receive } = NetClient.prototype, { patch } = OnlineSession.prototype;
     NetClient.prototype.advance = function () {
-      if (!bots.has(this)) { bots.set(this, new AutoPlayer(this, this.player.side, seed)); qa.clients.push(this); }
+      if (!bots.has(this)) { bots.set(this, new AutoPlayer(this, this.player.side, seed, qa.session?.state.room?.format === 'doubles' ? qa.session.state.seat : undefined)); qa.clients.push(this); }
       const s = this.latest, me = this.player.side;
       if (qa.mode === 'auto' || (qa.mode === 'serve' && s?.phase === 'serving' && s.server === me)) bots.get(this).think();
       else if (qa.mode === 'serve') this.set({ moveX: 0, moveY: 0, buttons: 0 });
@@ -140,15 +140,18 @@ export const look = page => page.evaluate(() => {
 export async function openGame(context, door, options) {
   const page = await context.newPage(); page.problems = [];
   page.on('pageerror', error => page.problems.push(error.message));
-  await page.goto(door.url); await page.locator('.jb-play-entry').waitFor({ timeout: 30_000 });
+  await page.goto(door.url); await page.locator('[data-a=play]:visible').waitFor({ timeout: 30_000 });
   await drive(page, options);
   return page;
 }
 const press = (page, name) => page.getByRole('button', { name, exact: true }).and(page.locator(':visible')).first().click();
 export { press };
-/** From the lobby to the online part: `room` or `quick`. */
-export async function goOnline(page, mode) {
-  await page.locator('.jb-play-entry').click(); await page.locator('.jb-mode select').selectOption(mode); await page.locator('dialog .jb-match .jb-primary').click();
+/** From the lobby to the online part: `room`, `quick` or `ranked`. */
+export async function goOnline(page, mode, doubles = false) {
+  const tap = key => page.locator(`.jb-night:not([hidden]) [data-a="${key}"]:visible`).click();
+  await tap('go/home'); await tap('online'); await tap(doubles ? 'Thể thức/Đánh đôi' : 'Thể thức/Đánh đơn'); await tap(mode === 'room' ? 'Chế độ/Phòng bạn bè' : 'Chế độ/Đấu thường');
+  if (mode !== 'room') await tap(mode === 'ranked' ? 'Xếp hạng/Bật' : 'Xếp hạng/Tắt');
+  await tap('find');
 }
 /** Two signed-in pages in the lobby become a private match: `a` makes the room, `b` types its code, both press "Sẵn sàng". */
 export async function privateMatch(a, b) {

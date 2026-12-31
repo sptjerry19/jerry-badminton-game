@@ -12,10 +12,10 @@
 import { Vector3 } from 'three';
 import { BotBrain } from '../ai/BotBrain';
 import { BotPerception } from '../ai/BotPerception';
-import { difficultyParams } from '../ai/Difficulty';
+import { coarseReaction, difficultyParams, type BotStrength } from '../ai/Difficulty';
 import type { DoublesTactics, TacticsSeat } from '../ai/DoublesTactics';
 import { COURT, doublesServiceBox } from '../court/CourtGeometry';
-import { config, type Difficulty } from '../game/GameConfig';
+import { config } from '../game/GameConfig';
 import type { GameEventMap, GameEvents } from '../game/GameEvents';
 import { emptyIntent, type PlayerIntent, type SeatId, type Side } from '../game/types';
 import type { DoublesRules } from '../match/DoublesRules';
@@ -57,11 +57,11 @@ const mid = (a: number, b: number): number => (a + b) * 0.5;
 const bySeat = (a: DoublesSeat, b: DoublesSeat): number => a.id.localeCompare(b.id);
 
 /** Join a seat's body and figure with the AI that plays it, or judges its reach when a human does. */
-export function createDoublesSeat(player: PlayerController, figure: SimulationFigure, difficulty: Difficulty, rng: () => number): DoublesSeat {
+export function createDoublesSeat(player: PlayerController, figure: SimulationFigure, difficulty: BotStrength, rng: () => number): DoublesSeat {
   if (!player.seatId) throw new Error('A doubles player requires a seat ID');
   const newBrain = (): BotBrain => new BotBrain(difficulty, rng, { rallyAssist: true, doubles: true });
   return { id: player.seatId, side: player.side, player, figure, newBrain, brain: newBrain(),
-    sense: new BotPerception(difficultyParams(difficulty), rng, difficulty === 'normal' ? config.bot.rallyAssist.coarseReaction : undefined) };
+    sense: new BotPerception(difficultyParams(difficulty), rng, coarseReaction(difficulty)) };
 }
 
 /** Put all four in the courts DoublesRules gives them and hold them there until the serve is struck. */

@@ -3,6 +3,7 @@ import type { Social } from '../social';
 import { JbamError } from '../social/JbamClient';
 import { button, h, isComposing, symbol } from '../social/dom';
 import { hubSections, type HubSection, type Mounted } from './hubSections';
+import { iconButton } from './NightParts';
 import './style.css';
 import './arena.css';
 import './community.css';
@@ -23,7 +24,7 @@ export interface GameHubActions {
 /** One lobby screen for everything around online matches. Each part is a section of `hubSections`, loaded when it is first opened. */
 export class GameHub {
   /** In the page only while the hub is shown. */
-  readonly el = h('section', 'jb-menu jb-online jb-hub');
+  readonly el = h('section', 'jb-menu jb-night jb-online jb-hub');
   private readonly heading = h('h1', '', 'Khu online');
   private readonly nav = h('nav');
   /** Spoken and shown result of the last action. */
@@ -49,9 +50,8 @@ export class GameHub {
     this.el.hidden = true;
     this.heading.tabIndex = -1; this.nav.ariaLabel = 'Mục của khu online';
     this.notice.setAttribute('role', 'status');
-    const back = button('❮', () => this.actions.back(), 'jb-online-back');
-    back.ariaLabel = 'Quay lại sảnh';
-    this.el.append(h('div', 'jb-online-card', h('header', 'jb-online-head', back, this.heading), h('div', 'jb-hub-columns', this.nav, h('div', 'jb-hub-main', this.notice, this.body))));
+    const back = iconButton('back', 'back', 'Quay lại', () => this.actions.back(), 'jb-return');
+    this.el.append(h('div', 'jb-page jb-full jb-online-card jb-hub-card', h('div', 'bar', back, this.heading), h('div', 'jb-hub-columns', this.nav, h('div', 'jb-hub-main', this.notice, this.body))));
     // Nothing typed or pressed here is meant for the game.
     this.el.addEventListener('keydown', event => {
       event.stopPropagation(); this.held.add(event.code);

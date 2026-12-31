@@ -45,5 +45,8 @@ export default defineConfig({
   server: { port: 5181, proxy },
   preview: { proxy },
   plugins: [offlineBuild()],
-  test: { environment: 'node', include: ['tests/**/*.test.ts'], pool: 'forks' },
+  // three.js apart from the game: it stays in the browser's cache when only the game changes.
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }] } } } },
+  // Tests bound their own virtual clock, so real time only has to catch a hang, not a busy machine.
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], pool: 'forks', testTimeout: 30_000 },
 } as never);

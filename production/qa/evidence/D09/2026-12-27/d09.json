@@ -1,0 +1,299 @@
+{
+ "name": "d09",
+ "seconds": 559,
+ "results": [
+  {
+   "id": "D09-09",
+   "what": "lệnh tạo tài khoản chạy hai lần: 60 tài khoản, cùng danh sách, số thành viên shop không đổi",
+   "ok": true,
+   "detail": {
+    "bots": 60,
+    "members": 4
+   }
+  },
+  {
+   "id": "D09-09",
+   "what": "không đăng nhập được bằng tài khoản bot",
+   "ok": true,
+   "detail": 401
+  },
+  {
+   "id": "D09-09",
+   "what": "hồ sơ Jbam của bot có cùng các trường như của người thật",
+   "ok": true,
+   "detail": {
+    "id": 5,
+    "name": "Ốc Len",
+    "username": null,
+    "avatar": null,
+    "character": "jerry",
+    "level": 5,
+    "relation": "none",
+    "online": null
+   }
+  },
+  {
+   "id": "D09-08",
+   "what": "bật bot mà thiếu tệp, sai đường dẫn hoặc tệp hỏng thì máy chủ không khởi động và nói rõ",
+   "ok": true,
+   "detail": [
+    "Error: ONLINE_BOTS=on needs BOT_ACCOUNTS_FILE",
+    "Error: ENOENT: no such file or directory, open 'C:\\Users\\Admin\\AppData\\Local\\Temp\\d09-FwuBzi\\none.json'",
+    "Error: Bot account 1 is not valid"
+   ]
+  },
+  {
+   "id": "D09-01",
+   "what": "Xếp hạng đôi: một mình tìm trận, có đề nghị sau 8–20 giây",
+   "ok": true,
+   "detail": "11.1 giây, 4 người"
+  },
+  {
+   "id": "D09-01",
+   "what": "Đấu thường đôi: một mình tìm trận, có đề nghị sau 8–20 giây",
+   "ok": true,
+   "detail": "13.3 giây, 4 người"
+  },
+  {
+   "id": "D09-01",
+   "what": "Xếp hạng đơn: một mình tìm trận, có đề nghị sau 8–20 giây",
+   "ok": true,
+   "detail": "16.3 giây, 2 người"
+  },
+  {
+   "id": "D09-05",
+   "what": "Xếp hạng đôi: phòng đủ ghế, người kia mang tên và ID tài khoản thật",
+   "ok": true,
+   "detail": [
+    "Trăng Khuyết",
+    "Kẹo Dừa",
+    "Ốc Len"
+   ]
+  },
+  {
+   "id": "D09-01",
+   "what": "Đấu thường đơn: một mình tìm trận, có đề nghị sau 8–20 giây",
+   "ok": true,
+   "detail": "20.1 giây, 2 người"
+  },
+  {
+   "id": "D09-05",
+   "what": "Đấu thường đôi: phòng đủ ghế, người kia mang tên và ID tài khoản thật",
+   "ok": true,
+   "detail": [
+    "Dưa Leo",
+    "Mưa Rào",
+    "Kiến Lửa"
+   ]
+  },
+  {
+   "id": "D09-05",
+   "what": "Xếp hạng đơn: phòng đủ ghế, người kia mang tên và ID tài khoản thật",
+   "ok": true,
+   "detail": [
+    "Sóng Ngầm"
+   ]
+  },
+  {
+   "id": "D09-05",
+   "what": "Đấu thường đơn: phòng đủ ghế, người kia mang tên và ID tài khoản thật",
+   "ok": true,
+   "detail": [
+    "Cáo Nhỏ"
+   ]
+  },
+  {
+   "id": "D09-01",
+   "what": "Đấu thường đơn: đánh tới điểm cuối",
+   "ok": true,
+   "detail": {
+    "score": [
+     9,
+     11
+    ],
+    "seconds": 177,
+    "rally": 15
+   }
+  },
+  {
+   "id": "D09-08",
+   "what": "Đấu thường đơn: sau trận bot muốn đấu lại",
+   "ok": true,
+   "detail": "đấu lại"
+  },
+  {
+   "id": "D09-05",
+   "what": "Đấu thường đơn: không tin nào có dấu bot, ID 0 hay \"Máy\"",
+   "ok": true,
+   "detail": "11 tin"
+  },
+  {
+   "id": "D09-01",
+   "what": "Đấu thường đôi: đánh tới điểm cuối",
+   "ok": true,
+   "detail": {
+    "score": [
+     11,
+     11,
+     9,
+     9
+    ],
+    "seconds": 201,
+    "rally": 15
+   }
+  },
+  {
+   "id": "D09-08",
+   "what": "Đấu thường đôi: sau trận bot muốn đấu lại",
+   "ok": true,
+   "detail": "đấu lại"
+  },
+  {
+   "id": "D09-05",
+   "what": "Đấu thường đôi: không tin nào có dấu bot, ID 0 hay \"Máy\"",
+   "ok": true,
+   "detail": "15 tin"
+  },
+  {
+   "id": "D09-01",
+   "what": "Xếp hạng đơn: đánh tới điểm cuối",
+   "ok": true,
+   "detail": {
+    "score": [
+     21,
+     16
+    ],
+    "seconds": 379,
+    "rally": 14
+   }
+  },
+  {
+   "id": "D09-08",
+   "what": "Xếp hạng đơn: sau trận bot rời phòng",
+   "ok": true,
+   "detail": "left"
+  },
+  {
+   "id": "D09-05",
+   "what": "Xếp hạng đơn: không tin nào có dấu bot, ID 0 hay \"Máy\"",
+   "ok": true,
+   "detail": "11 tin"
+  },
+  {
+   "id": "D09-01",
+   "what": "Xếp hạng đôi: đánh tới điểm cuối",
+   "ok": true,
+   "detail": {
+    "score": [
+     17,
+     17,
+     21,
+     21
+    ],
+    "seconds": 464,
+    "rally": 24
+   }
+  },
+  {
+   "id": "D09-08",
+   "what": "Xếp hạng đôi: sau trận bot rời phòng",
+   "ok": true,
+   "detail": "left"
+  },
+  {
+   "id": "D09-05",
+   "what": "Xếp hạng đôi: không tin nào có dấu bot, ID 0 hay \"Máy\"",
+   "ok": true,
+   "detail": "15 tin"
+  },
+  {
+   "id": "D09-01",
+   "what": "lịch sử của A có trận đó đúng một lần, ghi tên đối thủ",
+   "ok": true,
+   "detail": [
+    "Thua\nCáo Nhỏ\n9 – 11\nLoạt cầu dài nhất 15 chạm · Đập nhanh nhất 253 km/h · Thời gian 2:57 · 18:52 28/12/26"
+   ]
+  },
+  {
+   "id": "D09-04",
+   "what": "chỉ người đánh xếp hạng có biến động điểm",
+   "ok": true,
+   "detail": [
+    {
+     "account": 3,
+     "before": 1500,
+     "change": 42
+    },
+    {
+     "account": 4,
+     "before": 1500,
+     "change": -32
+    }
+   ]
+  },
+  {
+   "id": "D09-04",
+   "what": "bot không có dòng điểm hay tốc độ đập",
+   "ok": true
+  },
+  {
+   "id": "D09-04",
+   "what": "bốn bảng xếp hạng không có bot",
+   "ok": true,
+   "detail": [
+    0,
+    0,
+    2,
+    2
+   ]
+  },
+  {
+   "id": "D09-08",
+   "what": "người vận hành thấy đủ số trận ghép, trận nào cũng có bot",
+   "ok": true,
+   "detail": [
+    [
+     "Trận do tìm trận ghép",
+     4
+    ],
+    [
+     "Trong đó có bot",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "D09-08",
+   "what": "người thường không đọc được số liệu đó",
+   "ok": true
+  },
+  {
+   "id": "D09-04",
+   "what": "Jbam trả XP và xu cho A như trận với người thật",
+   "ok": true,
+   "detail": [
+    {
+     "user_id": "1",
+     "xp": "50",
+     "coins": "20"
+    },
+    {
+     "user_id": "43",
+     "xp": "50",
+     "coins": "20"
+    }
+   ]
+  },
+  {
+   "id": "D09-08",
+   "what": "tắt bot: 24 giây không có đề nghị nào",
+   "ok": true
+  },
+  {
+   "id": "-",
+   "what": "không trang nào báo lỗi",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

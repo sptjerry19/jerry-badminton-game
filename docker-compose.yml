@@ -34,6 +34,9 @@ services:
       MATCH_REPLAY_DIR: /data/replays
       # Signs the reports of finished matches that pay XP and coins. The same value as in Jbam's backend; empty pays nothing.
       BADMINTON_SERVER_KEY: ${BADMINTON_SERVER_KEY:-}
+      # Reports doubles as well, and what kind of match it was. Off until Jbam reads version 2 of the reports (docs/jbam-gifts-api.md):
+      # today's Jbam refuses doubles for good, so those would pay nothing even later.
+      JBAM_REPORTS_V2: ${JBAM_REPORTS_V2:-off}
       # Passes season, tournament and friendly rewards and notices on to Jbam, signed with the key above. Off until Jbam
       # has the endpoint (docs/jbam-gifts-api.md); until then they wait in the database and nothing is lost.
       JBAM_GIFTS: ${JBAM_GIFTS:-off}
@@ -47,6 +50,10 @@ services:
       # Queues for ranked play. Off until the first season is opened; without an open season they stay closed anyway.
       # An operator can also close them while the server runs; off here holds them closed whatever the operator set.
       RANKED: ${RANKED:-off}
+      # Accounts of Jbam that the server plays when a search finds nobody. `php artisan badminton:bots --out=bots.json` of the backend
+      # makes them; put the file into the volume below. Keep it named here also while ONLINE_BOTS is off, for the matches already played.
+      ONLINE_BOTS: ${ONLINE_BOTS:-off}
+      BOT_ACCOUNTS_FILE: ${BOT_ACCOUNTS_FILE:-}
       # Public table of Academy lessons. The player's own browser reports the result, so it can be made up.
       ACADEMY_BOARD: ${ACADEMY_BOARD:-off}
     volumes: [match-history:/data]

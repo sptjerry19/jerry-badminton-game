@@ -15,8 +15,8 @@ export interface LobbySocialActions {
   /** A drawer could not be loaded. */
   failed(text: string): void;
 }
-/** Lobby buttons this class fills in and listens to. */
-export interface LobbySocialButtons { profile: HTMLElement; login: HTMLElement; friends: HTMLElement; messages: HTMLElement }
+/** Lobby buttons this class fills in and marks. It answers only `login`; the menu decides where the others lead. */
+export interface LobbySocialButtons { profile: HTMLElement; login: HTMLElement; friends: HTMLElement; messages: HTMLElement; /** Opens the two above; it is marked while one of them has something new. */ community: HTMLElement }
 interface Panels { account: AccountPanel; community: CommunityPanel }
 const OFFERED_KEY = 'badminton.sync.offered.';
 
@@ -35,26 +35,24 @@ export class LobbySocial {
   private readonly stop = new AbortController();
   private readonly guard = new BackGuard(() => this.isOpen, () => this.close());
 
-  /** `card` is the lobby's `.jb-card`; drawers are placed inside it. */
+  /** `card` is the lobby's menu; drawers are placed inside it. */
   constructor(private readonly card: HTMLElement, private readonly social: Social,
     private readonly buttons: LobbySocialButtons, private readonly actions: LobbySocialActions) {
     this.place = card;
     const { signal } = this.stop;
-    buttons.profile.onclick = () => { if (this.social.session.user) this.openAccount(); else this.actions.profiles(); };
     buttons.login.onclick = () => this.openAccount();
-    buttons.friends.onclick = () => this.toggle('friends');
-    buttons.messages.onclick = () => this.toggle('messages');
     const stops = [
       social.session.subscribe(() => this.refresh()),
       social.player.subscribe(() => this.refresh()),
       social.sync.subscribe(() => this.offerImport()),
+      social.economy.subscribe(() => this.offerImport()),
       social.realtime.onCounts(() => this.showUnread()),
       social.realtime.subscribe(({ type }) => { if (type === 'NotificationChanged' || type === 'resync') void this.countRequests(); }),
     ];
     signal.addEventListener('abort', () => { for (const end of stops) end(); });
     // Drawers handle Escape themselves; this is for when the focus is on the lobby behind them.
     window.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !event.defaultPrevented && this.isOpen && !this.menu.querySelector('dialog[open]')) this.close();
+      if (event.key === 'Escape' && !event.defaultPrevented && this.isOpen && !this.menu.querySelector('dialog[open]')) { event.preventDefault(); this.close(); }
     }, { signal });
   }
   /** A drawer is showing. */
@@ -156,12 +154,16 @@ export class LobbySocial {
     const node = button.querySelector('b')!;
     node.textContent = count; node.hidden = !count;
     if (count) button.setAttribute('aria-label', `${button.querySelector('span')!.textContent}, ${count} ${meaning}`); else button.removeAttribute('aria-label');
+    const { friends, messages, community } = this.buttons, news = [friends, messages].map(b => b.getAttribute('aria-label')).filter(Boolean);
+    community.querySelector('b')!.hidden = !news.length;
+    if (news.length) community.setAttribute('aria-label', ['Cộng đồng', ...news].join('. ')); else community.removeAttribute('aria-label');
   }
+  private prizes(): string { const { quests, mails } = this.social.economy.claimable, count = quests + mails; return count ? `, ${count} phần thưởng chưa nhận` : ''; }
   /** Mark the header while the guest's progress can be imported, and open the question by itself only once per account. */
   private offerImport(): void {
     const { sync } = this.social, { profile } = this.buttons, waiting = sync.guestOffer;
     profile.querySelector('b')!.hidden = !waiting;
-    profile.setAttribute('aria-label', !this.userId ? 'Hồ sơ khách' : `Tài khoản Jbam của ${this.social.player.current?.name ?? this.social.session.user?.name ?? ''}` + (waiting ? ', có tiến trình khách chưa chép' : ''));
+    profile.setAttribute('aria-label', !this.userId ? 'Hồ sơ khách' : `Tài khoản Jbam của ${this.social.player.current?.name ?? this.social.session.user?.name ?? ''}` + (waiting ? ', có tiến trình khách chưa chép' : '') + this.prizes());
     if (!waiting || sync.status !== 'saved' || !this.visible) return;
     const key = OFFERED_KEY + this.userId;
     try {

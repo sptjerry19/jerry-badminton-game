@@ -48,11 +48,13 @@ export const config = {
   },
   bot: {
     easy: { reaction: 0.235, speedMul: 0.90, timingSigmaMs: 60, scatterMul: 1.6, skills: { smash: 0.25, jumpSmash: 0, dive: 0, buildUp: 1 } },
-    normal: { reaction: 0.20, speedMul: 0.96, timingSigmaMs: 38, scatterMul: 1.0, skills: { smash: 0.3, jumpSmash: 0.5, dive: 0.35, buildUp: 1 } },
+    normal: { reaction: 0.20, speedMul: 0.96, timingSigmaMs: 38, scatterMul: 1.0, patience: 0.5, skills: { smash: 0.3, jumpSmash: 0.5, dive: 0.35, buildUp: 1 } },
     hard: { reaction: 0.065, speedMul: 1.0, timingSigmaMs: 22, scatterMul: 0.6, skills: { smash: 0.2, jumpSmash: 0.6, dive: 0.9, buildUp: 0 } },
     /**
      * `skills` là xác suất chọn kỹ năng cho mỗi quả cầu tới, khi vị trí và thể lực cho phép. Bot dùng đúng cú E và Q của người chơi.
      * buildUp: số cú phải đánh trong pha trước khi được đập.
+     * patience: xác suất một pha đánh đơn phải dựng thêm một cú nữa rồi mới đập hoặc ép góc, để không phải pha nào cũng tấn công
+     * ở cùng một cú. Đo bằng scripts/measure-rallies.mjs. Các mức bot online (server/botLevels.ts) không dùng.
      * contactDelay: giây chờ cầu rơi hẳn vào vùng đập, để không trượt ở mép trên.
      * attack: đập. Độ cao chạm cầu, độ sâu cho phép và ô nhắm, tính bằng mét từ sàn, từ lưới và từ giữa sân.
      */
@@ -124,6 +126,8 @@ export const config = {
     /** Pháo giấy trên đầu người thắng pha: mét, mét/giây, giây. */
     confetti: { count: 36, height: 1.5, spread: 1.1, rise: 2.6, fall: 4.2, life: 1.5, colors: [0xffd23f, 0xff5a7a, 0x35bfff, 0x5be08a, 0xffffff] },
   },
+  /** Sảnh: máy quay, nhân vật và menu có chuyển động hay không. */
+  menu: { motion: true },
   character: { scale: 1.4, racketScale: 1.25 },
 };
 

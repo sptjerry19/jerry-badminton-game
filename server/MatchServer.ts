@@ -24,6 +24,8 @@ export const serverConfig = {
   failedMs: 60_000,
   maxMessageBytes: 16 * 1024,
   maxSockets: 200,
+  /** Of these for one address, so that nobody takes every place. Homes, schools and mobile networks share an address, hence not just a few. */
+  maxSocketsPerAddress: 20,
   /** A socket that has not answered the previous ping by the next one is cut. */
   pingMs: 15_000,
   /** Pings in a row right after connecting, when a page still loading makes the first ones slow. */
@@ -45,6 +47,7 @@ export interface MatchServerOptions extends Omit<LobbyOptions, 'now'> {
   /** Milliseconds that only ever go up; tests set it. */
   clock?(): number;
   maxSockets?: number;
+  maxSocketsPerAddress?: number;
   pingMs?: number;
 }
 export interface MatchServer {
@@ -65,13 +68,19 @@ const PRIVATE = /^(::ffff:)?(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\.|^f[cd]/i
  */
 function addressOf(request: IncomingMessage): string | null {
   const last = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim();
-  return last ? PRIVATE.test(last) ? null : last : request.socket.remoteAddress ?? null;
+  return last ? PRIVATE.test(last) ? null : network(last) : request.socket.remoteAddress ?? null;
+}
+/** An IPv6 customer has a whole /64 to pick addresses from, so that is what counts. IPv4 stays as it is. */
+function network(address: string): string {
+  if (!address.includes(':') || address.includes('.')) return address;
+  const [head, tail] = address.split('::').map(part => part.split(':').filter(Boolean));
+  return [...head, ...Array(tail ? Math.max(0, 8 - head.length - tail.length) : 0).fill('0'), ...tail ?? []].slice(0, 4).map(group => parseInt(group, 16).toString(16)).join(':');
 }
 
 /** Listen for match sockets on `/badminton/ws` (a plain GET there tells what is switched off), match histories on `/badminton/matches`, their recordings on `/badminton/replays`, the game API under `/badminton/api` and health checks on `/healthz`. */
 export async function startMatchServer(options: MatchServerOptions): Promise<MatchServer> {
   const lobby = new Lobby({ ...options, now: () => performance.now() });
-  const maxSockets = options.maxSockets ?? serverConfig.maxSockets, origins = options.origins ?? [];
+  const maxSockets = options.maxSockets ?? serverConfig.maxSockets, perAddress = options.maxSocketsPerAddress ?? serverConfig.maxSocketsPerAddress, origins = options.origins ?? [];
   const http = createServer((request, response) => {
     const path = request.url?.split('?')[0], { history, replays, api } = options;
     if (history && path === serverConfig.historyPath) void member(request, response, (user, query) => matches(history, user, query, response));
@@ -85,7 +94,7 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
   const known = new Map<string, { user: User; at: number }>(), clock = options.clock ?? (() => performance.now());
   /** Checks still waiting for Jbam, by the same hash. */
   const checks = new Map<string, Promise<User>>();
-  /** When each address had a token checked that was refused, or is not decided yet. shortcut: whole IPv6 addresses, count by /64 when somebody rotates them. */
+  /** When each address had a token checked that was refused, or is not decided yet. */
   const tries = new Map<string, number[]>();
   async function check(key: string, token: string, address: string | null): Promise<User> {
     if (checks.size >= serverConfig.maxPendingHistory) throw new ApiError(503, 'busy');
@@ -147,13 +156,23 @@ export async function startMatchServer(options: MatchServerOptions): Promise<Mat
   }
   const sockets = new WebSocketServer({ noServer: true, maxPayload: serverConfig.maxMessageBytes, perMessageDeflate: false });
 
+  /** Open sockets of each known address. */
+  const held = new Map<string, number>();
   http.on('upgrade', (request, socket, head) => {
     socket.on('error', () => socket.destroy());
     const refuse = (status: string) => socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
     if (request.url?.split('?')[0] !== serverConfig.path) return refuse('404 Not Found');
     if (origins.length && !origins.includes(request.headers.origin ?? '')) return refuse('403 Forbidden');
     if (sockets.clients.size >= maxSockets) return refuse('503 Service Unavailable');
-    sockets.handleUpgrade(request, socket, head, ws => accept(ws));
+    const address = addressOf(request);
+    if (address && (held.get(address) ?? 0) >= perAddress) return refuse('429 Too Many Requests');
+    sockets.handleUpgrade(request, socket, head, ws => {
+      if (address) {
+        held.set(address, (held.get(address) ?? 0) + 1);
+        ws.on('close', () => { const left = held.get(address)! - 1; if (left) held.set(address, left); else held.delete(address); });
+      }
+      accept(ws);
+    });
   });
 
   const alive = new WeakSet<WebSocket>();

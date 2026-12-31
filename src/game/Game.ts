@@ -51,6 +51,8 @@ import { TrainingStats } from '../training/TrainingStats';
 import { TargetZones, createTargetMarkers } from '../training/TargetZones';
 import { GameHub } from '../ui/GameHub';
 import { MainMenu } from '../ui/MainMenu';
+import { NightShell } from '../ui/NightShell';
+import type { StageView } from '../ui/NightStage';
 import { TouchPad } from '../ui/TouchPad';
 import { PauseMenu } from '../ui/PauseMenu';
 import { SettingsMenu } from '../ui/SettingsMenu';
@@ -107,6 +109,8 @@ const profileInventory:ProfileInventory={
  outfit:[{id:'default',label:'Bộ mặc định'}],
  court:Object.entries(COURT_VISUALS).map(([id,court])=>({id,label:court.name})),
 };
+/** Views of the Night Arena menus, and what the camera behind them frames. */
+const STAGES:Partial<Record<View,StageView>>={main:'home',settings:'settings',controls:'settings',profiles:'profile',academy:'training',wardrobe:'kit',online:'online',hub:'social'};
 const mid=(a:number,b:number)=>(a+b)*0.5;
 const bound=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
 
@@ -169,6 +173,8 @@ export class Game {
   const d=this.doubles;if(this.online.match)this.online.session.chat(call,'team');else if(d?.localId)d.tactics.call(d.localId,call);
  });
  private readonly indicator=new ShuttleIndicator(this.scene,this.ui);
+ /** Arena, header and sounds that the menus share. */
+ private readonly shell:NightShell;
  private readonly menu:MainMenu;
  private readonly pauseMenu:PauseMenu;
  private readonly characterLoadMenu:CharacterLoadMenu;
@@ -272,31 +278,36 @@ export class Game {
    this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch(),code=>this.practiceCommand(code),order=>{if(this.assisted)this.assist.order(order);});
    this.setTouchInput(this.pad.input);
   }
-  this.menu=new MainMenu(this.ui,{social:this.social,joinRoom:code=>this.online.join(code),roomFor:()=>this.online.roomFor(),
-   online:queue=>{if(queue)this.online.quick(queue);else this.online.open();},
+  this.shell=new NightShell(this.ui,{template:model=>this.roster.template(model),sound:kind=>void this.audio.ui(kind),setSound:sound=>this.settingsMenu.change({sound}),
+   go:place=>{const here=this.view==='main';if(place==='settings'){if(this.view==='settings')this.leaveSettings();else this.openSettings();}else if(this.toLobby())this.menu.place(place,here);}});
+  this.menu=new MainMenu(this.ui,this.shell,{social:this.social,joinRoom:code=>this.online.join(code),roomFor:()=>this.online.roomFor(),
+   online:to=>{if(typeof to==='string')this.online.open(to);else this.online.quick(to);},
    hub:(...at)=>{this.menu.social.close();this.menu.social.moveTo(this.hub.el);this.hubAt=at;this.show('hub');},
    match:(difficulty,points,court,picks,doubles)=>{this.nextRoster=null;this.enter({kind:'match',difficulty,points,doubles},true,court,picks);},
-   training:(mode,court,picks)=>this.enter({kind:'training',mode},true,court,picks),settings:()=>this.openSettings(),controls:()=>this.show('controls'),
+   training:(mode,court,picks)=>this.enter({kind:'training',mode},true,court,picks),
+   prepare:picks=>{if(!this.roster.isReady(picks))this.roster.request(picks);},
    // Reached from the sign-in form over the online menu, which would stay on top.
-   profiles:()=>{if(this.view==='online'){if(this.online.busy)return;this.online.leave();}this.show('profiles');},
-   template:model=>this.roster.template(model),
+   profiles:()=>{if(this.toLobby())this.show('profiles');},
    account:()=>{const p=this.profiles.current().profile,wardrobe=this.wardrobeStore.open(p.id);return {name:p.name,avatar:p.appearance.avatar,balance:balanceFor(wardrobe),equipped:wardrobe.equipped};},
-   academy:lesson=>{this.sectionBack='main';this.lessons.syncOwner();if(lesson!==undefined&&lesson!==this.lessons.lesson)this.lessons.select(lesson);this.show('academy');},
+   academy:()=>{this.sectionBack='main';this.lessons.syncOwner();this.show('academy');},
    wardrobe:shop=>{this.sectionBack='main';this.wardrobeMenu.shop=shop;this.show('wardrobe');}});
   this.pauseMenu=new PauseMenu(this.ui,{resume:()=>this.resume(),settings:()=>this.openSettings(),menu:()=>{if(this.online.match)this.online.leave();else this.show('main');}});
   this.characterLoadMenu=new CharacterLoadMenu(this.ui,{retry:()=>{
    if(this.roster.stage==='failed'&&this.pendingStart)void this.roster.load(this.pendingStart.picks);
   },enter:()=>this.finishCharacterLoad(),back:()=>this.backFromCharacterLoad()});
-  this.settingsMenu=new SettingsMenu(this.ui,()=>this.show(this.backView),s=>{this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);
+  this.settingsMenu=new SettingsMenu(this.ui,{back:()=>this.leaveSettings(),controls:()=>this.show('controls'),toast:text=>this.shell.toast(text),
+   test:()=>void this.audio.unlock().then(()=>this.audio.racketHit(40)),explain:(title,text)=>this.shell.tell(title,text),changed:s=>{
+   this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);this.audio.setMuted(!s.sound);this.shell.settings(s);
    this.perf.el.hidden=!s.showPerf;
    if(s.moveAssist!==this.moveAssist){this.moveAssist=s.moveAssist;this.assist.clear();holdLandscape(!s.moveAssist);}
    // Other sliders report every step of a drag; resizing the renderer for them would stutter.
-   const graphics=s.graphics+s.fps;if(graphics!==this.appliedGraphics){this.appliedGraphics=graphics;this.applyGraphics();}},this.profiles);
+   const graphics=s.graphics+s.fps;if(graphics!==this.appliedGraphics){this.appliedGraphics=graphics;this.applyGraphics();}}},this.profiles);
   this.profileMenu=new GuestProfileMenu(this.ui,this.profiles,()=>this.applyProfile(),()=>this.show('main'),
    ()=>this.enter({kind:'training',mode:'free',movementLesson:true},true,this.profileCourt()),profileInventory,
    ()=>{this.sectionBack='profiles';this.show('academy');},()=>{this.sectionBack='profiles';this.wardrobeMenu.shop=false;this.show('wardrobe');});
   this.wardrobeMenu=new WardrobeMenu(this.ui,this.wardrobeStore,{economy:this.social.economy,guest:()=>this.profiles.current().profile.id,
-   name:()=>this.profiles.current().profile.name,avatar:()=>this.profiles.current().profile.appearance.avatar,back:()=>this.show(this.sectionBack),template:()=>this.roster.template(CHARACTERS.kai.model)});
+   name:()=>this.profiles.current().profile.name,back:()=>this.show(this.sectionBack),
+   wear:outfit=>{const {character,court}=this.menu.choice();this.shell.dress(character,outfit,court);}});
   this.academyMenu=new AcademyPanel(this.ui,{
    tutorial:()=>this.enterAcademy('tutorial'),sample:()=>this.enterAcademy('sample'),practice:()=>this.enterAcademy('practice'),
    select:lesson=>{this.lessons.select(lesson);this.updateAcademy();},
@@ -306,7 +317,7 @@ export class Game {
   this.menu.setCourtDefault(this.profileCourt());
   this.menu.setCharacterDefault(this.profileCharacter());
   this.ui.append(this.lessons.status);
-  this.controls=new ControlsScreen(this.ui,()=>this.show('main'));
+  this.controls=new ControlsScreen(this.ui,()=>this.show('settings'));
   this.result=new ResultScreen(this.ui,{rematch:()=>this.enter(this.mode,true,undefined,this.roster.picks??undefined),menu:()=>this.show('main'),replay:()=>void this.replayLast()});
   this.effects={audio:this.audio,hitStop:sec=>{this.hitStop=Math.max(this.hitStop,sec);},
    shake:(pos,n)=>cameraImpulse(this.cam,pos,n),trail:c=>this.trail.tint(c),sparks:p=>this.particles.burst(p,'spark'),dust:p=>this.particles.burst(p,'dust'),
@@ -318,7 +329,7 @@ export class Game {
   this.hud.lock.onclick=()=>this.lock();
   this.online=this.createOnline();
   this.hub=new GameHub(this.ui,this.social,{signIn:()=>this.menu.social.openAccount(),signedIn:()=>this.menu.social.close(),join:code=>this.online.join(code),
-   back:()=>{this.showOnline('main');this.menu.hubButton.focus({preventScroll:true});}});
+   back:()=>{this.showOnline('main');this.menu.focusHub();}});
   this.input.onPointerLockChange(locked=>{
    // Granted only after the match had gone or a notice had covered it.
    if(locked&&(this.view==='online'||this.view==='main'||this.online.covered)){document.exitPointerLock();return;}
@@ -383,7 +394,7 @@ export class Game {
  /** Stop frame processing and remove this instance's UI and top-level listeners. */
  dispose():void{this.loop.stop();window.removeEventListener('keydown',this.onKey);window.removeEventListener('resize',this.resize);
   window.removeEventListener('pointerdown',this.onCourtClick);window.removeEventListener('blur',this.onBlur);this.gamepad.dispose();
-  this.online.dispose();this.hub.dispose();this.social.dispose();this.menu.dispose();this.pad?.dispose();this.courtScene.dispose();this.wardrobeLook?.look.dispose();this.wardrobeMenu.dispose();this.ui.remove();this.debug.dispose();this.tuning.dispose();this.hitDebug.dispose();}
+  this.online.dispose();this.hub.dispose();this.social.dispose();this.menu.dispose();this.shell.dispose();this.pad?.dispose();this.courtScene.dispose();this.wardrobeLook?.look.dispose();this.ui.remove();this.debug.dispose();this.tuning.dispose();this.hitDebug.dispose();}
  /** Place Kai in dev mode without sweeping a capsule across the court. */
  teleportKai(x:number,z:number):void{this.place(this.kai,x,z);}
 
@@ -439,7 +450,7 @@ export class Game {
   });
  }
  /** A match or drill is on court, perhaps paused. */
- private get onCourt():boolean{return this.view==='play'||this.view==='replay'||this.view==='pause'||(this.view==='settings'&&this.backView==='pause');}
+ private get onCourt():boolean{return this.view==='play'||this.view==='replay'||this.view==='pause'||((this.view==='settings'||this.view==='controls')&&this.backView==='pause');}
  private followAccount():void{
   const {status,user}=this.social.session.state;
   if(status==='checking')return;
@@ -622,6 +633,11 @@ export class Game {
   if(view==='profiles')this.profileMenu.show(); if(view==='main')this.menu.show();if(view==='pause'){this.pauseMenu.setOnline(Boolean(this.online.match));this.pauseMenu.show();}if(view==='settings'){this.settingsMenu.lockAssist(this.assistCase().ranked?assistOffText({...this.assistCase(),setting:true}):null);this.settingsMenu.show();}
   if(view==='controls')this.controls.show();if(view==='result')this.result.show();if(view==='play'){this.syncWardrobe();this.hud.show();}if(view==='replay')this.syncWardrobe();
   if(view==='modelLoad'){this.characterLoadMenu.update(this.roster.stage);this.characterLoadMenu.show();}
+  // The lobby frames its own screens.
+  const stage=STAGES[view];
+  if(!stage){this.shell.show(null);return;}
+  const menu={main:this.menu,settings:this.settingsMenu,controls:this.controls,profiles:this.profileMenu,academy:this.academyMenu,wardrobe:this.wardrobeMenu,online:this.online?.menu,hub:this.hub}[view as 'main']!;
+  this.shell.show(menu.el,view==='main'?this.menu.stage:stage,this.onCourt||view==='online');
  }
 
  /** Touch is there and no controller has taken its place. */
@@ -666,7 +682,21 @@ export class Game {
  /** Interrupt the opt-in touch match without generating a stroke on resume. */
  pauseTouch():void{if(this.touchInput&&this.view==='play')this.doPause();}
  private updateAcademy():void{this.academyMenu.update(this.lessons.snapshot(),this.lessons.note,this.lessons.lesson,this.profiles.current().profile);}
- private openSettings():void{this.backView=this.view==='pause'?'pause':'main';this.show('settings');}
+ private openSettings():void{
+  const from=this.view;
+  // The list of controls belongs to the settings, which keep their own way back.
+  if(from==='controls'){this.show('settings');return;}
+  if(from==='online'&&!this.toLobby())return;
+  this.backView=from==='pause'||from==='wardrobe'||from==='profiles'||from==='academy'||from==='hub'?from:'main';this.show('settings');
+ }
+ private leaveSettings():void{if(this.backView==='hub'){this.menu.social.moveTo(this.hub.el);this.hubAt=[];}this.show(this.backView);}
+ /** Bring the lobby up from another menu. False while a room holds this player. */
+ private toLobby():boolean{
+  if(this.view==='online'){if(this.online.busy)return false;this.online.leave();}
+  else if(this.view==='hub')this.showOnline('main');
+  else if(this.view!=='main')this.show('main');
+  return true;
+ }
  private doPause(why=''):void{this.pauseMenu.explain(why);this.input.state.clear();this.clearHumanBuffer();this.show('pause');if(this.input.pointerLocked)document.exitPointerLock();}
  private lock():void{
   void this.audio.unlock();
@@ -729,7 +759,7 @@ export class Game {
   catch(error){
    console.error('Court failed to open',error);
    this.show('main');
-   this.menu.notice('Chưa vào được sân','Không mở được sân '+COURT_VISUALS[court].name+'. Bấm Chơi ngay để thử lại, hoặc chọn sân khác.');
+   this.menu.notice('Chưa vào được sân','Không mở được sân '+COURT_VISUALS[court].name+'. Bấm Vào sân để thử lại, hoặc chọn sân khác.');
    return false;
   }
  }
@@ -796,6 +826,8 @@ export class Game {
  private applyProfile():void{
   this.settingsMenu.reloadProfile();this.menu.setCourtDefault(this.profileCourt());
   this.menu.setCharacterDefault(this.profileCharacter());
+  // The lobby dresses the stage only while it is open itself.
+  if(this.view==='profiles')this.shell.dress(this.profileCharacter(),this.wardrobeStore.open(this.profiles.current().profile.id).equipped,this.profileCourt());
  }
  private controlSide():Side|null{
   if(!this.activeRoster)return 'near';
@@ -915,7 +947,6 @@ export class Game {
   if(e.code==='Escape'&&this.view==='play'){this.leaveCourt();return;}
   if(e.code==='Escape'&&this.view==='replay'){this.watched?.done();return;}
   if(e.code==='Escape'&&this.view==='modelLoad'){this.backFromCharacterLoad();return;}
-  if(e.code==='Escape'&&this.view==='wardrobe'){if(!this.wardrobeMenu.el.querySelector('dialog[open]'))this.wardrobeMenu.back();return;}
   // Otherwise the same Enter would be typed into the field it opens.
   if(this.view==='play'&&this.courtKey(e.code))e.preventDefault();
  };
@@ -1086,8 +1117,8 @@ export class Game {
   if(this.watched){this.loop.timeScale=0;this.indicator.hide();this.renderReplay(dt);return;}
   const online=this.followOnline(dt),match=this.online.match;
   if(online!==null)alpha=online;
-  // The full-screen menus have their own backdrop and fitting renderer.
-  if(this.view==='online'||this.view==='hub'||this.view==='main'||this.view==='wardrobe'||this.view==='settings'){
+  // Behind these menus is the arena of NightShell.
+  if(STAGES[this.view]){
    this.loop.timeScale=0;this.indicator.hide();return;
   }
   this.hitStop=Math.max(0,this.hitStop-dt);

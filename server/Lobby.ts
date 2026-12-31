@@ -1,4 +1,5 @@
 import type { CourtVisualId } from '../src/court/CourtRegistry';
+import type { BotStrength } from '../src/ai/Difficulty';
 import type { TeamCall } from '../src/ai/DoublesTactics';
 import type { Difficulty } from '../src/game/GameConfig';
 import { other, type CharacterId, type SeatId, type Side } from '../src/game/types';
@@ -9,9 +10,11 @@ import type { PlayerKey } from '../src/net/Protocol';
 import { netConfig } from '../src/net/NetConfig';
 import { motionStyles } from '../src/player/MotionStyle';
 import { rankingConfig } from '../src/ranking/Ranking';
+import { botLevels } from './botLevels';
+import type { BotAccount, Bots } from './Bots';
 import type { ReservedRoom } from './game/EventRooms';
 import { lobbyConfig, type LobbyConfig } from './LobbyConfig';
-import { casualRules, pickMatches, rankedRules, slowest, type Entry, type RankedSearch, type Searcher } from './Matchmaking';
+import { canPlay, casualRules, fits, pickMatches, rankedRules, slowest, type Entry, type RankedSearch, type Searcher } from './Matchmaking';
 import type { DoublesPlayer, MatchRoom } from './MatchRoom';
 import { parseChat, RoomChat } from './RoomChat';
 import { SeatRequests } from './SeatRequests';
@@ -32,6 +35,8 @@ export interface MatchSetup {
   id: string; seed: number; points: 11 | 21; court: CourtVisualId;
   /** Singles. */
   characters?: Record<Side, CharacterId>; names?: Record<Side, string>;
+  /** Singles: sides the server plays. */
+  bots?: Partial<Record<Side, BotStrength>>;
   /** Doubles: all four seats. */
   doubles?: readonly DoublesPlayer[];
   /** Help all people get, named after the difficulty that has it; 'normal' when absent. */
@@ -56,6 +61,10 @@ export interface LobbyOptions {
   rating?(userId: number, format: RoomFormat): number;
   /** How ranked play searches; `rankingConfig.search` when absent. */
   rankedSearch?: RankedSearch;
+  /** Accounts the server plays when a search finds too few people; without them everybody waits for people. */
+  bots?: Pick<Bots, 'fill'> | null;
+  /** From 0 up to 1, for how long bots take and what they want. */
+  random?(): number;
   /** Receives room life-cycle events; never tokens, names or room codes. */
   log?(event: string, detail: Record<string, unknown>): void;
 }
@@ -71,10 +80,14 @@ export interface Client {
   user: User | null;
   budget: number; budgetAt: number; overBudget: number;
 }
-interface Player {
+/** Whoever plays under an account, as everybody in the room sees them. */
+interface Seated {
   readonly user: User; readonly character: CharacterId;
-  seat: SeatId; side: Side; client: Client | null; rematch: boolean;
+  seat: SeatId; side: Side; rematch: boolean;
   ready: boolean; load?: RoomPlayer['load'];
+}
+interface Player extends Seated {
+  client: Client | null;
   /** Only while their party searches. */
   skill: number | null;
   /** Since when the room waits for this player, away or just back; 0 when it does not. */
@@ -83,6 +96,8 @@ interface Player {
   match: string; heardAt: number;
 }
 interface Bot { readonly character: CharacterId; readonly difficulty: Difficulty }
+/** A bot account that a queue put on an empty seat. Players must not be able to tell: whatever they are sent treats it like a person. */
+interface StandIn extends Seated { readonly strength: BotStrength; /** When it does the next thing the room waits for; 0 when there is none. */ due: number }
 interface Room {
   readonly code: string; readonly quick: boolean; readonly format: RoomFormat; points: 11 | 21; court: CourtVisualId;
   readonly ranked: RankedRules | null;
@@ -93,6 +108,10 @@ interface Room {
   players: Player[];
   /** Doubles: seats the host gave to the server. */
   readonly bots: Map<SeatId, Bot>; readonly requests: SeatRequests;
+  /** Only in rooms that came of a queue. */
+  readonly standIns: StandIn[];
+  /** Whether they want another match; settled anew after each one. */
+  again: boolean;
   /** Accounts the host sent out: only a new invite brings them back. */
   readonly removed: Set<number>;
   result?: RoomState['result'];
@@ -112,14 +131,18 @@ interface Member extends Searcher { readonly user: User; readonly character: Cha
 interface Waiting extends Entry {
   readonly format: RoomFormat; readonly ranked: boolean; readonly court: CourtVisualId;
   readonly members: readonly Member[];
+  /** From when on bots may take the places nobody else wants; Infinity when there are none. */
+  botAt: number;
   /** A party searches from its room, which stays until the match begins. */
   readonly room?: Room;
   /** What the members were told last about a connection that is too slow. */
   slow?: SearchState['slow'];
 }
-/** People out of the queue who have not all agreed yet. No match exists for them. The first of `groups` waited longest; they fill the seats in this order. */
+/** People out of the queue who have not all agreed yet. No match exists for them. The first of `groups` waited longest; they fill the seats in this order, and `bots` those left. */
 interface Offer {
   readonly id: string; readonly groups: readonly Waiting[]; readonly format: RoomFormat; readonly ranked: RankedRules | null; readonly points: 11 | 21; readonly court: CourtVisualId;
+  /** Bots by seat, and when each one accepts. */
+  readonly bots: ReadonlyMap<SeatId, { readonly account: BotAccount; at: number }>;
   /** Account ids. */
   readonly accepted: Set<number>; until: number;
 }
@@ -157,9 +180,12 @@ const DIFFICULTIES: readonly unknown[] = ['easy', 'normal', 'hard'] satisfies Di
 const CHARACTERS = Object.keys(motionStyles) as CharacterId[];
 const BOT_NAME = 'Máy';
 /** What the simulation calls a player. */
-const keyOf = (room: Room, p: Player): PlayerKey => room.format === 'doubles' ? p.seat : p.side;
-/** People and bots together. */
+const keyOf = (room: Room, p: Seated): PlayerKey => room.format === 'doubles' ? p.seat : p.side;
+/** Everybody with an account, people or not, in seat order. */
+const everyone = (room: Room): Seated[] => [...room.players, ...room.standIns].sort((a, b) => a.seat.localeCompare(b.seat));
+/** People and the host's bots together. */
 const filled = (room: Room): number => room.players.length + room.bots.size;
+const isPerson = (p: Seated): p is Player => 'client' in p;
 /** Friends in a doubles room stay together when a match ends or one of them goes. */
 const stays = (room: Room): boolean => room.format === 'doubles' && !room.quick && !room.reserved;
 /** Two friends on one side of a doubles room and nobody else: they can look for opponents. */
@@ -242,7 +268,7 @@ export class Lobby {
   get running(): { result: MatchResult; players: User[] }[] {
     return [...this.rooms.values()].filter(room => room.match && !room.recorded).map(room => {
       const won = room.match!.decided;
-      return { result: this.describe(room, won ? 'score' : 'service', won), players: room.players.map(p => p.user) };
+      return { result: this.describe(room, won ? 'score' : 'service', won), players: everyone(room).map(p => p.user) };
     });
   }
 
@@ -297,6 +323,7 @@ export class Lobby {
       if (client.phase !== 'ready' && now - client.openedAt >= this.limits.authMs) this.hangUp(client, CLOSE.policy, 'hello timeout');
     }
     for (const offer of this.offers) if (now >= offer.until) this.closeOffer(offer, 'expired', membersOf(offer).map(m => m.user.id).filter(id => !offer.accepted.has(id)));
+    for (const offer of this.offers) for (const bot of offer.bots.values()) if (this.offers.has(offer) && now >= bot.at && !offer.accepted.has(bot.account.id)) this.agree(offer, bot.account.id);
     if (now - this.pairedAt >= this.limits.matchEveryMs) this.pair();
     let wait = this.limits.idleTickMs;
     for (const room of this.rooms.values()) {
@@ -370,7 +397,7 @@ export class Lobby {
         const { court, character, format = 'singles', ranked = false } = request;
         this.unqueue(client);
         if (!this.mayQueue(client, format, ranked, 1)) return;
-        return this.enqueue({ format, ranked, court, members: [{ user, client, character, skill: this.skillOf(user.id, format, ranked) }], since: this.options.now() });
+        return this.enqueue({ format, ranked, court, members: [{ user, client, character, skill: this.skillOf(user.id, format, ranked) }], since: this.options.now(), botAt: this.botAt() });
       }
       case 'search': return this.search(client, seat, request.ranked);
       case 'accept': return this.accept(client, request.offer);
@@ -487,8 +514,13 @@ export class Lobby {
     if (seat?.room.state !== 'over' || seat.room.ranked || seat.room.reserved) return this.fail(client, 'bad-request');
     const { room, player } = seat;
     player.rematch = true;
-    if (!room.players.every(p => p.rematch)) return this.broadcast(room);
-    if (room.format === 'singles') { room.players.reverse(); room.players.forEach((p, n) => this.place(room, p, ROOM_SEATS.singles[n])); }
+    this.playAgain(room);
+  }
+  /** Begin the next match once everybody wants it; singles changes ends. */
+  private playAgain(room: Room): void {
+    const all = everyone(room);
+    if (!all.every(p => p.rematch)) return this.broadcast(room);
+    if (room.format === 'singles') { all.reverse().forEach((p, n) => this.place(room, p, ROOM_SEATS.singles[n])); room.players.sort((a, b) => a.seat.localeCompare(b.seat)); }
     this.load(room);
   }
 
@@ -531,7 +563,8 @@ export class Lobby {
   private load(room: Room): void {
     room.requests.clear();
     Object.assign(room, { state: 'loading', rev: room.rev + 1, round: '', result: undefined, deadline: this.options.now() + this.limits.loadMs });
-    for (const p of room.players) { p.ready = true; p.rematch = false; p.load = undefined; }
+    for (const p of everyone(room)) { p.ready = true; p.rematch = false; p.load = undefined; }
+    for (const bot of room.standIns) bot.due = this.soon(this.limits.botLoadMs);
     this.broadcast(room);
   }
 
@@ -540,7 +573,10 @@ export class Lobby {
     if (seat?.room.state !== 'loading' || rev !== seat.room.rev) return;
     const { room, player } = seat;
     player.load = ok ? 'done' : 'failed';
-    if (room.players.every(p => p.load === 'done')) this.begin(room); else this.broadcast(room);
+    this.beginLoaded(room);
+  }
+  private beginLoaded(room: Room): void {
+    if (everyone(room).every(p => p.load === 'done')) this.begin(room); else this.broadcast(room);
   }
 
   /** Back to the waiting room; strangers have none and part. */
@@ -637,7 +673,7 @@ export class Lobby {
     this.unseat(room, player, 'removed');
   }
 
-  private place(room: Room, player: Player, seat: SeatId): void { player.seat = seat; player.side = seatSide(room.format, seat); }
+  private place(room: Room, player: Seated, seat: SeatId): void { player.seat = seat; player.side = seatSide(room.format, seat); }
   private dropInvites(room: Room): void { for (const [code, invite] of this.invites) if (invite.room === room) this.invites.delete(code); }
 
   // --- queues and offers ---
@@ -662,7 +698,7 @@ export class Lobby {
     for (const p of players) { p.ready = true; p.skill = this.skillOf(p.user.id, format, ranked); }
     Object.assign(room, { state: 'searching', stopped: undefined, deadline: this.options.now() + this.limits.searchMs });
     room.requests.clear();
-    this.enqueue({ format, ranked, court, members: players, room, since: this.options.now() });
+    this.enqueue({ format, ranked, court, members: players, room, since: this.options.now(), botAt: this.botAt() });
   }
 
   private enqueue(...groups: Waiting[]): void {
@@ -686,7 +722,8 @@ export class Lobby {
   }
 
   /** Whether there is no place for one more match. That of a party takes the place of its room. */
-  private get full(): boolean { return this.rooms.size + [...this.offers].filter(o => !o.groups.some(g => g.room)).length >= this.limits.roomCap; }
+  private get full(): boolean { return this.freeRooms < 1; }
+  private get freeRooms(): number { return this.limits.roomCap - this.rooms.size - [...this.offers].filter(o => !o.groups.some(g => g.room)).length; }
 
   /** Make offers to all who fit each other now. */
   private pair(): void {
@@ -698,27 +735,59 @@ export class Lobby {
       return queue.length < 2 ? [] : pickMatches(queue, now, format === 'singles' ? 1 : 2, ranked ? rankedRules(format, rankedSearch, this.limits) : casualRules(this.limits));
     })).sort((a, b) => a.near[0].since - b.near[0].since);
     for (const { near, far } of found) {
-      const groups = [...near, ...far], [{ format, ranked, court }] = groups;
       // shortcut: on a full server these single people may be chosen again and again before a party that needs no new room; pair once more without them when full servers get common.
-      if (this.full && !groups.some(g => g.room)) continue;
-      this.queue = this.queue.filter(w => !groups.includes(w));
-      const rules = rankingConfig.queues[format];
-      const offer: Offer = { id: crypto.randomUUID(), groups, format, accepted: new Set(), until: now + this.limits.offerMs,
-        ...(ranked ? { ranked: { ranked, aimAssist: rules.aimAssist }, points: rules.points, court: rules.court } : { ranked: null, points: 11, court }) };
-      this.offers.add(offer);
-      this.sendOffer(offer);
+      this.offer([...near, ...far]);
     }
+    if (this.options.bots) for (const group of [...this.queue]) if (now >= group.botAt && this.queue.includes(group)) this.fill(group, now);
     for (const group of this.queue) {
       const slow = this.slowOf(group);
       if (slow?.id !== group.slow?.id) { group.slow = slow; this.tellSearch(group); }
     }
   }
 
+  /** Ask these people, out of one queue and in seat order, whether they want to play each other. Without a free room they go on waiting. */
+  private offer(groups: readonly Waiting[], bots: ReadonlyMap<SeatId, BotAccount> = new Map()): void {
+    const [{ format, ranked, court }] = groups, rules = rankingConfig.queues[format];
+    if (this.full && !groups.some(g => g.room)) return;
+    this.queue = this.queue.filter(w => !groups.includes(w));
+    const offer: Offer = { id: crypto.randomUUID(), groups, format, accepted: new Set(), until: this.options.now() + this.limits.offerMs,
+      bots: new Map([...bots].map(([seat, account]) => [seat, { account, at: this.soon(this.limits.botAcceptMs) }])),
+      ...(ranked ? { ranked: { ranked, aimAssist: rules.aimAssist }, points: rules.points, court: rules.court } : { ranked: null, points: 11, court }) };
+    this.offers.add(offer);
+    this.sendOffer(offer);
+  }
+
+  /** This group has waited long enough: whoever may play with it does so now, and bots take what is left. */
+  private fill(first: Waiting, now: number): void {
+    const { format, ranked } = first, size = ROOM_SEATS[format].length, others = this.queue.filter(w => w !== first && w.format === format && w.ranked === ranked);
+    const rules = ranked ? rankedRules(format, this.options.rankedSearch, this.limits) : { ...casualRules(this.limits), allowed: () => Infinity };
+    if (!ranked) {
+      const [found] = pickMatches([first, ...others], now, format === 'singles' ? 1 : 2, rules);
+      if (found?.near.includes(first)) return this.offer([...found.near, ...found.far]);
+    }
+    if (this.freeRooms < this.limits.botSpareRooms || !canPlay(first, rules)) return;
+    const groups = [first];
+    if (format === 'doubles') for (const w of others) {
+      if (groups.reduce((sum, g) => sum + g.members.length, w.members.length) < size && groups.every(g => fits(g, w, now, rules))) groups.push(w);
+    }
+    // Two who came together share a side, so they are seated first.
+    groups.sort((a, b) => b.members.length - a.members.length);
+    const bots = this.options.bots!.fill(format, groups.flatMap(g => g.members.map(m => ({ id: m.user.id, skill: m.skill }))), this.busyBots);
+    if (bots) this.offer(groups, bots);
+  }
+  /** Accounts of the bots that play or are about to. */
+  private get busyBots(): Set<number> {
+    return new Set([...[...this.rooms.values()].flatMap(room => room.standIns.map(b => b.user.id)), ...[...this.offers].flatMap(o => [...o.bots.values()].map(b => b.account.id))]);
+  }
+  /** A moment within this many milliseconds from now, at random. */
+  private soon([least, most]: readonly [number, number]): number { return this.options.now() + least + (this.options.random ?? Math.random)() * (most - least); }
+  private botAt(): number { return this.options.bots ? this.soon(this.limits.botWaitMs) : Infinity; }
+
   private sendOffer(offer: Offer): void {
     const { id, format, ranked, points, court, accepted, until } = offer, members = membersOf(offer);
     for (const { client, user } of members) {
       if (client) this.send(client, { type: 'offer', offer: { id, format, points, court, ...ranked, ms: Math.max(0, until - this.options.now()),
-        accepted: accepted.has(user.id), opponentAccepted: accepted.size > Number(accepted.has(user.id)), ready: accepted.size, of: members.length } });
+        accepted: accepted.has(user.id), opponentAccepted: accepted.size > Number(accepted.has(user.id)), ready: accepted.size, of: members.length + offer.bots.size } });
     }
   }
 
@@ -726,8 +795,13 @@ export class Lobby {
     const offer = [...this.offers].find(o => o.id === id), members = offer ? membersOf(offer) : [];
     // It ran out or was declined just before; everybody has been told.
     if (!offer || !members.some(m => m.client === client)) return;
-    offer.accepted.add(client.user!.id);
-    if (offer.accepted.size < members.length) return this.sendOffer(offer);
+    this.agree(offer, client.user!.id);
+  }
+  /** One more account accepts; the last one starts the match. */
+  private agree(offer: Offer, id: number): void {
+    const members = membersOf(offer);
+    offer.accepted.add(id);
+    if (offer.accepted.size < members.length + offer.bots.size) return this.sendOffer(offer);
     if (offer.ranked && !this.rankedOpen) return this.closeRanked();
     this.offers.delete(offer);
     for (const { since } of offer.groups) this.options.log?.('waited', { ms: this.options.now() - since });
@@ -739,6 +813,8 @@ export class Lobby {
     const room = this.openRoom(offer.points, offer.court, true, offer.format, offer.ranked);
     // Whoever has lost the connection is not among those who accepted.
     for (const m of members) this.sit(room, m.client!, m.character);
+    for (const [seat, { account }] of offer.bots) room.standIns.push({ user: { id: account.id, name: account.name, avatar: null }, character: account.character, strength: botLevels[account.level - 1],
+      seat, side: seatSide(room.format, seat), rematch: false, ready: false, due: 0 });
     this.load(room);
   }
 
@@ -752,7 +828,7 @@ export class Lobby {
     for (const group of offer.groups) {
       const mine = by.filter(id => group.members.some(m => m.user.id === id)), stays = !mine.length && goesOn(offer);
       for (const { client, user } of group.members) if (client) this.send(client, { type: 'offer-closed', reason, mine: mine.includes(user.id), ...(stays && { again: true }) });
-      if (stays) again.push(group); else if (group.room) this.changed(group.room, { reason, by: mine });
+      if (stays) again.push({ ...group, botAt: this.botAt() }); else if (group.room) this.changed(group.room, { reason, by: mine });
     }
     this.enqueue(...again);
   }
@@ -818,7 +894,7 @@ export class Lobby {
   private openRoom(points: 11 | 21, court: CourtVisualId, quick: boolean, format: RoomFormat = 'singles', ranked: RankedRules | null = null, reserved: ReservedRoom | null = null): Room {
     let code: string;
     do code = randomCode(6); while (this.rooms.has(code));
-    const room: Room = { code, quick, format, ranked, reserved, points, court, state: 'waiting', players: [], bots: new Map(), requests: new SeatRequests(), removed: new Set(), host: 0, rev: 1, deadline: this.options.now() + this.limits.waitingRoomMs,
+    const room: Room = { code, quick, format, ranked, reserved, points, court, state: 'waiting', players: [], bots: new Map(), standIns: [], again: false, requests: new SeatRequests(), removed: new Set(), host: 0, rev: 1, deadline: this.options.now() + this.limits.waitingRoomMs,
       round: '', match: null, startedAt: 0, recorded: false, running: false, readyBy: 0, next: 0, endedAt: 0 };
     this.rooms.set(code, room);
     return room;
@@ -826,7 +902,7 @@ export class Lobby {
 
   /** Seat somebody new: on their named seat, else on an empty seat first, then in place of a bot. The room must have either. */
   private sit(room: Room, client: Client, character: CharacterId): void {
-    const free = ROOM_SEATS[room.format].filter(s => !room.players.some(p => p.seat === s)), seat = free.find(s => room.reserved?.seats[s] === client.user!.id) ?? free.find(s => !room.bots.has(s)) ?? free[0];
+    const free = ROOM_SEATS[room.format].filter(s => !everyone(room).some(p => p.seat === s)), seat = free.find(s => room.reserved?.seats[s] === client.user!.id) ?? free.find(s => !room.bots.has(s)) ?? free[0];
     room.bots.delete(seat);
     const player: Player = { user: client.user!, character, seat, side: seatSide(room.format, seat), client, rematch: false, ready: false, skill: null,
       awaySince: 0, deadline: 0, graceLeft: 0, match: '', heardAt: 0 };
@@ -839,12 +915,14 @@ export class Lobby {
 
   /** Build a match for everybody seated; play starts when all clients are ready. */
   private begin(room: Room): void {
-    const now = this.options.now(), round = room.round = crypto.randomUUID(), [near, far] = room.players;
+    const now = this.options.now(), round = room.round = crypto.randomUUID(), [near, far] = everyone(room);
     const lineup = room.format === 'doubles' ? { doubles: this.lineup(room) }
-      : { characters: { near: near.character, far: far.character }, names: { near: near.user.name, far: far.user.name } };
+      : { characters: { near: near.character, far: far.character }, names: { near: near.user.name, far: far.user.name },
+        ...(room.standIns.length && { bots: Object.fromEntries(room.standIns.map(b => [b.side, b.strength])) }) };
     Object.assign(room, { state: 'playing', match: null, recorded: false, running: false, result: undefined, endedAt: 0 });
+    for (const p of everyone(room)) { p.rematch = p.ready = false; p.load = undefined; }
     for (const p of room.players) {
-      p.rematch = p.ready = false; p.load = undefined; p.graceLeft = this.limits.graceBudgetMs;
+      p.graceLeft = this.limits.graceBudgetMs;
       p.awaySince = p.client ? 0 : now; p.deadline = p.client ? 0 : now + this.limits.graceMs;
     }
     this.broadcast(room);
@@ -862,8 +940,8 @@ export class Lobby {
   /** The four of a doubles room, in seat order. */
   private lineup(room: Room): DoublesPlayer[] {
     return ROOM_SEATS.doubles.map(id => {
-      const p = room.players.find(p => p.seat === id), bot = room.bots.get(id)!;
-      return p ? { id, character: p.character, name: p.user.name } : { id, character: bot.character, name: BOT_NAME, bot: bot.difficulty };
+      const p = room.players.find(p => p.seat === id), standIn = room.standIns.find(p => p.seat === id), bot = room.bots.get(id)!;
+      return p ? { id, character: p.character, name: p.user.name } : standIn ? { id, character: standIn.character, name: standIn.user.name, bot: standIn.strength } : { id, character: bot.character, name: BOT_NAME, bot: bot.difficulty };
     });
   }
 
@@ -918,6 +996,8 @@ export class Lobby {
       // A finished reserved room must not turn into a waiting one again: that would be a rematch.
       if (late) return room.quick || room.reserved && room.state === 'over' ? this.closeRoom(room, 'left', late) : this.unseat(room, late);
       if (room.requests.expire(now)) this.broadcast(room);
+      const bot = room.standIns.find(b => b.due && now >= b.due);
+      if (bot) return this.act(room, bot);
       if (now < room.deadline) return;
       if (room.state === 'searching') {
         // An offer is for the others too, and over within seconds.
@@ -954,11 +1034,22 @@ export class Lobby {
     }
   }
 
+  /** A bot does what the room waits for; the next one has its turn in a later tick. */
+  private act(room: Room, bot: StandIn): void {
+    bot.due = 0;
+    if (room.state === 'loading') { bot.load = 'done'; return this.beginLoaded(room); }
+    if (!room.again) return this.closeRoom(room, 'left', bot);
+    bot.rematch = true;
+    this.playAgain(room);
+  }
+
   private finish(room: Room): void {
     this.conclude(room, 'score');
     const { decided: winner, score } = room.match!;
     Object.assign(room, { state: 'over', result: { ...room.result, winner, score: { ...score } }, match: null, running: false,
       deadline: this.options.now() + this.limits.finishedRoomMs });
+    room.again = !room.ranked && (this.options.random ?? Math.random)() < this.limits.botRematch;
+    for (const bot of room.standIns) bot.due = this.soon(this.limits.botAfterMs);
     this.awaitReturn(room, this.options.now());
     this.options.log?.('over', { match: room.round, winner, score });
     this.broadcast(room);
@@ -968,7 +1059,7 @@ export class Lobby {
    * Write the one record of a match. Later calls for the same match do nothing, so the first reason stands:
    * whoever leaves after the last point has still won or lost by score, and so has everybody when the server stops then.
    */
-  private conclude(room: Room, end: MatchEnd, gone?: Player): void {
+  private conclude(room: Room, end: MatchEnd, gone?: Seated): void {
     const { match } = room;
     if (!match || room.recorded) return;
     if (match.decided) { end = 'score'; gone = undefined; }
@@ -981,18 +1072,18 @@ export class Lobby {
     // Without its recording a match still counts.
     let replay: string | undefined;
     try { replay = match.replay?.() || undefined; } catch (error) { this.options.log?.('replay-failed', { match: room.round, error: String(error) }); }
-    try { this.options.record?.(result, room.players.map(p => p.user), replay); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
+    try { this.options.record?.(result, everyone(room).map(p => p.user), replay); } catch (error) { this.options.log?.('record-failed', { match: room.round, error: String(error) }); }
     for (const p of room.players) if (p.client) this.send(p.client, { type: 'result', result }); else this.keep(p.user.id, result);
   }
 
   /** The record of a room's match if it ends now. */
-  private describe(room: Room, end: MatchEnd, winner: Side | null, gone?: Player): MatchResult {
+  private describe(room: Room, end: MatchEnd, winner: Side | null, gone?: Seated): MatchResult {
     const { score, stats } = room.match!, doubles = room.format === 'doubles';
-    const played = [...room.players.map(p => ({ id: p.user.id, seat: p.seat, character: p.character, key: keyOf(room, p) })),
+    const played = [...everyone(room).map(p => ({ id: p.user.id, seat: p.seat, character: p.character, key: keyOf(room, p) })),
       ...[...room.bots].map(([seat, b]) => ({ id: 0, seat, character: b.character, key: seat, bot: true as const }))];
     if (doubles) played.sort((a, b) => a.seat.localeCompare(b.seat));
     return { v: 2, match: room.round, kind: room.reserved?.kind ?? (room.ranked ? 'ranked' : room.quick ? 'quick' : 'private'), ...(room.reserved && { event: room.reserved.key }), points: room.points, court: room.court,
-      end, won: winner, winner: doubles ? null : room.players.find(p => p.side === winner)?.user.id ?? null, gone: gone?.user.id ?? null,
+      end, won: winner, winner: doubles ? null : everyone(room).find(p => p.side === winner)?.user.id ?? null, gone: gone?.user.id ?? null,
       players: played.map(({ key, ...p }) => { const side = seatSide(room.format, p.seat); return { ...p, side, score: score[side], smashKmh: stats?.smashKmh[key] ?? 0 }; }),
       longestRally: stats?.longestRally ?? 0, seconds: stats?.seconds ?? 0,
       startedAt: new Date(room.startedAt).toISOString(), endedAt: new Date(this.date()).toISOString() };
@@ -1007,7 +1098,7 @@ export class Lobby {
   }
 
   /** `end`: why a running match stops here; without a player to name it is the server's fault. */
-  private closeRoom(room: Room, reason: Extract<LobbyMessage, { type: 'closed' }>['reason'], player?: Player, end: MatchEnd = 'service'): void {
+  private closeRoom(room: Room, reason: Extract<LobbyMessage, { type: 'closed' }>['reason'], player?: Seated, end: MatchEnd = 'service'): void {
     if (this.rooms.get(room.code) !== room) return;
     if (room.state === 'searching') this.dropSearch(room, room.players.map(p => p.user.id));
     this.conclude(room, end, end === 'service' ? undefined : player);
@@ -1028,12 +1119,14 @@ export class Lobby {
 
   /** The process stood still: give everybody the lost time back instead of counting it as absence. */
   private forgive(lost: number): void {
-    for (const offer of this.offers) offer.until += lost;
+    for (const offer of this.offers) { offer.until += lost; for (const bot of offer.bots.values()) bot.at += lost; }
+    for (const w of this.queue) w.botAt += lost;
     // Nobody else could join meanwhile. Who asked after the stall has lost nothing, hence the limit.
     for (const w of [...this.queue, ...[...this.offers].flatMap(o => o.groups)]) w.since = Math.min(this.tickedAt, w.since + lost);
     for (const invite of this.invites.values()) invite.until += lost;
     for (const room of this.rooms.values()) {
       room.deadline += lost; room.readyBy += lost; room.requests.forgive(lost);
+      for (const bot of room.standIns) if (bot.due) bot.due += lost;
       for (const p of room.players) {
         if (p.awaySince) p.awaySince += lost;
         if (p.deadline) p.deadline += lost;
@@ -1057,10 +1150,10 @@ export class Lobby {
   private roomMessage(room: Room): LobbyMessage {
     const now = this.options.now(), { code, format, ranked, points, court, state, stopped, result, quick, round, rev } = room, requests = room.requests.list(now);
     const group = state === 'searching' ? [...this.queue, ...[...this.offers].flatMap(o => o.groups)].find(w => w.room === room) : undefined;
-    const people = room.players.map((p): RoomPlayer => ({
+    const people = everyone(room).map((p): RoomPlayer => ({
       seat: p.seat, id: p.user.id, name: p.user.name, avatar: p.user.avatar, character: p.character, side: p.side,
-      connected: p.client !== null, rematch: p.rematch, ...(!quick && p.user.id === room.host && { host: true as const }),
-      ...(p.ready && { ready: true as const }), ...(p.load && { load: p.load }), ...(p.deadline && { graceMs: Math.max(0, p.deadline - now) }),
+      connected: !isPerson(p) || p.client !== null, rematch: p.rematch, ...(!quick && p.user.id === room.host && { host: true as const }),
+      ...(p.ready && { ready: true as const }), ...(p.load && { load: p.load }), ...(isPerson(p) && p.deadline && { graceMs: Math.max(0, p.deadline - now) }),
     }));
     const bots = [...room.bots].map(([seat, b]): RoomPlayer => ({ seat, id: 0, name: BOT_NAME, avatar: null, character: b.character, side: seatSide(format, seat),
       bot: b.difficulty, connected: true, rematch: false }));

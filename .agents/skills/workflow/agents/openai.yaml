@@ -1,0 +1,6 @@
+interface:
+  display_name: "Workflow 3D"
+  short_description: "Tái dựng 3D toàn phần theo Workflow V3, năm cổng A–E"
+  default_prompt: "$workflow"
+policy:
+  allow_implicit_invocation: false

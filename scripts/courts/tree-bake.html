@@ -1,0 +1,43 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Turns the modelled leaves of a scanned tree into pictures of leaf clusters and the cards that carry them. Run by props.mjs.
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+let s = 7; const rand = () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 2 ** 32);
+window.bake = async (url, { clusters, tiles, tile, grow, cards }) => {
+  const { scene } = await new GLTFLoader().loadAsync(url);
+  scene.updateMatrixWorld(true);
+  let leaves, wood = []; scene.traverse(o => { if (o.isMesh) o.material.name.endsWith('leaves') ? leaves = o : wood.push(o); });
+  const pos = leaves.geometry.attributes.position, idx = leaves.geometry.index, n = idx.count / 3, pts = [];
+  for (let i = 0; i < 30000; i++) { const v = idx.getX(Math.floor(rand() * n) * 3); pts.push([pos.getX(v), pos.getY(v), pos.getZ(v)]); }
+  const mid = Array.from({ length: clusters }, () => [...pts[Math.floor(rand() * pts.length)]]), own = new Int32Array(pts.length);
+  const near = p => { let b = 0, d = 1e9; for (let k = 0; k < clusters; k++) { const m = mid[k], e = (p[0] - m[0]) ** 2 + (p[1] - m[1]) ** 2 + (p[2] - m[2]) ** 2; if (e < d) { d = e; b = k; } } return b; };
+  for (let pass = 0; pass < 14; pass++) { const sum = mid.map(() => [0, 0, 0, 0]); pts.forEach((p, i) => { const k = own[i] = near(p), q = sum[k]; q[0] += p[0]; q[1] += p[1]; q[2] += p[2]; q[3]++; }); sum.forEach((q, k) => { if (q[3]) mid[k] = [q[0] / q[3], q[1] / q[3], q[2] / q[3]]; }); }
+  const count = mid.map(() => 0), radius = mid.map(() => 0); pts.forEach((p, i) => { const k = own[i], m = mid[k]; count[k]++; radius[k] += Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]); }); radius.forEach((r, k) => radius[k] = r / Math.max(1, count[k]));
+  const full = mid.map((_, k) => k).sort((a, b) => count[b] - count[a]).slice(0, tiles * tiles);
+  const size = tiles * tile, r = new T.WebGLRenderer({ antialias: false }), rt = new T.WebGLRenderTarget(size, size, { samples: 0 });
+  const uniforms = { map: { value: null }, mid: { value: new T.Vector3() }, reach: { value: 1 }, view: { value: new T.Vector3() } };
+  // Leaves deep inside a cluster are darker, as they are on the tree.
+  const mat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms, vertexShader: 'varying vec2 u; varying vec3 w; void main(){ u=uv; w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }',
+    fragmentShader: 'uniform sampler2D map; uniform vec3 mid,view; uniform float reach; varying vec2 u; varying vec3 w; void main(){ vec3 d=(w-mid)/reach; if(length(d)>1.) discard; vec3 c=texture2D(map,u).rgb; gl_FragColor=vec4(c*mix(.42,1.05,smoothstep(-.7,.7,dot(d,view))),1.); }' });
+  const cam = new T.OrthographicCamera(-1, 1, 1, -1, .01, 10); scene.traverse(o => { if (o.isMesh) { o.userData.map = o.material.map; o.userData.map.colorSpace = T.NoColorSpace; o.material = mat; o.onBeforeRender = () => { uniforms.map.value = o.userData.map; mat.uniformsNeedUpdate = true; }; } });
+  r.setRenderTarget(rt); r.setClearColor(0x39471f, 0); rt.scissorTest = true; r.outputColorSpace = T.LinearSRGBColorSpace;
+  full.forEach((k, i) => { const x = i % tiles * tile, y = Math.floor(i / tiles) * tile, R = radius[k] * grow, dir = new T.Vector3(rand() - .5, rand() * .5, rand() - .5).normalize();
+    uniforms.mid.value.set(...mid[k]); uniforms.reach.value = R; uniforms.view.value.copy(dir); cam.left = cam.bottom = -R; cam.right = cam.top = R; cam.updateProjectionMatrix(); cam.position.set(...mid[k]).addScaledVector(dir, 4); cam.lookAt(...mid[k]);
+    rt.viewport.set(x, y, tile, tile); rt.scissor.set(x, y, tile, tile); r.setRenderTarget(rt); r.clear(); r.render(scene, cam); });
+  const px = new Uint8Array(size * size * 4); r.readRenderTargetPixels(rt, 0, 0, size, size, px);
+  const c = document.createElement('canvas'), solid = document.createElement('canvas'); c.width = c.height = solid.width = solid.height = size;
+  // Colour and coverage as two opaque pictures: a canvas would lose the colour under clear pixels.
+  const put = (to, f) => { const g = to.getContext('2d'), d = g.createImageData(size, size); for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const a = (y * size + x) * 4, b = ((size - 1 - y) * size + x) * 4; const v = f(a); d.data[b] = v[0]; d.data[b + 1] = v[1]; d.data[b + 2] = v[2]; d.data[b + 3] = 255; } g.putImageData(d, 0, 0); return to.toDataURL('image/png'); };
+  const colour = put(solid, a => [px[a], px[a + 1], px[a + 2]]), alpha = put(c, a => [px[a + 3], px[a + 3], px[a + 3]]);
+  const box = new T.Box3().setFromPoints(mid.map(m => new T.Vector3(...m))), heart = box.getCenter(new T.Vector3()); heart.y -= (box.max.y - box.min.y) * .25; const half = box.getSize(new T.Vector3()).multiplyScalar(.5);
+  const P = [], N = [], U = [], C = [], I = [], q = new T.Quaternion(), v = new T.Vector3(), out = new T.Vector3();
+  mid.forEach((m, k) => { if (count[k] < 12) return; const R = radius[k] * grow * 1.06;
+    out.set((m[0] - heart.x) / half.x, (m[1] - heart.y) / half.y, (m[2] - heart.z) / half.z); const shade = T.MathUtils.clamp(.42 + .5 * out.length() * .75 + .2 * (m[1] - box.min.y) / (2 * half.y), .4, 1); out.normalize();
+    for (let j = 0; j < cards; j++) { q.setFromEuler(new T.Euler((rand() - .5) * 1.1, Math.PI * (j / cards + rand() * .25), (rand() - .5) * .6, 'YXZ')); const t = Math.floor(rand() * tiles * tiles), tx = t % tiles, ty = Math.floor(t / tiles), base = P.length / 3, flip = rand() < .5;
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(a * R, b * R, 0).applyQuaternion(q); P.push(m[0] + v.x, m[1] + v.y, m[2] + v.z); v.multiplyScalar(.55 / R).add(out).normalize(); N.push(v.x, v.y, v.z); U.push((tx + .5 + (flip ? -a : a) * .495) / tiles, (ty + .5 + b * .495) / tiles); C.push(shade, shade, shade); }
+      I.push(base, base + 1, base + 2, base, base + 2, base + 3); } });
+  return { colour, alpha, P, N, U, C, I };
+};
+window.ready = true;
+</script>

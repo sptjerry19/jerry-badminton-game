@@ -1,10 +1,8 @@
 import * as THREE from 'three';
+import type {HumanRest} from '../player/HumanBody';
 import type {WardrobeItem} from './WardrobeCatalog';
 
-/** One section of a tube in model millimetres: height, radius X, radius Z, centre X, centre Z. */
-type Section=readonly [y:number,rx:number,rz:number,x:number,z:number];
-
-/** Join closed outlines, lowest first, into one skin, coloured and shaded like the parts baked by scripts/build-naruto.mjs. */
+/** Join closed outlines, lowest first, into one skin, in one colour that contact shades from above. */
 function skin<Row>(paint:number,rows:readonly Row[],sides:number,point:(row:Row,angle:number)=>[number,number,number]):THREE.BufferGeometry{
  const at:number[]=[],index:number[]=[];
  rows.forEach((row,i)=>{
@@ -24,39 +22,85 @@ function skin<Row>(paint:number,rows:readonly Row[],sides:number,point:(row:Row,
  shape.setAttribute('color',new THREE.Float32BufferAttribute(shades,3));
  return shape;
 }
-const tube=(paint:number,rows:readonly Section[],sides=28)=>
- skin(paint,rows,sides,([y,rx,rz,x,z],a)=>[x+rx*Math.sin(a),y,z+rz*Math.cos(a)]);
 
-/** A sweatband over the short band that every forearm already has. `side` is 1 for the left arm, -1 for the right. */
-export function wristbandShape(item:WardrobeItem,side:1|-1):THREE.BufferGeometry[]{
- const x=side*156.5;
- return [
-  tube(item.dye!,[[494,22,22,x,24],[496,27,27,x,23.5],[500,29.5,29.5,x,22.5],[533,29.5,29.5,x,14],[537,27,27,x,13],[539,22,22,x,12.5]]),
-  tube(item.trim!,[[511,29,29,x,19.6],[512,30.4,30.4,x,19.4],[521,30.4,30.4,x,17],[522,29,29,x,16.8]]),
- ];
+/** Rows of a band worn on a limb or the head: place along the axis from 0 to 1, height above the skin in metres. */
+type Profile=readonly (readonly [at:number,out:number])[];
+/**
+ * A band that follows the skin under it: every point stands `out` off the widest skin met in its direction from the axis.
+ * The axis runs from `from` to `to`, in model metres.
+ */
+function wrap(paint:number,under:readonly THREE.BufferGeometry[],from:THREE.Vector3,to:THREE.Vector3,rows:Profile,sides=32):THREE.BufferGeometry{
+ const axis=to.clone().sub(from),length=axis.length(),right=new THREE.Vector3(1,0,0);axis.normalize();
+ right.addScaledVector(axis,-right.dot(axis)).normalize();
+ const front=new THREE.Vector3().crossVectors(right,axis),p=new THREE.Vector3(),step=2*Math.PI/sides;
+ const [first,last]=[rows[0]![0],rows.at(-1)![0]].sort((a,b)=>a-b) as [number,number],near:[number,number,number][]=[];
+ for(const g of under){
+  const at=g.getAttribute('position');
+  for(let i=0;i<at.count;i++){
+   p.fromBufferAttribute(at,i).sub(from);const t=p.dot(axis)/length;
+   if(t>first-.12&&t<last+.12)near.push([t,Math.atan2(p.dot(right),p.dot(front)),Math.hypot(p.dot(right),p.dot(front))]);
+  }
+ }
+ const radius=(t:number,a:number)=>{
+  // Few vertices lie exactly here, so look a little further until some do.
+  for(let reach=1;reach<8;reach++){
+   let wide=0;for(const [u,b,r] of near)if(Math.abs(u-t)<.06*reach&&Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<step*reach)wide=Math.max(wide,r);
+   if(wide)return wide;
+  }
+  throw new Error('No skin under the accessory');
+ };
+ const girth=rows.map(([t])=>{const ring=Array.from({length:sides},(_,j)=>radius(t,j*step));return ring.map((r,j)=>(ring[(j+sides-1)%sides]!+2*r+ring[(j+1)%sides]!)/4);});
+ return skin(paint,rows,sides,([t,out],a)=>{
+  const r=girth[rows.findIndex(row=>row[0]===t&&row[1]===out)]![Math.round(a/step)%sides]!+out;
+  p.copy(from).addScaledVector(axis,t*length).addScaledVector(right,r*Math.sin(a)).addScaledVector(front,r*Math.cos(a));
+  return [p.x*1000,p.y*1000,p.z*1000];
+ });
+}
+/** Towelling from one end to the other: tucked edges and a soft swell. */
+const swell=(from:number,to:number,thick:number):Profile=>[[0,-.001],[.02,thick*.7],[.15,thick],[.5,thick*1.1],[.85,thick],[.98,thick*.7],[1,-.001]].map(([k,out])=>[from+(to-from)*k!,out!] as const);
+const limb=(p:readonly [number,number,number],side:1|-1)=>new THREE.Vector3(p[0]*side,p[1],p[2]);
+
+/** A sweatband above the hand. `side` is 1 for the left arm, -1 for the right. */
+export function wristbandShape(item:WardrobeItem,side:1|-1,under:readonly THREE.BufferGeometry[],rest:HumanRest):THREE.BufferGeometry[]{
+ const from=limb(rest.E,side),to=limb(rest.W,side);
+ return [wrap(item.dye!,under,from,to,swell(.62,.9,.0026)),wrap(item.trim!,under,from,to,swell(.73,.79,.0034))];
 }
 /** A long sock over the short one, ending under the knee so the joint still folds. */
-export function sockShape(item:WardrobeItem,side:1|-1):THREE.BufferGeometry[]{
- const x=(value:number)=>side*value;
- const stripe=(y:number)=>tube(item.trim!,[[y,37.5,40.5,x(60),-6.3],[y+1,39.4,42.4,x(60),-6.3],[y+7,39.4,42.4,x(60),-6.2],[y+8,37.5,40.5,x(60),-6.2]]);
- return [
-  tube(item.dye!,[[47,24.5,26.5,x(62),0],[104,28.5,32.5,x(62),-3.5],[126,33,36,x(62),-5],[164,37,40.5,x(61),-6.6],
-   [196,38,41,x(60),-6],[204,38,41,x(60),-5.4],[207,36,39,x(60),-5],[208,30,33,x(60),-4.6]]),
-  stripe(178),stripe(190),
- ];
+export function sockShape(item:WardrobeItem,side:1|-1,under:readonly THREE.BufferGeometry[],rest:HumanRest):THREE.BufferGeometry[]{
+ const from=limb(rest.ankle,side),to=limb(rest.knee,side);
+ const rows:Profile=[[.24,.0005],[.27,.0016],...[.34,.42,.5,.58,.66,.74,.8].map(t=>[t,.0016] as const),[.84,.0022],[.85,-.001]];
+ return [wrap(item.dye!,under,from,to,rows),...[.71,.77].map(t=>wrap(item.trim!,under,from,to,[[t,.0010],[t+.002,.0024],[t+.030,.0024],[t+.032,.0010]]))];
 }
-/** Outline of the headband at its widest, in model millimetres. */
-const band={y:917.5,height:35,rx:83,rz:92,z:-3} as const;
-/** Lay hair and clips that would stick through the headband flat beneath it. What stands well clear, like a ponytail, stays. */
-export function pressUnderHeadband(head:THREE.BufferGeometry):void{
- const at=head.getAttribute('position'),under=.95,flat=1.1,clear=1.25;
+/** Where a headband sits on this head: its height, then half width, half depth and middle of the skull; from the model file. */
+export interface HeadBand{readonly y:number;readonly x:number;readonly z:number;readonly cz:number}
+/** Lay hair that would stick through the headband flat beneath it. What stands well clear, like a ponytail, stays. */
+export function pressUnderHeadband(hair:THREE.BufferGeometry,band:HeadBand):void{
+ const at=hair.getAttribute('position'),half=.0125,clear=1.5;
  for(let i=0;i<at.count;i++){
-  if(Math.abs(at.getY(i)*1000-band.y)>band.height/2)continue;
-  const x=at.getX(i)*1000,z=at.getZ(i)*1000-band.z,out=Math.hypot(x/band.rx,z/band.rz);
-  if(out<=under||out>=clear)continue;
-  const k=Math.max(under,clear-(clear-out)*(clear-under)/(clear-flat))/out;
-  at.setXYZ(i,x*k/1000,at.getY(i),(z*k+band.z)/1000);
+  const off=Math.abs(at.getY(i)-band.y)/half;if(off>1.5)continue;
+  const x=at.getX(i),z=at.getZ(i)-band.cz,out=Math.hypot(x/band.x,z/band.z),most=off<1?.97:.97+(off-1)*.5;
+  if(out>most&&out<clear)at.setXYZ(i,x*most/out,at.getY(i),z*most/out+band.cz);
  }
+}
+/** A sweatband round the forehead. */
+export function headbandShape(item:WardrobeItem,band:HeadBand):THREE.BufferGeometry[]{
+ const ring=(paint:number,height:number,over:number)=>skin(paint,[[-.5,-.6],[-.5,.3],[-.35,.9],[0,1],[.35,.9],[.5,.3],[.5,-.6]] as const,56,
+  ([dy,k],a)=>[(band.x+over*k)*1000*Math.sin(a),(band.y+dy*height)*1000,(band.cz+(band.z+over*k)*Math.cos(a))*1000]);
+ return [ring(item.dye!,.021,.0024),ring(item.trim!,.005,.0032)];
+}
+/** Give a shape that is worn on `body` all that `body` carries: the bones of the nearest skin and a plain spot of the picture. */
+export function followSkin(shape:THREE.BufferGeometry,body:THREE.BufferGeometry):THREE.BufferGeometry{
+ const at=shape.getAttribute('position'),on=body.getAttribute('position'),index=body.getAttribute('skinIndex'),weight=body.getAttribute('skinWeight');
+ if(body.getAttribute('uv'))shape.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(at.count*2),2));
+ if(!index||!weight)return shape;
+ const ids=new Uint8Array(at.count*4),ks=new Uint8Array(at.count*4),near=new Uint32Array(at.count);
+ for(let i=0;i<at.count;i++){
+  let least=Infinity;
+  for(let j=0;j<on.count;j++){const d=(at.getX(i)-on.getX(j))**2+(at.getY(i)-on.getY(j))**2+(at.getZ(i)-on.getZ(j))**2;if(d<least){least=d;near[i]=j;}}
+  for(let k=0;k<4;k++){ids[i*4+k]=index.getComponent(near[i]!,k);ks[i*4+k]=Math.round(weight.getComponent(near[i]!,k)*255);}
+ }
+ shape.setAttribute('skinIndex',new THREE.BufferAttribute(ids,4));shape.setAttribute('skinWeight',new THREE.BufferAttribute(ks,4,true));
+ return shape;
 }
 /** Tongues of the flame print: points as [hundredths of a radian from the chest's middle, height in model millimetres], then half widths. */
 const flames=[
@@ -69,13 +113,20 @@ const flames=[
 export function flamePrint(shirt:THREE.BufferGeometry,paint:number):THREE.BufferGeometry[]{
  const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),cloth=new THREE.Mesh(shirt,material),ray=new THREE.Raycaster();
  const color=new THREE.Color(paint),steps=22,across=[-1,-.5,0,.5,1];
+ // The flames rise from the hem, which every cut of shirt has at its own height: the lowest edge met all the way round.
+ let low=0;const down=new THREE.Vector3();shirt.computeBoundingBox();const {min}=shirt.boundingBox!;
+ for(let k=0;k<24;k++){
+  const a=-1.95+3.05*k/23;down.set(-Math.sin(a),0,-Math.cos(a));let y=min.y+.001;
+  while(y<min.y+.12&&!(ray.set(new THREE.Vector3(.3*Math.sin(a),y,.3*Math.cos(a)),down),ray.intersectObject(cloth).length))y+=.002;
+  low=Math.max(low,y+.002);
+ }
  const shapes=flames.map(({at,wide},layer)=>{
   const path=new THREE.CatmullRomCurve3(at.map(([u,y])=>new THREE.Vector3(u,y))),width=new THREE.SplineCurve(wide.map((w,i)=>new THREE.Vector2(i,w)));
   const position:number[]=[],normal:number[]=[],index:number[]=[],rgb:number[]=[];
   for(let i=0;i<=steps;i++){
    const p=path.getPoint(i/steps),way=path.getTangent(i/steps),w=Math.max(.2,width.getPoint(i/steps).y);
    for(const k of across){
-    const a=(p.x-way.y*w*k)/100,y=Math.max(477,p.y+way.x*w*k)/1000;
+    const a=(p.x-way.y*w*k)/100,y=Math.max(low,p.y/1000+way.x*w*k/1000);
     ray.set(new THREE.Vector3(.3*Math.sin(a),y,.3*Math.cos(a)),new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)));
     const hit=ray.intersectObject(cloth)[0];
     if(!hit)throw new Error('The flame print misses the shirt');
@@ -92,19 +143,4 @@ export function flamePrint(shirt:THREE.BufferGeometry,paint:number):THREE.Buffer
   return shape;
  });
  material.dispose();return shapes;
-}
-/** A sweatband round the forehead. `knot` repeats the knot and two tails that the model's own headband ends in, a little larger so they cover it. */
-export function headbandShape(item:WardrobeItem,knot:boolean):THREE.BufferGeometry[]{
- const ring=(paint:number,height:number,over:number)=>{
-  const h=height/2;
-  return tube(paint,([[-h,.9],[-h,.975],[-h+3,1],[h-3,1],[h,.975],[h,.9]] as const)
-   .map(([dy,k])=>[band.y+dy,(band.rx+over)*k,(band.rz+over)*k,0,band.z] as const),56);
- };
- const parts=[ring(item.dye!,band.height,0),ring(item.trim!,8,1)];
- if(!knot)return parts;
- parts.push(skin(item.dye!,[[-1,.05],[-.8,.6],[-.4,.92],[0,1],[.4,.92],[.8,.6],[1,.05]] as const,16,
-  ([u,r],a)=>[-6+20*r*Math.sin(a),912+15*u,-91+12*r*Math.cos(a)]));
- for(const side of [1,-1])parts.push(skin(item.dye!,[[1.05,.1],[1.04,9.5],[.8,11.5],[.4,12.5],[0,10.5]] as const,12,
-  ([t,r],a)=>[-6+side*23*t+r*Math.sin(a),911-(side===1?31:48)*t+5*Math.sin(Math.PI*Math.min(1,t)),-89-45*t+Math.min(r,5.2)*Math.cos(a)]));
- return parts;
 }

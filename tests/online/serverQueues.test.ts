@@ -83,7 +83,7 @@ describe('F02-01 · tách hàng đợi, ưu tiên ping và mở rộng điểm',
   });
 });
 
-describe('F02-02 · tổ đội bạn bè chỉ gặp người thật', () => {
+describe('F02-02 · tổ đội bạn bè không bị tách, gặp người thật trước', () => {
   it.each([['đấu thường', false], ['xếp hạng', true]] as const)('F02-02: %s, A+B và C không thành trận ba người; có D thì A+B gặp C+D', async (_, ranked) => {
     const { table, setups, seats } = members([NEAR, NEAR, NEAR, NEAR]), [a, b, c, d] = seats;
     await party(table, a, b); a.session.search(ranked); await table.run(.1);

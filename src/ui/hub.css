@@ -1,28 +1,33 @@
 /* The hub around online play. It wears the look of the online menu; only what differs is here. */
-.jb-hub .jb-online-card{width:min(920px,calc(100% - 24px));height:min(600px,calc(100% - 16px));overflow:hidden}
-.jb-hub-columns{flex:1;min-height:0;display:flex;gap:14px}
-.jb-hub nav{flex:none;width:176px;display:grid;align-content:start;gap:6px;overflow:auto}
-.jb-hub nav button{padding:4px 8px;white-space:nowrap;outline-offset:-3px}
-.jb-hub nav [aria-current]{background:linear-gradient(#0b7fe0,#0050c4);border-color:#7fe9ff}
-.jb-hub-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overscroll-behavior:contain}
+.jb-menu.jb-night .jb-hub-card{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+.jb-hub-columns{min-height:0;display:flex;gap:clamp(16px,2.4vw,44px)}
+/* As the list of the community screen. */
+.jb-hub-columns>nav{flex:none;min-width:12em;display:grid;align-content:start;padding-right:1em;border-right:1px solid var(--edge);overflow:auto}
+.jb-hub-columns>nav[hidden]{display:none}
+.jb-menu.jb-night .jb-hub-columns>nav button{justify-content:flex-start;min-height:3.65em;padding:0 1em;border:0;border-radius:0;background:none;color:#d3dfeb;white-space:nowrap;outline-offset:-3px}
+.jb-menu.jb-night .jb-hub-columns>nav button:hover{background:#a4d8ff1f}
+.jb-menu.jb-night .jb-hub-columns>nav [aria-current]{color:var(--hot);background:#d5fa4914;box-shadow:inset 3px 0 var(--hot)}
+.jb-hub-main{flex:1;min-width:0;max-width:940px;display:flex;flex-direction:column;gap:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97c7ff66 transparent}
 /* Stays in sight above a long list. */
-.jb-hub .jb-online-notice{position:sticky;top:0;z-index:1}
-.jb-hub-body,.jb-hub-section{display:flex;flex-direction:column;gap:12px}
+.jb-hub .jb-online-notice{position:sticky;top:0;z-index:1;width:100%;margin:0}
+.jb-hub-body,.jb-hub-section{display:flex;flex-direction:column;gap:14px}
 .jb-hub-body:has(>.jb-online-message){flex:1;justify-content:center}
-.jb-hub-member{display:flex;align-items:center;gap:12px;font-size:20px}
-.jb-hub-member .jb-avatar{width:60px;height:60px;font-size:26px}
+.jb-hub-columns>nav[hidden]+.jb-hub-main{max-width:none}
+.jb-hub-member{display:flex;align-items:center;gap:14px;font-size:20px}
+.jb-hub-member .jb-avatar{width:64px;height:64px;font-size:26px}
 .jb-hub-member strong{min-width:0;overflow-wrap:anywhere}
 .jb-hub-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
-.jb-hub-totals div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid #4987c577;border-radius:10px;background:#07214699}
-.jb-hub-totals dt{font-size:14px;color:#bcd7f3}
-.jb-hub-totals dd{margin:0;font:italic 900 24px/1.1 "Segoe UI",Arial,sans-serif;color:#ffe45c}
-/* Phone on its side: eight sections in two columns of four. */
+.jb-hub-totals div{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--edge);border-radius:7px;background:#0311269c}
+.jb-hub-totals dt{font-size:14px;color:var(--muted)}
+.jb-hub-totals dd{margin:0;font:var(--display);font-size:32px;color:var(--hot)}
+/* Phone on its side: eight sections have to fit. */
 @media(max-height:500px){
- .jb-hub nav{width:236px;grid-template-columns:1fr 1fr}
- .jb-hub nav button{font-size:14px;padding:4px}
+ .jb-hub-columns>nav{min-width:0;padding-right:6px;grid-template-columns:auto auto}
+ .jb-menu.jb-night .jb-hub-columns>nav button{min-height:44px;padding:0 10px;font-size:14px}
 }
 @media(max-width:600px){
- .jb-hub .jb-online-card{height:calc(100% - 16px)}
- .jb-hub-columns{flex-direction:column}
- .jb-hub nav{width:auto;max-height:40%;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+ .jb-hub-columns{flex-direction:column;gap:10px}
+ .jb-hub-columns>nav{padding:0;border:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .jb-menu.jb-night .jb-hub-columns>nav button{justify-content:center;min-height:44px;padding:2px;font-size:13px}
+ .jb-menu.jb-night .jb-hub-columns>nav [aria-current]{box-shadow:inset 0 -2px var(--hot)}
 }

@@ -4,7 +4,7 @@ import { ATHLETE_RIG_DEF } from '../../src/player/ChibiRig';
 import { createPose, blendPose } from '../../src/player/Pose';
 import { swingPose } from '../../src/player/poses/Swings';
 import { locomotionPose } from '../../src/player/poses/Locomotion';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../../src/core/GltfLoader';
 import { models } from './assets.js';
 export async function startArena(state, shotSound, stopped) {
   const canvas = document.querySelector('#arena');

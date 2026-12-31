@@ -59,7 +59,7 @@ export type MetricKind = (typeof METRIC_KINDS)[number];
  */
 export interface MetricSource { id: string; at: number; value: number | null; detail: string | null }
 /** `median`: only of what is measured, null without a sample. `sources`: the newest ones. */
-export interface MetricRow { kind: MetricKind; count: number; median: number | null; sources: MetricSource[] }
+export interface MetricRow { kind: string; /** Only of kinds that are not in `METRIC_KINDS`. */ label?: string; count: number; median: number | null; sources: MetricSource[] }
 /** Answer of `GET /operator/metrics?season&minutes`; without them everything that is kept. */
 export interface MetricPage { rows: MetricRow[]; /** Days a number is kept. */ days: number }
 

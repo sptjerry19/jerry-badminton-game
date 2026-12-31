@@ -1,4 +1,5 @@
-import {Vector3,Group,Mesh,MeshToonMaterial,CylinderGeometry,BoxGeometry} from 'three';
+import {BoxGeometry,CylinderGeometry,DoubleSide,Group,Mesh,MeshStandardMaterial,SphereGeometry,TorusGeometry,Vector3,type BufferGeometry} from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {config} from '../game/GameConfig';
 import {netTopY} from '../court/CourtGeometry';
 import type {ShuttleController} from '../shuttle/ShuttleController';
@@ -32,14 +33,23 @@ export class Feeder {
  random():number{return this.rng();}
 }
 
-/** Create the visible launcher, independent of trajectory calculations. */
+/** The visible launcher, independent of trajectory calculations: a motor box on a tripod, a barrel and a tube of waiting shuttles. */
 export function createFeederModel():Group{
  const root=new Group();
- const body=new MeshToonMaterial({color:0x2654aa}), trim=new MeshToonMaterial({color:0xffd769});
- const foot=new Mesh(new BoxGeometry(.48,.12,.56),body);foot.position.y=.06;
- const stand=new Mesh(new CylinderGeometry(.07,.12,.94,12),body);stand.position.y=.54;
- const barrel=new Mesh(new CylinderGeometry(.18,.19,.42,12),trim);barrel.rotation.x=Math.PI*.39;barrel.position.y=1.12;
- const rim=new Mesh(new CylinderGeometry(.19,.19,.065,12),body);rim.rotation.copy(barrel.rotation);rim.position.set(0,1.19,.22);
- root.position.set(FEEDER_POS.x,0,FEEDER_POS.z);root.add(foot,stand,barrel,rim);
+ const black=new MeshStandardMaterial({color:0x1d2126,roughness:.55}),blue=new MeshStandardMaterial({color:0x1f4a94,roughness:.4}),steel=new MeshStandardMaterial({color:0xb9bec4,roughness:.32,metalness:.9}),feather=new MeshStandardMaterial({color:0xf1ede2,roughness:.85});
+ const add=(geometry:BufferGeometry,material:MeshStandardMaterial,x:number,y:number,z:number,tilt=0)=>{const m=new Mesh(geometry,material);m.position.set(x,y,z);m.rotation.x=tilt;m.castShadow=m.receiveShadow=true;root.add(m);return m;};
+ add(new CylinderGeometry(.019,.019,.46,16),steel,0,.76,0);add(new CylinderGeometry(.03,.03,.1,16),black,0,.56,0);
+ for(let i=0;i<3;i++){
+  const a=i*Math.PI*2/3,leg=add(new CylinderGeometry(.013,.013,.66,12),steel,.17*Math.sin(a),.29,.17*Math.cos(a));
+  leg.quaternion.setFromUnitVectors(new Vector3(0,1,0),new Vector3(-.34*Math.sin(a),.54,-.34*Math.cos(a)).normalize());
+  add(new SphereGeometry(.021,12,8),black,.335*Math.sin(a),.02,.335*Math.cos(a));
+ }
+ add(new RoundedBoxGeometry(.25,.2,.32,3,.028),blue,0,1.06,-.02);add(new RoundedBoxGeometry(.256,.03,.326,2,.012),black,0,1.0,-.02);
+ add(new BoxGeometry(.12,.07,.004),black,0,1.08,-.183);
+ const tilt=Math.PI*.39;
+ add(new CylinderGeometry(.052,.052,.24,28,1,true),steel,0,1.17,.17,tilt).material.side=DoubleSide;add(new TorusGeometry(.053,.006,8,28),black,0,1.21,.28,tilt+Math.PI/2);
+ add(new CylinderGeometry(.039,.039,.4,24,1,true),new MeshStandardMaterial({color:0xdfe9ee,roughness:.12,transparent:true,opacity:.32}),0,1.36,-.06);
+ for(let i=0;i<7;i++)add(new CylinderGeometry(.033,.013,.05,16,1,true),feather,0,1.2+i*.052,-.06).material.side=DoubleSide;
+ root.position.set(FEEDER_POS.x,0,FEEDER_POS.z);
  return root;
 }

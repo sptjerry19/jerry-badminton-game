@@ -86,7 +86,10 @@ export class Drawer {
     if (focused) (document.activeElement as HTMLElement).blur();
     this.el.hidden = true;
     this.closed();
-    if (focused && this.opener instanceof HTMLElement && this.opener.isConnected) this.opener.focus({ preventScroll: true });
+    // The lobby may have been drawn anew meanwhile, with another button in its place.
+    const { opener } = this, key = opener instanceof HTMLElement && !opener.isConnected ? opener.dataset.a : undefined;
+    const target = key ? document.querySelector(`.jb-menu:not([hidden]) [data-a="${CSS.escape(key)}"]`) : opener;
+    if (focused && target instanceof HTMLElement && target.isConnected) target.focus({ preventScroll: true });
     this.onClose();
   }
   dispose(): void { this.events.abort(); this.el.remove(); }

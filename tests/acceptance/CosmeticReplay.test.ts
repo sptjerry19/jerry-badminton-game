@@ -18,7 +18,7 @@ import { defaultOutfit, type Outfit } from '../../src/wardrobe/WardrobeCatalog';
 import { WardrobeLook } from '../../src/wardrobe/WardrobeLook';
 
 /** Ten rallies of this seed hold a jump smash, returns of smashes, dives beside the line and a net touch; the first test checks that. */
-const SEED = 34, RALLIES = 10, SIDES = ['near', 'far'] as const;
+const SEED = 1555, RALLIES = 10, SIDES = ['near', 'far'] as const;
 const DRESSED: Outfit = { racket: 'racket-b', shoes: 'shoes-c', pants: 'pants-c', shirt: 'shirt-c',
   wristband: 'wristband-a', headband: 'headband-a', socks: 'socks-a', trail: 'trail-a' };
 const bytes = (url: string) => Uint8Array.from(atob(url.split(',')[1]!), c => c.charCodeAt(0)).buffer;

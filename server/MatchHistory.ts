@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { Side } from '../src/game/types';
+import type { RoomFormat } from '../src/net/LobbyProtocol';
 import type { MatchResult, MatchResultPlayer } from '../src/net/MatchResult';
 import type { HistoryMatch, HistoryPage, HistoryPerson } from '../src/online/history';
 
@@ -14,12 +15,15 @@ export const historyConfig = {
   startSkill: 1500,
   skillStep: 32,
   skillScale: 400,
+  /** The most one match can move the strength of a bot account: it plays far more matches than a person. */
+  botStep: 16,
   /** Unsaved matches named in one warning. The newest are, so that each is named at least in the warning of its own match. */
   loggedIds: 20,
 };
 /** One line of the file. Names are as they were when the match ended. */
 interface Entry { result: MatchResult; players: { id: number; name: string }[] }
 type Log = (event: string, detail: Record<string, unknown>) => void;
+const formatOf = ({ players }: MatchResult): RoomFormat => players.length === 2 ? 'singles' : 'doubles';
 
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 /** What was read back, completed when it is from before `v: 2`; null unless everything shown or counted from it is there. */
@@ -45,11 +49,17 @@ export class MatchHistory {
   /** Matches of each account, oldest first. */
   private readonly byPlayer = new Map<number, Entry[]>();
   private readonly skills = new Map<number, number>();
+  /** Bot accounts only: strength now, and before each of their matches. */
+  private readonly strengths: Record<RoomFormat, Map<number, number>> = { singles: new Map(), doubles: new Map() };
+  private readonly earlier = new Map<string, ReadonlyMap<number, number>>();
   /** Matches the disk refused; they go out with the next match or `flush()`. */
   private unsaved: Entry[] = [];
 
-  /** Read what is stored. Throws when an existing file cannot be read. Without a `file`, matches are kept in memory only. */
-  constructor(private readonly file: string | null, private readonly log: Log = () => {}) {
+  /**
+   * Read what is stored. Throws when an existing file cannot be read. Without a `file`, matches are kept in memory only.
+   * `startOf`: rating of a bot account before its first match, null for a person. In the matches bot accounts look like everybody else.
+   */
+  constructor(private readonly file: string | null, private readonly log: Log = () => {}, private readonly startOf: (id: number) => number | null = () => null) {
     if (!file) return;
     let text = '', damaged = 0;
     try { text = readFileSync(file, 'utf8'); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
@@ -103,6 +113,21 @@ export class MatchHistory {
   }
   /** Hidden Elo estimate, for pairing strangers only: never show or send it. Null without a counted match. */
   skill(userId: number): number | null { return this.skills.get(userId) ?? null; }
+  /** How strong a bot account is in this format, or was before this match of its own. Like `skill`, never to be shown. */
+  strength(bot: number, format: RoomFormat, before?: string): number {
+    return (before === undefined ? undefined : this.earlier.get(before)?.get(bot)) ?? this.strengths[format].get(bot) ?? this.startOf(bot) ?? historyConfig.startSkill;
+  }
+  /** Matches won minus matches lost among the newest `count` that came of a queue. */
+  form(userId: number, format: RoomFormat, count: number): number {
+    return (this.byPlayer.get(userId) ?? []).filter(({ result: r }) => r.won !== null && (r.kind === 'quick' || r.kind === 'ranked') && formatOf(r) === format).slice(-count)
+      .reduce((sum, { result }) => sum + (result.players.find(p => p.id === userId)!.side === result.won ? 1 : -1), 0);
+  }
+  /** The newest `count` of the accounts this one met, on either side, that `wanted` picks. */
+  recent(userId: number, count: number, wanted: (id: number) => boolean): number[] {
+    const met = new Set<number>(), all = this.byPlayer.get(userId) ?? [];
+    for (let n = all.length - 1; n >= 0 && met.size < count; n--) for (const { id } of all[n].result.players) if (met.size < count && wanted(id)) met.add(id);
+    return [...met];
+  }
 
   /** False when the match is known already. */
   private keep(entry: Entry): boolean {
@@ -121,11 +146,17 @@ export class MatchHistory {
     return true;
   }
   /** A pair counts as the average of its two; a bot plays like a new account. */
-  private rate({ players, won }: MatchResult): void {
-    const { startSkill, skillStep, skillScale } = historyConfig, of = (id: number) => this.skills.get(id) ?? startSkill;
+  private rate(result: MatchResult): void {
+    const { players, won } = result, { startSkill, skillStep, skillScale, botStep } = historyConfig, format = formatOf(result), isBot = (id: number) => this.startOf(id) !== null;
+    const of = (id: number) => isBot(id) ? this.strength(id, format) : this.skills.get(id) ?? startSkill;
     const team = (side: Side) => { const own = players.filter(p => p.side === side); return own.reduce((sum, p) => sum + of(p.id), 0) / own.length; };
-    const change = skillStep * (Number(won === 'near') - 1 / (1 + 10 ** ((team('far') - team('near')) / skillScale)));
-    for (const { id, side, bot } of players) if (!bot) this.skills.set(id, of(id) + (side === 'near' ? change : -change));
+    const surprise = Number(won === 'near') - 1 / (1 + 10 ** ((team('far') - team('near')) / skillScale)), own = players.filter(p => !p.bot && isBot(p.id));
+    if (own.length) this.earlier.set(result.match, new Map(own.map(p => [p.id, of(p.id)])));
+    for (const { id, side, bot } of players) {
+      if (bot) continue;
+      const step = isBot(id) ? botStep : skillStep;
+      (isBot(id) ? this.strengths[format] : this.skills).set(id, of(id) + (side === 'near' ? 1 : -1) * step * surprise);
+    }
   }
 }
 

@@ -19,9 +19,12 @@ export const metricsConfig = {
   /** Lines of the server's log that count as a server error. */
   errorEvents: ['api-failed', 'match-not-counted', 'room-failed', 'match-failed', 'record-failed', 'request-failed', 'history-write-failed', 'uncaught'] as readonly string[],
 };
+/** Told only to operators, and only by a server with bot accounts. The page gets their names from here, so that nothing in it tells players of them. */
+const BOT_KINDS = { 'queue-match': 'Trận do tìm trận ghép', 'bot-match': 'Trong đó có bot' } as const;
+type Kind = MetricKind | keyof typeof BOT_KINDS;
 /** Something that happened. `id` is unique within its kind and names the source, such as the match; see `MetricSource`. */
 export interface Metric {
-  readonly id: string; readonly kind: MetricKind;
+  readonly id: string; readonly kind: Kind;
   /** Milliseconds since 1970. */
   readonly at: number;
   /** Seconds for `wait`, frames per second for `fps`; the other kinds only count. */
@@ -36,7 +39,7 @@ const TABLES = `
   CREATE TABLE metrics (kind TEXT NOT NULL, id TEXT NOT NULL, season INTEGER REFERENCES seasons(id), at INTEGER NOT NULL, value REAL, detail TEXT, PRIMARY KEY (kind, id)) STRICT, WITHOUT ROWID;
   CREATE INDEX metrics_time ON metrics (kind, at);`;
 const DAY = 86_400_000;
-const MEASURED: readonly MetricKind[] = ['wait', 'fps'];
+const MEASURED: readonly Kind[] = ['wait', 'fps'];
 const SCORED = "IN ('score', 'left', 'timeout')";
 const seasonAt = (at: string) => `(SELECT s.id FROM seasons s WHERE s.starts <= ${at} AND (s.ends IS NULL OR ${at} < s.ends) ORDER BY s.id DESC LIMIT 1)`;
 const missing = () => new ApiError(404, 'not-found');
@@ -45,12 +48,17 @@ const bad = () => new ApiError(400, 'bad-request');
 /** Numbers about how the server runs, each with where it comes from. Made after `Ranked` and `Channels`, whose tables it reads. */
 export class Metrics {
   private readonly log: Log;
-  constructor(private readonly store: GameStore, private readonly api: GameApi, private readonly options: { history: Pick<MatchHistory, 'endedAt'>; log?: Log }) {
+  constructor(private readonly store: GameStore, private readonly api: GameApi, private readonly options: { history: Pick<MatchHistory, 'endedAt'>; log?: Log; /** Whether the server plays this account; absent without bot accounts. */ isBot?(account: number): boolean }) {
     this.log = options.log ?? (() => {});
     store.migrate('metrics', [TABLES]);
     store.onMatch('metrics', (result, { endedAt }) => {
       if (result.gone !== null) this.record({ id: result.match, kind: 'abandoned', at: endedAt, detail: result.kind });
       if (result.kind === 'ranked') this.watch(result, endedAt);
+      const { isBot } = options;
+      if (isBot && (result.kind === 'quick' || result.kind === 'ranked')) {
+        this.record({ id: result.match, kind: 'queue-match', at: endedAt, detail: result.kind });
+        if (result.players.some(p => isBot(p.id))) this.record({ id: result.match, kind: 'bot-match', at: endedAt, detail: result.kind });
+      }
     });
     api.route('GET', '/operator/metrics', call => this.page(call))
       .route('POST', '/metrics/frames', call => this.frames(call));
@@ -77,7 +85,7 @@ export class Metrics {
       this.trim('complaint');
     });
   }
-  private trim(kind: MetricKind): void {
+  private trim(kind: Kind): void {
     this.store.sql('DELETE FROM metrics WHERE kind = ? AND at < (SELECT at FROM metrics WHERE kind = ? ORDER BY at DESC LIMIT 1 OFFSET ?)').run(kind, kind, metricsConfig.max - 1);
   }
 
@@ -107,12 +115,13 @@ export class Metrics {
     });
     this.sweep(now);
     const from = minutes === null ? 0 : now - minutes * 60_000, where = 'FROM metrics WHERE kind = ? AND at >= ? AND (? IS NULL OR season = ?)';
-    return { days: metricsConfig.keepDays, rows: METRIC_KINDS.map((kind): MetricRow => {
+    const kinds: readonly Kind[] = [...METRIC_KINDS, ...(this.options.isBot ? Object.keys(BOT_KINDS) as (keyof typeof BOT_KINDS)[] : [])];
+    return { days: metricsConfig.keepDays, rows: kinds.map((kind): MetricRow => {
       const values = [kind, from, season, season], { count } = this.store.sql<{ count: number }>(`SELECT count(*) AS count ${where}`).get(...values)!;
       // The one in the middle, or both.
       const median = MEASURED.includes(kind) ? this.store.sql<{ median: number | null }>(`SELECT avg(value) AS median FROM (SELECT value ${where} ORDER BY value LIMIT ? OFFSET ?)`).get(...values, 2 - count % 2, Math.max(0, Math.ceil(count / 2) - 1))!.median : null;
       const sources = this.store.sql<MetricSource>(`SELECT id, at, value, detail ${where} ORDER BY at DESC, id DESC LIMIT ?`).all(...values, metricsConfig.sources).map(row => ({ ...row }));
-      return { kind, count, median, sources };
+      return { kind, ...(kind in BOT_KINDS && { label: BOT_KINDS[kind as keyof typeof BOT_KINDS] }), count, median, sources };
     }) };
   }
 }

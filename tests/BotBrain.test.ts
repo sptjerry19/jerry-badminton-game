@@ -2,7 +2,7 @@ import { computeOutcome } from '../src/shots/ShotOutcome';
 import { simulateUntil } from '../src/shuttle/ShuttlePhysics';
 import { mulberry32 } from '../src/core/rng';
 import modelUrl from '../public/models/athlete.glb?url&inline';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { SwingSystem } from '../src/shots/SwingSystem';
 import { ShuttleController } from '../src/shuttle/ShuttleController';
 import { BodyHitbox } from '../src/player/BodyHitbox';

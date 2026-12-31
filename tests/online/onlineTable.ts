@@ -19,8 +19,9 @@ export const SEED = 42, TICK_MS = 1000 / netConfig.tickRate, SIDES = ['near', 'f
 export const PERFECT: NetworkProfile = { rttMs: 0, jitterMs: 0, lossPercent: 0 };
 /** Let promises that are already settled run their callbacks. */
 export const flush = async () => { for (let n = 0; n < 8; n++) await Promise.resolve(); };
-let template: Promise<Group> | undefined;
-export const athlete = () => template ??= parseSimulationTemplate(Uint8Array.from(atob(modelUrl.split(',')[1]), c => c.charCodeAt(0)).buffer);
+// Loaded before any test, as server/main.ts does before it opens: unpacking takes real time, which the virtual clock does not wait for.
+const template = await parseSimulationTemplate(Uint8Array.from(atob(modelUrl.split(',')[1]), c => c.charCodeAt(0)).buffer);
+export const athlete = async (): Promise<Group> => template;
 
 /** `datagram`: play packets may be lost, doubled or overtaken. `stream`: like the real WebSocket, a loss only holds everything behind it back. */
 export type LinkMode = 'datagram' | 'stream';

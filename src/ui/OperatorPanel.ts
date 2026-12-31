@@ -125,8 +125,8 @@ export async function mount(host: HTMLElement, { api, say, open }: HubContext): 
   const paintFilter = ({ seasons: all }: SeasonList) => { const { value } = season; season.replaceChildren(new Option('Mọi mùa', ''), ...all.map(s => new Option(s.label, String(s.id)))); season.value = value; };
   const paintNumbers = (page: MetricPage) => {
     const opened = new Set([...rows.querySelectorAll<HTMLElement>('details[open]')].map(d => d.dataset.kind));
-    rows.replaceChildren(...page.rows.map(({ kind, count, median, sources }) => {
-      const unit = UNITS[kind], line = h('summary', '', h('strong', '', KINDS[kind]), h('span', '', unit ? `${count} mẫu` : String(count)), unit !== undefined && h('span', '', 'Trung vị ' + (median === null ? '–' : number(median) + unit)));
+    rows.replaceChildren(...page.rows.map(({ kind, label, count, median, sources }) => {
+      const unit = UNITS[kind as MetricKind], line = h('summary', '', h('strong', '', label ?? KINDS[kind as MetricKind]), h('span', '', unit ? `${count} mẫu` : String(count)), unit !== undefined && h('span', '', 'Trung vị ' + (median === null ? '–' : number(median) + unit)));
       const box = h('details', '', line, sources.length ? h('ul', '', ...sources.map(s => h('li', '', h('code', '', s.id), h('small', '', [clock.format(s.at), s.value !== null && number(s.value) + unit, s.detail].filter(Boolean).join(' · ')),
         (kind === 'suspicious' || kind === 'abandoned' && s.detail === 'ranked') && button('Xem trận', () => look(s.id))))) : note('Không có gì trong khoảng này.'));
       box.dataset.kind = kind; box.open = opened.has(kind);

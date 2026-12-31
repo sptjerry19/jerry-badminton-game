@@ -1,11 +1,13 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../core/GltfLoader';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { addOutline, toonMaterial } from '../court/ToonMaterials';
 import { config } from '../game/GameConfig';
 import { ChibiRig, faceForward, type RigDef } from './ChibiRig';
 import { decimate } from './Decimate';
-import { applyStature, type Stature } from './Stature';
+import { thinWhenFar } from './FarDetail';
+import { wearBody, type Human } from './HumanBody';
+import { dressMaterials } from './HumanTextures';
 
 const OUTLINE = 0.012; // world metres
 /** Thin details: an inflated hull would swallow them. */
@@ -104,19 +106,22 @@ async function mergeRigidGroups(rig: ChibiRig, model: THREE.Object3D): Promise<v
   }
 }
 
-/** Pre-batched assets keep their vertex colours, surface finishes and small details. */
-function prepareBatches(model: THREE.Group, palette?: Record<string, number>): void {
+/** Modelled bodies keep their own materials; each figure gets copies, so that teams and outfits differ. */
+function prepareBatches(model: THREE.Group, racket: THREE.Object3D | undefined, palette?: Record<string, number>): void {
+  // A coarse body inside the drawn one casts the shadow for all its parts; nothing of it is seen.
+  const caster = model.getObjectByName('Shadow') as THREE.Mesh | undefined;
+  const unseen = new THREE.MeshBasicMaterial({ name: 'Shadow', colorWrite: false, depthWrite: false });
+  const held = new Set<THREE.Object3D>(); racket?.traverse(o => held.add(o));
   const overrides = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
   model.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
-    node.castShadow = true;
+    if (node === caster) { node.material = unseen; node.castShadow = true; return; }
+    node.castShadow = !caster || held.has(node); node.receiveShadow = true;
     const base = node.material as THREE.MeshStandardMaterial;
     const color = palette?.[base.name];
     if (!overrides.has(base)) {
       const tinted = base.clone();
       if (color !== undefined) tinted.color.setHex(color);
-      // Match the court's bright toon ramp while retaining baked contact shading.
-      tinted.color.multiplyScalar(1.65);
       overrides.set(base, tinted);
     }
     node.material = overrides.get(base)!;
@@ -124,13 +129,15 @@ function prepareBatches(model: THREE.Group, palette?: Record<string, number>): v
 }
 
 export async function loadCharacterTemplate(url: string): Promise<THREE.Group> {
-  return (await new GLTFLoader().loadAsync(url)).scene;
+  const { scene } = await new GLTFLoader().loadAsync(url);
+  await dressMaterials(scene);
+  return scene;
 }
 
 /** A shared template saves a second download and parse for alternate jerseys. */
 export async function loadCharacter(source: string | THREE.Group, def: RigDef, palette?: Record<string, number>, hand: 1 | -1 = 1): Promise<LoadedCharacter> {
   const model = typeof source === 'string' ? await loadCharacterTemplate(source) : source.clone();
-  if (model.userData.gameReady) prepareBatches(model, palette);
+  if (model.userData.gameReady) prepareBatches(model, model.getObjectByName(def.racket), palette);
   else toonify(model, palette);
 
   const racket = model.getObjectByName(def.racket);
@@ -144,7 +151,7 @@ export async function loadCharacter(source: string | THREE.Group, def: RigDef, p
   const root = new THREE.Group();
   root.add(holder);
   root.scale.setScalar(config.character.scale);
-  const stature = model.userData.stature as Stature | undefined;
-  if (stature) applyStature(root, rig, stature);
+  const human = model.userData.human as Human | undefined;
+  if (human) { wearBody(root, rig, human); thinWhenFar(root, 1.8 * config.character.scale); }
   return { root, rig };
 }

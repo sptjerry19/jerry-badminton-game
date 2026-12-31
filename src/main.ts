@@ -1,6 +1,7 @@
 import './style.css';
 import './ui/match.css';
 import * as THREE from 'three';
+import { leanShadows } from './court/Lighting';
 import { Game } from './game/Game';
 import { applyWaitingUpdate, keepOffline } from './pwa/offline';
 
@@ -11,7 +12,9 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap removed in three r187 (falls back to PCF)
+leanShadows();
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 try {
   new Game(canvas, renderer).start();

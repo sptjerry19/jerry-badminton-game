@@ -30,9 +30,6 @@ export function sprite(n:number){
 }
 /** An amount with the coin drawing; `…` while it is not known. */
 export const coins=(amount:number|'…')=>sprite(5)+amount.toLocaleString('vi-VN');
-export function topbar(title:string,art:string){
- return '<header class="jb-header"><button aria-label="Quay lại" class="jb-return">❮</button><h1>'+art+title+'</h1><div class="jb-account"></div></header>';
-}
 /** Portrait of the avatar saved in a profile. */
 export const portrait=(avatar:string)=>CHARACTERS[rosterCharacterId(avatar,'kai')].avatar;
 export function account(node:HTMLElement,name:string,avatar:string,amount?:number|'…'){

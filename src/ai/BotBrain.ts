@@ -7,7 +7,7 @@ import { integrateShuttle,type ShuttleState } from '../shuttle/ShuttlePhysics';
 import { computeOutcome } from '../shots/ShotOutcome';
 import type { BotPerception } from './BotPerception';
 import { diveSpot,smashSpot,smashTarget,type SmashSpot } from './BotSkills';
-import { difficultyParams } from './Difficulty';
+import { botStyle,difficultyParams,type BotParams,type BotStrength } from './Difficulty';
 /** World data the AI can act upon. Actual rally shots come from perception. */
 export interface BotView {self:PlayerController;opponentPos:Vector3;shuttle:ShuttleState|null;shuttleInPlay:boolean;lastHitter:Side|null;serving:boolean;serveKind?:'long'|'short';racketReady?:boolean;
  /** Doubles: where to wait when not playing the shuttle; the default is the middle of the half. */
@@ -70,7 +70,8 @@ const aimYaw=(a:Vector3,b:Vector3)=>Math.atan2(a.x-b.x,a.z-b.z);
 /** Plans movement, interception and input edges without directly mutating players. */
 export class BotBrain {
  debug:{intercept?:Vector3;plannedShot?:ShotType;target?:Vector3}={};
- private params;
+ private readonly difficulty:Difficulty;
+ private readonly params:BotParams;
  private serve: {short:boolean;wait:number;toss:number;release:number;done:boolean}|null=null;
  private charging=false;
  private cool=0;
@@ -81,6 +82,8 @@ export class BotBrain {
  private rallyAim:Vector3|null=null;
  /** Rally strokes this bot has played since the last service. */
  private strokes=0;
+ /** Building strokes this rally asks for on top of the usual ones; null until the first chance to attack. */
+ private extraBuildUp:number|null=null;
  private pressure:ShotType|null=null;
  private pressureDecided=false;
  /** Smash chosen for this incoming shuttle; `pressed` once the stroke has been asked for. */
@@ -88,8 +91,8 @@ export class BotBrain {
  private attackDecided=false;
  private diveDecided=false;
  private hardRead:{fast:boolean;smashPace:boolean;age:number}|null=null;
- constructor(private difficulty:Difficulty, private rng:()=>number, private options:BotBrainOptions={}) {
-  this.params=difficultyParams(difficulty);
+ constructor(private readonly strength:BotStrength, private rng:()=>number, private options:BotBrainOptions={}) {
+  this.difficulty=botStyle(strength);this.params=difficultyParams(strength);
  }
  /** Signed timing bias in seconds, sampled once per shot. */
  sampleTiming():number {return Math.sqrt(-2*Math.log(Math.max(1e-8,this.rng())))*Math.cos(2*Math.PI*this.rng())*this.params.timingSigmaMs/1000;}
@@ -185,6 +188,12 @@ export class BotBrain {
   }
   return fallback;
  }
+ /** Whether this rally has had enough building strokes to attack; `patience` sometimes asks for one more. */
+ private builtUp(strokes:number):boolean {
+  const {patience}=this.params;
+  if(!patience||this.options.doubles)return this.strokes>=strokes;
+  return this.strokes>=strokes+(this.extraBuildUp??=this.rng()<patience?1:0);
+ }
  /** After a building stroke, Normal attacks the open lane with a drive or a short ball. */
  private planPressure(contact:Vector3,opponent:Vector3,m:1|-1):{shot:ShotType;target:Vector3}|null {
   const tune=config.bot.rallyAssist.pressure;
@@ -203,7 +212,7 @@ export class BotBrain {
    this.attackDecided=true;
    const roll=this.rng(),mode=roll<skills.jumpSmash?'air':roll<skills.jumpSmash+skills.smash?'ground':null;
    const cost=mode==='air'?config.stamina.jumpSmash:config.stamina.smash;
-   if(mode&&this.strokes>=skills.buildUp&&self.grounded&&self.stamina.value>=cost){
+   if(mode&&this.builtUp(skills.buildUp)&&self.grounded&&self.stamina.value>=cost){
     const aim=smashTarget(view.opponentPos,self.side,this.rng);
     if(find(mode,aim))this.attack={mode,aim,pressed:false};
    }
@@ -264,7 +273,7 @@ export class BotBrain {
     this.planned={shot:pick.shot,power:true,jump:false,back:false};
    }
   }
-  if(this.difficulty==='normal'&&hit?.reachable&&!this.pressureDecided&&this.strokes>=tune.pressure.afterStrokes&&hit.t>tune.pressure.minLeadSeconds){
+  if(this.difficulty==='normal'&&hit?.reachable&&!this.pressureDecided&&this.builtUp(tune.pressure.afterStrokes)&&hit.t>tune.pressure.minLeadSeconds){
    this.pressureDecided=true;
    const pick=this.planPressure(hit.pos,view.opponentPos,m);
    if(pick){
@@ -276,7 +285,8 @@ export class BotBrain {
   if(confirmed&&!hit?.reachable&&this.rescue(i,view,shuttle))return i;
   if(!hit){this.debug={};this.move(i,self,view.home??new Vector3(0,0,-m*config.bot.baseZ));return i;}
   if(this.rallyTiming===null){
-   const sigma=this.difficulty==='easy'?30:this.difficulty==='hard'?(this.hardRead?.fast?6:12):tune.settledTimingSigmaMs;
+   const own=typeof this.strength==='string'?null:this.strength.rallySigmaMs;
+   const sigma=this.difficulty==='easy'?own??30:this.difficulty==='hard'?(own??12)*(this.hardRead?.fast?.5:1):own??tune.settledTimingSigmaMs;
    this.rallyTiming=this.sampleTiming()*sigma/Math.max(1,this.params.timingSigmaMs);
   }
   const distance=this.move(i,self,hit.stand);
@@ -330,7 +340,7 @@ export class BotBrain {
   else i.aim.copy(this.resultTarget??this.targetFor(enemy,view.opponentPos));
   i.facingYaw=aimYaw(self.pos,i.aim);
   if(view.serving){
-   this.resetReturn();this.strokes=0;
+   this.resetReturn();this.strokes=0;this.extraBuildUp=null;
    if(!this.serve){
     const short=view.serveKind?view.serveKind==='short':this.rng()<(this.difficulty==='hard'?.8:this.difficulty==='easy'?.2:.5);
     const {tossHandY,tossApexY,idealContactY}=config.serve;

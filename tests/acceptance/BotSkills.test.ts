@@ -9,21 +9,22 @@ import { doubles, SEATS } from './doublesMatch';
 const template = parseSimulationTemplate(Uint8Array.from(atob(modelUrl.split(',')[1]!), c => c.charCodeAt(0)).buffer);
 const SECONDS = 180, SEEDS = [314159, 42807, 75521];
 
-interface Tally { shots: Partial<Record<ShotType, number>>; dives: number; saves: number; jumps: number; tiredActions: number; won: number; rallies: number }
+interface Tally { shots: Partial<Record<ShotType, number>>; dives: number; saves: number; jumps: number; tiredActions: number; won: number; rallies: number; /** Rallies over on the fourth hit, the service included. */ fourth: number }
 
 /** The far side plays `difficulty`; the headless near side is always a Normal bot. */
 async function play(difficulty: Difficulty): Promise<Tally> {
-  const out: Tally = { shots: {}, dives: 0, saves: 0, jumps: 0, tiredActions: 0, won: 0, rallies: 0 };
+  const out: Tally = { shots: {}, dives: 0, saves: 0, jumps: 0, tiredActions: 0, won: 0, rallies: 0, fourth: 0 };
   for (const seed of SEEDS) {
-    let match!: HeadlessSingles;
+    let match!: HeadlessSingles, hits = 0;
     const begin = async () => {
       match = await HeadlessSingles.create(await template, { seed, points: 21, difficulty, autopilot: true });
       match.events.on('shuttleHit', e => {
+        hits++;
         if (e.owner !== 'far') return;
         out.shots[e.shot] = (out.shots[e.shot] ?? 0) + 1;
         if (match.players.far.lungeDive.state === 'dive' || match.players.far.lungeDive.state === 'down') out.saves++;
       });
-      match.events.on('rallyEnded', e => { out.rallies++; if (e.result.winner === 'far') out.won++; });
+      match.events.on('rallyEnded', e => { out.rallies++; if (hits === 4) out.fourth++; hits = 0; if (e.result.winner === 'far') out.won++; });
       match.start();
     };
     await begin();
@@ -59,6 +60,11 @@ describe('Kỹ năng của bot trong trận', () => {
     const t = await tally('normal');
     expect(t.shots.jumpSmash ?? 0).toBeGreaterThanOrEqual(2);
     expect(t.dives).toBeGreaterThanOrEqual(1);
+  }, 60_000);
+
+  it('hai bot Vừa không kết thúc phần lớn pha cầu ở cú thứ tư', async () => {
+    const t = await tally('normal');
+    expect(t.fourth / t.rallies).toBeLessThanOrEqual(.4);
   }, 60_000);
 
   it('bot Dễ chỉ đập đứng, không nhảy và không lao', async () => {
