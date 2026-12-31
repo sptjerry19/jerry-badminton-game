@@ -2,13 +2,13 @@
 // Chạy: node scripts/measure-doubles.mjs [11|21] [seed ...]. Ghế s1 đi qua đường nhập liệu của người chơi khi đặt HUMAN=1.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const [points = 11, ...rest] = process.argv.slice(2).map(Number), seeds = rest.length ? rest : [314159, 271828, 8675309];
 const vite = await createServer({ logLevel: 'error', appType: 'custom', server: { middlewareMode: true, watch: null, ws: false } });
 try {
   const { HeadlessDoubles } = await vite.ssrLoadModule('/src/simulation/HeadlessDoubles.ts');
   const { MatchRoster } = await vite.ssrLoadModule('/src/game/MatchRoster.ts');
+  const { GLTFLoader } = await vite.ssrLoadModule('/src/core/GltfLoader.ts');
   const glb = await readFile(new URL('../public/models/athlete.glb', import.meta.url));
   const { scene } = await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), '');
   const roster = new MatchRoster({ localControllerSeatId: null, viewerSeatId: null, seats: ['s1', 's2', 's3', 's4'].map((id, n) => ({

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {flamePrint,headbandShape,pressUnderHeadband,sockShape,wristbandShape} from './AccessoryShapes';
+import type {Human} from '../player/HumanBody';
+import {flamePrint,followSkin,headbandShape,pressUnderHeadband,sockShape,wristbandShape,type HeadBand} from './AccessoryShapes';
 import {gearPaints,repaint,type GearBase} from './GearPaint';
 import {wardrobeItem,type Outfit,type WardrobeItem,type WardrobeSlot} from './WardrobeCatalog';
 
@@ -29,12 +30,13 @@ function meshes(node:THREE.Object3D|undefined):THREE.Mesh[]{
  */
 export class WardrobeLook{
  private readonly parts:Record<BodySlot,Binding[]>;
- /** Brightness of the vertex-coloured cloth, shared by every accessory. */
- private readonly cloth=new THREE.Color(1,1,1);
  /** Base paints of a character with a kit of his own. */
  private paints:GearBase={};
  constructor(root:THREE.Object3D){
-  root.traverse(o=>{if(o.userData.gearPaints)this.paints=o.userData.gearPaints as GearBase;});
+  let human:Human&{readonly band:HeadBand}|undefined;
+  root.traverse(o=>{if(o.userData.gearPaints)this.paints=o.userData.gearPaints as GearBase;if(o.userData.human)human=o.userData.human as typeof human;});
+  if(!human)throw new Error('This model has no modelled body to dress');
+  const {rest,band}=human;
   const bind=(mesh:THREE.Mesh,head?:THREE.Vector3):Binding=>({
    mesh,geometry:mesh.geometry,material:mesh.material as THREE.Material,headPivot:head,variants:new Map(),
   });
@@ -45,29 +47,29 @@ export class WardrobeLook{
   const jackets=meshes(root).filter(m=>(m.material as THREE.Material).name==='Jacket');
   // Long sleeves and trousers reach over the next joint; they belong to the shirt and the pants, not to the wristband or socks.
   const trousers=meshes(root).filter(m=>/^Trousers/.test(m.name));
-  const worn=(name:string,shape:(item:WardrobeItem,side:1|-1)=>THREE.BufferGeometry[])=>([['_L',1],['_R',-1]] as const)
-   .flatMap(([suffix,side])=>meshes(root.getObjectByName(name+suffix)).filter(m=>!jackets.includes(m)&&!trousers.includes(m)).map((m):Binding=>({...bind(m),accessory:item=>shape(item,side)})));
-  // Plain skin comes first in every head, then face and hair. Kai also has a knotted headband of his own, which a worn one replaces.
-  const [head,...details]=meshes(root.getObjectByName('Head')).map(m=>bind(m)),knot=details.some(part=>part.mesh.name==='OwnHeadband');
-  const cloths=(name:string)=>meshes(root.getObjectByName(name)).filter(m=>!jackets.includes(m));
+  const worn=(name:string,shape:typeof wristbandShape)=>([['_L',1],['_R',-1]] as const).flatMap(([suffix,side]):Binding[]=>{
+   const under=meshes(root.getObjectByName(name+suffix)),on=under.map(m=>m.geometry);
+   return under.filter(m=>!jackets.includes(m)&&!trousers.includes(m)).slice(0,1).map(m=>({...bind(m),accessory:item=>shape(item,side,on,rest)}));
+  });
+  // Plain skin comes first in every head. Kai has a headband of his own and Xemesis a helmet; a worn band replaces them.
+  const [head,...details]=meshes(root.getObjectByName('Head')).map(m=>bind(m));
+  const cloths=(name:string)=>meshes(root.getObjectByName(name)).filter(m=>!jackets.includes(m)&&!m.name.startsWith('Skin'));
+  const chest=cloths('Torso'),shown=chest[0];
   this.parts={
    racket:[...[...meshes(frame),...meshes(strings)].map(m=>bind(m,center?m.worldToLocal(center.clone()):undefined)),
     ...meshes(root.getObjectByName('Handle')).map(m=>bind(m))],
    shoes:[...meshes(root.getObjectByName('Shoe_L')),...meshes(root.getObjectByName('Shoe_R'))].map(m=>bind(m)),
-   pants:[...['ShortsHip','Leg_L','Leg_R'].flatMap(name=>meshes(root.getObjectByName(name))),...trousers].map(m=>bind(m)),
-   shirt:[...jackets.map(m=>bind(m)),...cloths('Torso').map((m):Binding=>({...bind(m),printOn:jackets.find(j=>j.parent===m.parent)?.geometry})),
+   pants:[...['ShortsHip','Leg_L','Leg_R'].flatMap(cloths),...trousers].map(m=>bind(m)),
+   shirt:[...jackets.map(m=>bind(m)),...chest.map((m):Binding=>({...bind(m),printOn:m===shown?jackets.find(j=>j.parent===m.parent)?.geometry:undefined})),
     ...[...cloths('Arm_L'),...cloths('Arm_R')].map(m=>bind(m))],
    wristband:worn('Forearm',wristbandShape),socks:worn('Shin',sockShape),
-   headband:head?[{...head,accessory:item=>headbandShape(item,knot)},
+   headband:head?[{...head,accessory:item=>headbandShape(item,band)},
     ...details.map((part):Binding=>({...part,accessory:(_,body)=>{
-     // Kai's fringe hangs over the band on purpose.
-     // A hat comes off for it too.
-     if(part.mesh.name==='OwnHeadband'||part.mesh.name==='OwnHat')body.setIndex([]);else if(!knot)pressUnderHeadband(body);
+     if(part.mesh.name==='OwnHeadband'||part.mesh.name==='OwnHat')body.setIndex([]);
+     else if(part.mesh.name==='RosterHair')pressUnderHeadband(body,band);
      return [];
     }}))]:[],
   };
-  const cloth=this.parts.wristband[0]?.material;
-  if(cloth instanceof THREE.MeshStandardMaterial)this.cloth.copy(cloth.color);
  }
  /** Verify the actual imported model exposes all supported canonical surfaces. */
  get ready():boolean{return Object.values(this.parts).every(parts=>parts.length>0)&&this.parts.racket.filter(p=>p.headPivot!==undefined).length>1;}
@@ -107,13 +109,13 @@ export class WardrobeLook{
   }
   if(material.name==='Jacket'){
    if(item.dye!==undefined&&material instanceof THREE.MeshStandardMaterial){
-    const own=material.clone();own.color.set(item.dye).multiplyScalar(1.65);material=own;
+    const own=material.clone();own.color.set(item.dye);material=own;
    }
   }else if(item.paint){
    const prior=geometry;geometry=repaint(prior,item.paint,this.paints);
    if(prior!==part.geometry)prior.dispose();
    if(item.print&&part.printOn){
-    const pieces=[geometry,...flamePrint(part.printOn,gearPaints.print)];
+    const pieces=[geometry,...flamePrint(part.printOn,gearPaints.print).map(shape=>followSkin(shape,part.printOn!))];
     geometry=mergeGeometries(pieces);for(const piece of pieces)piece.dispose();
    }
   }
@@ -125,11 +127,12 @@ export class WardrobeLook{
   const body=part.geometry.clone(),shapes=accessory(item,body);
   if(!shapes.length)return {geometry:body,material};
   if(!body.getAttribute('color')&&material instanceof THREE.MeshStandardMaterial){
-   // One plain colour becomes vertex colours that look the same under the cloth's brightness.
-   const {r,g,b}=material.color.clone().multiply(new THREE.Color(1/this.cloth.r,1/this.cloth.g,1/this.cloth.b));
+   // One plain colour becomes vertex colours, so that it does not tint what is worn on it.
+   const {r,g,b}=material.color;
    body.setAttribute('color',new THREE.Float32BufferAttribute(Array.from({length:body.getAttribute('position').count},()=>[r,g,b]).flat(),3));
-   const own=material.clone();own.vertexColors=true;own.color.copy(this.cloth);material=own;
+   const own=material.clone();own.vertexColors=true;own.color.set(0xffffff);material=own;
   }
+  for(const shape of shapes)followSkin(shape,body);
   const geometry=mergeGeometries([body,...shapes]);
   for(const piece of [body,...shapes])piece.dispose();
   return {geometry,material};

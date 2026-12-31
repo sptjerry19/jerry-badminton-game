@@ -8,11 +8,10 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { buildCourt } from '../src/court/CourtView';
+import { buildPlayableMat } from '../src/court/CourtView';
 import { buildNet } from '../src/court/NetView';
-import { buildStructures } from '../src/court/Structures';
-import { buildPark } from '../src/court/Park';
-import { buildTournament } from '../src/court/Tournament';
+import { createCourtScoreboard } from '../src/court/CourtScoreboard';
+import { park } from '../src/court/Venues';
 
 // Flatten instance colours for viewers without EXT_mesh_gpu_instancing.
 function flatten(batch) {
@@ -35,17 +34,31 @@ function flatten(batch) {
   return single;
 }
 
-function model() {
-  const scene = new T.Scene();
-  const park = buildPark();
-  // Keep the nearby grove. The sky dome, skyline and infinite ground are scenery.
-  const scenery = park.children.filter(o => !o.isInstancedMesh || o.geometry.type === 'BoxGeometry');
-  park.remove(...scenery);
-  for (const [name, object] of Object.entries({Court:buildCourt(), Net:buildNet(), Stands:buildStructures(), Trees:park})) {
+/** Models and pictures arrive on their own; the file may not leave without them. */
+async function arrived(scene) {
+  for (let i = 0; i < 300; i++) {
+    let waiting = 0;
+    scene.traverse(o => {
+      if (o.isGroup && !o.children.length) waiting++;
+      if (o.isMesh) for (const key of ['map', 'normalMap', 'alphaMap']) if (o.material[key] && !o.material[key].image) waiting++;
+    });
+    if (!waiting) return;
+    await new Promise(done => setTimeout(done, 100));
+  }
+  throw new Error('Còn mô hình hoặc ảnh chưa tải được');
+}
+
+async function model() {
+  const scene = new T.Scene(), venue = park();
+  for (const [name, object] of Object.entries({Court:buildPlayableMat(), Net:buildNet(), Venue:venue, Scoreboard:createCourtScoreboard('Jerry Outdoor').root})) {
     object.name = name;
     scene.add(object);
   }
-  buildTournament(scene);
+  await arrived(scene);
+  // The photographed distance is scenery, and glTF has no form for the batches the spectators are drawn in.
+  const left = [];
+  venue.traverse(o => { if (o.name === 'Panorama' || o.name === 'Spectators') left.push(o); });
+  for (const o of left) o.removeFromParent();
   const meshes = [];
   scene.traverse(o => { if (o.isMesh) meshes.push(o); });
   for (const source of meshes) {
@@ -53,7 +66,7 @@ function model() {
     const m = mesh.material;
     if (m.isMeshLambertMaterial) {
       mesh.material = new T.MeshStandardMaterial({
-        color:m.color, vertexColors:m.vertexColors, map:m.map, side:m.side, roughness:.9,
+        color:m.color, vertexColors:m.vertexColors, map:m.map, side:m.side, alphaTest:m.alphaTest, roughness:.9,
       });
     }
     // glTF stores opacity in the base colour texture.
@@ -84,7 +97,7 @@ const button = document.querySelector('button');
 button.onclick = async () => {
   button.disabled = true;
   try {
-    const data = await new GLTFExporter().parseAsync(model(), { binary:true });
+    const data = await new GLTFExporter().parseAsync(await model(), { binary:true });
     const link = document.createElement('a');
     link.download = 'jerry-court.glb';
     link.href = URL.createObjectURL(new Blob([data], {type:'model/gltf-binary'}));

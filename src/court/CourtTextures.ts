@@ -11,21 +11,37 @@ export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext
   return t;
 }
 
-/** Speckled acrylic finish. The mark size is in pixels, independent of court dimensions. */
-function grain(g: CanvasRenderingContext2D, seed: number): void {
-  const rand = mulberry32(seed);
-  const { width, height } = g.canvas;
-  for (let i=0; i<14000; i++) {
-    g.fillStyle = i%2 ? 'rgba(255,255,215,.035)' : 'rgba(0,45,76,.036)';
-    const r = 1 + rand() ** 4 * 16;
-    g.beginPath();
-    g.ellipse(width*rand(), height*rand(), r, r*.68, rand()*Math.PI, 0, Math.PI*2);
-    g.fill();
+/** What play leaves on a vinyl mat: faint shoe scuffs, thickest where players turn, and the welded seams between its strips. */
+function wear(g: CanvasRenderingContext2D, w: number, l: number, ppm: number): void {
+  const rand = mulberry32(530);
+  g.save();
+  g.lineCap = 'round';
+  for (let i = 0; i < 420; i++) {
+    const x = (.5 + (rand() + rand() - 1) * .42) * w, z = (i % 2 ? .27 : .73) * l + (rand() + rand() - 1) * l * .24, turn = rand() * Math.PI, long = .04 + rand() * .13;
+    g.strokeStyle = i % 3 ? `rgba(225,240,225,${.006 + rand() * .012})` : `rgba(4,30,22,${.012 + rand() * .022})`;
+    g.lineWidth = ppm * (.008 + rand() * .03);
+    g.beginPath(); g.moveTo(x * ppm, z * ppm);
+    g.quadraticCurveTo((x + Math.cos(turn) * long) * ppm, (z + Math.sin(turn) * long) * ppm, (x + Math.cos(turn + .12) * long * 1.7) * ppm, (z + Math.sin(turn + .12) * long * 1.7) * ppm);
+    g.stroke();
   }
+  g.fillStyle = 'rgba(0,25,18,.16)';
+  for (const x of [-1.8, 1.8]) g.fillRect((x + w / 2) * ppm, 0, ppm * .008, l * ppm);
+  g.restore();
 }
 
-/** Bake distant canopy shadows in world coordinates. Both floor textures meet at the same edges. */
-function shade(g: CanvasRenderingContext2D, ppm: number): void {
+/** Shadow of one tree crown on the ground, metres: its middle, its radius across the light, how much longer it is along the light, and the angle of that long side from +x to +z. */
+export interface CrownShadow { readonly x: number; readonly z: number; readonly r: number; readonly stretch: number; readonly turn: number }
+/** Metres from a tree to its painted shadow. The same for every sun: true lengths end before the mat, and a longer throw under a low sun would cover the middle of the court. */
+const THROW = 12;
+
+/** Shadows of `trees` with the light at `sun` shining towards the origin: away from the sun, and longer the lower it stands. */
+export function crownShadows(trees: readonly { readonly x: number; readonly z: number; readonly size?: number }[], [sx, sy, sz]: readonly [number, number, number]): CrownShadow[] {
+  const stretch = Math.hypot(sx, sy, sz) / sy, turn = Math.atan2(sz, sx);
+  return trees.map(({ x, z, size = 1 }) => ({ x: x - Math.cos(turn) * THROW, z: z - Math.sin(turn) * THROW, r: size * .95, stretch, turn }));
+}
+
+/** Bake distant canopy shadows in world coordinates. Both floor textures get the same list, so they meet at the same edges. */
+function shade(g: CanvasRenderingContext2D, ppm: number, shadows: readonly CrownShadow[]): void {
   const rand = mulberry32(49);
   const mask = document.createElement('canvas');
   mask.width = g.canvas.width;
@@ -33,12 +49,13 @@ function shade(g: CanvasRenderingContext2D, ppm: number): void {
   const m = mask.getContext('2d')!;
   m.translate(mask.width/2, mask.height/2);
   m.scale(ppm, ppm);
-  m.fillStyle = '#09295f';
-  for (const [x,z,r] of [[4,2,1.45], [4,-3.8,1.2], [4.8,6,1.4], [-4.9,-.1,1.3], [-4.5,5.9,1.6], [-5,-6,1.35]]) {
+  m.fillStyle = '#0a1712';
+  for (const { x, z, r, stretch, turn } of shadows) {
+    m.save(); m.translate(x, z); m.rotate(turn); m.scale(stretch, 1);
     for (let i=0; i<75; i++) {
       const a = rand()*Math.PI*2;
       const d = r*1.45*Math.sqrt(rand());
-      const cx = x+Math.cos(a)*d, cz = z+Math.sin(a)*d;
+      const cx = Math.cos(a)*d, cz = Math.sin(a)*d;
       for (let j=0; j<24; j++) {
         const radius = .03+rand()*.12;
         m.beginPath();
@@ -46,6 +63,7 @@ function shade(g: CanvasRenderingContext2D, ppm: number): void {
         m.fill();
       }
     }
+    m.restore();
   }
   g.save();
   g.globalAlpha = .33;
@@ -54,39 +72,16 @@ function shade(g: CanvasRenderingContext2D, ppm: number): void {
   g.restore();
 }
 
-/** Paving around the mat. `leafy`: canopy shadows and fallen leaves. */
-export function clayTexture(base = '#ef8e76', leafy = true): THREE.CanvasTexture {
-  const ppm = 64;
-  return canvasTex(20*ppm, Math.round(27.2*ppm), g => {
-    const rand = mulberry32(460);
-    g.fillStyle = base;
-    g.fillRect(0,0,g.canvas.width,g.canvas.height);
-    grain(g, 773);
-    if (!leafy) return;
-    shade(g, ppm);
-    g.translate(g.canvas.width/2, g.canvas.height/2);
-    g.scale(ppm, ppm);
-    for (let i=0; i<220; i++) {
-      const x=(rand()>.5?1:-1)*(3.65+rand()*1.7), z=rand()*18-9;
-      const a=rand()*Math.PI;
-      const r=.034+rand()*.05;
-      for (const dy of [.019,0]) {
-        g.fillStyle = dy ? '#79394566' : ['#ffcf25','#e6e43d','#df6023','#ffe57b'][i%4];
-        g.beginPath(); g.ellipse(x-dy,z+dy,r,r*.42,a,0,Math.PI*2); g.fill();
-      }
-    }
-  });
+/** Canopy shadows alone, for the paving around the mat; w × l metres. */
+export function shadeTexture(w: number, l: number, shadows: readonly CrownShadow[], ppm = 64): THREE.CanvasTexture {
+  return canvasTex(Math.round(w * ppm), Math.round(l * ppm), g => shade(g, ppm, shadows));
 }
 
-/** Green mat with BWF markings; spans [-w/2,w/2] × [-l/2,l/2] metres at `ppm` pixels per metre. */
-export function courtMatTexture(w: number, l: number, ppm = 125): THREE.CanvasTexture {
+/** Green mat with BWF markings; spans [-w/2,w/2] × [-l/2,l/2] metres at `ppm` pixels per metre. `shadows`: of the trees around it. */
+export function courtMatTexture(w: number, l: number, shadows: readonly CrownShadow[] = [], ppm = 125): THREE.CanvasTexture {
   return canvasTex(Math.round(w * ppm), Math.round(l * ppm), (g) => {
-    const paint = g.createLinearGradient(0,0,w*ppm,0);
-    paint.addColorStop(0,'#149c78');
-    paint.addColorStop(.5,'#34c595');
-    paint.addColorStop(1,'#18a882');
-    g.fillStyle = paint; g.fillRect(0,0,w*ppm,l*ppm);
-    grain(g, 530);
+    g.fillStyle = '#2c6f54'; g.fillRect(0,0,w*ppm,l*ppm);
+    wear(g, w, l, ppm);
     g.fillStyle = '#ffffff';
     // rect in court metres; x/z measured from centre, z grows downwards in the canvas
     const R = (x0: number, x1: number, z0: number, z1: number): void =>
@@ -103,17 +98,18 @@ export function courtMatTexture(w: number, l: number, ppm = 125): THREE.CanvasTe
       R(-D, D, s > 0 ? zl - lw : zl, s > 0 ? zl : zl + lw);      // doubles long service lines
       R(-lw / 2, lw / 2, s > 0 ? COURT.shortService : -L, s > 0 ? L : -COURT.shortService); // centre line
     }
-    shade(g, ppm);
+    if (shadows.length) shade(g, ppm, shadows);
   });
 }
 
-/** Net mesh: dark grid on transparent background (alphaMap-style). */
+/** Knotted net, 16 × 4 meshes to a picture. As much of it is cord as in a real net seen from the court, so what is behind stays visible. */
 export function netTexture(): THREE.CanvasTexture {
-  const t = canvasTex(256, 64, (g) => {
-    g.fillStyle = '#000'; g.fillRect(0, 0, 256, 64);
-    g.strokeStyle = '#fff'; g.lineWidth = 1.4;
-    for (let x = 0; x <= 256; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); }
-    for (let y = 0; y <= 64; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+  const t = canvasTex(512, 128, (g) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, 512, 128);
+    g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 5;
+    for (let x = 16; x < 512; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
+    for (let y = 16; y < 128; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+    for (let x = 16; x < 512; x += 32) for (let y = 16; y < 128; y += 32) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); }
   }, false);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;

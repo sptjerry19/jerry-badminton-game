@@ -49,13 +49,13 @@ Kế hoạch gồm **Thi đấu** (đơn hoặc đôi với bot, 11 hoặc 21 đ
 
 [Xem toàn sân](docs/jerry-court.png) · [Tải mô hình GLB](docs/jerry-court.glb) · [Xem động tác cứu cầu](docs/dive.png)
 
-Game dựng sân bằng Three.js trong `src/court` và cập nhật bảng điểm theo trận. File GLB là cảnh tĩnh với bảng điểm 0–0, không gồm bầu trời và các tòa nhà xa. Để xuất lại sau khi sửa sân, chạy `npm run dev`, mở `/scripts/export-court.html` trên máy chủ Vite rồi bấm tải.
+Game dựng sân bằng Three.js trong `src/court` và cập nhật bảng điểm theo trận. File GLB là cảnh tĩnh với bảng điểm 0–0, không gồm khán giả, bầu trời và cảnh xa. Để xuất lại sau khi sửa sân, chạy `npm run dev`, mở `/scripts/export-court.html` trên máy chủ Vite rồi bấm tải.
 
 ## Nhân vật 3D
 
 Có tám nhân vật: Kai, Mai, Jerry, Bona, MessBa (`so10`), RoNalđộ (`so9`), PewPew (`pewpew`) và Xemesis (`xemesis`). Kai dùng [athlete.glb](public/models/athlete.glb), các nhân vật còn lại nằm trong `public/models/roster/`. Danh mục ở `src/player/CharacterCatalog.ts`. Mỗi bên có bộ khớp riêng để chạy, nhảy và đánh cầu. Đối thủ đổi màu vật liệu `Jacket` theo đội, nên hai bên vẫn phân biệt được khi chọn trùng nhân vật.
 
-Chạy `npm run build:character` để dựng lại cả tám nhân vật (cần Blender 5; nếu máy không tìm thấy Blender thì đặt biến môi trường `BLENDER`). Đầu, tóc, trang phục và vợt được dựng bằng code trong [scripts/characters](scripts/characters/README.md), rồi mặc lên thân chung `assets/reference-models/athlete-body.glb`. `npm run build:body` dựng lại thân chung này từ `scripts/build-naruto.mjs`.
+Chạy `npm run build:character` để dựng lại tám nhân vật và khán giả. Lệnh này không cần Blender, chỉ cần dữ liệu CC0 của MakeHuman; cách tải và đặt đường dẫn ở [scripts/characters/human](scripts/characters/human/README.md). `node scripts/props/shuttle.mjs` dựng lại quả cầu. Các tệp Blender trong `scripts/characters` là bộ dựng nhân vật cũ, game không còn dùng.
 
 ### Model tham khảo
 

@@ -6,10 +6,10 @@ import so10Url from '../public/models/roster/so10.glb?url&inline';
 import so9Url from '../public/models/roster/so9.glb?url&inline';
 import pewpewUrl from '../public/models/roster/pewpew.glb?url&inline';
 import xemesisUrl from '../public/models/roster/xemesis.glb?url&inline';
-import gearSource from '../scripts/characters/gear.py?raw';
+import gearSource from '../scripts/characters/human/looks.mjs?raw';
 import { describe, expect, it } from 'vitest';
 import { Mesh, type BufferGeometry, type Object3D } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { gearPaints, repaint, type GearArea, type GearBase } from '../src/wardrobe/GearPaint';
 import { defaultOutfit, wardrobeItems } from '../src/wardrobe/WardrobeCatalog';
 import { WardrobeLook } from '../src/wardrobe/WardrobeLook';
@@ -28,6 +28,7 @@ function geometries(root: Object3D, nodes: readonly string[]): BufferGeometry[] 
 /** Vertices of an area: those that turn green when only that area is repainted. */
 function painted(geometry: BufferGeometry, area: GearArea, own: GearBase = {}): number[] {
   const color = repaint(geometry, { [area]: marker }, own).getAttribute('color');
+  if (!color) return []; // Bare skin has no paint, so it belongs to no area.
   return Array.from({ length: color.count }, (_, i) => i).filter(i => color.getX(i) === 0 && color.getZ(i) === 0 && color.getY(i) > 0);
 }
 const triangles = (g: BufferGeometry) => g.getIndex()!.count / 3;

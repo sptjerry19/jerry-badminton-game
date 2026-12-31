@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {loadCharacter} from '../player/CharacterLoader';
 import {ATHLETE_RIG_DEF} from '../player/ChibiRig';
 import {blendPose,createPose} from '../player/Pose';
@@ -15,6 +16,8 @@ import {WardrobeLook} from '../wardrobe/WardrobeLook';
 import type {Outfit} from '../wardrobe/WardrobeCatalog';
 import {ShuttleTrail} from '../fx/ShuttleTrail';
 import {ShuttleView} from '../shuttle/ShuttleView';
+import {loadIbl} from '../court/Ibl';
+import {seatSpectators,type Seat} from '../court/Spectators';
 import {ShuttleController} from '../shuttle/ShuttleController';
 
 /** What the camera frames; one entry for each kind of menu screen. */
@@ -47,8 +50,8 @@ const family=(shot:ShotType)=>shot==='drive'?'side':shot==='lift'?'under':'overh
 type Pose=ReturnType<typeof createPose>;
 interface Actor{readonly root:THREE.Group;readonly rig:Awaited<ReturnType<typeof loadCharacter>>['rig'];readonly look:WardrobeLook;readonly idle:Pose;readonly swing:Pose;readonly pose:Pose}
 
-/** Stadium, lights and crowd behind the menus, drawn from nothing but canvas textures. */
-function buildArena(back:THREE.Scene){
+/** Stadium, lights and crowd behind the menus. `changed` tells when the crowd has taken its seats. */
+function buildArena(back:THREE.Scene,changed:()=>void){
  let seed=321;
  const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
  const paint=(w:number,h:number,fill:(g:CanvasRenderingContext2D,w:number,h:number)=>void)=>{
@@ -85,8 +88,9 @@ function buildArena(back:THREE.Scene){
  add(new THREE.PlaneGeometry(6.1,.76),plain(0xffffff,{map:mesh,transparent:true,side:THREE.DoubleSide,depthWrite:false}),0,1.145,0);
  add(new THREE.BoxGeometry(6.12,.033,.028),plain(0xd4e7ec),0,1.524,0);
  for(const i of [-1,1]){
-  add(new THREE.BoxGeometry(.055,1.56,.055),plain(0xd7e636),3.05*i,.78,0);
-  add(new THREE.BoxGeometry(.34,.32,.42),plain(0x102039),3.18*i,.16,0);
+  const steel=new THREE.MeshStandardMaterial({color:0x8d9aa8,roughness:.4,metalness:.3}),iron=new THREE.MeshStandardMaterial({color:0x1a2230,roughness:.6});
+  add(new THREE.CylinderGeometry(.021,.025,1.55,20),steel,3.05*i,.775,0);
+  add(new THREE.CylinderGeometry(.045,.05,.12,20),iron,3.05*i,.1,0);add(new RoundedBoxGeometry(.46,.09,.36,3,.03),iron,3.24*i,.05,0);
  }
  const pool=plain(0x8defff,{map:soft,opacity:.5,...light});flat(6,6,pool,0,.004,-4);
  const glints=Array.from({length:24},(_,i)=>{
@@ -111,7 +115,23 @@ function buildArena(back:THREE.Scene){
   }
  });
  crowd.wrapS=THREE.RepeatWrapping;crowd.repeat.x=2;
- ring(11.5,1.9,2.9,plain(0xffffff,{map:crowd}),14);ring(14,5.4,3.4,plain(0x94b4ef,{map:crowd}),17);
+ // Six tiers with people on them; the upper stand is far enough away for a picture.
+ const TIERS=6,edge=11.25,deep=.62,high=.42,profile:THREE.Vector2[]=[];
+ for(let i=0;i<TIERS;i++)profile.push(new THREE.Vector2(edge+i*deep,.42+i*high),new THREE.Vector2(edge+i*deep,.42+(i+1)*high),new THREE.Vector2(edge+(i+1)*deep-.001,.42+(i+1)*high));
+ const seats:Seat[]=[];
+ for(let i=0;i<TIERS;i++){
+  const r=edge+i*deep+.3,n=Math.floor(TAU*r/.66);
+  for(let k=0;k<n;k++){
+   const a=k*TAU/n;
+   // Stairs run up through every tier at the same angles.
+   if((a+.1)%(TAU/14)<.085||rnd()<.12)continue;
+   seats.push({x:r*sin(a),y:.42+(i+1)*high+.02,z:r*cos(a),yaw:a+Math.PI});
+  }
+ }
+ const tiers=add(new THREE.LatheGeometry(profile,96),new THREE.MeshStandardMaterial({color:0x3d4657,roughness:.9,side:THREE.DoubleSide,flatShading:true}));tiers.name='Tiers';
+ back.add(seatSpectators(seats,changed),new THREE.HemisphereLight(0xa9c8ff,0x1a2440,.85));
+ const flood=new THREE.DirectionalLight(0xcfe2ff,.9);flood.position.set(2,9,-3);back.add(flood);
+ ring(14.95,5.0,3.6,plain(0x94b4ef,{map:crowd}),17.4);
  const ribbon=paint(2048,96,(g,w,h)=>{
   g.fillStyle='#122e68';g.fillRect(0,0,w,h);g.translate(w,0);g.scale(-1,1);
   for(let i=0;i<4;i++){
@@ -180,7 +200,7 @@ export class NightStage{
  private readonly back=new THREE.Scene();
  private readonly camera=new THREE.PerspectiveCamera(33,1,.05,68);
  private readonly arena:ReturnType<typeof buildArena>;
- private readonly rim=new THREE.DirectionalLight(0x64eaff,3.55);
+ private readonly rim=new THREE.DirectionalLight(0x64eaff,2.2);
  private readonly fog=new THREE.FogExp2(0x102845,.034);
  private readonly buffer=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});
  private readonly blurScene=new THREE.Scene();
@@ -222,9 +242,15 @@ export class NightStage{
   const {canvas,world,back,fog}=this;
   this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   back.background=new THREE.Color(0x051225);world.fog=back.fog=fog;
-  this.arena=buildArena(back);
-  world.add(new THREE.HemisphereLight(0xdce9ff,0xa3a5cd,1.56));
-  for(const [x,y,z,light] of [[3,4,-4,new THREE.DirectionalLight(0xffe3c3,2.12)],[-2,2,3,this.rim],[-3,1,-2,new THREE.DirectionalLight(0x67baff,1.04)]] as const){light.position.set(x,y,z);world.add(light);}
+  this.arena=buildArena(back,()=>{this.dirty=true;});
+  // Only the character passes through this: the arena behind is drawn to a buffer first.
+  this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  this.renderer.shadowMap.enabled=true;
+  const key=new THREE.DirectionalLight(0xffe6cc,3.1);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.01;key.shadow.radius=4;
+  Object.assign(key.shadow.camera,{left:-2.6,right:2.6,top:2,bottom:-1.4,near:.5,far:12});key.target.position.set(0,.8,-4.2);world.add(key.target);
+  void loadIbl('championship-arena').then(map=>{if(map&&!this.events.signal.aborted){world.environment=map;world.environmentIntensity=.22;this.dirty=true;}else map?.dispose();});
+  world.add(new THREE.HemisphereLight(0xdce9ff,0x3c4460,.25));
+  for(const [x,y,z,light] of [[3.2,4.6,-6.6,key],[-2,2,3,this.rim],[-3,1.5,-5,new THREE.DirectionalLight(0x8cc4ff,.5)]] as const){light.position.set(x,y,z);world.add(light);}
   this.buffer.texture.colorSpace=THREE.SRGBColorSpace;
   // The background is blurred on its own, so the athlete stays sharp.
   this.blur=new THREE.ShaderMaterial({uniforms:{src:{value:this.buffer.texture},texel:{value:new THREE.Vector2()},amount:{value:1}},
@@ -292,7 +318,7 @@ export class NightStage{
   for(const scene of [this.world,this.back,this.blurScene])scene.traverse(o=>{
    if(o instanceof THREE.Mesh||o instanceof THREE.Points||o instanceof THREE.Sprite)for(const m of [o.material].flat() as THREE.MeshBasicMaterial[]){m.map?.dispose();m.dispose();}
   });
-  this.buffer.dispose();this.renderer.dispose();
+  this.world.environment?.dispose();this.buffer.dispose();this.renderer.dispose();
  }
 
  private turn():void{this.moved=performance.now()-this.born;this.from=[...this.current];this.drag=this.spin=0;}
@@ -328,7 +354,7 @@ export class NightStage{
   this.lit.add(material);
   material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    float edge=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
-   outgoingLight+=vec3(.15,.45,.62)*edge*smoothstep(-.6,.6,normal.y-normal.x);
+   outgoingLight+=vec3(.05,.16,.22)*edge*smoothstep(-.6,.6,normal.y-normal.x);
    #include <opaque_fragment>`);};
   material.customProgramCacheKey=()=>'night-edge';material.needsUpdate=true;
  }

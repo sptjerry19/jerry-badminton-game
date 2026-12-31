@@ -1,6 +1,6 @@
 import modelUrl from '../../public/models/athlete.glb?url&inline';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../../src/core/GltfLoader';
 import { config } from '../../src/game/GameConfig';
 import { FrameLimiter, GameLoop } from '../../src/game/GameLoop';
 import { HeadlessSingles } from '../../src/simulation/HeadlessSingles';

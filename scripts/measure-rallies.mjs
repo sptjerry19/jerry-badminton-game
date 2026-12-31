@@ -3,13 +3,13 @@
 // Bằng chứng nghiệm thu A02 vẫn là scripts/benchmark-normal-rally.mjs.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const args = process.argv.slice(2).map(Number), seeds = args.length ? args : [314159, 271828, 8675309];
 const vite = await createServer({ logLevel: 'error', appType: 'custom', server: { middlewareMode: true, watch: null, ws: false } });
 try {
   const { HeadlessSingles } = await vite.ssrLoadModule('/src/simulation/HeadlessSingles.ts');
   const { config } = await vite.ssrLoadModule('/src/game/GameConfig.ts');
+  const { GLTFLoader } = await vite.ssrLoadModule('/src/core/GltfLoader.ts');
   const glb = await readFile(new URL('../public/models/athlete.glb', import.meta.url));
   const { scene } = await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), '');
   for (const seed of seeds) {

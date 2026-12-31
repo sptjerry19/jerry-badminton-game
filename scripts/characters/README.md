@@ -1,6 +1,8 @@
+> Bộ dựng cũ, game không còn dùng. Nhân vật hiện nay dựng bằng [human/](human/README.md). Đừng chạy `build.sh` hay `npm run build:body`: chúng ghi đè model đang dùng.
+
 # Dựng model nhân vật
 
-`npm run build:character` chạy `build.sh` theo ba bước:
+`build.sh` chạy theo ba bước:
 
 1. `build.py` chạy trong Blender, dựng các bộ phận bằng `heads.py` (đầu Kai, Mai, Jerry, Bona), `so10.py`, `so9.py`, `pewpew.py`, `xemesis.py` (đầu và bộ đồ riêng của MessBa, RoNalđộ, PewPew, Xemesis) và `gear.py` (áo, quần, giày, vợt).
    Bản sửa được bằng tay lưu ở `assets/reference-models/characters.blend`.

@@ -1,55 +1,54 @@
 {
-  "revision": 2,
-  "source": "heads, outfit and racket by scripts/characters (Blender) on the body of scripts/athlete.mjs",
-  "bodySourceSha256": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482",
+  "revision": 3,
+  "source": "scripts/characters/human on MakeHuman CC0 data",
   "variants": {
     "kai": {
       "file": "athlete.glb",
-      "bytes": 1207884,
-      "sha256": "78a849b0aa822b722c705b51fb18be1c62492db89ecbcde82c7b24e4c482cdbf",
-      "triangles": 43848
-    },
-    "mai": {
-      "file": "roster/mai.glb",
-      "bytes": 1150852,
-      "sha256": "f012fd53f1dfe22af1fba6a9b25f8d96bd10e0d185b76b7638e7b6383509ad25",
-      "triangles": 41736
+      "bytes": 647368,
+      "sha256": "81e7aceb683eee31cba5dc298326d53024894a7122e12d313f4b64ef43ad7740",
+      "triangles": 53669
     },
     "jerry": {
       "file": "roster/jerry.glb",
-      "bytes": 1164096,
-      "sha256": "64c8df6e43ddec6ebdfd3c567457ab56e5ae9e1da6ae547d8795137d86749aa4",
-      "triangles": 42234
+      "bytes": 634556,
+      "sha256": "f648a2566f1b0e80bb4860d72be1aa5b02e02affa6bf7880073f478e718a4c47",
+      "triangles": 52232
+    },
+    "mai": {
+      "file": "roster/mai.glb",
+      "bytes": 616340,
+      "sha256": "17e28613ada19931516a500b89c1f8b893de592a7cda93f5d78cc29bba2ca64b",
+      "triangles": 50384
     },
     "bona": {
       "file": "roster/bona.glb",
-      "bytes": 1199508,
-      "sha256": "7e3a45c99aa08b526159c2c8cc1b98a2d0f43e94e1a3f957c09fbe6f07eef1c1",
-      "triangles": 43720
+      "bytes": 576376,
+      "sha256": "3749ddd3c0909cabcb1907f0bda0be0981c694c801fe27dd297305d62bf6d014",
+      "triangles": 47235
     },
     "so10": {
       "file": "roster/so10.glb",
-      "bytes": 1209948,
-      "sha256": "3874455eed39ee2b5b960e9763d3684ed6249370527671223896bd23fcde2432",
-      "triangles": 44290
+      "bytes": 637912,
+      "sha256": "35becc52c7172e8770c6f78aeb6b0e0cb1ad4181e65ab16c510612c888937266",
+      "triangles": 52499
     },
     "so9": {
       "file": "roster/so9.glb",
-      "bytes": 1145624,
-      "sha256": "f3b6dbef5f348a29113e66a17c118b0850c0d258a732438ed02dc40318540d96",
-      "triangles": 42102
+      "bytes": 642840,
+      "sha256": "c699ccef35612450d4058b0cd40161125865fdac572f4dfc584f671bf144594e",
+      "triangles": 51806
     },
     "pewpew": {
       "file": "roster/pewpew.glb",
-      "bytes": 1328672,
-      "sha256": "5ef084840171199398dc1eeead8b3205c6853079b1b9dae99fad6f7785bdbec0",
-      "triangles": 49846
+      "bytes": 590988,
+      "sha256": "453dc5b9dc861af885e7b668b2f5264040c8c58e95355d082b8e4cb857d81629",
+      "triangles": 48142
     },
     "xemesis": {
       "file": "roster/xemesis.glb",
-      "bytes": 1506608,
-      "sha256": "5ee08af542c2595bed90f3ffa0cedef7d6d24d9e5249fdcd4c9e7466135d0251",
-      "triangles": 56818
+      "bytes": 586324,
+      "sha256": "3fe30fde267c8cbae97626e1eb953f6c5070e9b1c8fd820c1cb822d616434edb",
+      "triangles": 47810
     }
   }
 }

@@ -4,12 +4,12 @@
 // nên đưa nhiều seed vào một lần chạy.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const [difficulty = 'normal', delay = '.35', ...rest] = process.argv.slice(2), seeds = rest.length ? rest.map(Number) : Array.from({ length: 24 }, (_, n) => 21 + n);
 const vite = await createServer({ logLevel: 'error', appType: 'custom', server: { middlewareMode: true, watch: null, ws: false } });
 try {
   const { playAssisted } = await vite.ssrLoadModule('/tests/assist/assistedMatch.ts');
+  const { GLTFLoader } = await vite.ssrLoadModule('/src/core/GltfLoader.ts');
   const glb = await readFile(new URL('../public/models/athlete.glb', import.meta.url));
   const { scene } = await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), '');
   const sum = { won: 0, lost: 0, faced: 0, returned: 0, shots: {}, calls: {} };

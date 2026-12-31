@@ -8,7 +8,7 @@ export function releaseCourtResources(root: T.Object3D): void {
   const materials = new Set<T.Material>();
   const textures = new Set<T.Texture>();
   root.traverse((object) => {
-    if (object instanceof T.Mesh) {
+    if (object instanceof T.Mesh || object instanceof T.Points) {
       geometry.add(object.geometry);
       for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
         if (isSharedToonResource(material)) continue;

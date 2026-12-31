@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
 import modelUrl from '../public/models/athlete.glb?url&inline';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { SwingSystem } from '../src/shots/SwingSystem';
 import { config } from '../src/game/GameConfig';
 import { AnimationController } from '../src/player/AnimationController';

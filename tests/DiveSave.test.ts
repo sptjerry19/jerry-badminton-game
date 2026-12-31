@@ -1,7 +1,7 @@
 import modelUrl from '../public/models/athlete.glb?url&inline';
 import { expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { config } from '../src/game/GameConfig';
 import { GameEvents } from '../src/game/GameEvents';
 import { emptyIntent } from '../src/game/types';

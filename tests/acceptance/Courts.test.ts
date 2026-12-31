@@ -138,7 +138,7 @@ describe('G01-02 · Mọi sân cùng phán quyết', () => {
 function resources(root: THREE.Object3D): Set<THREE.BufferGeometry | THREE.Material | THREE.Texture> {
   const found = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
   root.traverse(o => {
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
     found.add(o.geometry);
     for (const material of [o.material].flat() as THREE.Material[]) {
       if (isSharedToonResource(material)) continue;
@@ -164,6 +164,30 @@ describe('G01-01 · Đổi sân', () => {
     }
     court.dispose();
     expect(scene.children).toHaveLength(0);
+  });
+});
+
+describe('Mặt sân dùng chung', () => {
+  it('chỉ thay ảnh khi bóng cây trên sân khác đi, và giải phóng ảnh cũ', () => {
+    const court = new CourtScene(new THREE.Scene(), 'jerry-outdoor');
+    const map = () => ((court.playable.getObjectByName('court-mat') as THREE.Mesh).material as THREE.MeshStandardMaterial).map!;
+    const swaps = (id: CourtVisualId) => { const old = map(); let freed = false; old.addEventListener('dispose', () => { freed = true; }); court.switchTo(id); expect(freed).toBe(map() !== old); return freed; };
+    expect((['school-court', 'training-center', 'professional-arena', 'rooftop-court', 'night-stadium', 'championship-arena', 'sunset-park', 'jerry-outdoor'] as const).map(swaps))
+      .toEqual([true, true, false, false, false, false, true, true]);
+    court.dispose();
+  });
+
+  it('khán giả của Professional Arena ngồi trên khán đài, nằm trong nhà thi đấu', () => {
+    const court = new CourtScene(new THREE.Scene(), 'professional-arena'), box = new THREE.Box3(), matrix = new THREE.Matrix4(), steps: number[] = [];
+    court.root.updateMatrixWorld(true);
+    court.root.traverse(o => {
+      if (!(o instanceof THREE.InstancedMesh) || o.geometry.type !== 'BoxGeometry') return;
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, matrix); box.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(1, 1, 1)).applyMatrix4(matrix);
+        expect(Math.max(-box.min.x, box.max.x)).toBeLessThanOrEqual(9 + 1e-6);
+        if (box.max.z - box.min.z > 16.9 && box.min.y < 1e-6 && box.min.x > 4.9) steps.push(+box.max.y.toFixed(2)); }
+    });
+    expect(steps.sort()).toEqual([.42, .88, 1.34]);
+    court.dispose();
   });
 });
 

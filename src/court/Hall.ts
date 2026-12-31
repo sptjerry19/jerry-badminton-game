@@ -1,128 +1,159 @@
-import * as THREE from 'three';
+import * as T from 'three';
+import { truss } from './Arena';
 import { HALL } from './CourtGeometry';
 import { canvasTex } from './CourtTextures';
+import { buildFloor } from './CourtView';
+import { BEHIND } from './Environment';
+import { Solids, surface } from './Solids';
+import { Fixtures } from './Structures';
 
-const STAND_INNER_X = 5.6;
-const STEPS = 3, STEP_DEPTH = 1.1, STEP_H = 0.5;
+const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
+const ENDS = [-1, 1] as const;
+const STEEL = 0x3c4a5c, NAVY = 0x1d3a5f, WOOD = 0xb98a58;
+/** Height of the wall pads, and the band of windows. */
+const PAD = 2.1, SILL = 6.3, HEAD = 8.7;
 
-function standSide(g: THREE.Group, side: 1 | -1): void {
-  const len = HALL.maxZ - HALL.minZ - 2;
-  const concrete = new THREE.MeshStandardMaterial({ color: 0x8d97a3, roughness: 0.9 });
-  const crowdSpots: THREE.Vector3[] = [];
-  for (let i = 0; i < STEPS; i++) {
-    const h = STEP_H * (i + 1);
-    const x = side * (STAND_INNER_X + STEP_DEPTH * (i + 0.5));
-    const step = new THREE.Mesh(new THREE.BoxGeometry(STEP_DEPTH, h, len), concrete);
-    step.position.set(x, h / 2, 0);
-    step.receiveShadow = true;
-    g.add(step);
-    for (let z = -len / 2 + 0.6; z <= len / 2 - 0.6; z += 0.75) {
-      // deterministic thinning so the crowd isn't a perfect grid
-      if (((Math.round(z * 10) * 7 + i * 13 + (side > 0 ? 3 : 0)) % 9) === 0) continue;
-      crowdSpots.push(new THREE.Vector3(x + side * 0.1, h, z));
-    }
-  }
-  const n = crowdSpots.length;
-  const bodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.2, 0.35, 3, 8),
-    new THREE.MeshStandardMaterial({ roughness: 0.8 }), n);
-  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8),
-    new THREE.MeshStandardMaterial({ roughness: 0.8 }), n);
-  const palette = [0xe8505b, 0x4a90d9, 0xf5c542, 0xffffff, 0x7bc67e, 0xf08a3c, 0x9b6bd6];
-  const skins = [0xf2c9a0, 0xd9a273, 0xb67b52, 0xf6d7b8];
-  const m = new THREE.Matrix4(), col = new THREE.Color();
-  crowdSpots.forEach((p, k) => {
-    m.makeTranslation(p.x, p.y + 0.4, p.z); bodies.setMatrixAt(k, m);
-    bodies.setColorAt(k, col.setHex(palette[(k * 5 + 1) % palette.length]));
-    m.makeTranslation(p.x, p.y + 0.95, p.z); heads.setMatrixAt(k, m);
-    heads.setColorAt(k, col.setHex(skins[(k * 3) % skins.length]));
-  });
-  g.add(bodies, heads);
+/** Rolled steel column with its flanges, foot plate and bolts, `turn`ed so that it stands against a wall. */
+function column(f: Solids, x: number, z: number, top: number): void {
+  f.box('paint', STEEL, .3, top, .035, [x, top / 2, z], 0);
+  for (const s of ENDS) f.box('paint', STEEL, .035, top, .24, [x + s * .15, top / 2, z], .006);
+  f.box('steel', 0x7d858f, .46, .03, .38, [x, .015, z], .005);
 }
 
-/** Cosmetic training gym furnishings; never used by court collision or rules. */
-function trainingDecor(g: THREE.Group): void {
-  const mat = (color: number, roughness = .8) => new THREE.MeshStandardMaterial({ color, roughness });
-  const navy = mat(0x16365d), steel = mat(0x355d83,.65), orange = mat(0xff9b23), wood = mat(0xd2a169), glass = mat(0x7fb9df,.28);
-  const lamp = new THREE.MeshBasicMaterial({ color: 0xd7f8ff });
-  const box = (w:number,h:number,d:number,x:number,y:number,z:number,material:THREE.Material) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-    o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o;
-  };
-  // Padded lower walls, framed upper panels and orange/cyan accent rails.
-  for (const end of [-1,1]) {
-    const z=end*12.72;
-    box(17.4,.16,.22,0,2.22,z,orange);
-    box(17.4,.14,.22,0,6.4,z,steel);
-    for(const x of [-7.8,-5.2,-2.6,0,2.6,5.2,7.8])box(.18,8.4,.35,x,4.2,z,navy);
-    for(const x of [-6.6,6.6]) {
-      box(3.1,2.65,.22,x,4.45,z,navy);
-      box(2.85,2.4,.14,x,4.45,z-end*.13,glass);
-      for(const dx of [-.95,0,.95])box(.075,2.4,.15,x+dx,4.45,z-end*.23,steel);
-      box(2.85,.08,.15,x,4.45,z-end*.23,steel);
-    }
-  }
-  for(const side of [-1,1]){
-    const x=side*8.7;
-    box(.18,.16,25, x,2.22,0,orange);
-    for(const z of [-9,-5,0,5,9]){
-      box(.38,8.8,.22,x,4.4,z,navy);
-      box(.16,.18,3.0,x-side*.18,5.8,z,lamp);
-    }
-    // Rest benches and lockers remain well outside the playing mat.
-    for(const z of [-8.8,8.8]){
-      box(.72,.16,2.8,side*7.15,.55,z,wood);
-      box(.18,.55,.14,side*7.15,.275,z-1.0,steel);
-      box(.18,.55,.14,side*7.15,.275,z+1.0,steel);
-      box(.16,.64,2.8,side*7.55,.85,z,navy);
-    }
-    box(.90,1.55,3.2,side*8.1,.775,-3.7,navy);
-    for(const z of [-4.8,-3.7,-2.6]){
-      box(.06,1.35,.94,side*7.61,.79,z,steel);
-      box(.09,.1,.32,side*7.55,1.02,z,orange);
-    }
-    box(.07,.012,15,side*4.2,.007,0,orange);
-  }
-  // Soft modern brand panel; no adverts or in-game controls baked into it.
-  const sign=canvasTex(1536,512,c=>{
-    const grad=c.createLinearGradient(0,0,1536,512);grad.addColorStop(0,'#071c43');grad.addColorStop(.6,'#1557a0');grad.addColorStop(1,'#082b51');c.fillStyle=grad;c.fillRect(0,0,1536,512);
-    c.fillStyle='#ffa52c';c.beginPath();c.moveTo(0,0);c.lineTo(180,0);c.lineTo(72,512);c.lineTo(0,512);c.fill();
-    c.fillStyle='#3ee6ff';c.fillRect(190,452,1200,8);c.textAlign='center';c.fillStyle='#fff';c.font='italic 900 132px Arial';c.fillText('JERRY BADMINTON',800,222,1200);c.font='900 76px Arial';c.fillText('TRAINING CENTER',800,342,1150);
-    c.fillStyle='#a8e9ff';c.font='600 30px Arial';c.fillText('FOOTWORK  /  TECHNIQUE  /  PRECISION',800,412,1100);
-  });
-  const signMat=new THREE.MeshBasicMaterial({map:sign});
-  for(const end of [-1,1]){
-    const o=new THREE.Mesh(new THREE.PlaneGeometry(9.0,3.0),signMat);o.position.set(0,4.7,end*12.46);o.rotation.y=end===1?Math.PI:0;g.add(o);
+/** Wall bars for stretching: two posts and round wooden rungs. */
+function wallBars(f: Solids, side: number, z: number): void {
+  const x = side * 8.62;
+  for (const e of [-.55, 0, .55]) f.box('plastic', WOOD, .12, 2.7, .045, [x, 1.4, z + e], .012);
+  for (let i = 0; i < 14; i++) f.bar('plastic', 0xd0a470, [[x - side * (i === 13 ? .1 : .03), .24 + i * .185, z - .55], [x - side * (i === 13 ? .1 : .03), .24 + i * .185, z + .55]], .019, 10);
+}
+
+/** Bench of slats on a bent steel frame. */
+function bench(f: Solids, side: number, z: number): void {
+  const x = side * 8.05;
+  for (let i = 0; i < 4; i++) f.box('plastic', WOOD, .1, .035, 2.6, [x + (i - 1.5) * .118, .62, z], .01);
+  for (const e of [-1, 0, 1]) f.bar('steel', 0x6a737f, [[x - .2, 0, z + e], [x - .2, .57, z + e], [x - .17, .6, z + e], [x + .17, .6, z + e], [x + .2, .57, z + e], [x + .2, 0, z + e]], .02, 8);
+}
+
+/** Row of steel lockers with louvres, handles and number plates. */
+function lockers(f: Solids, side: number, z: number, count: number): void {
+  const x = side * 8.38, w = .56;
+  f.box('paint', 0x2a3646, .62, .1, count * w, [x, .05, z], .01);
+  for (let i = 0; i < count; i++) {
+    const at = z + (i - (count - 1) / 2) * w;
+    f.box('paint', 0x223044, .6, 2.05, w - .006, [x, 1.13, at], .01);
+    f.box('paint', i % 3 === 1 ? 0xc9782c : 0x3c5f8a, .025, 1.95, w - .05, [x - side * .305, 1.13, at], .008);
+    for (let k = 0; k < 5; k++) f.box('paint', 0x16202e, .008, .012, .22, [x - side * .32, 1.86 - k * .035, at], 0);
+    f.box('steel', 0xbfc6ce, .03, .14, .03, [x - side * .33, 1.1, at + .17], .01);
+    f.box('steel', 0xd9dde2, .006, .05, .09, [x - side * .32, 1.98, at], 0);
   }
 }
-/** Walls, ceiling with light strips, low side stands with an instanced crowd. */
-export function buildHall(style: 'legacy' | 'training' | 'arena' = 'legacy'): THREE.Group {
-  const g = new THREE.Group();
-  const w = HALL.maxX - HALL.minX, l = HALL.maxZ - HALL.minZ, h = HALL.ceilingY;
-  const wallMat = new THREE.MeshStandardMaterial({ color: style === 'arena' ? 0x303a52 : style === 'training' ? 0x6887a7 : 0xeef2f6, roughness: 0.95, emissive: 0xdfe6ee, emissiveIntensity: style === 'arena' ? 0.08 : style === 'training' ? 0.22 : 0.45 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: style === 'training' ? 0x193b65 : 0x2f7d4f, roughness: 0.9 });
 
-  const wall = (pw: number, ph: number, x: number, y: number, z: number, ry: number, mat = wallMat): void => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
-    m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; g.add(m);
+/** Wire trolley full of shuttles, beside the court. */
+function trolley(f: Solids, x: number, z: number): void {
+  const w = .34, d = .26, low = .45, high = .82;
+  for (const y of [low, high]) f.bar('steel', 0xb4bbc4, [[x - w, y, z - d], [x + w, y, z - d]], .012), f.bar('steel', 0xb4bbc4, [[x - w, y, z + d], [x + w, y, z + d]], .012), f.bar('steel', 0xb4bbc4, [[x - w, y, z - d], [x - w, y, z + d]], .012), f.bar('steel', 0xb4bbc4, [[x + w, y, z - d], [x + w, y, z + d]], .012);
+  for (const sx of ENDS) for (const sz of ENDS) { f.bar('steel', 0xb4bbc4, [[x + sx * w, .06, z + sz * d], [x + sx * w, high, z + sz * d]], .012); f.turned('rubber', 0x23272e, [[0, -.014], [.035, -.014], [.035, .014], [0, .014]], [x + sx * w, .036, z + sz * d, Math.PI / 2], 14); }
+  for (let i = -6; i <= 6; i++) for (const sz of ENDS) f.bar('steel', 0x9aa2ac, [[x + i * w / 6.5, low, z + sz * d], [x + i * w / 6.5, high, z + sz * d]], .003, 4);
+  for (let i = -5; i <= 5; i++) for (const sx of ENDS) f.bar('steel', 0x9aa2ac, [[x + sx * w, low, z + i * d / 5.5], [x + sx * w, high, z + i * d / 5.5]], .003, 4);
+  f.box('paint', 0x8c949e, 2 * w, .012, 2 * d, [x, low, z], 0);
+  for (let i = 0; i < 34; i++) {
+    const a = i * 2.4, r = .055 * Math.sqrt(i % 17), y = .55 + (i > 16 ? .12 : 0);
+    f.turned('plastic', 0xf1efe8, [[.014, 0], [.014, .02], [.034, .085]], [x + Math.cos(a) * r * 1.25, y, z + Math.sin(a) * r, i * .9, i, 0], 9);
+  }
+}
+
+/** Double door with panic bars, frame, a lit exit sign and an extinguisher beside it. */
+function door(f: Solids, x: number, end: number): void {
+  const z = end * (HALL.maxZ - .02), out = -end;
+  f.box('paint', 0x2b3542, 2.3, 2.7, .1, [x, 1.35, z], .01);
+  for (const s of ENDS) {
+    f.box('paint', 0x8b98a8, 1.02, 2.48, .06, [x + s * .53, 1.26, z + out * .05], .01);
+    f.box('paint', 0x101823, .26, .8, .02, [x + s * .5, 1.75, z + out * .085], .01);
+    f.bar('steel', 0xc6ccd3, [[x + s * .12, 1.06, z + out * .1], [x + s * .16, 1.06, z + out * .16], [x + s * .9, 1.06, z + out * .16], [x + s * .94, 1.06, z + out * .1]], .016, 8);
+    f.box('steel', 0xaab2bb, .94, .24, .006, [x + s * .53, .15, z + out * .083], 0);
+  }
+  f.box('glow', 0x1f9a58, .74, .24, .05, [x, 2.95, z + out * .06], .012);
+  f.turned('paint', 0xb3261e, [[0, 0], [.075, 0], [.08, .03], [.08, .42], [.05, .48], [.022, .5], [.022, .55], [0, .56]], [x + 1.6, .55, z + out * .14], 20);
+  f.bar('rubber', 0x16181c, [[x + 1.6, 1.09, z + out * .14], [x + 1.72, 1.04, z + out * .16], [x + 1.7, .72, z + out * .18]], .014, 8);
+}
+
+/** Training hall: sprung floor, padded walls, steel frames under a sheet roof, a band of windows and gym equipment along the walls. */
+export function buildHall(): T.Group {
+  const g = new T.Group(), f = new Solids(), rig = new Fixtures();
+  const w = HALL.maxX - HALL.minX, l = HALL.maxZ - HALL.minZ, top = 10.6;
+  g.add(buildFloor(w, l, 'wood', 3.2, 0xc4a380));
+
+  const wall = (wide: number, y0: number, y1: number, x: number, z: number, turn: number, colour: number) => {
+    const mesh = new T.Mesh(new T.PlaneGeometry(wide, y1 - y0), new T.MeshStandardMaterial({ color: colour, roughness: .9, emissive: colour, emissiveIntensity: .12, normalMap: surface('concrete-normal', wide, y1 - y0, 3) }));
+    mesh.position.set(x, (y0 + y1) / 2, z); mesh.rotation.y = turn; mesh.receiveShadow = true; mesh.renderOrder = BEHIND; g.add(mesh);
   };
-  wall(w, h, 0, h / 2, HALL.minZ, 0);
-  wall(w, h, 0, h / 2, HALL.maxZ, Math.PI);
-  wall(l, h, HALL.minX, h / 2, 0, Math.PI / 2);
-  wall(l, h, HALL.maxX, h / 2, 0, -Math.PI / 2);
-  // green wainscot band on the end walls
-  wall(w, 1.6, 0, 0.8, HALL.minZ + 0.01, 0, trimMat);
-  wall(w, 1.6, 0, 0.8, HALL.maxZ - 0.01, Math.PI, trimMat);
+  // The walls behind the players are darker: a white shuttle has to stand out against them.
+  const paint = 0xa9b6be, behind = 0x5d7c94;
+  for (const s of ENDS) {
+    wall(w, 0, top + 1.4, 0, s * HALL.maxZ, s > 0 ? Math.PI : 0, behind);
+    wall(l, 0, SILL, s * HALL.maxX, 0, -s * Math.PI / 2, paint); wall(l, HEAD, top + .4, s * HALL.maxX, 0, -s * Math.PI / 2, paint);
+    // Frosted panes with daylight behind them, set back in aluminium frames.
+    const pane = new T.Mesh(new T.PlaneGeometry(l, HEAD - SILL), new T.MeshBasicMaterial({ color: 0x9fb1be }));
+    pane.position.set(s * (HALL.maxX + .06), (SILL + HEAD) / 2, 0); pane.rotation.y = -s * Math.PI / 2; g.add(pane);
+    for (const y of [SILL, (SILL + HEAD) / 2, HEAD]) f.box('paint', 0x7b8794, .1, .07, l, [s * (HALL.maxX - .01), y, 0], 0);
+    for (let z = -12; z <= 12; z += 1.2) f.box('paint', 0x7b8794, .09, HEAD - SILL, .05, [s * (HALL.maxX - .01), (SILL + HEAD) / 2, z], 0);
+    f.box('paint', 0xb9c1c6, .28, .06, l, [s * (HALL.maxX - .1), SILL - .06, 0], .01);
+  }
 
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshStandardMaterial({ color: style === 'arena' ? 0x20283b : 0xdfe5ec, roughness: 1, emissive: 0xdfe6ee, emissiveIntensity: 0.5 }));
-  ceil.position.y = h; ceil.rotation.x = Math.PI / 2; g.add(ceil);
+  // Separate pads, each with its own rounded edge, behind the ends and between the equipment.
+  const pads: T.Matrix4[] = [], pad = new T.Object3D();
+  for (const s of ENDS) for (let i = -7; i <= 7; i++) { if (i * 1.17 > 4.2 && s < 0) continue; pad.position.set(i * 1.17, PAD / 2 + .1, s * (HALL.maxZ - .07)); pad.rotation.y = 0; pad.updateMatrix(); pads.push(pad.matrix.clone()); }
+  for (const s of ENDS) for (let i = -10; i <= 10; i++) { pad.position.set(s * (HALL.maxX - .07), PAD / 2 + .1, i * 1.17); pad.rotation.y = Math.PI / 2; pad.updateMatrix(); pads.push(pad.matrix.clone()); }
+  const shape = new Solids().box('cloth', 0xffffff, 1.15, PAD, .13, [0, 0, 0], .045).build(false).children[0] as T.Mesh;
+  const padding = new T.InstancedMesh(shape.geometry, new T.MeshStandardMaterial({ color: NAVY, roughness: .52, normalMap: surface('track-normal', 1, 1, 1) }), pads.length);
+  (shape.material as T.Material).dispose(); padding.receiveShadow = true;
+  pads.forEach((m, i) => padding.setMatrixAt(i, m)); g.add(padding);
 
-  const strips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.1, l - 4),
-    new THREE.MeshBasicMaterial({ color: 0xfffbea }), 5);
-  const m = new THREE.Matrix4();
-  for (let i = 0; i < 5; i++) { m.makeTranslation(-6.4 + i * 3.2, h - 0.06, 0); strips.setMatrixAt(i, m); }
-  g.add(strips);
+  // Frames: columns, trusses, purlins and the sheet they carry.
+  for (const z of [-12, -7.2, -2.4, 2.4, 7.2, 12]) {
+    for (const s of ENDS) column(f, s * (HALL.maxX - .32), z, top);
+    truss(rig, V(-HALL.maxX, top - .1, z), V(HALL.maxX, top - .1, z), .8, 0x5b6a7c, 1.5);
+  }
+  const sheet = canvasTex(64, 8, c => { const s = c.createLinearGradient(0, 0, 64, 0); for (const [at, tone] of [[0, '#7d868f'], [.2, '#c4cacf'], [.45, '#ccd1d5'], [.6, '#8f979f'], [.8, '#6f7881'], [1, '#7d868f']] as const) s.addColorStop(at, tone); c.fillStyle = s; c.fillRect(0, 0, 64, 8); });
+  sheet.wrapS = T.RepeatWrapping; sheet.repeat.x = l / .32;
+  const deck = new T.Mesh(new T.PlaneGeometry(l, w), new T.MeshBasicMaterial({ map: sheet, color: 0xb4bac0 }));
+  deck.rotation.set(Math.PI / 2, 0, Math.PI / 2); deck.position.y = top + .55; deck.renderOrder = BEHIND; g.add(deck);
+  for (let x = -8; x <= 8; x += 2) rig.box(0x67758a, x, top + .42, 0, .1, .2, l);
 
-  if (style === 'training') trainingDecor(g);
-  if (style === 'legacy') { standSide(g, 1); standSide(g, -1); }
+  // Lamps over the sides of the court, where nobody looks up at a shuttle, and one air duct on each side.
+  for (const s of ENDS) {
+    for (const z of [-9.6, -4.8, 0, 4.8, 9.6]) {
+      f.box('paint', 0xc3c9cf, .5, .1, 1.5, [s * 5.2, 9.1, z], .03); f.box('glow', 0xf6faff, .4, .02, 1.36, [s * 5.2, 9.045, z], 0);
+      for (const e of [-.6, .6]) f.bar('steel', 0x8a929c, [[s * 5.2, 9.15, z + e], [s * 5.2, 10.1, z + e]], .006, 5);
+    }
+    f.turned('steel', 0xaab1b9, [[.34, -12.6], [.34, 12.6]], [s * 7.4, 9.35, 0, Math.PI / 2], 28);
+    for (let z = -12; z <= 12; z += 2) f.turned('steel', 0x8d959e, [[.34, -.03], [.362, -.03], [.362, .03], [.34, .03]], [s * 7.4, 9.35, z, Math.PI / 2], 28);
+    for (let z = -11; z <= 11; z += 2) f.box('paint', 0x5f6872, .05, .16, .7, [s * 7.07, 9.24, z, 0, 0, s * .3], .01);
+  }
+
+  for (const z of [-9.4, -8.1, 8.1, 9.4]) wallBars(f, -1, z);
+  bench(f, 1, 9); bench(f, 1, -9.2); bench(f, -1, 4.9);
+  lockers(f, 1, -4.8, 7); lockers(f, -1, -4.4, 5);
+  trolley(f, 7.5, 1.4);
+  door(f, 6.4, -1);
+  // Mats rolled up in the corner.
+  for (const [x, y, z] of [[-8.0, .26, 11.2], [-7.45, .26, 11.2], [-7.72, .73, 11.2]]) f.turned('rubber', 0x2f6d8c, [[.05, -.85], [.26, -.85], [.27, -.82], [.27, .82], [.26, .85], [.05, .85]], [x, y, z, Math.PI / 2], 24);
+
+  const sign = canvasTex(1536, 384, c => {
+    c.fillStyle = '#0f2f57'; c.fillRect(0, 0, 1536, 384);
+    c.fillStyle = '#e88a2a'; c.fillRect(0, 0, 26, 384);
+    c.textAlign = 'center'; c.fillStyle = '#f2f5f8';
+    c.font = '800 142px Arial'; c.fillText('JERRY BADMINTON', 780, 184, 1360);
+    c.fillStyle = '#9fc0df'; c.font = '600 74px Arial'; c.fillText('TRAINING CENTER', 780, 296, 1100);
+  });
+  for (const s of ENDS) {
+    const z = s * (HALL.maxZ - .16);
+    const face = new T.Mesh(new T.PlaneGeometry(7.4, 1.85), new T.MeshStandardMaterial({ map: sign, roughness: .75 }));
+    face.position.set(-.6, 4.6, z); face.rotation.y = s > 0 ? Math.PI : 0; face.receiveShadow = true; g.add(face);
+    f.box('paint', 0xc2c8ce, 7.52, 1.97, .09, [-.6, 4.6, s * (HALL.maxZ - .1)], .02);
+  }
+  g.add(f.build());
+  // Without shadows: thin ones across the mat would look like court lines.
+  rig.addTo(g, false, 1, new T.MeshStandardMaterial({ roughness: .6, metalness: .3 }));
   return g;
 }

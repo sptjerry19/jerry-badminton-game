@@ -8,15 +8,17 @@ import pewpewUrl from '../public/models/roster/pewpew.glb?url&inline';
 import xemesisUrl from '../public/models/roster/xemesis.glb?url&inline';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Line, Mesh, Scene, Vector3, type BufferGeometry, type Material } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { ShuttleTrail } from '../src/fx/ShuttleTrail';
 import { Feedback } from '../src/game/Feedback';
 import { config } from '../src/game/GameConfig';
 import { GameEvents, type GameEventMap } from '../src/game/GameEvents';
 import { loadCharacter } from '../src/player/CharacterLoader';
 import { ATHLETE_RIG_DEF } from '../src/player/ChibiRig';
+import type { Human } from '../src/player/HumanBody';
 import { defaultSettings, GuestProfileStore } from '../src/profile/GuestProfileStore';
 import { accessorySlots, defaultOutfit, repairOutfit, wardrobeItems, wardrobeSlots } from '../src/wardrobe/WardrobeCatalog';
+import type { HeadBand } from '../src/wardrobe/AccessoryShapes';
 import { WardrobeLook } from '../src/wardrobe/WardrobeLook';
 
 const worn = { wristband: 'wristband-a', headband: 'headband-a', socks: 'socks-a', trail: 'trail-a' };
@@ -59,17 +61,26 @@ describe('F05-01 · phụ kiện trên bốn nhân vật', () => {
     expect(rig.racketFaceLocal).toEqual(face);
     /** Vertices that wearing the item added to the first mesh of a part. */
     const added = (part: string) => { const mesh = [...before.keys()].find(m => m.parent!.name === part)!; return points(after.get(mesh)!.geometry).slice(before.get(mesh)!.geometry.getAttribute('position').count); };
-    const span = (part: string) => { const y = added(part).map(p => p.y); return [Math.min(...y), Math.max(...y)]; };
-    for (const side of ['L', 'R']) {
-      expect(span('Forearm_' + side)).toEqual([expect.closeTo(494), expect.closeTo(539)]);
-      expect(span('Shin_' + side)).toEqual([expect.closeTo(47), expect.closeTo(208)]);
+    // The bodies are modelled, so where a band sits is measured on the skin of the wearer, not on one shared doll.
+    const { rest, band } = scene.userData.human as Human & { band: HeadBand }, mm = (p: readonly number[], side: number) => new Vector3(p[0]! * side, p[1], p[2]).multiplyScalar(1000);
+    for (const [part, a, b, low, high] of [['Forearm', rest.E, rest.W, .6, .92], ['Shin', rest.ankle, rest.knee, .22, .87]] as const) for (const [suffix, side] of [['_L', 1], ['_R', -1]] as const) {
+      const from = mm(a, side), way = mm(b, side).sub(from), length = way.length(); way.normalize();
+      const on = (p: Vector3) => { const q = p.clone().sub(from), t = q.dot(way); return { t: t / length, r: q.addScaledVector(way, -t).length() }; };
+      const cloth = added(part + suffix).map(on), skin = [...before].filter(([m]) => m.parent!.name === part + suffix).flatMap(([, { geometry }]) => points(geometry)).map(on);
+      expect(cloth.length).toBeGreaterThan(100);
+      expect(Math.min(...cloth.map(c => c.t))).toBeGreaterThan(low);
+      expect(Math.max(...cloth.map(c => c.t))).toBeLessThan(high);
+      const widest = Math.max(...skin.filter(c => c.t > low && c.t < high).map(c => c.r));
+      expect(Math.max(...cloth.map(c => c.r))).toBeLessThan(widest + 6);
     }
-    expect(Math.max(...added('Head').map(p => p.y))).toBeCloseTo(935);
-    // No hair, clip or skin may come through the band. Kai's fringe and Mai's ponytail hang over it on purpose.
-    const ponytail = (p: Vector3) => name === 'Mai' && p.z < -90 && Math.abs(p.x) < 25;
-    const through = [...after].filter(([mesh]) => mesh.parent!.name === 'Head').flatMap(([mesh, { geometry }]) => points(geometry).slice(0, before.get(mesh)!.geometry.getAttribute('position').count))
-      .filter(p => Math.abs(p.y - 917.5) < 14 && !ponytail(p)).map(p => Math.hypot(p.x / 83, (p.z + 3) / 92)).filter(out => out > .985 && out < 1.05);
-    if (name !== 'Kai') expect(through).toEqual([]);
+    const ring = added('Head').map(p => p.y / 1000);
+    expect([Math.min(...ring), Math.max(...ring)]).toEqual([expect.closeTo(band.y - .0105, 4), expect.closeTo(band.y + .0105, 4)]);
+    // No hair or skin may come through the band; a ponytail stands well clear of it.
+    const through = [...after].filter(([mesh]) => mesh.parent!.name === 'Head').flatMap(([mesh, { geometry }]) => {
+      const used = new Set(geometry.index!.array), own = before.get(mesh)!.geometry.getAttribute('position').count;
+      return points(geometry).filter((_, i) => i < own && used.has(i));
+    }).filter(p => Math.abs(p.y / 1000 - band.y) < .0074).map(p => Math.hypot(p.x / 1000 / band.x, (p.z / 1000 - band.cz) / band.z)).filter(out => out > 1.02 && out < 1.4);
+    expect(through).toEqual([]);
     look.apply(defaultOutfit());
     expect(drawn(root)).toEqual(before);
   });

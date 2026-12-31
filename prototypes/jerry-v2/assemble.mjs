@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 globalThis.FileReader ??= class {
@@ -11,7 +12,7 @@ globalThis.FileReader ??= class {
 };
 const load = async url => {
   const b = readFileSync(new URL(url, import.meta.url));
-  return (await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '')).scene;
+  return (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '')).scene;
 };
 const body = await load('../../public/models/roster/jerry.glb'), made = await load('head.glb');
 const court = new T.Scene();

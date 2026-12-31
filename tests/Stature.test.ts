@@ -2,7 +2,7 @@ import kaiUrl from '../public/models/athlete.glb?url&inline';
 import xemesisUrl from '../public/models/roster/xemesis.glb?url&inline';
 import { describe, expect, it } from 'vitest';
 import { Box3, Matrix4, Mesh, Scene, Vector3, type Object3D } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../src/core/GltfLoader';
 import { loadCharacter } from '../src/player/CharacterLoader';
 import { ATHLETE_RIG_DEF } from '../src/player/ChibiRig';
 import { createPose, type Pose } from '../src/player/Pose';
@@ -15,10 +15,10 @@ async function court(url: string) {
   made.root.position.set(1.2, .3, -2); made.root.rotation.y = .7;
   return { ...made, world };
 }
-/** Box of what a render would draw: the world matrices as the last scene update left them. */
+/** Box of what a render would draw: each vertex where its bones, or else its own matrix, have carried it. */
 function drawn(node: Object3D): Box3 {
-  const box = new Box3();
-  node.traverse(o => { if (o instanceof Mesh) box.union(o.geometry.clone().applyMatrix4(o.matrixWorld).boundingBox ?? new Box3().setFromBufferAttribute(o.geometry.clone().applyMatrix4(o.matrixWorld).getAttribute('position') as never)); });
+  const box = new Box3(), p = new Vector3();
+  node.traverse(o => { if (o instanceof Mesh) for (let i = 0; i < o.geometry.getAttribute('position').count; i++) box.expandByPoint(o.getVertexPosition(i, p).applyMatrix4(o.matrixWorld)); });
   return box;
 }
 const reach = (): Pose => { const pose = createPose(); pose.rot.armR.set(2.7, .2, -.3); pose.rot.elbowR.x = .25; pose.rot.torso.set(-.1, .4, 0); pose.rootOffset.y = .1; return pose; };

@@ -3,7 +3,6 @@ import {performance} from 'node:perf_hooks';
 import {createHash,randomUUID} from 'node:crypto';
 import {createServer} from 'vite';
 import {Vector3} from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const PORT=Number(process.env.D01_PORT??5191), CAP=Number(process.env.D01_ROOM_CAP??1);
 const DEFER_SEND=process.env.D01_DEFER_SEND==='1', OUTBOX_LIMIT=256;
@@ -13,6 +12,7 @@ const vite=await createServer({configFile:false,server:{host:'127.0.0.1',port:PO
 const {HeadlessSingles}=await vite.ssrLoadModule('/src/simulation/HeadlessSingles.ts');
 const {MatchRoster}=await vite.ssrLoadModule('/src/game/MatchRoster.ts');
 const {emptyIntent}=await vite.ssrLoadModule('/src/game/types.ts');
+const {GLTFLoader}=await vite.ssrLoadModule('/src/core/GltfLoader.ts');
 const glb=await readFile('public/models/athlete.glb');
 const sourcePaths=['src/simulation/HeadlessSingles.ts','src/simulation/MatchTick.ts','src/simulation/SimulationFigure.ts','src/simulation/AdvanceFigure.ts','src/game/GameConfig.ts','prototypes/match-server/server.mjs','public/models/athlete.glb'];
 const sourceDigest=Object.fromEntries(await Promise.all(sourcePaths.map(async path=>[path,createHash('sha256').update(await readFile(path)).digest('hex')])));

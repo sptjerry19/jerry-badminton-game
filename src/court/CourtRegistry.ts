@@ -1,13 +1,13 @@
 import * as T from 'three';
 import type { Side } from '../game/types';
-import { buildPlayableMat, buildOutdoorApron } from './CourtView';
+import { buildPlayableMat, leafy, matPicture, type LeafyCourt } from './CourtView';
+import { skyLight } from './Environment';
 import { buildNet } from './NetView';
-import { buildPark } from './Park';
-import { buildStructures } from './Structures';
+import { championship, nightStadium, professional } from './Arena';
 import { buildHall } from './Hall';
 import { buildLighting } from './Lighting';
-import { VENUES } from './Venues';
-import { buildTournament } from './Tournament';
+import { loadIbl } from './Ibl';
+import { park, rooftop, school, sunset } from './Venues';
 import { createCourtScoreboard } from './CourtScoreboard';
 import { releaseCourtResources } from './CourtSceneResources';
 
@@ -22,36 +22,28 @@ export const COURT_VISUALS = {
   'championship-arena': { name: 'Championship Arena', background: 0x170a1c },
 } as const;
 export type CourtVisualId = keyof typeof COURT_VISUALS;
+/** Scenery of each court. Nothing here is read by collisions, rules or bots. */
+const BUILD: Record<CourtVisualId, () => T.Group> = {
+  'jerry-outdoor': park, 'training-center': buildHall, 'professional-arena': professional, 'school-court': school,
+  'sunset-park': sunset, 'rooftop-court': rooftop, 'night-stadium': nightStadium, 'championship-arena': championship,
+};
 /** Haze that separates distant scenery from play. */
 const HAZE: Partial<Record<CourtVisualId, number>> = {
   'jerry-outdoor': 0xc5e4ff, 'school-court': 0xc5e4ff, 'sunset-park': 0xf0a088, 'rooftop-court': 0x5a58a8,
 };
-type Scenery = { root: T.Group; board: ReturnType<typeof createCourtScoreboard>; fog: T.Fog | null; background: T.Color };
+type Scenery = { root: T.Group; board: ReturnType<typeof createCourtScoreboard>; fog: T.Fog | null; background: T.Color; hemi: T.HemisphereLight; ibl: number };
 
 function scenery(id: CourtVisualId): Scenery {
   const root = new T.Group();
   root.name = id;
   try {
-    if (id === 'jerry-outdoor') {
-      root.add(buildPark(), buildStructures(), buildOutdoorApron());
-      buildTournament(root, false);
-    }
-    else if (id !== 'training-center' && id !== 'professional-arena') root.add(VENUES[id]());
-    else {
-      const floor = new T.Mesh(new T.PlaneGeometry(18, 26), new T.MeshStandardMaterial({
-        color: id === 'training-center' ? 0x647c99 : 0x263b56, roughness: 0.85,
-      }));
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      root.add(floor, buildHall(id === 'professional-arena' ? 'arena' : 'training'));
-      if (id === 'professional-arena') buildTournament(root, false);
-    }
+    root.add(BUILD[id]());
     const board = createCourtScoreboard(COURT_VISUALS[id].name);
     root.add(board.root);
-    const { sun, hemi } = buildLighting(id);
+    const { sun, hemi, ibl } = buildLighting(id);
     root.add(sun, sun.target, hemi);
     const haze = HAZE[id];
-    return { root, board, fog: haze === undefined ? null : new T.Fog(haze, 14, 90),
+    return { root, board, hemi, ibl, fog: haze === undefined ? null : new T.Fog(haze, 22, 160),
       background: new T.Color(COURT_VISUALS[id].background) };
   } catch (error) {
     releaseCourtResources(root);
@@ -70,7 +62,11 @@ export class CourtScene {
   readonly playable = new T.Group();
   private readonly originalFog: T.Scene['fog'];
   private readonly originalBackground: T.Scene['background'];
+  private readonly mat: T.MeshLambertMaterial;
+  /** The court whose tree shadows are on the mat now. */
+  private shaded: LeafyCourt | undefined;
   private active: Scenery | undefined;
+  private light: T.Texture | undefined;
   private visualId: CourtVisualId | undefined;
   private score: Record<Side, number> = { near: 0, far: 0 };
   private practice = false;
@@ -82,8 +78,10 @@ export class CourtScene {
     this.originalBackground = scene.background;
     this.root.name = 'court-scene';
     this.playable.name = 'court-playable';
-    const mat = buildPlayableMat();
+    this.shaded = leafy(initialId);
+    const mat = buildPlayableMat(initialId);
     mat.name = 'court-mat';
+    this.mat = mat.material as T.MeshLambertMaterial;
     const net = buildNet();
     net.name = 'court-net';
     this.playable.add(mat, net);
@@ -107,6 +105,30 @@ export class CourtScene {
     this.active = next;
     this.visualId = id;
     if (previous) releaseCourtResources(previous.root);
+    this.dropLight();
+    void loadIbl(id).then(map => this.lightWith(next, map));
+    const shaded = leafy(id);
+    if (shaded === this.shaded) return;
+    this.shaded = shaded;
+    this.mat.map?.dispose();
+    this.mat.map = matPicture(shaded);
+  }
+
+  /** The picture replaces the plain fill light. One that arrives after its court has gone is thrown away. */
+  private lightWith(court: Scenery, map: T.Texture | undefined): void {
+    if (this.active !== court) { map?.dispose(); return; }
+    if (!map) return;
+    this.light = this.scene.environment = map;
+    this.scene.environmentIntensity = court.ibl;
+    court.hemi.visible = false;
+    skyLight(court.ibl);
+  }
+
+  private dropLight(): void {
+    if (this.scene.environment === this.light) this.scene.environment = null;
+    skyLight(0);
+    this.light?.dispose();
+    this.light = undefined;
   }
 
   /** Leave out what stands behind the far baseline, for a camera on that side. Lasts until the court changes or it is turned off. */
@@ -135,6 +157,7 @@ export class CourtScene {
     this.disposed = true;
     if (this.active && this.scene.fog === this.active.fog) this.scene.fog = this.originalFog;
     if (this.active && this.scene.background === this.active.background) this.scene.background = this.originalBackground;
+    this.dropLight();
     releaseCourtResources(this.root);
     this.active = undefined;
     this.visualId = undefined;

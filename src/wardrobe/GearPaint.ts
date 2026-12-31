@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /**
  * Base paint of every area of the modelled outfit that an item can recolour. The models are painted with exactly
- * these by scripts/characters/gear.py; contact shading only darkens them, so an area is found by its hue.
+ * these by scripts/characters/human/looks.mjs; contact shading only darkens them, so an area is found by its hue.
  */
 export const gearPaints={
  trim:0xf4f9ff,tick:0xf6f0ff,print:0xfffbf2,printEdge:0xff822d,

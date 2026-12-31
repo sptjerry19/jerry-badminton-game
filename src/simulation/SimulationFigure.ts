@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../core/GltfLoader';
 import type { GameEvents } from '../game/GameEvents';
 import { AnimationController } from '../player/AnimationController';
 import { BodyHitbox } from '../player/BodyHitbox';

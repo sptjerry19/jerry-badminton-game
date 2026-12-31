@@ -1,90 +1,85 @@
 import * as T from 'three';
+import { GLTFLoader } from '../core/GltfLoader';
 import { mulberry32 } from '../core/rng';
 
-/** Seat the crowd in `rows` tiers. All the figures share a small set of instance buffers. */
-export function buildSpectators(rows = 3, officials = true): T.Group {
+/** Where somebody sits: the middle of the seat's surface, facing local +z turned by `yaw`. Feet reach .35 m below and .4 m ahead. */
+export interface Seat { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly official?: boolean }
+/** Size of a spectator beside a player of the same height; the players are drawn at `config.character.scale`. */
+const SCALE = 1.4;
+const SHIRTS = [0xe9e8e4, 0x24407f, 0x1b2438, 0xb4532f, 0xc79a35, 0x6f94b5, 0x8a8f96, 0x5c2430, 0x35523f, 0xd8d2c4, 0x2c2c30, 0x9c3a3f];
+const POLO = 0x18233c;
+
+/** Light painted on the guests: they sit out of the court's light, and there are too many of them to light one by one. */
+function lit(source: T.BufferGeometry): T.BufferGeometry {
+  const n = source.getAttribute('normal'), old = source.getAttribute('color'), colours = new Float32Array(n.count * 3);
+  for (let i = 0; i < n.count; i++) {
+    const light = .5 + .32 * n.getY(i) + .26 * Math.max(0, n.getZ(i)) + .1 * n.getX(i);
+    colours.set([old.getX(i) * light, old.getY(i) * light, old.getZ(i) * light], i * 3);
+  }
+  return source.setAttribute('color', new T.BufferAttribute(colours, 3));
+}
+
+let people: Promise<{ fans: { cloth: T.BufferGeometry; rest: T.BufferGeometry; official: boolean }[]; map: T.Texture }> | undefined;
+/** Seated bodies, guests and officials, made by scripts/characters/human/crowd.mjs, shared by every court. */
+function load(): NonNullable<typeof people> {
+  const base = `${import.meta.env.BASE_URL}models/`;
+  people ??= Promise.all([new GLTFLoader().loadAsync(base + 'crowd.glb'), new T.TextureLoader().loadAsync(base + 'human/crowd.webp')]).then(([{ scene }, map]) => {
+    map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    return { map, fans: scene.children.map(fan => ({ cloth: lit((fan.children[0] as T.Mesh).geometry), rest: lit((fan.children[1] as T.Mesh).geometry), official: fan.userData.official === true })) };
+  });
+  people.catch(() => { people = undefined; });
+  return people;
+}
+
+/** Seat people on the given places. They are drawn in two batches, and appear once their model has loaded; `shown` tells when. `light` below 1 leaves the guests in the dark of a hall. */
+export function seatSpectators(seats: readonly Seat[], shown?: () => void, light = 1): T.Group {
   const root = new T.Group();
   root.name = 'Spectators';
-  const random = mulberry32(8252);
-  const pick = (colors: number[]) => colors[Math.floor(random()*colors.length)];
-  const skinTones = [0xffbd90, 0xf2a676, 0xdd8656, 0xffc99b, 0xf6af7d];
-  const shirts = [0xf8f7f2, 0x285ce6, 0x143377, 0xff7740, 0xffba16, 0x77cfff, 0xfff6e6];
-  const dark = 0x21182a, navy = 0x152954, white = 0xfffafa;
-  const parts = {
-    ball: new T.SphereGeometry(1, 10, 7),
-    small: new T.SphereGeometry(1, 6, 4),
-    stick: new T.CylinderGeometry(1, 1, 1, 6, 1),
-    cap: new T.SphereGeometry(1, 10, 4, 0, Math.PI*2, 0, Math.PI*.49),
-  };
-  type Shape = keyof typeof parts;
-  const groups = new Map<Shape, { matrix:T.Matrix4; color:number }[]>();
-  const local = new T.Object3D(), seat = new T.Object3D();
-  function piece(kind:Shape, color:number, x:number,y:number,z:number, w:number,h:number,d:number, tilt=0) {
-    local.position.set(x,y,z);
-    local.rotation.set(0,0,tilt);
-    local.scale.set(w,h,d);
-    local.updateMatrix();
-    if (!groups.has(kind)) groups.set(kind,[]);
-    groups.get(kind)!.push({matrix:seat.matrix.clone().multiply(local.matrix),color});
-  }
-  function spectator(x:number,y:number,z:number,yaw:number,official=false) {
-    seat.position.set(x,y,z);
-    seat.rotation.y=yaw;
-    seat.scale.setScalar(official ? 1.2 : .86+random()*.2);
-    seat.updateMatrix();
-    const skin = pick(skinTones);
-    const shirt = official ? navy : pick(shirts);
-    const hair = pick([0x3b2531,0x221d2c,0x241823,0x683525,0x2a2032]);
-    const cap = official || random()<.38;
-    const capColor = official ? navy : pick([0xffffff,0x2040a9,0xff7619,0x153476]);
-    piece('ball',shirt,0,.218,0,.185,.253,.14);
-    piece('small',white,0,.265,.134,.038,.03,.012);
-    piece('ball',skin,0,.609,.025,.225,.225,.208);
-    piece('ball',hair,0,.655,-.048,.243,.235,.196);
-    piece('cap',hair,0,.665,.03,.244,.232,.22);
-    piece('small',hair,-.105,.703,.182,.103,.088,.049,.62);
-    if(cap){
-      piece('cap',capColor,0,.704,.014,.255,.246,.251);
-      piece('small',capColor,0,.702,.226,.236,.031,.145);
-      piece('small',white,0,.804,.239,.044,.044,.016);
+  if (typeof document === 'undefined' || !seats.length) return root;
+  void load().then(({ fans, map }) => {
+    const random = mulberry32(8252), pick = <V>(from: readonly V[]) => from[Math.floor(random() * from.length)]!;
+    const guests = fans.filter(f => !f.official), officials = fans.filter(f => f.official); let dealt = 0;
+    const batch = (part: 'cloth' | 'rest', material: T.Material) => {
+      const count = (attribute: (g: T.BufferGeometry) => number) => fans.reduce((sum, f) => sum + attribute(f[part]), 0);
+      const mesh = new T.BatchedMesh(seats.length, count(g => g.getAttribute('position').count), count(g => g.index!.count), material);
+      mesh.sortObjects = false; root.add(mesh);
+      const ids = new Map(fans.map(f => [f, mesh.addGeometry(f[part])]));
+      return (fan: typeof fans[number], at: T.Matrix4, colour: T.Color) => { const i = mesh.addInstance(ids.get(fan)!); mesh.setMatrixAt(i, at); mesh.setColorAt(i, colour); };
+    };
+    const cloth = batch('cloth', new T.MeshBasicMaterial({ vertexColors: true })), rest = batch('rest', new T.MeshBasicMaterial({ vertexColors: true, map }));
+    const place = new T.Object3D(), tone = new T.Color();
+    for (const seat of seats) {
+      const fan = seat.official ? officials[dealt++ % officials.length]! : pick(guests);
+      place.position.set(seat.x, seat.y, seat.z);
+      place.rotation.y = seat.yaw + (seat.official ? 0 : random() * .3 - .15);
+      place.scale.setScalar(SCALE * (seat.official ? 1 : .94 + random() * .1)); place.updateMatrix();
+      cloth(fan, place.matrix, tone.setHex(seat.official ? POLO : pick(SHIRTS)).multiplyScalar(seat.official ? 1 : light));
+      rest(fan, place.matrix, tone.setScalar(seat.official ? 1 : (.86 + random() * .14) * light));
     }
-    piece('small',0x781f36,0,.509,.205,.047,official?.009:.035,.015);
-    for(const s of [-1,1]){
-      piece('small',skin,.213*s,.574,.029,.046,.063,.055);
-      piece('small',dark,.087*s,.601,.221,.032,.050,.022);
-      piece('small',white,.087*s-.008,.617,.241,.012,.014,.007);
-      piece('small',0xf78171,.138*s,.549,.178,.03,.015,.02);
-      piece('small',navy,.09*s,.05,.104,.086,.092,.19);
-      piece('stick',skin,.101*s,-.066,.24,.051,.195,.052);
-      piece('small',white,.102*s,-.17,.281,.071,.069,.121);
-      const cheering = !official && random()<.56;
-      piece('small',shirt,.182*s,.291,.044,.071,.135,.078,s*(cheering?-.88:.48));
-      piece('small',skin,.225*s,cheering?.399:.184,.123,.059,.076,.065);
-      if (cheering) {
-        piece('stick',random()<.7?0xff740d:0xffba31,.292*s,.55,.129,.04,.41,.04,-s*.38);
-        piece('stick',white,.34*s,.67,.129,.041,.023,.041,-s*.38);
-      }
-    }
-  }
-  for (const s of [-1,1]) for(let row=0;row<rows;row++) {
-    for(let i=0;i<23;i++) {
-      if ((i===6||i===16) || random()<.05) continue;
-      const z=-8.03+i*.72+row*.09+random()*.07;
-      spectator(s*(5.31+row*.9),.46+row*.46,z, -s*Math.PI/2-s*Math.atan(z/12)+random()*.22-.11);
-    }
-  }
-  if (officials) spectator(-3.98,1.67,0,1.28,true);
-  if (officials) for(let i=-3;i<=3;i++) spectator(i*.94,.54,-10.76,0,true);
-  const material = new T.MeshLambertMaterial();
-  for(const [key,items] of groups) {
-    const mesh=new T.InstancedMesh(parts[key],material,items.length);
-    const col=new T.Color();
-    items.forEach(({matrix,color},i)=>{
-      mesh.setMatrixAt(i,matrix);
-      mesh.setColorAt(i,col.setHex(color));
-    });
-    mesh.receiveShadow=true;
-    root.add(mesh);
-  }
+    shown?.();
+  }, e => console.error('crowd.glb', e));
   return root;
+}
+
+/** Middle of each aisle through the front tier. */
+export const AISLES = [-3.71, 3.49] as const;
+/** Every seat of the stands on both sides, `rows` tiers deep. */
+export function standSeats(rows = 3): Seat[] {
+  const seats: Seat[] = [];
+  for (const s of [-1, 1]) for (let row = 0; row < rows; row++) for (let i = 0; i < 23; i++) {
+    if (i === 6 || i === 16) continue;
+    const z = -8.03 + i * .72 + row * .09;
+    seats.push({ x: s * (5.31 + row * .9), y: .44 + row * .46, z, yaw: -s * Math.PI / 2 - s * Math.atan(z / 12) * .6 });
+  }
+  return seats;
+}
+
+/** People on the stands on both sides, with the umpire and the line judges. */
+export function buildSpectators(rows = 3, officials = true, light = 1): T.Group {
+  const random = mulberry32(8252), seats = standSeats(rows).filter(() => random() >= .08);
+  if (officials) {
+    seats.push({ x: -3.98, y: 1.65, z: 0, yaw: 1.28, official: true });
+    for (let i = -3; i <= 3; i++) seats.push({ x: i * .94, y: .5, z: -10.76, yaw: 0, official: true });
+  }
+  return seatSpectators(seats, undefined, light);
 }
