@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { parseSimulationTemplate } from '../src/simulation/SimulationFigure';
-import { Bots, readBots, startOfBots } from './Bots';
+import { Bots, startOfBots } from './Bots';
+import { loadBotAccounts } from './BotBootstrap';
 import { Academy } from './game/Academy';
 import { tool } from './game/Backup';
 import { Channels } from './game/Channels';
@@ -55,13 +56,15 @@ const ids = (name: string): number[] => (process.env[name] ?? '').split(',').map
 
 const origins = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(o => o.trim()).filter(Boolean);
 const historyFile = process.env.MATCH_HISTORY_FILE || null;
-// The accounts are read also while bots are off: their earlier matches still count as those of bots.
-const botFile = process.env.BOT_ACCOUNTS_FILE || null, accounts = botFile ? readBots(readFileSync(botFile, 'utf8')) : [], withBots = on('ONLINE_BOTS', 'off');
-if (withBots && !botFile) throw new Error('ONLINE_BOTS=on needs BOT_ACCOUNTS_FILE');
+const apiUrl = process.env.JBAM_API_URL || 'http://localhost:8080/api', key = process.env.BADMINTON_SERVER_KEY;
+// Default on; an explicit off still keeps historical bot ids from the cached roster.
+const botsRequested = on('ONLINE_BOTS');
+const accounts = await loadBotAccounts({ enabled: botsRequested, file: process.env.BOT_ACCOUNTS_FILE || null,
+  cache: historyFile ? join(dirname(historyFile), 'bots.json') : null, apiUrl, key, log });
+const withBots = botsRequested && accounts.length > 0;
 const history = new MatchHistory(historyFile, log, startOfBots(accounts)), bots = new Bots(accounts, { history }), isBot = (id: number) => bots.has(id), running = new RunningMatches(historyFile, log);
 // The last process was killed during these. A match that had its record already keeps it.
 for (const { result, players } of running.left()) { log('result', { ...result }); history.add(result, players); }
-const apiUrl = process.env.JBAM_API_URL || 'http://localhost:8080/api', key = process.env.BADMINTON_SERVER_KEY;
 // Without the key Jbam would refuse every report, so matches are played without XP and coins.
 const rewards = key ? new RewardReporter({ apiUrl, key, v2: on('JBAM_REPORTS_V2', 'off'), file: historyFile && `${historyFile}.unpaid`, log }) : null;
 const gameFile = process.env.GAME_DB_FILE || null, operators = ids('OPERATOR_IDS');

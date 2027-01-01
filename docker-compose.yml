@@ -50,9 +50,9 @@ services:
       # Queues for ranked play. Off until the first season is opened; without an open season they stay closed anyway.
       # An operator can also close them while the server runs; off here holds them closed whatever the operator set.
       RANKED: ${RANKED:-off}
-      # Accounts of Jbam that the server plays when a search finds nobody. `php artisan badminton:bots --out=bots.json` of the backend
-      # makes them; put the file into the volume below. Keep it named here also while ONLINE_BOTS is off, for the matches already played.
-      ONLINE_BOTS: ${ONLINE_BOTS:-off}
+      # Provision accounts from Jbam with the shared server key, and cache the roster in /data/bots.json.
+      # An explicit file is still supported; explicit ONLINE_BOTS=off disables filling seats.
+      ONLINE_BOTS: ${ONLINE_BOTS:-on}
       BOT_ACCOUNTS_FILE: ${BOT_ACCOUNTS_FILE:-}
       # Public table of Academy lessons. The player's own browser reports the result, so it can be made up.
       ACADEMY_BOARD: ${ACADEMY_BOARD:-off}
