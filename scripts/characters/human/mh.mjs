@@ -7,7 +7,7 @@ if (!DATA || !PACK) throw new Error('Set MAKEHUMAN_DATA (makehuman/data) and MAK
 const text = file => readFileSync(file, 'utf8');
 
 export function readObj(file) {
-  const at = [], uv = [], faces = []; let group = '';
+  const at = [], uv = [], faces = [], quads = []; let group = '';
   for (const line of text(file).split('\n')) {
     const p = line.trim().split(/\s+/);
     if (p[0] === 'v') at.push(p.slice(1, 4).map(Number));
@@ -15,13 +15,13 @@ export function readObj(file) {
     else if (p[0] === 'g') group = p[1];
     else if (p[0] === 'f') {
       const c = p.slice(1).map(x => x.split('/').map(n => n ? Number(n) - 1 : -1));
-      for (let i = 2; i < c.length; i++) faces.push({ group, c: [c[0], c[i - 1], c[i]] });
+      quads.push({ group, c }); for (let i = 2; i < c.length; i++) faces.push({ group, c: [c[0], c[i - 1], c[i]] });
     }
   }
-  return { at, uv, faces };
+  return { at, uv, faces, quads };
 }
 const base = readObj(join(DATA, '3dobjs/base.obj'));
-export const bodyFaces = base.faces.filter(f => f.group === 'body'), bodyUv = base.uv;
+export const bodyFaces = base.faces.filter(f => f.group === 'body'), bodyUv = base.uv, bodyQuads = base.quads.filter(f => f.group === 'body').map(f => f.c);
 
 /** Base mesh with {target: weight} applied; decimetres, Y up, facing +Z. */
 export function shape(targets) {

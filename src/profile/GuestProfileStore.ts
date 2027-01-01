@@ -1,6 +1,7 @@
 import type {GraphicsPreset} from '../game/GameConfig';
 /** Minimal browser storage boundary; the supplier may throw (blocked storage). */
 type StoragePort=Pick<Storage,'getItem'|'setItem'|'key'|'length'>;
+export type CameraView='high'|'low';
 export interface GuestProfile {
  readonly version:1;
  readonly id:string;
@@ -11,11 +12,13 @@ export interface GuestProfile {
   leftHanded:boolean;buttonSize:number;hitX:number;hitY:number;
   /** Move assist (C09): the character runs by itself. */
   moveAssist:boolean;
+  /** Where the match is seen from: high behind the baseline with the whole court, or close behind the player. */
+  cameraView:CameraView;
   practiceAssist:boolean;graphics:GraphicsPreset;fps:30|60;showPerf:boolean;
   /** Effects drawn on court and in the lobby. */
   showTrail:boolean;showSmash:boolean;showCelebration:boolean;
-  /** Sound at all, apart from its volume; and whether the lobby moves. */
-  sound:boolean;motion:boolean};
+  /** Sound at all, apart from its volume; music in the menus; and whether the lobby moves. */
+  sound:boolean;music:boolean;motion:boolean};
  readonly academy:Readonly<Record<string,number>>;
  /** Best finished run by lesson; absent in profiles saved before records were kept. */
  readonly academyBest?:Readonly<Record<string,LessonBest>>;
@@ -50,19 +53,19 @@ function defaults(id:string):GuestProfile{
 }
 /** Settings of a new guest, also used by "Đặt lại". */
 export const defaultSettings:GuestProfile['settings']={sensitivity:.0022,invertY:false,volume:.7,showLanding:null,
- leftHanded:false,buttonSize:1,hitX:0,hitY:0,moveAssist:false,practiceAssist:true,graphics:'high',fps:60,showPerf:false,
+ leftHanded:false,buttonSize:1,hitX:0,hitY:0,moveAssist:false,cameraView:'high',practiceAssist:true,graphics:'high',fps:60,showPerf:false,
  showTrail:true,showSmash:true,showCelebration:true,
- sound:true,motion:!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
+ sound:true,music:true,motion:!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
 /** Fields added after the first release: a missing or bad value falls back alone and keeps the rest of the profile. */
 function addedSettings(s:Record<string,unknown>){
  const d=defaultSettings,number=(v:unknown,min:number,max:number,otherwise:number)=>within(v,min,max)?v:otherwise;
  const flag=(v:unknown,otherwise:boolean)=>typeof v==='boolean'?v:otherwise;
  return {leftHanded:flag(s.leftHanded,d.leftHanded),buttonSize:number(s.buttonSize,.8,1.4,d.buttonSize),
-  hitX:number(s.hitX,0,1,d.hitX),hitY:number(s.hitY,0,1,d.hitY),moveAssist:flag(s.moveAssist,d.moveAssist),practiceAssist:flag(s.practiceAssist,d.practiceAssist),
+  hitX:number(s.hitX,0,1,d.hitX),hitY:number(s.hitY,0,1,d.hitY),moveAssist:flag(s.moveAssist,d.moveAssist),cameraView:s.cameraView==='low'||s.cameraView==='high'?s.cameraView:d.cameraView,practiceAssist:flag(s.practiceAssist,d.practiceAssist),
   graphics:s.graphics==='low'||s.graphics==='medium'||s.graphics==='high'?s.graphics:d.graphics,
   fps:s.fps===30||s.fps===60?s.fps:d.fps,showPerf:flag(s.showPerf,d.showPerf),
   showTrail:flag(s.showTrail,d.showTrail),showSmash:flag(s.showSmash,d.showSmash),showCelebration:flag(s.showCelebration,d.showCelebration),
-  sound:flag(s.sound,d.sound),motion:flag(s.motion,d.motion)};
+  sound:flag(s.sound,d.sound),music:flag(s.music,d.music),motion:flag(s.motion,d.motion)};
 }
 const lessonKey=(k:string)=>whole(Number(k),1,12)&&String(Number(k))===k;
 function decode(v:unknown,id:string):GuestProfile{

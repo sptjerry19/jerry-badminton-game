@@ -1,0 +1,12 @@
+// Is a stall the game's or the machine's? The game plays in one browser, an empty page draws in another, node keeps its own beat.
+import { pathToFileURL } from 'node:url';
+const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE)), [court = 'sunset-park', secs = '45'] = process.argv.slice(2), args = ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'];
+const [a, b] = await Promise.all([chromium.launch({ channel: 'chrome', args }), chromium.launch({ channel: 'chrome', args })]);
+const p = await (await a.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2, serviceWorkers: 'block' })).newPage(), c = await b.newPage();
+await p.route('**/src/main.ts*', async route => { const r = await route.fetch(), body = (await r.text()).replace('new Game(canvas, renderer).start()', '(globalThis.__game = new Game(canvas, renderer)).start()'); await route.fulfill({ response: r, body }); });
+await p.goto('http://localhost:5181/badminton/'); await p.waitForFunction(() => globalThis.__game && globalThis.__dev); await p.waitForTimeout(2500);
+await p.evaluate(court => { __dev.forceRun(true); __dev.autoplayer(true); if (!__game.openCourt(court)) throw 1; __game.courtScene.switchTo(court); __game.applyGraphics(); }, court); await p.waitForTimeout(3000);
+const watch = () => { window.gaps = []; window.long = []; let last = performance.now(); const f = () => { const n = performance.now(); if (n - last > 60) gaps.push([Date.now(), Math.round(n - last)]); last = n; requestAnimationFrame(f); }; requestAnimationFrame(f); new PerformanceObserver(l => { for (const e of l.getEntries()) long.push([Math.round(performance.timeOrigin + e.startTime + e.duration), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] }); };
+await p.evaluate(watch); await c.evaluate(watch); const beat = []; let last = Date.now(); const t = setInterval(() => { const n = Date.now(); if (n - last > 120) beat.push([n, n - last]); last = n; }, 20), t0 = Date.now();
+await new Promise(r => setTimeout(r, +secs * 1000)); clearInterval(t); const rel = l => l.map(([at, d]) => `${((at - t0) / 1000).toFixed(1)}s:${d}ms`).join(' ') || '-';
+const [g, e] = await Promise.all([p, c].map(x => x.evaluate(() => [gaps, long]))); console.log(court, '\n game gaps ', rel(g[0]), '\n game long tasks', rel(g[1]), '\n empty page gaps', rel(e[0]), '\n empty long tasks', rel(e[1]), '\n node', rel(beat)); await a.close(); await b.close();

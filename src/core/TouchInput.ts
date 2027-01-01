@@ -2,6 +2,7 @@ import { COURT } from '../court/CourtGeometry';
 import { clamp } from './math';
 import { config } from '../game/GameConfig';
 import { emptyIntent, type PlayerIntent, type Side } from '../game/types';
+import { courtMove } from '../player/Movement';
 
 export type TouchAimMode = 'relative' | 'map';
 export type TouchPhase = 'inactive' | 'waiting' | 'serve' | 'rally';
@@ -43,7 +44,7 @@ interface Contact {
 const sensitivity = () => config.camera.sensitivity / config.camera.baseSensitivity;
 const heldStroke = (role: TouchRole) => role === 'attack' || role === 'defend' || role === 'hit';
 /** Dragging these buttons moves the aim dot. */
-const aimsByDrag = (role: TouchRole) => role === 'hit' || role === 'smash';
+const aimsByDrag = (role: TouchRole) => role === 'hit' || role === 'smash' || role === 'save';
 const exclusiveStroke = (role: TouchRole) => heldStroke(role) || role === 'drop' || role === 'smash' || role === 'serve';
 
 /** Pointer-independent touch state. An adapter owns DOM capture and chooses when to sample the fixed tick. */
@@ -180,12 +181,10 @@ export class TouchInput {
     }
     // Movement is relative to the court, not the swivelling camera. Convert the
     // court-relative wish into the same facing basis expected by PlayerIntent.
-    const sign = this.side === 'near' ? 1 : -1;
-    const wx = sign * stickX, wz = -sign * stickY;
-    const c = Math.cos(this.facingYaw), s = Math.sin(this.facingYaw);
+    const move = courtMove(stickX, stickY, this.side, this.facingYaw);
     const canceled = this.cancelActions;
-    out.moveX = c * wx - s * wz;
-    out.moveY = -s * wx - c * wz;
+    out.moveX = move.x;
+    out.moveY = move.y;
     out.sprint = false; // sprinting stays a keyboard action
     out.jumpPressed = this.pressed.has('jump');
     out.lungePressed = this.pressed.has('save');

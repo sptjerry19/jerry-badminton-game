@@ -1,3 +1,4 @@
+import { MenuMusic } from './MenuMusic';
 /** `sweep` opens a screen, `start` a match. */
 export type MenuSound = 'hover' | 'click' | 'sweep' | 'back' | 'start';
 /** Lazily unlocked, synthesized badminton audio. No samples or network required. */
@@ -6,6 +7,9 @@ export class AudioManager {
   private bus?: GainNode;
   private level = 0.65;
   private enabled = true;
+  /** Background music of the menus. */
+  readonly music = new MenuMusic();
+  private readonly events = new AbortController();
   /** Resume Web Audio from a user gesture; remains silent when unsupported. */
   async unlock(): Promise<void> {
     try {
@@ -14,16 +18,24 @@ export class AudioManager {
         this.bus = this.ctx.createGain();
         this.bus.connect(this.ctx.destination);
         this.applyVolume();
+        this.music.connect(this.ctx, this.bus);
       }
       // iOS reports `interrupted`, not `suspended`, after a call or a trip to the background.
       if (this.ctx.state !== 'running') await this.ctx.resume();
     } catch { /* browser denied audio; gameplay still works */ }
   }
+  /** Let the first press anywhere start the music, as browsers allow no sound before one; also after a phone call has cut it off. */
+  wakeOn(target: EventTarget): void {
+    const wake = () => { if (this.music.wanted && this.ctx?.state !== 'running') void this.unlock(); };
+    for (const press of ['pointerup', 'keydown']) target.addEventListener(press, wake, { signal: this.events.signal });
+  }
+  /** Stop all sound for good. */
+  dispose(): void { this.events.abort(); this.music.dispose(); void this.ctx?.close().catch(() => { /* closed already */ }); }
   /** Set master volume (0 to 1). */
   setVolume(level: number): void { this.level = Math.min(1, Math.max(0, level)); this.applyVolume(); }
   /** Set mute independently of master volume. */
   setMuted(muted: boolean): void { this.enabled = !muted; this.applyVolume(); }
-  private applyVolume(): void { if (this.bus) this.bus.gain.value = this.enabled ? this.level : 0; }
+  private applyVolume(): void { if (this.bus) this.bus.gain.value = this.enabled ? this.level : 0; this.music.hear(this.enabled && this.level > 0); }
   private envelope(gain: number, duration: number, attack: number, delay = 0): GainNode | null {
     const c = this.ctx;
     if (!c || !this.bus || c.state !== 'running' || !this.enabled) return null;

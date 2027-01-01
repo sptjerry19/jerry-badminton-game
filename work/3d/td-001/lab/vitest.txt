@@ -1,0 +1,97 @@
+﻿
+ RUN  v5.1.2 D:/jerry/jerry-badminton-game
+
+node.exe : (node:23852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:23852) Ex...nge at any time:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+ Γ¥» tests/online/gameStore.test.ts (19 tests | 1 failed) 410ms
+   Γ¥» tß╗çp (2)
+     ├ù giß╗» dß╗» liß╗çu qua khß╗ƒi ─æß╗Öng lß║íi, ghi bß╗ün, c├│ kh├│a ngoß║íi, v├á chß╗ë chß╗º tß╗çp ─æß╗ìc ─æ╞░ß╗úc 54ms
+(node:57104) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80336) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62856) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22896) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17168) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:106848) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47472) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70396) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46356) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13104) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:98952) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ Γ¥» tests/online/serverReplay.test.ts (8 tests | 1 failed) 32417ms
+   Γ¥» kho bß║ún ghi (4)
+     ├ù giß╗» c├│ hß║ín: qu├í hß║ín th├¼ x├│a tß╗çp khi mß╗ƒ lß║íi, qu├í sß╗æ l╞░ß╗úng th├¼ bß╗Å bß║ún c┼⌐ nhß║Ñt 30153ms
+(node:35640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:105584) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 2 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  tests/online/gameStore.test.ts > tß╗çp > giß╗» dß╗» liß╗çu qua khß╗ƒi ─æß╗Öng lß║íi, ghi bß╗ün, c├│ kh├│a 
+ngoß║íi, v├á chß╗ë chß╗º tß╗çp ─æß╗ìc ─æ╞░ß╗úc
+AssertionError: expected 54 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 54
+
+ Γ¥» tests/online/gameStore.test.ts:38:41
+     36|     const pragma = (name: string) => Object.values(again.sql(`PRAGMA $ΓÇª
+     37|     expect([pragma('journal_mode'), pragma('synchronous'), pragma('forΓÇª
+     38|     expect(statSync(file).mode & 0o077).toBe(0);
+       |                                         ^
+     39|     expect(() => again.sql('INSERT INTO coins(match, account, amount) ΓÇª
+     40|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/2]ΓÄ»
+
+ FAIL  tests/online/serverReplay.test.ts > kho bß║ún ghi > giß╗» c├│ hß║ín: qu├í hß║ín th├¼ x├│a tß╗çp khi mß╗ƒ lß║íi, 
+qu├í sß╗æ l╞░ß╗úng th├¼ bß╗Å bß║ún c┼⌐ nhß║Ñt
+TestTimeoutError: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ Γ¥» tests/online/serverReplay.test.ts:92:3
+     90|     expect(await again.read(OTHER)).toBeNull();
+     91|   });
+     92|   it('giß╗» c├│ hß║ín: qu├í hß║ín th├¼ x├│a tß╗çp khi mß╗ƒ lß║íi, qu├í sß╗æ l╞░ß╗úng th├¼ bß╗Å ΓÇª
+       |   ^
+     93|     now = Date.now();
+     94|     const store = open(), ids = Array.from({ length: replayStoreConfigΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/2]ΓÄ»
+
+
+ Test Files  2 failed | 153 passed (155)
+      Tests  2 failed | 1930 passed (1932)
+   Start at  11:56:54
+   Duration  46.33s (tests 84%, import 13%, transform 2%)
+
+    Isolate  155 workers spawned ┬╖ ~513ms startup each (spawn + environment, per file)
+             at least ~4.79s faster with isolate: false ΓÇö reuses workers across files instead of one per file
+

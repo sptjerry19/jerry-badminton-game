@@ -1,0 +1,8 @@
+athlete.glb 968312 72540
+roster/jerry.glb 974728 71615
+roster/mai.glb 960104 71683
+roster/bona.glb 1060680 74803
+roster/so10.glb 976108 71899
+roster/so9.glb 906348 67870
+roster/pewpew.glb 898564 67664
+roster/xemesis.glb 743444 58172

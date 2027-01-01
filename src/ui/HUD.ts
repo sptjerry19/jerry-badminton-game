@@ -41,6 +41,8 @@ export class HUD{
  private scoreKey='';
  private readonly prompts=document.createElement('aside');
  readonly pause=document.createElement('button');
+ /** Switches between the high camera and the one behind the player. */
+ readonly view=document.createElement('button');
  /** Asks for the click that gives the mouse to the game. */
  readonly lock=document.createElement('button');
  private readonly net=document.createElement('div');
@@ -57,11 +59,13 @@ export class HUD{
   this.stamina.setAttribute('aria-label','Thể lực');
   energy.append(label,this.staminaValue,this.stamina);
   this.pause.className='jb-pause';this.pause.setAttribute('aria-label','Tạm dừng');this.pause.title='Tạm dừng (Esc)';clickAnyFinger(this.pause);
+  this.view.type='button';this.view.className='jb-view';this.view.setAttribute('aria-label','Đổi góc nhìn');clickAnyFinger(this.view);
+  this.view.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg><kbd></kbd>';
   this.prompts.className='jb-shortcuts';
   this.setPad(null);
   this.lock.type='button';this.lock.className='jb-lock';this.lock.textContent='Bấm để điều khiển chuột';this.lock.hidden=true;
   this.net.className='jb-net';this.net.hidden=true;
-  this.el.append(this.pause,this.prompts,this.lock,this.net);
+  this.el.append(this.pause,this.view,this.prompts,this.lock,this.net);
   this.el.append(this.top,energy,this.center,this.toast,this.cue);parent.append(this.el);
  }
  /** Show the buttons of the controller in use, or those of keyboard and mouse. */
@@ -75,11 +79,17 @@ export class HUD{
     :'<strong><svg><use href="'+import.meta.env.BASE_URL+'ui/controls.svg#mouse"/></svg> Đánh</strong>');
   }
   this.pause.title=labels?`Tạm dừng (${labels.start})`:'Tạm dừng (Esc)';
+  const key=labels?.y??'V';this.view.title=`Đổi góc nhìn (${key})`;this.view.lastElementChild!.textContent=key;
  }
  /** Move assist is running: only its two strokes are named, and `body.jb-assist` lays the screen out for it. */
  setAssist(on:boolean):void{
   if(on===this.assist)return;
   this.assist=on;document.body.classList.toggle('jb-assist',on);this.setPad(this.pad);
+ }
+ /** Lay the HUD out for the high camera, with the timing cue at `player` in normalised screen coordinates; null for the other views. */
+ setHigh(player:{readonly x:number;readonly y:number}|null):void{
+  this.el.classList.toggle('jb-high',player!==null);
+  this.cue.style.left=player?`${50+50*player.x}%`:'';this.cue.style.top=player?`${50-50*player.y}%`:'';
  }
  private words(hint:string):string{return this.pad?padText(hint,this.pad):hint;}
  /** Update the current display and advance the notification timer. */

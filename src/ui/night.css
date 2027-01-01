@@ -259,7 +259,7 @@
  .jb-night :is(.panel,.jb-part)>footer{gap:.5em}
  .jb-night :is(.panel,.jb-part)>footer .muted{font-size:.8em}
  .night-tip{width:max-content;max-width:86vw}
- .night-stage img{object-position:76% 50%;height:65%}
+ .night-stage img{object-position:80% 50%;height:65%;mask-image:linear-gradient(#000 94%,transparent)}
 }
 @media (max-width: 380px){
  .jb-night .jb-top nav button{font-size:12px;padding:0 5px}

@@ -1,0 +1,188 @@
+{
+ "problems": [],
+ "phoneHigh": {
+  "at": [
+   0,
+   7.6,
+   12.4
+  ],
+  "fov": 44,
+  "view": "high",
+  "draw": {
+   "calls": 164,
+   "triangles": 505492
+  }
+ },
+ "drag": {
+  "hit": {
+   "from": [
+    0,
+    -3
+   ],
+   "to": [
+    -2.24,
+    -4.6
+   ],
+   "dive": "none",
+   "live": true,
+   "tries": 1
+  },
+  "smash": {
+   "from": [
+    0,
+    -3
+   ],
+   "to": [
+    -2.24,
+    -4.6
+   ],
+   "dive": "none",
+   "live": true,
+   "tries": 1
+  },
+  "save": {
+   "from": [
+    0,
+    -3
+   ],
+   "to": [
+    -2.24,
+    -4.6
+   ],
+   "dive": "dive",
+   "live": true,
+   "tries": 1
+  }
+ },
+ "phoneLow": {
+  "at": [
+   1,
+   1.42,
+   7.39
+  ],
+  "fov": 72,
+  "view": "low",
+  "draw": {
+   "calls": 161,
+   "triangles": 456357
+  }
+ },
+ "walkHigh": {
+  "W": [
+   0,
+   -1.217
+  ],
+  "D": [
+   1.217,
+   0
+  ]
+ },
+ "pcLow": {
+  "at": [
+   0.99,
+   1.32,
+   7.35
+  ],
+  "fov": 72,
+  "view": "low",
+  "draw": {
+   "calls": 161,
+   "triangles": 438078
+  }
+ },
+ "walkLow": {
+  "W": [
+   0.202,
+   -1.2
+  ]
+ },
+ "pcHigh": {
+  "at": [
+   0,
+   7.6,
+   12.4
+  ],
+  "fov": 44,
+  "view": "high",
+  "draw": {
+   "calls": 164,
+   "triangles": 495700
+  }
+ },
+ "courts": {
+  "jerry-outdoor": {
+   "calls": 164,
+   "triangles": 505492
+  },
+  "championship-arena": {
+   "calls": 157,
+   "triangles": 473156
+  },
+  "night-stadium": {
+   "calls": 155,
+   "triangles": 460412
+  },
+  "professional-arena": {
+   "calls": 151,
+   "triangles": 460384
+  },
+  "rooftop-court": {
+   "calls": 133,
+   "triangles": 186721
+  },
+  "school-court": {
+   "calls": 123,
+   "triangles": 275644
+  },
+  "sunset-park": {
+   "calls": 120,
+   "triangles": 266303
+  },
+  "training-center": {
+   "calls": 127,
+   "triangles": 185145
+  }
+ },
+ "far": {
+  "jerry-outdoor": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "championship-arena": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "night-stadium": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "professional-arena": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "rooftop-court": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "school-court": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "sunset-park": [
+   0,
+   7.6,
+   -12.4
+  ],
+  "training-center": [
+   0,
+   7.6,
+   -12.4
+  ]
+ }
+}

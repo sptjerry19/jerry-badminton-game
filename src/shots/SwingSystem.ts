@@ -128,7 +128,11 @@ export class SwingSystem {
   const action=this.owner.lungeDive.state;
   if(this.dive){
    if(action!=='dive'&&action!=='down')this.reset();
-   else this.elapsed+=dt;
+   else{
+    this.elapsed+=dt;
+    // The body is committed, the racket is not: a person may still choose where the save goes.
+    if(!opts.bot)this.aim.copy(intent.aim);
+   }
    return;
   }
   if(intent.cancel||!opts.inputBuffer||action!=='none')this.clearBufferedStroke();

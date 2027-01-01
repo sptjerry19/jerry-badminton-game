@@ -52,7 +52,7 @@ export function fence(g: THREE.Group, metal = 0x3d4a48, wire = '#39504a', tall =
     }
   });
   grid.wrapS = grid.wrapT = THREE.RepeatWrapping;
-  const fabric = new THREE.MeshBasicMaterial({ map: grid, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide });
+  const fabric = new THREE.MeshBasicMaterial({ map: grid, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const f = new Fixtures(), caps: THREE.Vector3[] = [];
   for (const side of [-1, 1]) for (const along of [true, false]) {
     const length = along ? 27.2 : 20, at = (p: number, h: number) => along ? V(side * 10, h, p) : V(p, h, side * 13.6), count = Math.ceil(length / 2.5);

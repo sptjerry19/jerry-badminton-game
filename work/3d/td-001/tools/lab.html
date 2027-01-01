@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>lab</title><style>body{margin:0;background:#89a}canvas{display:block}</style>
+<script type="module">
+// Four views of one character file: ?model=roster/mai.glb&part=head|body
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+const q = new URLSearchParams(location.search), head = q.get('part') !== 'body';
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#8fa3b5');
+const { root, rig } = await loadCharacter('/badminton/models/' + q.get('model'), ATHLETE_RIG_DEF); scene.add(root);
+if (head) rig.racket.visible = false;
+const light = (c, k, x, y, z) => { const l = new THREE.DirectionalLight(c, k); l.position.set(x, y, z); scene.add(l); };
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8894a8, 1.1)); light(0xfff1dd, 2.2, 1.6, 2.6, -3); light(0xbcd6ff, .8, -3, 2, 2.5);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), W = 480, H = head ? 480 : 760; r.setPixelRatio(1); r.setSize(W * 4, H); document.body.append(r.domElement); r.setScissorTest(true);
+root.updateMatrixWorld(true); const c = new THREE.Vector3(0, head ? 1.235 : .70, 0), d = head ? 1.15 : 4.2;
+[[.25], [1.45], [2.6], [Math.PI + .9, .7]].forEach(([a, up = .08], i) => { const cam = new THREE.PerspectiveCamera(20, W / H, .1, 20); cam.position.set(c.x + d * Math.sin(a) * Math.cos(up), c.y + d * Math.sin(up), -d * Math.cos(a) * Math.cos(up)); cam.lookAt(c); r.setViewport(i * W, 0, W, H); r.setScissor(i * W, 0, W, H); r.render(scene, cam); });
+document.title = 'ready';
+</script>

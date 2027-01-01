@@ -45,16 +45,21 @@ export function shiftCourtAim(point: THREE.Vector3, x: number, z: number, invert
   point.set(clamp(point.x + x, -w, w), 0, clamp(point.z + (invertY ? -z : z), -COURT.halfLength, -config.camera.aimNetMargin));
 }
 
-const GREEN = 0x3ddc84, RED = 0xff4d4d;
+const GREEN = 0x3ddc84, RED = 0xff4d4d, LIME = 0xd8ff3e, EDGE = 0x06203f;
 
 /** Flat ring on the floor marking where the shot will land. */
 export class AimRing {
   readonly root = new THREE.Group();
   private ring: THREE.Mesh;
   private dot: THREE.Mesh;
-  private mat = new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, depthTest: false });
+  private mat = new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.9, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, depthTest: false });
+
+  /** Dark rim that lifts the ring off a green court seen from afar. */
+  private edge = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.5, 40), new THREE.MeshBasicMaterial({ color: EDGE, transparent: true, opacity: 0.75, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, depthTest: false }));
+  private bold = false;
 
   constructor(scene: THREE.Scene) {
+    this.edge.rotation.x = -Math.PI / 2; this.edge.position.y = 0.028; this.edge.renderOrder = 19; this.edge.visible = false; this.root.add(this.edge);
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.44, 40), this.mat);
     this.dot = new THREE.Mesh(new THREE.CircleGeometry(0.10, 20), this.mat);
     for (const m of [this.ring, this.dot]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.03; m.renderOrder = 20; this.root.add(m); }
@@ -63,7 +68,13 @@ export class AimRing {
 
   update(point: THREE.Vector3, valid: boolean): void {
     this.root.position.set(point.x, 0, point.z);
-    this.mat.color.setHex(valid ? GREEN : RED);
+    this.mat.color.setHex(valid ? this.bold ? LIME : GREEN : RED);
+  }
+
+  /** Larger, brighter and rimmed, for the high camera. */
+  setBold(on: boolean): void {
+    if (on === this.bold) return;
+    this.bold = this.edge.visible = on; this.root.scale.setScalar(on ? config.camera.high.ringScale : 1);
   }
 
   setVisible(v: boolean): void { this.root.visible = v; }

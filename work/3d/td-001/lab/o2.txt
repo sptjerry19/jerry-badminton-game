@@ -1,0 +1,6 @@
+ok   jerry-outdoor · one player sits near, the other far · ["near","far"]
+ok   jerry-outdoor · both screens show the same score · "{\"near\":0,\"far\":1}"
+ok   jerry-outdoor · both screens agree on the final score · [[{"near":11,"far":1},null],[{"near":11,"far":1},null]]
+ok   jerry-outdoor · the replay plays · "0:07 / 1:07"
+ok   jerry-outdoor · no page errors · []
+jerry-outdoor: 5/5 ok, 145 s

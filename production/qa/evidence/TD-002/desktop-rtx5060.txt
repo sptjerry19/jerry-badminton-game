@@ -1,0 +1,67 @@
+TD-002, 2026-12-31. node scripts/time-courts.mjs presets / play. Milliseconds unless said otherwise.
+
+ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11) | 13th Gen Intel(R) Core(TM) i5-13400F | Windows 11 Pro | Chrome 159.0.8154.113 | 1920x1080, pixel ratio 2
+court | preset | size drawn | draw calls, triangles | frame median/p95 | stream median | real loop: frames a second, p95 gap, gaps over 25 ms
+jerry-outdoor       | low    | 1920x1080 | 131, 211064 | 5.30/7.60 | 2.81 | 60.0, 21.2, 0/119
+jerry-outdoor       | medium | 2880x1620 | 161, 281755 | 7.00/9.20 | 3.54 | 53.7, 17.9, 1/107
+jerry-outdoor       | high   | 3840x2160 | 163, 453975 | 7.60/9.60 | 3.53 | 60.2, 22.1, 0/119
+school-court        | low    | 1920x1080 | 99, 159640 | 4.70/6.40 | 2.03 | 60.1, 19.3, 0/120
+school-court        | medium | 2880x1620 | 121, 207059 | 4.60/5.90 | 2.26 | 60.0, 16.9, 0/119
+school-court        | high   | 3840x2160 | 123, 261425 | 5.30/6.50 | 2.33 | 60.0, 16.9, 0/119
+sunset-park         | low    | 1920x1080 | 99, 208494 | 4.00/4.80 | 1.75 | 60.0, 16.8, 0/119
+sunset-park         | medium | 2880x1620 | 120, 267129 | 4.80/6.00 | 2.24 | 60.1, 16.9, 0/120
+sunset-park         | high   | 3840x2160 | 120, 267129 | 5.40/6.70 | 2.49 | 48.6, 31.2, 6/97
+rooftop-court       | low    | 1920x1080 | 112, 147106 | 4.20/6.70 | 2.06 | 60.0, 17.6, 0/119
+rooftop-court       | medium | 2880x1620 | 134, 187549 | 5.50/8.10 | 2.48 | 60.0, 16.8, 0/119
+rooftop-court       | high   | 3840x2160 | 134, 187549 | 5.90/8.00 | 2.33 | 60.0, 16.9, 0/119
+training-center     | low    | 1920x1080 | 104, 125742 | 4.60/6.40 | 1.95 | 60.2, 21.9, 0/120
+training-center     | medium | 2880x1620 | 126, 185969 | 5.70/8.50 | 2.55 | 60.0, 22.3, 0/119
+training-center     | high   | 3840x2160 | 126, 185969 | 6.10/8.30 | 2.70 | 60.0, 22.2, 0/119
+professional-arena  | low    | 1920x1080 | 122, 173092 | 5.20/7.00 | 2.42 | 60.2, 20.1, 0/120
+professional-arena  | medium | 2880x1620 | 148, 236647 | 6.00/8.00 | 3.03 | 60.0, 19.6, 0/120
+professional-arena  | high   | 3840x2160 | 150, 408867 | 7.30/9.50 | 3.22 | 60.1, 22.3, 1/119
+night-stadium       | low    | 1920x1080 | 126, 173120 | 4.90/6.80 | 2.43 | 60.0, 22.2, 0/119
+night-stadium       | medium | 2880x1620 | 152, 236675 | 6.50/8.60 | 3.15 | 60.0, 22.0, 0/119
+night-stadium       | high   | 3840x2160 | 154, 408895 | 7.20/9.30 | 3.15 | 60.0, 22.2, 0/120
+championship-arena  | low    | 1920x1080 | 130, 185988 | 4.80/6.30 | 2.40 | 60.0, 17.5, 0/120
+championship-arena  | medium | 2880x1620 | 158, 253163 | 5.10/5.70 | 2.63 | 60.0, 16.8, 0/119
+championship-arena  | high   | 3840x2160 | 160, 425383 | 6.00/7.40 | 2.84 | 60.0, 16.8, 0/119
+
+# two courts again, three times: the low rates above were single hitches, not a slow court
+sunset-park         | low    | 1920x1080 | 99, 208494 | 4.10/4.60 | 1.91 | 60.0, 16.9, 0/119
+sunset-park         | medium | 2880x1620 | 120, 267129 | 5.20/6.40 | 2.24 | 60.0, 16.8, 0/119
+sunset-park         | high   | 3840x2160 | 120, 267129 | 5.50/6.40 | 2.13 | 60.0, 16.9, 0/119
+jerry-outdoor       | low    | 1920x1080 | 131, 211064 | 4.60/5.20 | 2.28 | 60.0, 16.9, 0/119
+jerry-outdoor       | medium | 2880x1620 | 161, 281755 | 5.40/6.00 | 2.83 | 60.0, 16.8, 0/119
+jerry-outdoor       | high   | 3840x2160 | 163, 453975 | 6.60/8.10 | 2.92 | 60.0, 16.9, 0/119
+sunset-park         | low    | 1920x1080 | 99, 208494 | 4.30/5.10 | 2.09 | 60.0, 16.9, 0/120
+sunset-park         | medium | 2880x1620 | 120, 267129 | 5.10/5.90 | 2.65 | 43.8, 20.4, 3/87
+sunset-park         | high   | 3840x2160 | 120, 267129 | 6.20/8.10 | 2.47 | 60.0, 21.6, 0/120
+jerry-outdoor       | low    | 1920x1080 | 131, 211064 | 5.50/7.00 | 2.74 | 59.8, 22.4, 0/119
+jerry-outdoor       | medium | 2880x1620 | 161, 281755 | 6.00/7.70 | 3.26 | 59.9, 20.5, 0/119
+jerry-outdoor       | high   | 3840x2160 | 163, 453975 | 7.60/9.40 | 3.52 | 60.0, 21.4, 0/119
+sunset-park         | low    | 1920x1080 | 99, 208494 | 4.30/5.00 | 1.94 | 60.0, 16.9, 0/120
+sunset-park         | medium | 2880x1620 | 120, 267129 | 5.20/6.10 | 2.24 | 60.0, 16.9, 0/119
+sunset-park         | high   | 3840x2160 | 120, 267129 | 5.60/6.60 | 2.16 | 60.0, 16.8, 0/119
+jerry-outdoor       | low    | 1920x1080 | 131, 211064 | 4.20/4.90 | 2.25 | 60.0, 16.8, 0/119
+jerry-outdoor       | medium | 2880x1620 | 161, 281755 | 5.70/6.50 | 2.82 | 60.0, 16.9, 0/120
+jerry-outdoor       | high   | 3840x2160 | 163, 453975 | 6.50/7.10 | 3.13 | 60.0, 16.9, 0/120
+
+# during 12 s of rallies, High
+ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11) | 13th Gen Intel(R) Core(TM) i5-13400F | Windows 11 Pro | Chrome 159.0.8154.113 | 1920x1080, pixel ratio 2
+court | frames a second | gap median/p95/p99 | gaps over 25 ms | longest gaps and when, seconds from the start
+jerry-outdoor       | 60.0 | 16.70/17.10/18.00 | 1/719 | 26 ms at 2.0
+school-court        | 59.1 | 16.70/17.20/21.30 | 3/709 | 168 ms at 0.2, 46 ms at 1.8, 26 ms at 6.9
+sunset-park         | 60.0 | 16.70/17.10/17.70 | 1/719 | 30 ms at 6.7
+rooftop-court       | 60.0 | 16.70/17.10/17.60 | 1/719 | 26 ms at 4.0
+training-center     | 48.9 | 16.70/17.10/19.40 | 3/587 | 2094 ms at 6.1, 120 ms at 7.2, 62 ms at 7.5
+professional-arena  | 60.0 | 16.70/17.10/17.40 | 0/719 | 
+night-stadium       | 60.0 | 16.70/17.00/17.30 | 0/719 | 
+championship-arena  | 60.0 | 16.70/17.00/17.40 | 0/719 | 
+
+# again, 8 s
+training-center     | 60.0 | 16.70/17.30/17.70 | 0/480 | 
+sunset-park         | 48.2 | 16.70/17.20/17.50 | 2/385 | 1598 ms at 1.6, 37 ms at 3.8
+school-court        | 60.0 | 16.70/17.00/17.40 | 0/479 | 
+night-stadium       | 60.0 | 16.70/17.00/17.20 | 0/479 | 
+championship-arena  | 60.0 | 16.70/16.90/17.50 | 0/479 | 

@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>outfits</title><style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+// Shop items on the new bodies: every row is one character, every column one step through the catalogue.
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+import { createPose } from '/src/player/Pose.ts';
+import { locomotionPose } from '/src/player/poses/Locomotion.ts';
+import { buildLighting } from '/src/court/Lighting.ts';
+import { WardrobeLook } from '/src/wardrobe/WardrobeLook.ts';
+import * as C from '/src/wardrobe/WardrobeCatalog.ts';
+const items = Object.values(C).find(v => Array.isArray(v) && v[0]?.slot && v[0]?.id), slots = [...new Set(items.map(i => i.slot))];
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fa3b8);
+const { sun, hemi } = buildLighting(); scene.add(sun, sun.target, hemi);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1600, 1200); r.setScissorTest(true); document.body.append(r.domElement);
+const cam = new THREE.PerspectiveCamera(26, 200 / 300, .1, 20); const ready = [];
+const pose = locomotionPose({ localVel: new THREE.Vector3(), speed: 0, distance: .3, grounded: true, vy: 0, landingT: Infinity, time: 0, lunge: 'none' }, createPose());
+let row = 0;
+for (const [m, hand] of [['athlete', 1], ['roster/mai', -1], ['roster/bona', 1], ['roster/so10', 1]]) {
+  const { root, rig } = await loadCharacter(`/badminton/work/3d/characters-01/export/${m}.glb`, ATHLETE_RIG_DEF, undefined, hand); scene.add(root);
+  const look = new WardrobeLook(root); ready.push(look.ready); rig.apply(pose);
+  for (let k = 0; k < 8; k++) {
+    look.apply(Object.fromEntries(slots.map(s => { const list = items.filter(i => i.slot === s); return [s, list[k % list.length].id]; })));
+    const x = k * 200, y = 900 - row * 300, a = k > 3 ? 2.7 : -.35, near = k % 4 === 3 || k % 4 === 0;
+    r.setViewport(x, y, 200, 300); r.setScissor(x, y, 200, 300); cam.position.set(3.4 * Math.sin(a), 1.1, -3.4 * Math.cos(a)); if (k % 4 === 0) { cam.position.set(1.3 * Math.sin(a), .5, -1.3 * Math.cos(a)); cam.lookAt(0, .24, 0); } else if (k % 4 === 3) { cam.position.set(1.9 * Math.sin(a), 1, -1.9 * Math.cos(a)); cam.lookAt(0, .85, 0); } else cam.lookAt(0, .74, 0); r.render(scene, cam);
+  }
+  scene.remove(root); row++;
+}
+window.__ready = ready; document.title = 'ready';
+</script>

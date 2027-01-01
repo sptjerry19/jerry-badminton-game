@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>portrait</title><style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+// Roster picture of one model file: ?model=models/athlete.glb&eye=<height looked at>&dist=<camera distance>. Taken by shoot-previews.mjs.
+import * as THREE from 'three';
+import { loadCharacter } from '../src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '../src/player/ChibiRig.ts';
+const q = new URLSearchParams(location.search), eye = +(q.get('eye') ?? 1.19), dist = +(q.get('dist') ?? 1.24), scene = new THREE.Scene();
+scene.background = new THREE.Color(0x142c42);
+const { root, rig } = await loadCharacter('/badminton/' + q.get('model'), ATHLETE_RIG_DEF); rig.racket.visible = false; scene.add(root);
+const light = (color, power, x, y, z) => { const l = new THREE.DirectionalLight(color, power); l.position.set(x, y, z); scene.add(l); return l; };
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8894a8, .85));
+const sun = light(0xfff1dd, 3, 1.6, 2.6, -3), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .008; sun.shadow.bias = -.0004; box.left = box.bottom = -1.1; box.right = box.top = 1.1; box.near = 1; box.far = 7; sun.target.position.set(0, .9, 0); scene.add(sun.target); light(0xbcd6ff, 1.1, -3, 2, 2.5); light(0xffffff, .35, 2, .6, -3);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(2); renderer.setSize(512, 512); renderer.shadowMap.enabled = true; document.body.append(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(18, 1, .1, 20), turn = .30; camera.position.set(dist * Math.sin(turn), eye + .05, -dist * Math.cos(turn)); camera.lookAt(0, eye, 0);
+root.updateMatrixWorld(true); renderer.render(scene, camera); document.title = 'ready';
+</script>

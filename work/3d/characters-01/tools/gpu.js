@@ -1,0 +1,1 @@
+async (page) => { await page.goto('http://localhost:5181/badminton/work/3d/characters-01/tools/gpu.html'); await page.waitForFunction(() => document.title === 'ready', null, { timeout: 60000, polling: 300 }); return page.evaluate(() => window.__out); }

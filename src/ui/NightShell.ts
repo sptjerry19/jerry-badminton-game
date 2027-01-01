@@ -4,6 +4,7 @@ import type {CourtVisualId} from '../court/CourtRegistry';
 import {config} from '../game/GameConfig';
 import type {CharacterId} from '../game/types';
 import type {Outfit} from '../wardrobe/WardrobeCatalog';
+import {endBoot} from './BootScreen';
 import {createFullscreenButton} from './Fullscreen';
 import {act,ask,block,iconButton,nightIcon} from './NightParts';
 import {NightStage,type StageView} from './NightStage';
@@ -48,7 +49,7 @@ export class NightShell{
 
  constructor(private readonly ui:HTMLElement,private readonly actions:NightShellActions){
   const {signal}=this.events,poster=block('img','');
-  poster.alt='';poster.src=import.meta.env.BASE_URL+'ui/night-poster.jpg';this.backdrop.hidden=true;this.backdrop.ariaHidden='true';this.fx.ariaHidden='true';
+  poster.alt='';poster.src=import.meta.env.BASE_URL+'ui/night-poster.webp';this.backdrop.hidden=true;this.backdrop.ariaHidden='true';this.fx.ariaHidden='true';
   this.backdrop.append(poster);
   try{this.stage=new NightStage(actions.template,()=>{this.ui.classList.remove('jb-fallback');this.ui.classList.add('jb-lit');this.loaded();},()=>this.fallback());this.backdrop.append(this.stage.canvas);}
   catch(error){console.warn('Lobby stage',error);this.fallback();}
@@ -130,7 +131,7 @@ export class NightShell{
  }
  private flash(mark:HTMLElement):void{if(!config.menu.motion||!this.menu)return;this.fx.append(mark);setTimeout(()=>mark.remove(),FLASH_MS);}
  private fallback():void{this.ui.classList.remove('jb-lit');this.ui.classList.add('jb-fallback');this.loaded();}
- private loaded():void{requestAnimationFrame(()=>document.getElementById('boot-loading')?.remove());}
+ private loaded():void{requestAnimationFrame(endBoot);}
  private key(e:KeyboardEvent):void{
   const {menu}=this,{target}=e;
   if(!menu||menu.hidden||e.defaultPrevented||e.isComposing||document.querySelector('dialog[open],.jb-community-drawer:not([hidden])'))return;

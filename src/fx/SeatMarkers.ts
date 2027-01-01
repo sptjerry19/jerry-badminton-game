@@ -25,10 +25,20 @@ export class SeatMarkers{
  private readonly rings=new Map<SeatId,THREE.Mesh<THREE.RingGeometry,THREE.MeshBasicMaterial>>();
  private readonly faded=new Set<THREE.Object3D>();
  private pin?:THREE.Mesh;
+ /** Compiled in the background; the first use of each still takes a moment, so they get one picture each. */
+ private shaders:{isReady?():boolean;getUniforms():unknown}[]=[];
  constructor(private readonly scene:THREE.Scene){}
 
+ /** Make the shaders of see-through figures beforehand. Left to the first fade, they stop the game for about a second. */
+ prepare(renderer:Pick<THREE.WebGLRenderer,'compile'|'info'>,camera:THREE.Camera,figures:readonly THREE.Object3D[]):void{
+  for(const root of figures)this.fade(root,true);
+  const had=new Set(renderer.info.programs);renderer.compile(this.scene,camera);
+  this.shaders=(renderer.info.programs??[]).filter(p=>!had.has(p));
+  for(const root of figures)this.fade(root,false);
+ }
  /** Call once per frame after the camera moved. */
  update(seats:readonly MarkedSeat[],viewer:SeatId,server:SeatId|null,camera:THREE.Vector3,targets:readonly THREE.Vector3[]):void{
+  if(this.shaders[0]&&(this.shaders[0].isReady?.()??true))this.shaders.shift()!.getUniforms();
   const side=seats.find(s=>s.id===viewer)?.side;
   for(const {id,side:own,figure:{root}} of seats){
    const ring=this.ring(id);

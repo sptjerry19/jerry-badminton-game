@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>courts</title><style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+// Kai, Mai, MessBa and Xemesis in the light of every court.
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+import { createPose } from '/src/player/Pose.ts';
+import { locomotionPose } from '/src/player/poses/Locomotion.ts';
+import { buildLighting } from '/src/court/Lighting.ts';
+const ids = ['training-center', 'professional-arena', 'sunset-park', 'rooftop-court', 'night-stadium', 'championship-arena'];
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1600, 1000); r.setScissorTest(true); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fa3b8);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0x2f7d9d, roughness: .9 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const pose = locomotionPose({ localVel: new THREE.Vector3(), speed: 0, distance: .3, grounded: true, vy: 0, landingT: Infinity, time: 0, lunge: 'none' }, createPose());
+let i = 0; for (const m of ['athlete', 'roster/mai', 'roster/so10', 'roster/xemesis']) { const c = await loadCharacter(`/badminton/models/${m}.glb`, ATHLETE_RIG_DEF, undefined, m.endsWith('mai') ? -1 : 1); c.rig.apply(pose); c.root.position.x = (1.5 - i++) * 1.05; scene.add(c.root); }
+const cam = new THREE.PerspectiveCamera(30, 533 / 500, .1, 40); cam.position.set(0, 1.5, -7.6); cam.lookAt(0, .75, 0);
+ids.forEach((id, k) => { const { sun, hemi } = buildLighting(id); scene.add(sun, sun.target, hemi); const x = (k % 3) * 533, y = k < 3 ? 500 : 0; r.setViewport(x, y, 533, 500); r.setScissor(x, y, 533, 500); r.render(scene, cam); scene.remove(sun, sun.target, hemi); });
+document.title = 'ready';
+</script>

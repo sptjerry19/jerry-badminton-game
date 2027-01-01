@@ -4,6 +4,7 @@ import {loadCharacter} from '../player/CharacterLoader';
 import {ATHLETE_RIG_DEF} from '../player/ChibiRig';
 import {blendPose,createPose} from '../player/Pose';
 import {locomotionPose} from '../player/poses/Locomotion';
+import {readyStance} from '../player/poses/Reactions';
 import {swingPose} from '../player/poses/Swings';
 import {CHARACTERS} from '../player/CharacterCatalog';
 import {motionStyles} from '../player/MotionStyle';
@@ -48,6 +49,7 @@ const clamp=(x:number)=>min(1,max(0,x)),smooth=(x:number)=>clamp(x)**2*(3-2*clam
 const family=(shot:ShotType)=>shot==='drive'?'side':shot==='lift'?'under':'overhead';
 
 type Pose=ReturnType<typeof createPose>;
+const LEGS=['hips','legL','legR','kneeL','kneeR','ankleL','ankleR'] as const;
 interface Actor{readonly root:THREE.Group;readonly rig:Awaited<ReturnType<typeof loadCharacter>>['rig'];readonly look:WardrobeLook;readonly idle:Pose;readonly swing:Pose;readonly pose:Pose}
 
 /** Stadium, lights and crowd behind the menus. `changed` tells when the crowd has taken its seats. */
@@ -375,11 +377,9 @@ export class NightStage{
  /** The character's pose for this moment: at rest, in the stroke it shows now and then, or as the letter keys say. */
  private pose(actor:Actor,tm:number,dt:number):void{
   const {idle,pose,swing,rig}=actor,{rot}=idle;
-  locomotionPose({localVel:this.still,speed:0,grounded:true,vy:0,landingT:1,time:tm,lunge:'none'},idle);
-  rot.torso.y=.17+.04*sin(1.46*tm);
-  rot.head.y=-.17+.12*sin(tm*.95)+this.mx*.2;rot.head.x=.056*sin(1.65*tm)-.015;
-  rot.armL.z=-.19-.05*sin(tm*1.7);rot.elbowL.x=.36+.04*sin(tm*1.82);
-  rot.armR.set(.49+.068*sin(tm*2.1),-.1,.48);rot.elbowR.x=.89+.095*sin(tm*1.5);rot.wrist.set(-1.04+.12*sin(2.67*tm),.13*cos(1.6*tm),-.38);
+  readyStance(tm,idle);
+  rot.torso.y+=.03*sin(1.46*tm);
+  rot.head.y+=.1*sin(tm*.95)+this.mx*.2;rot.head.x+=.02*sin(1.65*tm);
   const training=this.view==='training',act=training?tm%3.5-1.5:tm%12-7.25;
   let shot:ShotType=training?DRILL_SHOTS[this.drill]??'drive':'drive',phase=act*.81+.5,weight=config.menu.motion?smooth((.93-abs(act))/.31):0;
   const held=(code:string)=>Number(this.keys.has(code)),x=held('KeyA')-held('KeyD'),z=held('KeyW')-held('KeyS');
@@ -397,7 +397,10 @@ export class NightStage{
   }
   if(weight<=0){rig.apply(idle);return;}
   swingPose(family(shot),'fore',clamp(phase),.52,this.still,swing,0,shot);
-  blendPose(idle,swing,weight,pose);rig.apply(pose);
+  blendPose(idle,swing,weight,pose);
+  // A drive is played from the ready stance; its own footwork would slide the feet together.
+  if(shot==='drive'&&this.jump<0){pose.rootOffset.copy(idle.rootOffset);for(const j of LEGS)pose.rot[j].copy(rot[j]);}
+  rig.apply(pose);
  }
  /** Place the circling shuttle that shows a worn trail. */
  private fly(tm:number):void{

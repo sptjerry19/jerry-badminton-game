@@ -1,0 +1,54 @@
+{
+ "name": "professional-arena",
+ "seconds": 137,
+ "results": [
+  {
+   "id": "professional-arena",
+   "what": "one player sits near, the other far",
+   "ok": true,
+   "detail": [
+    "near",
+    "far"
+   ]
+  },
+  {
+   "id": "professional-arena",
+   "what": "both screens show the same score",
+   "ok": true,
+   "detail": "{\"near\":1,\"far\":0}"
+  },
+  {
+   "id": "professional-arena",
+   "what": "both screens agree on the final score",
+   "ok": true,
+   "detail": [
+    [
+     {
+      "near": 11,
+      "far": 0
+     },
+     null
+    ],
+    [
+     {
+      "near": 11,
+      "far": 0
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "professional-arena",
+   "what": "the replay plays",
+   "ok": true,
+   "detail": "0:07 / 1:06"
+  },
+  {
+   "id": "professional-arena",
+   "what": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

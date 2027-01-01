@@ -23,12 +23,13 @@ function offlineBuild(): Plugin {
     name: 'jerry-offline',
     apply: 'build',
     configResolved(config) { base = config.base; },
-    // public/ is already copied into the output folder when this runs.
+    // public/ is already copied into the output folder when this runs. The pictures for phones and their reader stay
+    // out of the offline copy: without them the WebP twins are used, and nobody has to store both.
     writeBundle({ dir }) {
       const out = dir!;
       const hash = (file: string) => 'sha256-' + createHash('sha256').update(readFileSync(join(out, file))).digest('base64');
       const files = (readdirSync(out, { recursive: true }) as string[])
-        .filter(file => statSync(join(out, file)).isFile() && file !== 'sw.js').sort();
+        .filter(file => statSync(join(out, file)).isFile() && file !== 'sw.js' && !/\.ktx2$|basis_transcoder/.test(file)).sort();
       const worker = readFileSync(join(import.meta.dirname, 'src/pwa/sw.js'), 'utf8');
       const version = createHash('sha256').update(worker + files.map(file => file + hash(file)).join()).digest('hex').slice(0, 12);
       const page = join(out, 'index.html');

@@ -1,0 +1,14 @@
+
+> badminton@1.0.0 build:server
+> tsc --noEmit -p server && vite build --config vite.server.config.ts
+
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 131 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-server/assets/meshopt_simplifier.module-CxKXCNBj.js      0.08 kB │ gzip:   0.09 kB
+dist-server/assets/meshopt_simplifier.module-BbwmY4F9.js     53.89 kB │ gzip:  14.84 kB
+dist-server/main.js                                       1,488.03 kB │ gzip: 363.20 kB
+
+✓ built in 1.44s

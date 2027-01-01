@@ -109,15 +109,33 @@ const flames=[
  {at:[[-70,494],[-34,502],[4,524],[34,574]],wide:[6,13,12,.3]},
  {at:[[-10,500],[28,516],[54,550],[76,600]],wide:[6,13,11,.3]},
 ] as const;
+/** How the flames lie on the folds of a loose shirt: points along and across a tongue, and how far off the cloth, in metres, the first one and each next. */
+const flameLay={steps:56,across:12,off:.0017,layer:.0002};
+/** Finds the outside of a shirt at an angle round the body and a height, or null beside the cloth. Only cloth at that height is searched, which keeps a dense print quick. */
+function outsideOf(shirt:THREE.BufferGeometry):(angle:number,y:number)=>{point:THREE.Vector3;normal:THREE.Vector3}|null{
+ const at=shirt.getAttribute('position'),index=shirt.getIndex()!,slab=.004,from=.3,rows=new Map<number,THREE.Triangle[]>(),ray=new THREE.Ray(),hit=new THREE.Vector3();
+ for(let i=0;i<index.count;i+=3){
+  const t=new THREE.Triangle().setFromAttributeAndIndices(at,index.getX(i),index.getX(i+1),index.getX(i+2)),ys=[t.a.y,t.b.y,t.c.y];
+  for(let row=Math.floor(Math.min(...ys)/slab);row<=Math.floor(Math.max(...ys)/slab);row++)(rows.get(row)??rows.set(row,[]).get(row)!).push(t);
+ }
+ return (angle,y)=>{
+  ray.origin.set(from*Math.sin(angle),y,from*Math.cos(angle));ray.direction.set(-Math.sin(angle),0,-Math.cos(angle));
+  let least=Infinity,best:THREE.Triangle|null=null;const point=new THREE.Vector3();
+  for(const t of rows.get(Math.floor(y/slab))??[]){if(!ray.intersectTriangle(t.a,t.b,t.c,false,hit))continue;const d=hit.distanceTo(ray.origin);if(d<least){least=d;best=t;point.copy(hit);}}
+  if(!best)return null;
+  const normal=best.getNormal(new THREE.Vector3());if(normal.dot(ray.direction)>0)normal.negate();
+  return {point,normal};
+ };
+}
 /** White flames licking up from the hem, laid on the given shirt. */
 export function flamePrint(shirt:THREE.BufferGeometry,paint:number):THREE.BufferGeometry[]{
- const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),cloth=new THREE.Mesh(shirt,material),ray=new THREE.Raycaster();
- const color=new THREE.Color(paint),steps=22,across=[-1,-.5,0,.5,1];
+ const outside=outsideOf(shirt);
+ const color=new THREE.Color(paint),{steps}=flameLay,across=Array.from({length:flameLay.across+1},(_,i)=>i*2/flameLay.across-1);
  // The flames rise from the hem, which every cut of shirt has at its own height: the lowest edge met all the way round.
- let low=0;const down=new THREE.Vector3();shirt.computeBoundingBox();const {min}=shirt.boundingBox!;
+ let low=0;shirt.computeBoundingBox();const {min}=shirt.boundingBox!;
  for(let k=0;k<24;k++){
-  const a=-1.95+3.05*k/23;down.set(-Math.sin(a),0,-Math.cos(a));let y=min.y+.001;
-  while(y<min.y+.12&&!(ray.set(new THREE.Vector3(.3*Math.sin(a),y,.3*Math.cos(a)),down),ray.intersectObject(cloth).length))y+=.002;
+  const a=-1.95+3.05*k/23;let y=min.y+.001;
+  while(y<min.y+.12&&!outside(a,y))y+=.002;
   low=Math.max(low,y+.002);
  }
  const shapes=flames.map(({at,wide},layer)=>{
@@ -127,11 +145,10 @@ export function flamePrint(shirt:THREE.BufferGeometry,paint:number):THREE.Buffer
    const p=path.getPoint(i/steps),way=path.getTangent(i/steps),w=Math.max(.2,width.getPoint(i/steps).y);
    for(const k of across){
     const a=(p.x-way.y*w*k)/100,y=Math.max(low,p.y/1000+way.x*w*k/1000);
-    ray.set(new THREE.Vector3(.3*Math.sin(a),y,.3*Math.cos(a)),new THREE.Vector3(-Math.sin(a),0,-Math.cos(a)));
-    const hit=ray.intersectObject(cloth)[0];
+    const hit=outside(a,y);
     if(!hit)throw new Error('The flame print misses the shirt');
-    const n=hit.face!.normal.clone();if(n.dot(ray.ray.direction)>0)n.negate();
-    position.push(...hit.point.addScaledVector(n,.0009+layer*.00012).toArray());normal.push(...n.toArray());rgb.push(color.r*.94,color.g*.94,color.b*.94);
+    const n=hit.normal;
+    position.push(...hit.point.addScaledVector(n,flameLay.off+layer*flameLay.layer).toArray());normal.push(...n.toArray());rgb.push(color.r*.94,color.g*.94,color.b*.94);
    }
    if(i)for(let j=0;j<across.length-1;j++){const b=i*across.length+j,q=b-across.length;index.push(q,b,q+1,q+1,b,b+1);}
   }
@@ -142,5 +159,5 @@ export function flamePrint(shirt:THREE.BufferGeometry,paint:number):THREE.Buffer
   for(const [name,values] of [['position',position],['normal',normal],['color',rgb]] as const)shape.setAttribute(name,new THREE.Float32BufferAttribute(values,3));
   return shape;
  });
- material.dispose();return shapes;
+ return shapes;
 }
