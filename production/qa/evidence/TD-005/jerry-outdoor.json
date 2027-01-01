@@ -1,0 +1,54 @@
+{
+ "name": "jerry-outdoor",
+ "seconds": 145,
+ "results": [
+  {
+   "id": "jerry-outdoor",
+   "what": "one player sits near, the other far",
+   "ok": true,
+   "detail": [
+    "near",
+    "far"
+   ]
+  },
+  {
+   "id": "jerry-outdoor",
+   "what": "both screens show the same score",
+   "ok": true,
+   "detail": "{\"near\":0,\"far\":1}"
+  },
+  {
+   "id": "jerry-outdoor",
+   "what": "both screens agree on the final score",
+   "ok": true,
+   "detail": [
+    [
+     {
+      "near": 11,
+      "far": 1
+     },
+     null
+    ],
+    [
+     {
+      "near": 11,
+      "far": 1
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "jerry-outdoor",
+   "what": "the replay plays",
+   "ok": true,
+   "detail": "0:07 / 1:07"
+  },
+  {
+   "id": "jerry-outdoor",
+   "what": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ]
+}

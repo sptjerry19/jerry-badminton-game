@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>poses</title><style>body{margin:0;background:#89a}canvas{display:block}</style>
+<script type="module">
+// Game poses on one character with bought gear: ?model=roster/mai.glb&gear=1
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+import { createPose } from '/src/player/Pose.ts';
+import { locomotionPose } from '/src/player/poses/Locomotion.ts';
+import { swingPose, rallyPose } from '/src/player/poses/Swings.ts';
+import { reactionPose } from '/src/player/poses/Reactions.ts';
+import { WardrobeLook } from '/src/wardrobe/WardrobeLook.ts';
+const q = new URLSearchParams(location.search), V = (...a) => new THREE.Vector3(...a);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#8fa3b5');
+const { root, rig } = await loadCharacter('/badminton/models/' + q.get('model'), ATHLETE_RIG_DEF); scene.add(root); root.traverse(o => { if (o.isMesh) console.log(o.name, o.material.name, o.material.side, o.visible, o.geometry.index?.count / 3); if (o.isMesh && /Short/.test(o.name + o.material.name)) { o.material = o.material.clone(); o.material.side = +q.get('side'); } });
+if (q.get('shirt')) { const t = performance.now(); new WardrobeLook(root).apply({ shirt: q.get('shirt') }); console.log('wearMs', Math.round(performance.now() - t)); }
+if (q.get('gear')) new WardrobeLook(root).apply({ headband: 'headband-a' });
+const light = (c, k, x, y, z) => { const l = new THREE.DirectionalLight(c, k); l.position.set(x, y, z); scene.add(l); };
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8894a8, 1.1)); light(0xfff1dd, 2.2, 1.6, 2.6, -3); light(0xbcd6ff, .8, -3, 2, 2.5);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), W = 630, H = 900; r.setSize(W * 3, H * 2); document.body.append(r.domElement); r.setScissorTest(true);
+const run = (v, d, lunge = 'none') => p => locomotionPose({ localVel: v, speed: v.length(), distance: d, grounded: true, vy: 0, landingT: Infinity, time: 0, lunge }, p);
+const shots = [run(V(0, 0, -5), .2), p => swingPose('overhead', 'fore', .25, 1, V(.3, 1.9, -.3), p), p => rallyPose(true, 'fore', 'netShot', .5, 0, V(.42, .75, -.5), p)];
+let i = 0; for (const back of [0, 1]) for (const [n, f] of shots.entries()) {
+  rig.apply(f(createPose())); root.updateMatrixWorld(true);
+  const h = +(q.get('h') ?? .75), far = +(q.get('far') ?? 2.3), a = back ? 2.75 : .4, cam = new THREE.PerspectiveCamera(+(q.get('fov') ?? 24), W / H, .1, 20); cam.position.set(far * Math.sin(a) + (n ? -.05 : 0), h + .25, -far * Math.cos(a)); cam.lookAt(q.get('x') ? +q.get('x') : 0, h, 0);
+  r.setViewport(n * W, (1 - back) * H, W, H); r.setScissor(n * W, (1 - back) * H, W, H); r.render(scene, cam); i++;
+}
+document.title = 'ready';
+</script>

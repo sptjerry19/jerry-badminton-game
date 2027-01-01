@@ -1,0 +1,4 @@
+// Lists the open edges near the neck of a draped shirt.
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+const f='scripts/characters/human/_rim.mjs'; writeFileSync(f, readFileSync('scripts/characters/human/build.mjs','utf8').replace("  const near = (p, [a, b])", "  if (process.env.RIM) { const all=[...edge].filter(([, n]) => n === 1).map(([e]) => e.split('_').map(i => shirt.at[+i])).filter(([r])=>r[1]>.74&&Math.abs(r[0])<.1); console.log(id, all.length, rim.filter(([r])=>r[1]>.74&&Math.abs(r[0])<.1).length); for(const [a] of all.sort((p,q)=>p[0][0]-q[0][0])) console.log(a.map(x=>x.toFixed(4)).join(' '), a[1]>.775&&Math.abs(a[0])<.075?'':'OUT'); }\n  const near = (p, [a, b])").replace(/if \(process\.argv\[1\][\s\S]*$/, "character(process.env.RIM);"));
+await import('../../../../'+f+'?1'); unlinkSync(f);

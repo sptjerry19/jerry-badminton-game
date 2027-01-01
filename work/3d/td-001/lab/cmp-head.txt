@@ -1,0 +1,6 @@
+ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11) | 13th Gen Intel(R) Core(TM) i5-13400F | Windows 11 Pro | Chrome 159.0.8154.113 | 1600x900, pixel ratio 1
+court, mode | old q1/median/q3 | new q1/median/q3 | new - old, median of rounds (q1, q3)
+rooftop-court frame         | 3.00/3.60/4.30 | 3.10/3.60/4.20 | -0.20 (-0.30, 0.00)
+rooftop-court stream        | 1.38/1.42/1.59 | 1.64/1.81/1.93 | 0.27 (0.11, 0.28)
+championship-arena frame    | 3.50/4.00/4.90 | 3.40/4.00/4.50 | -0.10 (-0.50, 0.10)
+championship-arena stream   | 1.60/1.70/1.82 | 1.84/1.99/2.15 | 0.27 (0.12, 0.30)

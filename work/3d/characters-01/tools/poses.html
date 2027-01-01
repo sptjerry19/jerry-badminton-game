@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Pose sheet</title>
+<style>body{margin:0;background:#8fa3b8}canvas{display:block}</style>
+<script type="module">
+// Game loader, rig, poses and court light on a plain floor. ?model=<url under /badminton/>&clay=1&view=front|quarter|back
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+import { createPose } from '/src/player/Pose.ts';
+import { locomotionPose } from '/src/player/poses/Locomotion.ts';
+import { swingPose, rallyPose, servePose } from '/src/player/poses/Swings.ts';
+import { reactionPose } from '/src/player/poses/Reactions.ts';
+import { buildLighting } from '/src/court/Lighting.ts';
+const q = new URLSearchParams(location.search), clay = q.has('clay'), view = q.get('view') ?? 'quarter';
+const url = '/badminton/' + (q.get('model') ?? 'models/athlete.glb');
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const loco = (localVel, over = {}) => locomotionPose({ localVel, speed: localVel.length(), distance: .3, grounded: true, vy: 0, landingT: Infinity, time: 0, lunge: 'none', ...over }, createPose());
+const poses = {
+  ready: loco(V(0, 0, 0)), run: loco(V(0, 0, -5)), side: loco(V(4, 0, 0)), jump: loco(V(0, 0, -1), { grounded: false, vy: 1.5 }),
+  windup: swingPose('overhead', 'fore', .25, .9, V(0, 0, 0), createPose(), 0, 'halfSmash'), smash: swingPose('overhead', 'fore', .5, .9, V(0, 0, 0), createPose(), 0, 'halfSmash'),
+  follow: swingPose('overhead', 'fore', .8, .9, V(0, 0, 0), createPose(), 0, 'halfSmash'), net: rallyPose(true, 'fore', 'netShot', .5, 0, V(.42, .75, -.5), createPose()),
+  lift: rallyPose(false, 'back', 'lift', .5, 0, V(-.42, .5, -.5), createPose()), serve: servePose(false, .3, createPose()),
+  win: reactionPose('celebrate', .6, createPose()), lose: reactionPose('sad', .8, createPose()),
+};
+if (q.has('dive')) { for (const k in poses) delete poses[k];
+  const { config } = await import('/src/game/GameConfig.ts'), { getUpTime: g, downShare: d } = config.dive;
+  [.0, .5, 1].forEach(t => poses['down' + t] = loco(V(0, 0, 0), { lunge: 'down', actionT: t * g * d })); [.2, .4, .6, .8, 1].forEach(t => poses['up' + t] = loco(V(0, 0, 0), { lunge: 'getUp', actionT: t * g * (1 - d) }));
+  for (const l of ['forward', 'side', 'dive', 'left', 'right']) try { poses[l] = loco(V(0, 0, -3), { lunge: l, actionT: .15 }); } catch {} }
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fa3b8);
+const { sun, hemi } = buildLighting(); scene.add(sun, sun.target, hemi);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x2f9d72, roughness: .9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1600, 1000); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.append(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(30, 400 / 333, .1, 60); renderer.setScissorTest(true);
+const { root, rig } = await loadCharacter(url, ATHLETE_RIG_DEF, undefined, q.has('left') ? -1 : 1); scene.add(root);
+if (clay) { const m = new THREE.MeshStandardMaterial({ color: 0xb8b4ae, roughness: .85 }); root.traverse(o => { if (o.isMesh) o.material = m; }); }
+const at = { front: [0, 1.0, -4.1], quarter: [2.4, 1.3, -3.3], back: [1.2, 1.4, 3.9] }[view];
+if (view === 'sheet') { // ready pose, four sides, whole figure above and head below
+  rig.apply(poses.ready); root.updateMatrixWorld(true);
+  const head = new THREE.Vector3(); rig.pivots.neck?.getWorldPosition(head); 
+  for (let i = 0; i < 8; i++) {
+    const a = [0, .7, 1.5, 3.14][i % 4] , near = i > 3, r = near ? 1.05 : 3.1, y = near ? 1.24 : .74;
+    renderer.setViewport((i % 4) * 400, near ? 0 : 400, 400, near ? 400 : 600); renderer.setScissor((i % 4) * 400, near ? 0 : 400, 400, near ? 400 : 600);
+    cam.aspect = near ? 1 : 2 / 3; cam.updateProjectionMatrix();
+    const m = near ? head : new THREE.Vector3(0, .74, 0);
+    cam.position.set(m.x + r * Math.sin(a), y + (near ? .1 : .25), m.z - r * Math.cos(a)); cam.lookAt(m.x, y, m.z); renderer.render(scene, cam);
+  }
+} else Object.entries(poses).forEach(([, pose], i) => {
+  rig.apply(pose); root.updateMatrixWorld(true);
+  const x = (i % 4) * 400, y = 1000 - 333 * (Math.floor(i / 4) + 1);
+  renderer.setViewport(x, y, 400, 333); renderer.setScissor(x, y, 400, 333);
+  cam.position.set(...at); cam.lookAt(0, .85, 0); renderer.render(scene, cam);
+});
+document.title = 'ready';
+</script>

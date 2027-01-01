@@ -1,0 +1,10 @@
+ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11) | 13th Gen Intel(R) Core(TM) i5-13400F | Windows 11 Pro | Chrome 159.0.8154.113 | 1920x1080, pixel ratio 2
+court | frames a second | gap median/p95/p99 | gaps over 25 ms | longest gaps and when, seconds from the start
+jerry-outdoor       | 60.0 | 16.70/17.10/18.00 | 1/719 | 26 ms at 2.0
+school-court        | 59.1 | 16.70/17.20/21.30 | 3/709 | 168 ms at 0.2, 46 ms at 1.8, 26 ms at 6.9
+sunset-park         | 60.0 | 16.70/17.10/17.70 | 1/719 | 30 ms at 6.7
+rooftop-court       | 60.0 | 16.70/17.10/17.60 | 1/719 | 26 ms at 4.0
+training-center     | 48.9 | 16.70/17.10/19.40 | 3/587 | 2094 ms at 6.1, 120 ms at 7.2, 62 ms at 7.5
+professional-arena  | 60.0 | 16.70/17.10/17.40 | 0/719 | 
+night-stadium       | 60.0 | 16.70/17.00/17.30 | 0/719 | 
+championship-arena  | 60.0 | 16.70/17.00/17.40 | 0/719 | 

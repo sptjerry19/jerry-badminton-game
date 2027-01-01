@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>portrait</title><style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+// Roster picture: ?model=<url under /badminton/>&eye=<height of the look-at point>&dist=<camera distance>
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+const q = new URLSearchParams(location.search), eye = +(q.get('eye') ?? 1.262), dist = +(q.get('dist') ?? 1.48);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#142c42');
+const { root, rig } = await loadCharacter('/badminton/' + q.get('model'), ATHLETE_RIG_DEF); scene.add(root);
+rig.racket.visible = false;
+const light = (c, k, x, y, z) => { const l = new THREE.DirectionalLight(c, k); l.position.set(x, y, z); scene.add(l); };
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8894a8, 1.25)); light(0xfff1dd, 1.9, 1.6, 2.6, -3); light(0xbcd6ff, .9, -3, 2, 2.5); light(0xffffff, .35, 2, .6, -3);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(2); r.setSize(512, 512); document.body.append(r.domElement);
+const cam = new THREE.PerspectiveCamera(18, 1, .1, 20), a = .30; cam.position.set(dist * Math.sin(a), eye + .05, -dist * Math.cos(a)); cam.lookAt(0, eye, 0);
+r.render(scene, cam); document.title = 'ready';
+</script>

@@ -1,0 +1,33 @@
+0.0s ready
+3.0s split
+4.6s forward
+6.4s back
+8.2s right
+10.0s left
+11.8s forward-right
+13.6s forward-left
+15.4s back-right
+17.2s back-left
+19.0s sprint
+20.8s side-to-side
+23.4s net-lunge
+25.6s net-lunge-back
+27.8s lift
+30.0s clear
+32.0s drop
+34.0s smash
+36.0s jump-smash
+38.2s drive
+39.8s drive-back
+41.4s block
+43.0s serve-low
+44.6s serve-high
+46.4s dive
+48.6s win
+50.6s lose
+52.6s dive chậm 4 lần
+61.4s lift chậm 4 lần
+70.2s smash chậm 4 lần
+78.2s jump-smash chậm 4 lần
+87.0s net-lunge chậm 4 lần
+95.8s drive-back chậm 4 lần

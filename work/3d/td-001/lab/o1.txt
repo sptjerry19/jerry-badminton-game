@@ -1,0 +1,6 @@
+ok   professional-arena · one player sits near, the other far · ["near","far"]
+ok   professional-arena · both screens show the same score · "{\"near\":1,\"far\":0}"
+ok   professional-arena · both screens agree on the final score · [[{"near":11,"far":0},null],[{"near":11,"far":0},null]]
+ok   professional-arena · the replay plays · "0:07 / 1:06"
+ok   professional-arena · no page errors · []
+professional-arena: 5/5 ok, 137 s

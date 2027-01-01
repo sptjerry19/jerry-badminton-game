@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>gpu</title><script type="module">
+// Milliseconds per finished frame (readPixels waits for the GPU): four players with shadows, old against new.
+import * as THREE from 'three';
+import { loadCharacter } from '/src/player/CharacterLoader.ts';
+import { ATHLETE_RIG_DEF } from '/src/player/ChibiRig.ts';
+import { buildLighting } from '/src/court/Lighting.ts';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1280, 720); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const gl = r.getContext(), px = new Uint8Array(4), cam = new THREE.PerspectiveCamera(40, 16 / 9, .1, 60); cam.position.set(0, 1.6, -4.2); cam.lookAt(0, .8, 0);
+const sets = {};
+for (const [k, dir] of [['old', 'baseline/old'], ['new', 'export']]) {
+  const scene = new THREE.Scene(), { sun, hemi } = buildLighting(); scene.add(sun, sun.target, hemi);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial()); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  let i = 0; for (const n of ['athlete', 'mai', 'so10', 'xemesis']) { const c = await loadCharacter(`/badminton/work/3d/characters-01/${dir}/${k === 'new' && n !== 'athlete' ? 'roster/' : ''}${n}.glb`, ATHLETE_RIG_DEF); c.root.position.x = (i++ - 1.5) * 1.1; scene.add(c.root); }
+  sets[k] = { scene, t: [] };
+}
+const frame = s => { r.render(s.scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+for (let round = 0; round < 12; round++) for (const k of round % 2 ? ['new', 'old'] : ['old', 'new']) { const s = sets[k]; for (let i = 0; i < 60; i++) { const a = performance.now(); frame(s); if (round > 1 && i > 5) s.t.push(performance.now() - a); } }
+const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+window.__out = { gpu: gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) };
+for (const k in sets) { const t = sets[k].t.sort((a, b) => a - b); frame(sets[k]); __out[k] = { n: t.length, p50: +t[t.length >> 1].toFixed(2), p95: +t[Math.floor(t.length * .95)].toFixed(2), triangles: r.info.render.triangles, calls: r.info.render.calls }; }
+document.title = 'ready';
+</script>

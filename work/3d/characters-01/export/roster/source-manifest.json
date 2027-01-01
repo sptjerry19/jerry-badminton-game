@@ -1,0 +1,55 @@
+{
+  "revision": 3,
+  "source": "body, heads, outfit and racket by scripts/characters (Blender) on the joints of scripts/athlete.mjs",
+  "bodySourceSha256": "f472b3337227fab0cb4a76ac08aa2512b67d1c289281b66ebc311f5a23d0c482",
+  "variants": {
+    "kai": {
+      "file": "athlete.glb",
+      "bytes": 1624504,
+      "sha256": "8b1f17d51416fcd9e144843caa788bca9381524dd23472f09bede47a865acbc0",
+      "triangles": 63426
+    },
+    "mai": {
+      "file": "roster/mai.glb",
+      "bytes": 1472348,
+      "sha256": "e70fad6b1f4f61ae1f0c00c97c97740c45e3f751d86576f0063b143c06c8ba6f",
+      "triangles": 57494
+    },
+    "jerry": {
+      "file": "roster/jerry.glb",
+      "bytes": 1515260,
+      "sha256": "e0c4cd5382b1626afa3ca7454079240705823e8e895f6041b7f427a8146957b7",
+      "triangles": 59170
+    },
+    "bona": {
+      "file": "roster/bona.glb",
+      "bytes": 1544028,
+      "sha256": "2a56ecce0f25720918e39c2b31109f349b2165cf80109a285d17e3af423c6918",
+      "triangles": 60422
+    },
+    "so10": {
+      "file": "roster/so10.glb",
+      "bytes": 1598040,
+      "sha256": "55c99bfc83c637604b6e151e6f9b60b28b8bfde7f0e95bb879a63dbf89fea364",
+      "triangles": 61976
+    },
+    "so9": {
+      "file": "roster/so9.glb",
+      "bytes": 1517036,
+      "sha256": "32656b99774f12b04a9a71898e463287928e9dabb4161a70ca055adbeebb15bb",
+      "triangles": 59146
+    },
+    "pewpew": {
+      "file": "roster/pewpew.glb",
+      "bytes": 1654360,
+      "sha256": "4a7f98e9ef4ec4553b431a2bcae7c7f45bbc041dc721b632ae308e76746dce03",
+      "triangles": 64828
+    },
+    "xemesis": {
+      "file": "roster/xemesis.glb",
+      "bytes": 1756872,
+      "sha256": "2b57acdc3aaec5d770f1c5ffc9db1282926f97a9573a739cbf03372ce2b5ab5e",
+      "triangles": 68470
+    }
+  }
+}

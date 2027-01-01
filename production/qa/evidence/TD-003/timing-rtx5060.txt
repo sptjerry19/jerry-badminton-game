@@ -1,0 +1,28 @@
+TD-003, 2026-12-31. node scripts/time-courts.mjs compare <old tree>. old = cdd2bc4, before the 3D rebuild; new = this tree. Milliseconds.
+
+ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11) | 13th Gen Intel(R) Core(TM) i5-13400F | Windows 11 Pro | Chrome 159.0.8154.113 | 1600x900, pixel ratio 1
+court, mode | old q1/median/q3 | new q1/median/q3 | new - old, median of rounds (q1, q3)
+jerry-outdoor frame         | 4.10/4.50/5.10 | 5.10/5.50/6.10 | 0.90 (0.70, 1.20)
+jerry-outdoor stream        | 2.44/2.50/2.61 | 2.89/2.99/3.08 | 0.48 (0.39, 0.51)
+school-court frame          | 3.10/3.40/4.00 | 4.30/4.60/5.00 | 1.20 (1.10, 1.30)
+school-court stream         | 1.36/1.39/1.44 | 2.29/2.35/2.45 | 0.92 (0.89, 0.97)
+sunset-park frame           | 3.10/3.30/3.80 | 4.30/4.60/4.90 | 1.20 (1.20, 1.30)
+sunset-park stream          | 1.28/1.34/1.37 | 2.23/2.28/2.34 | 0.94 (0.89, 1.01)
+rooftop-court frame         | 3.20/3.40/3.90 | 4.30/4.60/5.10 | 1.20 (1.00, 1.30)
+rooftop-court stream        | 1.50/1.56/1.58 | 2.45/2.53/2.59 | 0.95 (0.89, 0.98)
+training-center frame       | 3.40/3.80/4.80 | 4.30/4.70/5.40 | 0.70 (0.30, 1.00)
+training-center stream      | 1.73/1.95/2.09 | 2.37/2.52/2.71 | 0.63 (0.34, 0.83)
+professional-arena frame    | 4.20/5.00/5.90 | 5.40/6.30/7.30 | 1.20 (1.00, 1.40)
+professional-arena stream   | 2.60/2.75/2.90 | 3.13/3.30/3.41 | 0.44 (0.30, 0.61)
+night-stadium frame         | 4.50/5.40/6.30 | 5.70/6.60/7.90 | 1.10 (1.00, 1.40)
+night-stadium stream        | 2.65/2.81/2.93 | 3.33/3.52/3.64 | 0.66 (0.57, 0.82)
+championship-arena frame    | 4.70/5.60/6.70 | 5.70/6.50/7.40 | 0.90 (0.70, 1.10)
+championship-arena stream   | 2.75/2.81/3.05 | 3.35/3.49/3.74 | 0.59 (0.51, 0.75)
+
+# old = 10c1deb, before the hair and cloth of TD-001: what those alone cost
+ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11) | 13th Gen Intel(R) Core(TM) i5-13400F | Windows 11 Pro | Chrome 159.0.8154.113 | 1600x900, pixel ratio 1
+court, mode | old q1/median/q3 | new q1/median/q3 | new - old, median of rounds (q1, q3)
+rooftop-court frame         | 3.00/3.60/4.30 | 3.10/3.60/4.20 | -0.20 (-0.30, 0.00)
+rooftop-court stream        | 1.38/1.42/1.59 | 1.64/1.81/1.93 | 0.27 (0.11, 0.28)
+championship-arena frame    | 3.50/4.00/4.90 | 3.40/4.00/4.50 | -0.10 (-0.50, 0.10)
+championship-arena stream   | 1.60/1.70/1.82 | 1.84/1.99/2.15 | 0.27 (0.12, 0.30)
