@@ -22,11 +22,11 @@ export function headband(band, { paint, trim }) {
 export function glasses(eyes) {
   const parts = [], e = 2 / 2.6, pow = q => Math.sign(q) * Math.abs(q) ** e;
   for (const c of eyes) {
-    const s = Math.sign(c[0]), z = c[2] + .0065;
+    const s = Math.sign(c[0]), z = c[2] - .002;
     parts.push(wire(circle(28, a => [c[0] + .0125 * pow(Math.sin(a)), c[1] - .001 + .0098 * pow(Math.cos(a)), z - Math.max(0, s * Math.sin(a)) * .002]), .00075, 0x2a2622, true, 56));
-    parts.push(wire([[c[0] + s * .0125, c[1] + .002, z - .002], [s * .0425, c[1] + .002, c[2] - .012], [s * .0445, c[1] + .001, c[2] - .045], [s * .043, c[1] - .008, c[2] - .056]], .0007, 0x2a2622));
+    parts.push(wire([[c[0] + s * .0125, c[1] + .002, z - .002], [s * .0425, c[1] + .002, c[2] - .016], [s * .0445, c[1] + .001, c[2] - .045], [s * .043, c[1] - .008, c[2] - .056]], .0007, 0x2a2622));
   }
-  const [l, r] = eyes, y = (l[1] + r[1]) / 2, z = (l[2] + r[2]) / 2;
+  const [l, r] = eyes, y = (l[1] + r[1]) / 2, z = (l[2] + r[2]) / 2 - .0085;
   parts.push(wire([[l[0] - .0122, y + .002, z + .0065], [0, y + .0042, z + .0082], [r[0] + .0122, y + .002, z + .0065]], .0007, 0x2a2622));
   return wear('Glasses', parts, { roughness: .3, metalness: .6 });
 }
@@ -35,7 +35,12 @@ export function helmet(crown) {
   const s = skull(crown), y = s.y + .003, w = s.x + .003, d = s.z + .004;
   const turn = (rows, c) => loft(rows.map(([dy, k]) => circle(40, a => [w * k * Math.sin(a), y + dy, s.cz + d * k * Math.cos(a)])), c);
   const badge = new T.CylinderGeometry(.0062, .0062, .002, 20).rotateX(Math.PI / 2 - .12).translate(0, y + .022, s.cz + d * 1.03), chin = Math.min(...crown.filter(p => Math.abs(p[0]) < .01 && p[2] > s.cz).map(p => p[1]));
+  // The strap lies on the cheeks, however full they are.
+  const strap = m => [-.004, -.020, -.040, -.056].map((dy, i) => { const z = s.cz + [.012, .016, .020, .026][i], near = crown.filter(p => p[0] * m > 0 && Math.abs(p[1] - y - dy) < .005 && Math.abs(p[2] - z) < .006).map(p => Math.abs(p[0])); return [m * (Math.max(0, ...near.filter(x => x < w * 1.12)) + .0014 || w), y + dy, z]; });
+  // A raised five-pointed star on the badge.
+  const points = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? .0019 : .0049; return new T.Vector2(r * Math.sin(a), r * Math.cos(a)); });
+  const flat = new T.ExtrudeGeometry(new T.Shape(points), { depth: .0007, bevelEnabled: true, bevelSize: .0003, bevelThickness: .0005, bevelSegments: 1 }), star = flat.setIndex([...Array(flat.attributes.position.count).keys()]).rotateX(-.12).translate(0, y + .022 + .0001, s.cz + d * 1.03 + .0011);
   return wear('OwnHat', [turn([[-.004, 1], [.012, 1.03], [.028, .99], [.042, .85], [.052, .62], [.058, .32], [.059, .02]], 0x4c5a34), turn([[-.020, 1.60], [-.0185, 1.63], [-.017, 1.62], [-.006, 1.32], [.002, 1.04]], 0x4c5a34), turn([[.001, .99], [-.008, 1.30], [-.020, 1.60]].reverse(), 0x3a4528),
-    turn([[.001, 1.045], [.003, 1.055], [.011, 1.05], [.012, 1.03]], 0x38421f), tint(badge, 0xc8202a),
-    wire([[-w, y - .004, s.cz + .012], [-w * .93, y - .04, s.cz + .02], [0, chin - .002, s.cz + .034], [w * .93, y - .04, s.cz + .02], [w, y - .004, s.cz + .012]], .0011, 0x2a2620, false, 40)], { roughness: .85, side: T.DoubleSide });
+    turn([[.001, 1.045], [.003, 1.055], [.011, 1.05], [.012, 1.03]], 0x38421f), tint(badge, 0xc8202a), tint(star, 0xf2c230),
+    wire([...strap(-1), [0, chin - .002, s.cz + .034], ...strap(1).reverse()], .0011, 0x2a2620, false, 56)], { roughness: .85, side: T.DoubleSide });
 }

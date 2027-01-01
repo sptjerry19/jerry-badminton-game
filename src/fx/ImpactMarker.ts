@@ -4,7 +4,7 @@ const DEFAULT_OUTER_RADIUS=.32;
 export class ImpactMarker {
  readonly group=new Group();
  constructor(scene:Scene,color=0xffd23f,dashed=false){
-  const segments=dashed?12:1;const material=new MeshBasicMaterial({color,side:DoubleSide,transparent:true,opacity:.82,depthWrite:false});
+  const segments=dashed?12:1;const material=new MeshBasicMaterial({color,side:DoubleSide,forceSinglePass:true,transparent:true,opacity:.82,depthWrite:false});
   for(let i=0;i<segments;i++){
    const ring=new Mesh(new RingGeometry(.28,DEFAULT_OUTER_RADIUS,dashed?6:56,1,i*2*Math.PI/segments,2*Math.PI/segments*(dashed?.62:1)),material);
    ring.rotation.x=-Math.PI/2;this.group.add(ring);

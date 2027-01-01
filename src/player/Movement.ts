@@ -1,6 +1,17 @@
 import * as THREE from 'three';
 import type { GameConfig } from '../game/GameConfig';
+import type { Side } from '../game/types';
 import { moveTowardsAngle } from '../core/math';
+
+/**
+ * Turn a wish read along the court (y towards the net, x to the right as the player of `side` sees it) into the basis
+ * of `facingYaw` that PlayerIntent carries. At most 1 long, so that rounding for the network keeps the direction.
+ */
+export function courtMove(x: number, y: number, side: Side, facingYaw: number): { x: number; y: number } {
+  const share = (side === 'near' ? 1 : -1) / Math.max(1, Math.hypot(x, y)), wx = x * share, wz = -y * share;
+  const c = Math.cos(facingYaw), s = Math.sin(facingYaw);
+  return { x: c * wx - s * wz, y: -s * wx - c * wz };
+}
 
 /** Camera-relative wish direction. yaw 0 looks toward -z. |out| <= 1 (diagonals normalized). */
 export function computeWishDir(moveX: number, moveY: number, camYaw: number, out: THREE.Vector3): THREE.Vector3 {

@@ -3,10 +3,10 @@ export function controlsReference():HTMLElement{
  const section=document.createElement('div');section.className='jb-controls-reference';
  section.append(group('Bàn phím và chuột',[
    ['W A S D','Di chuyển'],['Chuột','Rê ngang để chọn hướng, lên xuống để chọn xa gần'],
-   ['Shift','Chạy nhanh'],['Space','Nhảy'],
+   ['Shift','Chạy nhanh'],['Space','Nhảy'],['V','Đổi góc nhìn: từ trên cao hoặc sau lưng'],
    ['E / Space + E','Vào vòng đón rồi bấm E để đập đứng hoặc Space + E để đập nhảy. Bấm sớm để giữ lệnh; không đập cầu ngang vai hoặc thấp hơn.'],
    ['Space + giữ trái','Nhả chuột trái khi đang nhảy để đập xuống. Cần đón cầu cao và ở trong tầm vợt.'],
-   ['Q','Nhoài về điểm rơi và tự đỡ cầu nếu với tới. Không cần giữ Shift.'],
+   ['Q','Nhoài về điểm rơi và tự đỡ cầu nếu với tới. Rê chuột trong lúc nhoài để chỉnh điểm rơi. Không cần giữ Shift.'],
    ['Chuột trái','Vung từ trên xuống. Đập cầu cao, tạt thuận tay ngang người. Giữ rồi nhả để tăng lực.'],
    ['Ngắm gần lưới + trái','Bỏ nhỏ, chém khi ngắm chéo hoặc xoa cầu khi đứng sát lưới.'],
    ['Chuột phải','Vung từ dưới lên. Bấm nhanh để thủ; giữ rồi nhả để tăng lực.'],
@@ -21,7 +21,7 @@ export function controlsReference():HTMLElement{
    ['RT (R2)','Vung từ trên xuống, như chuột trái. Bấm một lần để giao cầu; giữ rồi nhả để tăng lực'],
    ['LT (L2)','Vung từ dưới lên, như chuột phải'],['X (□)','Đập'],['A (✕)','Nhảy. Trong menu: bấm nút đang chọn'],
    ['B (○)','Cứu cầu. Trong menu: quay lại'],['LB (L1)','Giữ để chạy nhanh, hoặc nhấn giữ cần trái'],
-   ['Kéo cần trái xuống','Khi nhả RT là phông cầu cao, khi nhả LT là bung cầu'],['Nhấn cần phải','Đổi Bổng / Thấp / Tự động'],
+   ['Kéo cần trái xuống','Khi nhả RT là phông cầu cao, khi nhả LT là bung cầu'],['Nhấn cần phải','Đổi Bổng / Thấp / Tự động'],['Y (△)','Đổi góc nhìn'],
    ['D-pad','Tập luyện: ← → đổi bài, ↑ bắn cầu, ↓ tự bắn. Đánh đôi: ↑ ← → gọi đồng đội. Online: nhắn nhanh'],
    ['View (Create)','Đặt lại bài tập'],['Menu (Options)','Tạm dừng']
   ]));

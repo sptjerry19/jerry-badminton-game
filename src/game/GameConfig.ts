@@ -9,6 +9,9 @@ export const config = {
     fov: 72, sprintFovBoost: 5, distance: 3.4, minDistance: 2.2, maxDistance: 6, targetHeight: 1.15,
     /** Doubles: a player this close to the line of sight fades to `fadeOpacity`. */ fadeRadius: 0.55, fadeOpacity: 0.28,
     minHeight: 0.35, sensitivity: 0.0022, /** Độ nhạy mặc định, mốc để tính hệ số cho mọi cách ngắm. */ baseSensitivity: 0.0022, invertY: false, pitchMin: -1.1, pitchMax: 1.3, aimMaxDist: 22, aimNetMargin: 0.5, aimHeightPitchStep: 0.10,
+    /** Góc nhìn từ trên cao, đứng yên: cao, lùi sau lưới, điểm nhìn trên sàn; halfWidthTan giữ bề ngang sân khi màn hình hẹp. ringScale: vòng ngắm to hơn vì nhìn từ xa.
+     *  deep: nhân vật lùi từ `from` tới `to` mét sau lưới thì camera nghiêng dần xuống và mở rộng để không mất người. */
+    high: { height: 7.6, back: 12.4, lookZ: 1.3, fov: 44, halfWidthTan: 0.36, ringScale: 1.35, deep: { from: 6.8, to: 9.2, lookZ: 3.2, fov: 57 } },
   },
   movement: {
     walkSpeed: 4.0, sprintSpeed: 5.8, groundAccel: 30, groundDecel: 36, airAccel: 5, turnSpeedDeg: 720, swingSpeedMul: 0.5,

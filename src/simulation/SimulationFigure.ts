@@ -24,6 +24,9 @@ export interface SimulationFigure {
   yaw: number;
   action: PlayerController['lungeDive']['state'];
   distance: number;
+  /** How the rally ended for this player while it is shown, and whether a service is being prepared. Only the picture reads them. */
+  mood: 'celebrate' | 'sad' | null;
+  tossing: boolean;
 }
 
 /** Parse the same self-contained, game-ready athlete model from an in-memory GLB. */
@@ -52,6 +55,6 @@ export async function createSimulationFigure(
     root, rig, animation: new AnimationController(rig), swing,
     serve: new ServeSystem(player, swing, shuttle, events),
     body: new BodyHitbox(player.side), local: new THREE.Vector3(), prev: player.pos.clone(),
-    yaw: player.facingYaw, action: 'none', distance: 0,
+    yaw: player.facingYaw, action: 'none', distance: 0, mood: null, tossing: false,
   };
 }

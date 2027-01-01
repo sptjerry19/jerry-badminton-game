@@ -1,6 +1,0 @@
-// Kiểm tra: góc gập từng đốt ngón và khoảng cách tới trục cán (mét mô hình).
-import { Vector3 } from 'three'; import { REST, fit } from './body.mjs'; import { joints, shape, bodyFaces } from './mh.mjs'; import { LOOKS } from './looks.mjs';
-const at = shape(LOOKS.kai.shape), j = joints(at); let lo = 99, hi = -99; for (const { c } of bodyFaces) for (const [i] of c) { lo = Math.min(lo, at[i][1]); hi = Math.max(hi, at[i][1]); }
-const M = fit(j, hi, lo, 'L'), G = new Vector3(...REST.G), A = new Vector3(...REST.A).normalize(), P = (b, e) => new Vector3(...j[b][e]).applyMatrix4(M(b));
-console.log('scale', .975 / (hi - lo), 'wrist', P('wrist.L', 'head').toArray(), 'muốn', REST.W);
-for (const f of [1, 2, 3, 4, 5]) console.log(f, [1, 2, 3].map(i => { const b = `finger${f}-${i}.L`, d = P(b, 'tail').sub(P(b, 'head')), prev = i > 1 ? P(`finger${f}-${i - 1}.L`, 'tail').sub(P(`finger${f}-${i - 1}.L`, 'head')) : new Vector3(...REST.F); const off = p => p.sub(G).addScaledVector(A, -p.dot(A)).length(); return `gập ${(d.angleTo(prev) * 57.3).toFixed(0)} dài ${(d.length() * 1000).toFixed(1)}mm cách trục ${(off(P(b, 'head')) * 1000).toFixed(1)}→${(off(P(b, 'tail')) * 1000).toFixed(1)}`; }).join(' | '));

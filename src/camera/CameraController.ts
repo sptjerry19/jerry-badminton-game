@@ -69,6 +69,9 @@ export class CameraController {
     p.y = clamp(p.y, config.camera.minHeight, HALL.ceilingY - WALL_MARGIN);
   }
 
+  /** How far a hit or a landing shakes the picture now; for views that do not follow the player. */
+  get offset(): Readonly<THREE.Vector3> { return this.impulse; }
+
   /** Unit view direction (after the last update). */
   forward(out: THREE.Vector3): THREE.Vector3 { return out.copy(this.fwd); }
 

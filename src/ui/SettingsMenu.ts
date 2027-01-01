@@ -14,8 +14,8 @@ type Amount=Exclude<{[K in keyof Settings]:Settings[K] extends number?K:never}[k
 const LIMITS:Readonly<Record<Amount,readonly [min:number,max:number,step:number]>>={sensitivity:[.0005,.008,.000075],volume:[0,1,.01],buttonSize:[.8,1.4,.05],hitX:[0,1,.05],hitY:[0,1,.05]};
 const TABS=['Điều khiển','Hình ảnh','Âm thanh','Hỗ trợ'];
 /** What "Đặt lại mục này" gives back, by tab. */
-const GROUPS:readonly (readonly (keyof Settings)[])[]=[['sensitivity','leftHanded','invertY','buttonSize','hitX','hitY'],
- ['graphics','motion','showTrail','fps','showSmash','showCelebration','showPerf'],['sound','volume'],['moveAssist','showLanding','practiceAssist']];
+const GROUPS:readonly (readonly (keyof Settings)[])[]=[['cameraView','sensitivity','leftHanded','invertY','buttonSize','hitX','hitY'],
+ ['graphics','motion','showTrail','fps','showSmash','showCelebration','showPerf'],['sound','music','volume'],['moveAssist','showLanding','practiceAssist']];
 const ASSIST_NOTE='Thiết lập cho trận đấu. Không dùng khi xếp hạng.';
 export interface SettingsActions{
  back():void;changed(settings:Settings):void;controls():void;
@@ -70,13 +70,14 @@ export class SettingsMenu extends MenuPage{
   const touch=document.body.classList.contains('jb-touch')||matchMedia('(pointer: coarse)').matches,assist=this.toggle('Tự chạy đến cầu','moveAssist',this.locked??ASSIST_NOTE);
   for(const b of assist.querySelectorAll('button'))b.disabled=this.locked!==null;
   switch(this.tab){
-   case 0:return [this.slider('Độ nhạy ngắm','sensitivity','Thử bằng cách rê chuột trên sân.'),row('Tay thuận',this.choose('Tay thuận','leftHanded',[['Trái',true],['Phải',false]])),this.toggle('Đảo trục dọc','invertY'),
+   case 0:return [row('Góc nhìn',this.choose('Góc nhìn','cameraView',[['Từ trên cao','high'],['Sau lưng','low']]),touch?'Đổi nhanh trong trận bằng nút máy quay.':'Đổi nhanh trong trận bằng phím V.'),
+    this.slider('Độ nhạy ngắm','sensitivity','Thử bằng cách rê chuột trên sân.'),row('Tay thuận',this.choose('Tay thuận','leftHanded',[['Trái',true],['Phải',false]])),this.toggle('Đảo trục dọc','invertY'),
     ...(touch?[this.slider('Cỡ nút','buttonSize'),this.slider('Đưa nút đánh vào trong','hitX'),this.slider('Nâng nút đánh','hitY')]:[]),
     row('Bảng điều khiển',act('controls','Xem phím và nút '+nightIcon('next'),()=>this.actions.controls()))];
    case 1:return [row('Độ phân giải',this.choose('Độ phân giải','graphics',[['Thấp','low'],['Vừa','medium'],['Cao','high']])),this.toggle('Chuyển động sảnh','motion','Camera, nhân vật và menu.'),this.toggle('Hiệu ứng sân','showTrail','Ánh đèn, bụi sáng và vệt cầu.'),
     row('Khung hình',this.choose('Khung hình','fps',[['30 FPS',30],['60 FPS',60]])),this.toggle('Hiệu ứng đập','showSmash'),this.toggle('Pháo giấy ăn mừng','showCelebration'),this.toggle('Hiện số đo khung hình','showPerf'),
     ...(touch?[row('Toàn màn hình',act('full','Bật / tắt '+nightIcon('expand'),()=>toggleFullscreen(text=>this.actions.explain('Toàn màn hình',text)),'outline'))]:[])];
-   case 2:return [this.toggle('Âm thanh','sound'),this.slider('Âm lượng','volume'),row('Tiếng vợt',act('test','Nghe thử '+nightIcon('sound'),()=>{
+   case 2:return [this.toggle('Âm thanh','sound'),this.toggle('Nhạc nền','music','Chỉ phát ở sảnh và các menu.'),this.slider('Âm lượng','volume'),row('Tiếng vợt',act('test','Nghe thử '+nightIcon('sound'),()=>{
     if(this.settings.sound&&this.settings.volume)this.actions.test();else this.actions.toast('Âm thanh đang tắt');},'outline'))];
    default:return [assist,row('Điểm rơi',this.choose('Điểm rơi','showLanding',[['Tự động',null],['Hiện',true],['Ẩn',false]])),this.toggle('Hỗ trợ khi tập','practiceAssist')];
   }

@@ -35,6 +35,9 @@ export class AnimationController {
   private springX = 0; private springZ = 0;
   private lastX = 0; private lastZ = 0;
 
+  /** What the last tick animated, for the picture; nothing in the simulation reads it back. */
+  context: Readonly<LocoCtx> | null = null;
+
   /** The rig receives one pose per simulation update. */
   constructor(private readonly rig: Pick<ChibiRig, 'apply'>) {}
 
@@ -43,6 +46,7 @@ export class AnimationController {
 
   /** Apply procedural locomotion, optionally layering an independent upper pose. */
   update(dt: number, loco: LocoCtx, upper: UpperPose | null): void {
+    this.context = loco;
     const mode = locoMode(loco);
     const changingMode = this.mode !== null && mode !== this.mode;
     if (changingMode && !(this.mode === 'down' && mode === 'getUp')) {

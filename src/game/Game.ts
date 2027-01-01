@@ -32,6 +32,7 @@ import { SeatMarkers } from '../fx/SeatMarkers';
 import { TeamCalls } from '../ui/TeamCalls';
 import type { SimulationFigure as Figure } from '../simulation/SimulationFigure';
 import { advanceSimulationFigure } from '../simulation/AdvanceFigure';
+import { endBoot } from '../ui/BootScreen';
 import { CharacterLoadMenu } from '../ui/CharacterLoadMenu';
 import { PlayerController } from '../player/PlayerController';
 import { locoMode } from '../player/poses/Locomotion';
@@ -90,10 +91,13 @@ import { readReplay, replayLineup, type Replay } from '../replay/Replay';
 import { placeCamera } from '../replay/replayAngles';
 import { ReplayPlayer } from '../replay/ReplayPlayer';
 import { ReplayRecorder } from '../replay/ReplayRecorder';
+import { MatchPresenter } from '../player/motion/MatchPresenter';
 import { ReplayScreen } from '../ui/ReplayScreen';
 import type { Outfit } from '../wardrobe/WardrobeCatalog';
 import type { OnlineMatchStage } from '../online/OnlineMatch';
 import { portraitView } from '../camera/portraitView';
+import { highView } from '../camera/highView';
+import { courtMove } from '../player/Movement';
 import { holdLandscape } from '../ui/Fullscreen';
 import { AssistControl, orderLabel } from '../assist/AssistControl';
 import { assistAllowed, assistOffText, type AssistCase } from '../assist/assistRules';
@@ -258,7 +262,11 @@ export class Game {
  private readonly courtAim=new THREE.Vector3(0,0,-3);
 
  private readonly pivot=new THREE.Vector3();
+ private readonly cuePoint=new THREE.Vector3();
  private readonly shuttleRender=new THREE.Vector3();
+ /** Draws the players' bodies over the poses of the simulation, which never reads them. `shown` is the match time of the last picture. */
+ private readonly presenter=new MatchPresenter();
+ private shown=0;
  private testAim:THREE.Vector3|null=null;
  private virtual:{kind:'power'|'soft';remaining:number;first:boolean}|null=null;
 
@@ -274,6 +282,7 @@ export class Game {
   document.getElementById('start-overlay')?.remove();
   document.body.append(this.ui);
   this.hud.pause.onclick=()=>{if(this.view==='play')this.doPause();};
+  this.hud.view.onclick=()=>this.switchCamera();
   if(!initial&&matchMedia('(pointer: coarse)').matches){
    this.pad=new TouchPad(this.hud.el,()=>this.getTouchFrame(),()=>this.pauseTouch(),code=>this.practiceCommand(code),order=>{if(this.assisted)this.assist.order(order);});
    this.setTouchInput(this.pad.input);
@@ -297,7 +306,7 @@ export class Game {
   },enter:()=>this.finishCharacterLoad(),back:()=>this.backFromCharacterLoad()});
   this.settingsMenu=new SettingsMenu(this.ui,{back:()=>this.leaveSettings(),controls:()=>this.show('controls'),toast:text=>this.shell.toast(text),
    test:()=>void this.audio.unlock().then(()=>this.audio.racketHit(40)),explain:(title,text)=>this.shell.tell(title,text),changed:s=>{
-   this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);this.audio.setMuted(!s.sound);this.shell.settings(s);
+   this.showPrediction=s.showLanding;this.audio.setVolume(s.volume);this.audio.setMuted(!s.sound);this.audio.music.enable(s.music);this.shell.settings(s);
    this.perf.el.hidden=!s.showPerf;
    if(s.moveAssist!==this.moveAssist){this.moveAssist=s.moveAssist;this.assist.clear();holdLandscape(!s.moveAssist);}
    // Other sliders report every step of a drag; resizing the renderer for them would stutter.
@@ -379,6 +388,7 @@ export class Game {
   this.social.sound.play=()=>this.audio.message();
   // Browsers let a page make sound only after a press; a member can get messages before any match has started.
   window.addEventListener('pointerup',()=>{if(this.social.session.user&&this.social.sound.on)void this.audio.unlock();});
+  this.audio.wakeOn(window);
   // A stored sign-in is read at once, so the lobby opens on the member's profile; requests answer later.
   void this.social.start();
   // Staying signed out is no change, so nothing was told about it.
@@ -387,12 +397,12 @@ export class Game {
   if(initial)this.enter(initial,false);
   // A room link may have opened its own menu already.
   else if(this.view!=='online')this.show('main');
-  if(initial||this.view==='online')requestAnimationFrame(()=>document.getElementById('boot-loading')?.remove());
+  if(initial||this.view==='online')requestAnimationFrame(endBoot);
  }
  /** Begin the render/simulation loop. */
  start():void{this.loop.start();}
  /** Stop frame processing and remove this instance's UI and top-level listeners. */
- dispose():void{this.loop.stop();window.removeEventListener('keydown',this.onKey);window.removeEventListener('resize',this.resize);
+ dispose():void{this.loop.stop();this.audio.dispose();window.removeEventListener('keydown',this.onKey);window.removeEventListener('resize',this.resize);
   window.removeEventListener('pointerdown',this.onCourtClick);window.removeEventListener('blur',this.onBlur);this.gamepad.dispose();
   this.online.dispose();this.hub.dispose();this.social.dispose();this.menu.dispose();this.shell.dispose();this.pad?.dispose();this.courtScene.dispose();this.wardrobeLook?.look.dispose();this.ui.remove();this.debug.dispose();this.tuning.dispose();this.hitDebug.dispose();}
  /** Place Kai in dev mode without sweeping a capsule across the court. */
@@ -554,10 +564,15 @@ export class Game {
   // The result is shown over the court it was played on.
   if(before.mode.kind==='match'&&before.mode.doubles&&before.roster)for(const f of Object.values(this.roster.partners))if(f)f.root.visible=true;
  }
+ private presentPlayers(players:readonly (readonly [PlayerController,Figure|undefined])[],at:number):void{
+  const dt=Math.max(0,Math.min(.05,at-this.shown));this.shown=at;
+  this.presenter.frame(players,this.shuttle,this.shuttleRender,dt);
+ }
  private renderReplay(dt:number):void{
   const {player,labels}=this.watched!,from=player.tick,alpha=player.frame(dt),{angle}=this.replayScreen;
   for(const {player:pl,figure:f} of player.seats){f.root.position.lerpVectors(f.prev,pl.pos,alpha);f.root.rotation.y=f.yaw+wrapAngle(pl.facingYaw-f.yaw)*alpha;}
   this.shuttleView.sync(alpha);this.shuttle.renderPosition(alpha,this.shuttleRender);
+  this.presentPlayers(player.seats.map(s=>[s.player,s.figure] as const),(player.tick+alpha)*config.physics.fixedDt);
   // A jump leaves no streak across the court.
   if(player.jumped)this.trail.clear();
   if(player.tick!==from)this.trail.update(this.shuttleRender,this.shuttle.inPlay);
@@ -620,6 +635,7 @@ export class Game {
   this.gamepad.clear();
   this.settleAccount();
   if(this.onCourt)this.social.realtime.pause();else this.social.realtime.resume();
+  this.audio.music.play(!this.onCourt);
   if(view==='pause')this.social.realtime.refreshCounts();
   // A match may have paid, or another device may have bought something.
   if(view==='main'||view==='wardrobe')void this.social.economy.refresh();
@@ -798,6 +814,7 @@ export class Game {
   const rules=new DoublesRules(mode.points,roster,roster.seatsOnSide('near')[0]!.id,roster.seatsOnSide('far')[0]!.id);
   this.flow=new MatchFlow(rules,new RallyReferee(),this.events,roster);
   this.doubles={flow:this.flow,rules,shuttle:this.shuttle,tactics:new DoublesTactics(seats),seats,localId:roster.localControllerSeatId};
+  this.seatMarkers.prepare(this.renderer,this.camera,seats.map(s=>s.figure.root));
  }
  private leaveDoubles():void{
   this.doubles=null;this.kai.seatId=this.mai.seatId=undefined;
@@ -956,14 +973,22 @@ export class Game {
  private courtKey(code:string):boolean{
   if(this.online.match&&!this.online.covered&&this.doubles&&this.teamCalls.key(code))return false;
   if(this.online.chatKey(code))return true;
+  if(code==='KeyV'){this.switchCamera();return false;}
   if(this.online.match)return false;
   if(this.flow.state==='interval')this.flow.skipInterval();
   if(this.doubles&&this.teamCalls.key(code))return false;
   this.practiceCommand(code);return false;
  }
+ /** The match is seen from high behind the baseline, with the whole court in the picture. */
+ private get fromHigh():boolean{return this.settingsMenu.settings.cameraView==='high';}
+ /** The other view of the match, kept for the next one. */
+ private switchCamera():void{
+  if(this.view==='play'&&!this.online.covered)this.settingsMenu.change({cameraView:this.fromHigh?'low':'high'});
+ }
  /** A button of the controller on court; strokes and movement are read with every tick instead. */
  private padPress(button:PadButton):void{
   if(button==='start'){this.leaveCourt();return;}
+  if(button==='y'){this.switchCamera();return;}
   if(!this.online.match&&this.flow.state==='interval')this.flow.skipInterval();
   if(button==='r3'&&!this.online.match&&!this.runtime.freeCam)this.cam.cycleAimHeight();
   const code=padCommand(button,{training:this.mode.kind==='training',doubles:Boolean(this.doubles),online:Boolean(this.online.match),mode:this.training.mode});
@@ -1030,6 +1055,8 @@ export class Game {
 
   delete i.autoStroke;
   if(this.gamepad.active)this.gamepad.input.apply(i);
+  // This camera does not turn with the aim, so neither may the directions of the keys.
+  if(this.fromHigh){const move=courtMove(i.moveX,i.moveY,this.controlSide()??'near',i.facingYaw);i.moveX=move.x;i.moveY=move.y;}
 
   i.aim.copy(this.courtAim);
   if(this.testAim)i.aim.copy(this.testAim);
@@ -1137,8 +1164,9 @@ export class Game {
   }
   // The match cannot stop for a hard hit, so the picture does.
   if(match&&this.hitStop>0)return;
-  for(const [pl,f] of this.doubles?this.doubles.seats.map(s=>[s.player,s.figure] as const)
-   :(['near','far'] as const).map(side=>[this.player(side),this.figure[side]] as const)){
+  const players=this.doubles?this.doubles.seats.map(s=>[s.player,s.figure] as const)
+   :(['near','far'] as const).map(side=>[this.player(side),this.figure[side]] as const);
+  for(const [pl,f] of players){
    if(f){f.root.position.lerpVectors(f.prev,pl.pos,alpha);f.root.rotation.y=f.yaw+wrapAngle(pl.facingYaw-f.yaw)*alpha;}
   }
   const seat=match&&this.controlSide();
@@ -1149,7 +1177,16 @@ export class Game {
   if(!this.runtime.freeCam){
    this.pivot.copy((seen?.figure??this.figure[v])?.root.position??viewed.pos);this.pivot.y+=config.camera.targetHeight;
    const upright=this.onTouch&&this.assisted?portraitView(this.camera.aspect,v):null;
-   if(upright)placeCamera(this.camera,upright);else this.cam.update(dt,this.pivot,{sprinting:viewed.sprinting});
+   const fixed=upright??(this.fromHigh?highView(this.camera.aspect,v,Math.abs(this.pivot.z)):null);
+   // Runs behind a fixed view too: it settles the shaking and is in place when the view is switched.
+   this.cam.update(dt,this.pivot,{sprinting:viewed.sprinting});
+   if(fixed){placeCamera(this.camera,fixed);if(!upright)this.camera.position.add(this.cam.offset);}
+   const high=fixed!==null&&!upright;
+   this.aimRing.setBold(high);
+   // The timing cue stays on the player, who is no longer in the middle of the picture.
+   if(high)this.camera.updateMatrixWorld();
+   this.hud.setHigh(high?this.cuePoint.copy(this.pivot).setY(0).project(this.camera):null);
+   this.hud.view.hidden=upright!==null;
    this.pad?.setUpright(upright!==null);
   }
   const play=this.view==='play',practice=this.mode.kind==='training',live=play&&this.shuttle.inPlay,assisted=this.assisted;
@@ -1158,6 +1195,8 @@ export class Game {
   const labels=this.rosterLabels();this.courtScene.updateScore(this.flow.rules.score,practice,labels);
   this.aimRing.update(this.aimPoint,this.aimValid);this.aimRing.setVisible(play&&local!==null);
   this.shuttle.renderPosition(alpha,this.shuttleRender);
+  // Online the picture has its own clock, which runs on with the page's.
+  this.presentPlayers(players,match?this.shown+dt:this.time+alpha*config.physics.fixedDt);
   // Only strokes of the player wearing it draw the wardrobe's trail.
   const ownFlight=local!==null&&this.shuttle.lastHitter===local&&(!d||this.shuttle.lastHitterSeat===d.localId);
   this.trail.update(this.shuttleRender,live&&config.fx.trail,ownFlight?this.camera.position:undefined);

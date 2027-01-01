@@ -22,7 +22,7 @@
 ## Look and references
 - Look: chibi toon characters with black outlines, three courts (outdoor park, training hall, professional arena) with white lines and low-poly spectators; yellow shuttle trail, red-orange on a smash.
 - References: just volleyball (low third-person camera, ground aim marker, feel). Its names, characters, court, colours and UI are not copied.
-- View: 3D · Camera: low third person behind the player; the mouse moves the aim point and the camera turns slightly with it.
+- View: 3D · Camera: two views, switched during play. High and still behind the own baseline with the whole court in the picture (default), or low third person behind the player, turning slightly with the aim. The mouse, or a drag on a stroke button, moves the aim point.
 
 ## First minute
 Click to start, move behind the baseline, aim the ring into the other court, serve, and return Mai's replies until the first point is called. A timing grade appears after every hit. *(guessed)*

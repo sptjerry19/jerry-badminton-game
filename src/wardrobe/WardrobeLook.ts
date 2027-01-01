@@ -24,6 +24,15 @@ function meshes(node:THREE.Object3D|undefined):THREE.Mesh[]{
  return out;
 }
 
+/** Heights between which a fading shirt changes colour, in model metres. */
+const FADE={from:.555,to:.735};
+/** The same cloth with its colour running up from `low` to `high`. */
+function faded(cloth:THREE.BufferGeometry,low:number,high:number):THREE.BufferGeometry{
+ const out=cloth.clone(),at=out.getAttribute('position'),a=new THREE.Color(low),b=new THREE.Color(high),rgb=new Float32Array(at.count*3);
+ for(let i=0;i<at.count;i++)a.clone().lerp(b,THREE.MathUtils.smoothstep(at.getY(i),FADE.from,FADE.to)).toArray(rgb,i*3);
+ out.setAttribute('color',new THREE.BufferAttribute(rgb,3));return out;
+}
+
 /**
  * A fitting touches only canonical render meshes. Grip, pivots, racket-face
  * collision anchor, pose, hit radius and contact calculations stay untouched.
@@ -110,6 +119,7 @@ export class WardrobeLook{
   if(material.name==='Jacket'){
    if(item.dye!==undefined&&material instanceof THREE.MeshStandardMaterial){
     const own=material.clone();own.color.set(item.dye);material=own;
+    if(item.fade!==undefined){own.color.set(0xffffff);own.aoMapIntensity=.45;geometry=faded(geometry,item.fade,item.dye);}
    }
   }else if(item.paint){
    const prior=geometry;geometry=repaint(prior,item.paint,this.paints);

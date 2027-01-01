@@ -1,6 +1,10 @@
 // Small mesh kit: a vertex is a flat array [position 3, normal 3, uv 2, bone weights…], a mesh is {v, f}.
 import { Matrix4, Vector3 } from 'three';
 export const BONES = ['hips', 'torso', 'head', 'clavL', 'clavR', 'armL', 'armR', 'foreL', 'foreR', 'twistL', 'twistR', 'handL', 'handR', 'legL', 'legR', 'kneeL', 'kneeR', 'ankleL', 'ankleR'];
+/** Finger joints of one hand from the thumb to the little finger, root first. A row of weights holds their shares after those of BONES, as parts of what the hand has. */
+export const FINGERS = [1, 2, 3, 4, 5].flatMap(f => [1, 2, 3].map(j => `finger${f}-${j}`));
+/** Where the finger bones of the left and the right hand begin among all bones: after BONES and the helpers of rig.mjs. */
+export const FINGER_AT = { L: 31, R: 46 };
 const W = 8, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const unit = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
@@ -34,7 +38,7 @@ export function cut(m, level) {
   return { v, f };
 }
 export const centre = c => [0, 1, 2].map(k => (c[0][k] + c[1][k] + c[2][k]) / 3);
-export const dominant = c => { let best = 0, id = 0; for (let k = W; k < c[0].length; k++) { const s = c[0][k] + c[1][k] + c[2][k]; if (s > best) { best = s; id = k - W; } } return BONES[id]; };
+export const dominant = c => { let best = 0, id = 0; for (let k = W; k < W + BONES.length; k++) { const s = c[0][k] + c[1][k] + c[2][k]; if (s > best) { best = s; id = k - W; } } return BONES[id]; };
 /** Connected pieces of a mesh given by face vertex ids. */
 export function islands(faces, count) {
   const up = Array.from({ length: count }, (_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };

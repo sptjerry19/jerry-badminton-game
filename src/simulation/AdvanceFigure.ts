@@ -81,6 +81,8 @@ export function poseSimulationFigure(pl: PlayerController, f: SimulationFigure, 
     courtPosition: pl.pos, courtYaw: pl.facingYaw, courtBounds: pl.bounds,
     lunge: action, distance: f.distance, actionT: dive.elapsed, diveDuration: dive.duration, diveSetback: dive.setback,
   };
+  f.mood = waiting && frame.rallyWinner !== null ? (frame.rallyWinner === pl.side ? 'celebrate' : 'sad') : null;
+  f.tossing = f.mood === null && !diving && f.swing.state === 'ready' && server === pl.side && action === 'none' && (f.serve.state === 'holding' || f.serve.state === 'tossed');
   f.swing.guide(shuttle);
   f.animation.update(dt, ctx, diving ? null : waiting && frame.rallyWinner !== null
     ? out => reactionPose(frame.rallyWinner === pl.side ? 'celebrate' : 'sad', frame.reactionTime, out)

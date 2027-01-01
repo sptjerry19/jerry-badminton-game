@@ -37,12 +37,21 @@ for name, src in skins.items():
     # Accessories join the skin mesh with uv 0,0, where the picture has to be plain white.
     im.paste((255, 255, 255), (0, 0, 48, 48)); save(im, 'skin-' + name, 86)
 grey = fit(Image.open(find(skins['asian-male'])).convert('L'), 2048)
-pores = ImageChops.subtract(grey, grey.filter(ImageFilter.GaussianBlur(5)), .5, 128)
-save(fit(bumps(pores, 1.1), 1024), 'skin-normal', 82)
+# Pores and stubble from the fine detail, creases of lips, lids, knuckles and knees from the broader one.
+pores = ImageChops.subtract(grey, grey.filter(ImageFilter.GaussianBlur(3)), .5, 128); creases = ImageChops.subtract(grey, grey.filter(ImageFilter.GaussianBlur(14)), .8, 128).filter(ImageFilter.GaussianBlur(1.5))
+# Half size: the weave repeats and skin is soft, so twice the texels cost phones four times the memory for nothing visible.
+save(fit(over(bumps(pores, .7), bumps(creases, .9)), 1024), 'skin-normal', 84)
+# Skin is duller in its pores and creases, and moist on the lips, which are redder than the rest.
+red, green, _ = fit(Image.open(find(skins['asian-male'])).convert('RGB'), 2048).split()
+warm = ImageChops.subtract(red, green).filter(ImageFilter.GaussianBlur(4)); lips = warm.point(lambda v: max(0, min(70, (v - 78) * 3)))
+dull = ImageChops.subtract(creases, lips, 1, 20).point(lambda v: max(70, min(215, int(150 + (v - 148) * 1.5)))); fine = pores.point(lambda v: max(0, min(255, int(128 + (128 - v) * .8))))
+rough = ImageChops.add(dull, fine, 1, -128); save(fit(Image.merge('RGB', [Image.new('L', rough.size, 255), rough, Image.new('L', rough.size, 0)]), 1024), 'skin-rough', 82)
 for name, src in {'shirt-male': 'male_casualsuit06', 'shirt-female': 'female_casualsuit02', 'knit': 'male_casualsuit02', 'jacket': 'male_casualsuit05'}.items():
     folds = fit(Image.open(find(src + '_normal.png')).convert('RGB'), 2048)
-    stitch = bumps(weave(16 if name == 'knit' else 8, 'knit' if name == 'knit' else 'mesh'), .30 if name == 'knit' else .10)
-    save(over(folds, tiled(stitch, 2048)), name + '-normal', 80); save(fit(Image.open(find(src + '_ao.png')).convert('RGB'), 512), name + '-ao', 80)
+    # The pack photographs a slept-in shirt; sports cloth keeps only a hint of those creases.
+    folds = Image.blend(Image.new('RGB', folds.size, (128, 128, 255)), folds, {'shirt-male': .35, 'knit': .6}.get(name, .8))
+    stitch = bumps(weave(8, 'knit' if name == 'knit' else 'mesh'), .20 if name == 'knit' else .10)
+    save(fit(over(folds, tiled(stitch, 2048)), 1024), name + '-normal', 84); save(fit(Image.open(find(src + '_ao.png')).convert('RGB'), 512), name + '-ao', 80)
 save(tiled(bumps(weave(16, 'mesh'), .18), 256), 'cloth-normal', 90)
 shoe = Image.open(find('shoes05_diffuse.png')).convert('L')
 # The paint of the gear multiplies this, so the leather is near white and the dark parts keep their shade.
@@ -54,7 +63,7 @@ for hair in ['short01', 'short02', 'short04', 'ponytail01', 'bob02']:
     save(Image.merge('RGBA', [strands] * 3 + [a]), 'hair-' + hair, 84)
 for kind in ['eyebrow001', 'eyebrow006', 'eyebrow010', 'eyelashes01', 'eyelashes02']:
     im = fit(Image.open(find(kind + '*.png')).convert('RGBA'), 512); save(Image.merge('RGBA', [Image.new('L', im.size, 200)] * 3 + [im.getchannel('A')]), kind, 86)
-for eye in ['brown', 'brownlight', 'bluegreen']: save(fit(Image.open(find(eye + '_eye.png')).convert('RGBA'), 512), 'eye-' + eye, 90)
+for eye in ['brown', 'brownlight', 'bluegreen', 'grey']: save(fit(Image.open(find(eye + '_eye.png')).convert('RGBA'), 512), 'eye-' + eye, 90)
 random.seed(7); camo = Image.new('RGB', (1024, 1024), (92, 112, 66))
 for tone, size, cut in [((58, 74, 40), 40, 150), ((96, 72, 48), 30, 158), ((36, 38, 28), 22, 163)]:
     noise = Image.new('L', (1024 // 8, 1024 // 8)); noise.putdata([random.randrange(256) for _ in range(128 * 128)])

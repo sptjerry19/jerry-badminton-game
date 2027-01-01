@@ -20,6 +20,8 @@ export interface WardrobeItem {
  readonly price?:number;
  /** Colour of a shirt's cloth, or the main colour of an accessory. */
  readonly dye?:number;
+ /** A shirt whose cloth runs from this colour at the hem to `dye` at the chest. */
+ readonly fade?:number;
  /** Colours of the other areas, after the item's picture in the shop. */
  readonly paint?:GearPaint;
  /** A print drawn on the shirt in place of the two bands. */
@@ -43,7 +45,7 @@ export const wardrobeItems:readonly WardrobeItem[]=[
  {id:'pants-b',slot:'pants',name:'Quần B · Đồng nung',description:'Quần đồng nung, sọc trắng hai bên.',swatch:'#b95939',owned:true,paint:{shorts:0xb85d3c,side:0xfff4ea,sideEdge:0x7d3820}},
  {id:'shirt-a',slot:'shirt',name:'Áo A · Xanh Jerry',description:'Áo và tay áo theo mẫu Kai.',swatch:'#1670d5',owned:true},
  {id:'shirt-b',slot:'shirt',name:'Áo B · Xanh ngọc',description:'Áo xanh ngọc, giữ nguyên bố cục vải và viền.',swatch:'#1bc1a2',owned:true,dye:0x169d8a},
- {id:'shirt-preview',slot:'shirt',name:'Áo Nắng Hè',price:850,description:'Áo vàng',swatch:'#f1b64d',owned:false,dye:0xf2b111,paint:{printEdge:0xfffbf2}},
+ {id:'shirt-preview',slot:'shirt',name:'Áo Nắng Hè',price:850,description:'Áo vàng',swatch:'#f1b64d',owned:false,dye:0xf6c400,fade:0xfffdf6,paint:{print:0xf6c400,printEdge:0xfffbf2}},
  {id:'racket-c',slot:'racket',name:'Vợt Hải Âu',description:'Xanh biển',swatch:'#35bfff',owned:false,paint:{frame:0x18b4ee,frameInsert:0x18b4ee},price:1200},
  {id:'shoes-c',slot:'shoes',name:'Giày Tím',description:'Tím đậm',swatch:'#8831dc',owned:false,paint:{upper:0xf1eafb,accent:0x7321cb,heel:0x7321cb},price:900},
  {id:'pants-c',slot:'pants',name:'Quần Cam',description:'Cam sáng',swatch:'#ff8120',owned:false,paint:{shorts:0xff6a10,side:0xf8f9ff,sideEdge:0xc64400},price:600},

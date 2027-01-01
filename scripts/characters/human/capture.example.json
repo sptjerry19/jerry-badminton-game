@@ -1,0 +1,20 @@
+{
+  "source": "Where the recording comes from, with a link or the date of the session",
+  "owner": "Who holds the rights to it",
+  "licence": "Name or contract under which this project may use it",
+  "commercialUse": false,
+  "consentOfPerformer": false,
+  "file": "smash.bvh",
+  "up": "Y",
+  "forward": "-Z",
+  "contact": 1.25,
+  "from": 0.6,
+  "to": 2.0,
+  "smooth": 0.02,
+  "tolerance": 0.03,
+  "bones": {
+    "hips": "Hips", "torso": "Spine1", "head": "Head",
+    "armL": "LeftArm", "foreL": "LeftForeArm", "handL": "LeftHand", "armR": "RightArm", "foreR": "RightForeArm", "handR": "RightHand",
+    "legL": "LeftUpLeg", "kneeL": "LeftLeg", "ankleL": "LeftFoot", "legR": "RightUpLeg", "kneeR": "RightLeg", "ankleR": "RightFoot"
+  }
+}
